@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TiendaApp.PaginaConsultaLista"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Consulta de clientes en Lista">
+
+
+    <StackLayout Padding="10" Spacing="20">
+        <!--  Filtros de selección  -->
+        <StackLayout
+            HorizontalOptions="CenterAndExpand"
+            Orientation="Horizontal"
+            Spacing="250">
+            <!--  Selección de Ciudad  -->
+            <Picker
+                x:Name="PickerCiudad"
+                Title="Seleccione una ciudad"
+                SelectedIndexChanged="PickerCiudad_SelectedIndexChanged">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Todas</x:String>
+                        <x:String>Ninguna ciudad</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+
+            <Picker
+                x:Name="PickerVIP"
+                Title="VIP/No VIP"
+                SelectedIndexChanged="PickerVIP_SelectedIndexChanged">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Todos</x:String>
+                        <x:String>VIP</x:String>
+                        <x:String>No VIP</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+        </StackLayout>
+
+        <!--  Encabezado de los campos  -->
+        <Grid Padding="5" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1.5*" />
+            </Grid.ColumnDefinitions>
+
+            <Label
+                Grid.Column="0"
+                FontAttributes="Bold"
+                Text="Apellidos" />
+            <Label
+                Grid.Column="1"
+                FontAttributes="Bold"
+                Text="Nombre" />
+            <Label
+                Grid.Column="2"
+                FontAttributes="Bold"
+                Text="Ciudad" />
+            <Label
+                Grid.Column="3"
+                FontAttributes="Bold"
+                Text="Correo Electrónico" />
+            <Label
+                Grid.Column="4"
+                FontAttributes="Bold"
+                Text="Comentarios" />
+            <Label
+                Grid.Column="5"
+                FontAttributes="Bold"
+                Text="VIP" />
+        </Grid>
+
+        <!--  CollectionView para mostrar los clientes filtrados  -->
+        <CollectionView x:Name="CollectionViewClientes" ItemsSource="{Binding ClientesFiltrados}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="5" ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="1.5*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  Mostrar los datos del cliente  -->
+                        <Label Grid.Column="0" Text="{Binding Apellidos}" />
+                        <Label Grid.Column="1" Text="{Binding Nombre}" />
+                        <Label Grid.Column="2" Text="{Binding Ciudad}" />
+                        <Label Grid.Column="3" Text="{Binding Correo}" />
+                        <Label Grid.Column="4" Text="{Binding Comentarios}" />
+                        <Label Grid.Column="5" Text="{Binding EsVIP, Converter={StaticResource BoolToStringConverter}}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </StackLayout>
+
+</ContentPage>

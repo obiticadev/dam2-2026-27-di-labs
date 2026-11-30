@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="BibliotecaRF6.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:BibliotecaRF6"
+    Shell.FlyoutBehavior="Disabled"
+    Title="Actividad 3" 
+    Shell.BackgroundColor="#D2B48C">
+    <!-- Color de fondo del Shell -->
+
+    <TabBar>
+        <ShellContent Title="Principal" ContentTemplate="{DataTemplate local:MainPage}" />
+        <ShellContent Title="Alta" ContentTemplate="{DataTemplate local:Alta}" />
+        <ShellContent Title="Consulta" ContentTemplate="{DataTemplate local:Consulta}" />
+    </TabBar>
+
+
+
+</Shell>

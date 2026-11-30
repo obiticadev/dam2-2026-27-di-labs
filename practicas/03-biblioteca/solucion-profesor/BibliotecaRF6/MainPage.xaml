@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BibliotecaRF6.MainPage"
+             BackgroundImageSource="imagenbiblioteca.jpg">
+
+    <StackLayout Padding="50" Spacing="20">
+        <Label Text="Biblioteca" 
+               VerticalOptions="Center" 
+               HorizontalOptions="CenterAndExpand"
+               FontSize="Header" FontAttributes="Bold" TextColor="White"
+               />
+        <Label Text="La última banqueta" 
+               VerticalOptions="Center" 
+               HorizontalOptions="CenterAndExpand"
+               FontSize="Header" FontAttributes="Bold" TextColor="White"
+               />
+       
+    </StackLayout>
+
+</ContentPage>

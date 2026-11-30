@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="DiarioBienestar.RegistroPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Registro Diario">
+    <StackLayout Padding="20" Spacing="20">
+        <Label FontSize="18" Text="Fecha" />
+        <DatePicker x:Name="datePicker" Format="dd/MM/yyyy" />
+
+        <Label FontSize="18" Text="¿Cómo te sientes hoy?" />
+        <Editor
+            x:Name="editorNota"
+            HeightRequest="100"
+            Placeholder="Escribe tus pensamientos..." />
+
+        <Label FontSize="18" Text="Nivel de actividad física" />
+        <Slider
+            x:Name="activitySlider"
+            Maximum="10" MinimumTrackColor="Green"
+            Minimum="0" MaximumTrackColor="Red"
+            ValueChanged="OnSliderValueChanged" />
+
+        <!-- Regla con los valores del 0 al 10 -->
+        <AbsoluteLayout HeightRequest="20">
+            <!-- Genera etiquetas para cada valor -->
+            <Label Text="0" AbsoluteLayout.LayoutBounds="0,0,30,20"
+               AbsoluteLayout.LayoutFlags="None" HorizontalTextAlignment="Center"/>
+            <Label Text="1" AbsoluteLayout.LayoutBounds="0.1,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="2" AbsoluteLayout.LayoutBounds="0.2,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="3" AbsoluteLayout.LayoutBounds="0.3,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="4" AbsoluteLayout.LayoutBounds="0.4,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="5" AbsoluteLayout.LayoutBounds="0.5,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="6" AbsoluteLayout.LayoutBounds="0.6,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="7" AbsoluteLayout.LayoutBounds="0.7,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="8" AbsoluteLayout.LayoutBounds="0.8,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="9" AbsoluteLayout.LayoutBounds="0.9,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+            <Label Text="10" AbsoluteLayout.LayoutBounds="1,0,30,20"
+               AbsoluteLayout.LayoutFlags="PositionProportional" HorizontalTextAlignment="Center"/>
+        </AbsoluteLayout>
+
+        <ProgressBar
+            x:Name="progresoSemanal"
+            HeightRequest="20"
+            Progress="0"
+            ProgressColor="Red" />
+
+        <HorizontalStackLayout Spacing="20">
+            <Label FontSize="18" Text="Nivel de energía:  " />
+            <Stepper
+                x:Name="energyStepper"
+                Maximum="5"
+                Minimum="1"
+                ValueChanged="OnEnergyStepperValueChanged" />
+            <Label
+                x:Name="energyValueLabel"
+                FontSize="18"
+                Text="{Binding Source={x:Reference energyStepper}, Path=Value}" />
+        </HorizontalStackLayout>
+        <Button
+            BackgroundColor="Black"
+            Clicked="OnGuardarClicked"
+            HorizontalOptions="EndAndExpand"
+            Text="Guardar Registro" />
+    </StackLayout>
+</ContentPage>

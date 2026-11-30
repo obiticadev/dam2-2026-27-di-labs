@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TiendaApp.PaginaAltas"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Altas de clientes"
+    BackgroundColor="LightBlue"
+    Shell.BackgroundColor="LightBlue">
+
+    <StackLayout Padding="10">
+        <!--  Grid para organizar el ListView y la zona de entrada de datos  -->
+        <Grid
+            Padding="10"
+            ColumnSpacing="20"
+            RowSpacing="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  Imagen de ejemplo en la esquina superior izquierda  -->
+            <Image
+                Grid.Row="0"
+                Grid.Column="0"
+                HeightRequest="150"
+                HorizontalOptions="Center"
+                Source="dotnet_bot.png"
+                VerticalOptions="Start" />
+
+            <!--  Etiqueta "Clientes"  -->
+            <Label
+                Grid.Row="1"
+                Grid.Column="0"
+                FontAttributes="Bold"
+                Text="Clientes:" />
+
+            <!--  ListView para mostrar clientes  -->
+            <ListView
+                x:Name="ListViewClientes"
+                Grid.Row="2"
+                Grid.Column="0"
+                Margin="0,5,0,0"
+                BackgroundColor="LightGray"
+                HeightRequest="300"
+                ItemSelected="ListViewClientes_ItemSelected">
+                <!--  Aquí iría el DataTemplate para mostrar Nombre y Apellidos  -->
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <StackLayout Padding="10" Orientation="Horizontal">
+                                <!--  Mostrar solo Nombre y Apellidos  -->
+                                <Label
+                                    FontSize="Default"
+                                    Text="{Binding Apellidos}"
+                                    TextColor="DarkBlue" />
+                                <Label
+                                    Margin="10,0,0,0"
+                                    FontSize="Default"
+                                    Text="{Binding Nombre}"
+                                    TextColor="DarkBlue" />
+                            </StackLayout>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!--  Zona de entrada de datos  -->
+            <StackLayout
+                Grid.Row="0"
+                Grid.RowSpan="3"
+                Grid.Column="1"
+                Spacing="15">
+                <Label Text="Nombre:" />
+                <Entry x:Name="EntradaNombre" Placeholder="Ingrese el nombre" />
+
+                <Label Text="Apellidos:" />
+                <Entry x:Name="EntradaApellidos" Placeholder="Ingrese los apellidos" />
+
+                <Label Text="Ciudad:" />
+                <Entry x:Name="EntradaCiudad" Placeholder="Ingrese la ciudad" />
+
+                <Label Text="Correo Electrónico:" />
+                <Entry
+                    x:Name="EntradaCorreoElectronico"
+                    Keyboard="Email"
+                    Placeholder="Ingrese el correo" />
+
+                <Label Text="Comentarios:" />
+                <Editor x:Name="EntradaComentarios" HeightRequest="80" />
+
+                <StackLayout Orientation="Horizontal" Spacing="10">
+                    <CheckBox x:Name="CheckBoxVIP" />
+                    <Label Text="VIP" VerticalOptions="Center" />
+                </StackLayout>
+            </StackLayout>
+        </Grid>
+    </StackLayout>
+
+    <!--  Barra de herramientas  -->
+    <ContentPage.ToolbarItems>
+        <ToolbarItem
+            Clicked="Añadir_Clicked"
+            IconImageSource="guardar.png"
+            Text="Añadir" />
+        <ToolbarItem Clicked="Modificar_Clicked" Text="Modificar" />
+        <ToolbarItem Clicked="Borrar_Clicked" Text="Borrar" />
+        <ToolbarItem Clicked="Limpiar_Clicked" Text="Limpiar" />
+        <ToolbarItem 
+            Clicked="Guardar_Clicked"    IconImageSource="guardar.png"
+            Text="Guardar Clientes" />
+    </ContentPage.ToolbarItems>
+
+</ContentPage>

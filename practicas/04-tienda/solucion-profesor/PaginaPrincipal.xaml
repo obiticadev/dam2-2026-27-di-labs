@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TiendaApp.PaginaPrincipal"
+             Title="Bienvenida">
+    <Grid>
+        <!-- Definir filas -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!-- Para la imagen -->
+            <RowDefinition Height="Auto" />
+            <!-- Para el nombre de la tienda -->
+            <RowDefinition Height="*"/>
+            <!-- Espacio restante -->
+            <RowDefinition Height="Auto" />
+            <!-- Para la fecha y hora -->
+        </Grid.RowDefinitions>
+
+        <!-- Imagen del logo -->
+        <Image Source="dotnet_bot.png" WidthRequest="200" HeightRequest="200"
+               VerticalOptions="Center" HorizontalOptions="Center"
+               Grid.Row="0" />
+
+        <!-- Nombre de la tienda -->
+        <Label Text="Nombre de la Tienda"
+               FontSize="Large"
+               FontAttributes="Bold"
+               VerticalOptions="Center" HorizontalOptions="Center"
+               Grid.Row="1" />
+
+        <!-- Fecha y hora -->
+        <Label x:Name="EtiquetaFechaHora"
+               FontSize="Medium"
+               HorizontalOptions="Start" VerticalOptions="End"
+               Margin="10" 
+               Grid.Row="3" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TiendaApp.PaginaClientes"
+             Title="PaginaClientes">
+    <StackLayout>
+        <!-- Entry para buscar clientes -->
+        <Entry x:Name="EntryBusqueda"
+               Placeholder="Buscar cliente..."
+               TextChanged="OnSearchTextChanged"
+               Margin="10" />
+
+        <!-- Botones para navegar entre clientes -->
+        <StackLayout Orientation="Horizontal" HorizontalOptions="Center" Spacing="20" Margin="0,10,0,0">
+            <Button x:Name="ButtonAnterior" Text="Anterior" Clicked="OnAnteriorClicked" />
+            <Button x:Name="ButtonSiguiente" Text="Siguiente" Clicked="OnSiguienteClicked" />
+        </StackLayout>
+
+        <!-- ScrollView para mostrar los clientes -->
+        <ScrollView VerticalOptions="FillAndExpand">
+            <StackLayout>
+                <CollectionView x:Name="CollectionClientes"
+                                ItemsSource="{Binding ClientesFiltrados}"
+                                SelectionMode="Single"
+                                SelectedItem="{Binding ClienteSeleccionado, Mode=TwoWay}"
+                                HorizontalOptions="Center">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <StackLayout Padding="20" Orientation="Vertical" HorizontalOptions="Center">
+                                <Image Source="{Binding EsVIP, Converter={StaticResource VIPImageConverter}}" 
+                                       WidthRequest="50" HeightRequest="50" HorizontalOptions="Center" />
+                                <Label Text="{Binding Nombre}" FontSize="24" HorizontalOptions="Center" />
+                                <Label Text="{Binding Apellidos}" FontSize="20" HorizontalOptions="Center" />
+                                <Label Text="{Binding Ciudad}" FontSize="18" HorizontalOptions="Center" />
+                                <Label Text="{Binding Correo}" FontSize="18" HorizontalOptions="Center" />
+                            </StackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </StackLayout>
+        </ScrollView>
+    </StackLayout>
+</ContentPage>

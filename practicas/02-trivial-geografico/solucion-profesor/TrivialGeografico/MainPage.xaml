@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="TrivialGeografico.MainPage"
+             BackgroundImageSource="europa.jpg">
+
+    <StackLayout Padding="30" Spacing="30"
+                 VerticalOptions="CenterAndExpand" HorizontalOptions="CenterAndExpand">
+        <Label Text="Elige una opción del juego pulsando su botón" FontSize="Large" FontFamily="Astro"
+                HorizontalOptions="Fill" TextDecorations="Underline"/>
+        <Button Text="Capitales de 10 países" Clicked="OnPaisesClicked" FontSize="Large" TextColor="Black"
+                HorizontalOptions="CenterAndExpand" BackgroundColor="Transparent" 
+                BorderColor="Black" BorderWidth="3" FontFamily="Best" />
+        <Button Text="Países de 10 capitales" Clicked="OnCapitalesClicked" FontSize="Large" TextColor="Black"
+                HorizontalOptions="CenterAndExpand" BackgroundColor="Transparent" 
+                BorderColor="Black" BorderWidth="3" FontFamily="Best" />
+    </StackLayout>
+</ContentPage>

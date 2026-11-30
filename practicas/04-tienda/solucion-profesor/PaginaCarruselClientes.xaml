@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="TiendaApp.PaginaCarruselClientes"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="PaginaCarruselClientes">
+    <StackLayout>
+        <CarouselView x:Name="CarouselClientes">
+            <CarouselView.ItemTemplate>
+                <DataTemplate>
+                    <StackLayout
+                        Padding="20"
+                        HorizontalOptions="Center"
+                        Orientation="Vertical">
+                        <!--  Nombre y Apellidos del Cliente  -->
+                        <Label
+                            FontSize="24"
+                            HorizontalOptions="Center"
+                            Text="{Binding Nombre}" />
+                        <Label
+                            FontSize="20"
+                            HorizontalOptions="Center"
+                            Text="{Binding Apellidos}" />
+
+                        <!--  Ciudad y Correo  -->
+                        <Label
+                            FontSize="18"
+                            HorizontalOptions="Center"
+                            Text="{Binding Ciudad}" />
+                        <Label
+                            FontSize="18"
+                            HorizontalOptions="Center"
+                            Text="{Binding Correo}" />
+
+                        <!--  Iniciales en un círculo  -->
+                        <Frame
+                            Padding="0"
+                            BackgroundColor="LightGray"
+                            CornerRadius="25"
+                            HeightRequest="50"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            WidthRequest="50">
+                            <Label
+                                FontSize="24"
+                                HorizontalOptions="Center"
+                                Text="{Binding Iniciales}"
+                                VerticalOptions="Center" />
+                        </Frame>
+
+                        <!--  Imagen según tipo de cliente  -->
+                        <Image
+                            HeightRequest="50"
+                            HorizontalOptions="Center"
+                            Source="{Binding EsVIP, Converter={StaticResource VIPImageConverter}}"
+                            WidthRequest="50" />
+                    </StackLayout>
+                </DataTemplate>
+            </CarouselView.ItemTemplate>
+        </CarouselView>
+
+        <StackLayout
+            Margin="0,10,0,0"
+            HorizontalOptions="Center"
+            Orientation="Horizontal"
+            Spacing="20">
+            <Button
+                x:Name="ButtonAnterior"
+                Clicked="OnAnteriorClicked"
+                Text="Anterior" />
+            <Button
+                x:Name="ButtonSiguiente"
+                Clicked="OnSiguienteClicked"
+                Text="Siguiente" />
+        </StackLayout>
+    </StackLayout>
+</ContentPage>

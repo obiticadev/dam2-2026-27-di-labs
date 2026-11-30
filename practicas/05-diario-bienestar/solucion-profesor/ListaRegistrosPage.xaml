@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="DiarioBienestar.ListaRegistrosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Registros guardados">
+    <ScrollView>
+        <StackLayout Padding="20">
+            <ListView x:Name="listViewRegistros">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Frame
+                                Margin="5"
+                                Padding="10"
+                                BackgroundColor="GhostWhite"
+                                CornerRadius="5">
+                                <HorizontalStackLayout Spacing="20">
+                                    <Button
+                                        BackgroundColor="red" Clicked="OnEliminarClicked"
+                                        CommandParameter="{Binding .}"
+                                        FontAttributes="Bold" FontSize="10"
+                                        HorizontalOptions="End" HeightRequest="30"
+                                        Text="Eliminar" />
+                                    <Label FontSize="14" Text="{Binding Fecha, StringFormat='Fecha: {0:dd/MM/yyyy}'}" />
+                                    <Label FontSize="14" Text="{Binding Nota, StringFormat='Anotación: {0}'}" WidthRequest="260"/>
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontSize="18"
+                                        Text="{Binding NivelActividad, StringFormat='Actividad Física: {0}'}" />
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontSize="18"
+                                        Text="{Binding NivelEnergia, StringFormat='Nivel de Energía: {0}'}" />
+                                </HorizontalStackLayout>
+                            </Frame>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </StackLayout>
+    </ScrollView>
+</ContentPage>

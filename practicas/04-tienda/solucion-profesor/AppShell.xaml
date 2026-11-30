@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="TiendaApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:TiendaApp"
+    Shell.FlyoutBehavior="Disabled" 
+    Shell.TabBarTitleColor="OrangeRed" Shell.TabBarForegroundColor="OrangeRed"
+    Title="TiendaApp">
+
+    <TabBar>
+        <!-- Página de Bienvenida -->
+        <Tab Title="Bienvenida" Icon="icono_bienvenida.png" Route="Bienvenida">
+            <ShellContent ContentTemplate="{DataTemplate local:PaginaPrincipal}" />
+        </Tab>
+
+        <!-- Página de Altas -->
+        <Tab Title="Altas" Icon="icono_altas.png" Route="Altas">
+            <ShellContent ContentTemplate="{DataTemplate local:PaginaAltas}" />
+        </Tab>
+
+        <!-- Página de Consulta List -->
+        <Tab Title="Consulta Lista" Icon="icono_consulta_list.png" Route="ConsultaLista">
+            <ShellContent ContentTemplate="{DataTemplate local:PaginaConsultaLista}" />
+        </Tab>
+        <Tab Title="Consulta individual con búsqueda" Icon="clientes.png" Route="Clientes">
+            <ShellContent ContentTemplate="{DataTemplate local:PaginaClientes}" />
+        </Tab>
+
+        <!-- Página de Consulta Tree
+        <Tab Title="Consulta Árbol" Icon="icono_consulta_tree.png" Route="ConsultaArbol">
+            <ShellContent ContentTemplate="{DataTemplate local:PaginaConsultaArbol}" />
+        </Tab> -->
+    </TabBar>
+</Shell>

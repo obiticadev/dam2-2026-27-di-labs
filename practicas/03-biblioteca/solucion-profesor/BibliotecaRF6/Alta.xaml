@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="BibliotecaRF6.Alta"
+             Title="Alta" BackgroundColor="#D2B48C" >
+    
+    <VerticalStackLayout Padding="10" Spacing="10">
+        
+        <Grid ColumnSpacing="10" RowSpacing="30" VerticalOptions="CenterAndExpand">
+
+            <!-- Definiciones de filas -->
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Definiciones de columnas -->
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Columna Etiquetas -->
+            <Label Grid.Row="0" Grid.Column="0" Text="Título"  FontAttributes="Bold"
+                   HorizontalOptions="EndAndExpand" VerticalOptions="Center"/>
+            <Label Grid.Row="1" Grid.Column="0" Text="Autor"  FontAttributes="Bold"
+                   HorizontalOptions="EndAndExpand" VerticalOptions="Center"/>
+            <Label Grid.Row="2" Grid.Column="0" Text="Editorial"  FontAttributes="Bold"
+                   HorizontalOptions="EndAndExpand" VerticalOptions="Center"/>
+            
+            <!-- Columna Entradas -->
+            <Entry x:Name="titulo" Grid.Row="0" Grid.Column="1" Text="" HeightRequest="40" FontAttributes="Bold"/>
+            <Entry x:Name="autor"  Grid.Row="1" Grid.Column="1" Text="" HeightRequest="40" FontAttributes="Bold"/>
+            <Entry x:Name="editorial" Grid.Row="2" Grid.Column="1" Text="" HeightRequest="40" FontAttributes="Bold"/>
+
+            <!-- Columna Imagen -->
+            <Label  Grid.Row="0" Grid.Column="2" Text="Portada del libro" 
+                    HorizontalOptions="CenterAndExpand" FontAttributes="Bold"/>
+            <Image x:Name="SelectedImage" 
+                   Grid.Row="1" Grid.Column="2" Grid.RowSpan="3"
+                   WidthRequest="200" HeightRequest="200"/>
+            
+            <!-- Fila Botones-->
+            <Button x:Name="guardar" Text="Guardar" Clicked="Guardar_Clicked" TextColor="Brown"
+                    Grid.Row="4" Grid.Column="0" BackgroundColor="RosyBrown"
+                    HorizontalOptions="CenterAndExpand" FontAttributes="Bold"/>
+            <Button x:Name="limpiar" Text="Limpiar" Clicked="Limpiar_Clicked" TextColor="Brown"
+                    Grid.Row="4" Grid.Column="1" BackgroundColor="RosyBrown" 
+                    HorizontalOptions="CenterAndExpand" FontAttributes="Bold"/>
+            <Button x:Name="seleccionar" Text="Seleccionar imagen"  BackgroundColor="RosyBrown"
+                    Grid.Row="4" Grid.Column="2" Clicked="Seleccionar_Clicked" TextColor="Brown"
+                    HorizontalOptions="CenterAndExpand" FontAttributes="Bold"/>
+
+        </Grid>
+
+    </VerticalStackLayout>
+</ContentPage>

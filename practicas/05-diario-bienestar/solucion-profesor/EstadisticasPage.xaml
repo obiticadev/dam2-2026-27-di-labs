@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="DiarioBienestar.EstadisticasPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Estadísticas"
+    BackgroundColor="#F4F6F8">
+    <!-- Un fondo gris muy suave para que destaquen los elementos -->
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- TÍTULO -->
+            <Label
+                FontSize="26"
+                FontAttributes="Bold"
+                Text="Resumen de Bienestar"
+                TextColor="#2C3E50" 
+                HorizontalOptions="Center"
+                Margin="0,0,0,10"/>
+
+            <!-- SELECTOR DE FECHAS -->
+            <HorizontalStackLayout Spacing="20" HorizontalOptions="Center">
+
+                <!-- DatePicker DESDE -->
+                <VerticalStackLayout>
+                    <Label Text="Desde:" FontSize="14" TextColor="#555" FontAttributes="Bold" Margin="0,0,0,5"/>
+                    <Border Stroke="#BDC3C7"      
+                            StrokeThickness="1" BackgroundColor="#F0F4F8" Padding="10,5"
+                            WidthRequest="140" StrokeShape="RoundRectangle 8">
+                        <DatePicker x:Name="DatePickerDesde" 
+                            Format="dd/MM/yyyy" 
+                            TextColor="#2C3E50"
+                            BackgroundColor="Transparent"
+                            FontSize="16"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- DatePicker HASTA -->
+                <VerticalStackLayout>
+                    <Label Text="Hasta:" FontSize="14" TextColor="#555" FontAttributes="Bold" Margin="0,0,0,5"/>
+                    <Border Stroke="#BDC3C7" 
+                            StrokeThickness="1" 
+                            BackgroundColor="#F0F4F8"                            
+                            Padding="10,5"
+                            WidthRequest="140"
+                            StrokeShape="RoundRectangle 8">
+                        <DatePicker x:Name="DatePickerHasta" 
+                            Format="dd/MM/yyyy" 
+                            TextColor="#2C3E50"
+                            BackgroundColor="Transparent"
+                            FontSize="16"/>
+                    </Border>
+                </VerticalStackLayout>
+
+            </HorizontalStackLayout>
+
+            <!-- BOTÓN CALCULAR -->
+            <Button x:Name="BotonCalcular" 
+                    Text="Calcular Estadísticas" 
+                    Clicked="OnCalcularClicked"
+                    HorizontalOptions="Center"
+                    BackgroundColor="#6C3483"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="8"
+                    Padding="20,10"
+                    Margin="0,10"/>
+
+            <!-- PANEL DE RESULTADOS -->
+            <Frame
+                Padding="20"
+                BackgroundColor="#D5F5E3" 
+                CornerRadius="12"
+                BorderColor="#A9DFBF"
+                HasShadow="True">
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- Bloque Actividad Física -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label
+                            x:Name="promedioActividadLabel"
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            TextColor="#2C3E50"
+                            Text="Promedio actividad física: -" />
+                        <ProgressBar
+                            x:Name="progresoActividad"
+                            Progress="0"
+                            ProgressColor="#E74C3C" 
+                            HeightRequest="12"/>
+                    </VerticalStackLayout>
+
+                    <!-- Bloque Energía -->
+                    <VerticalStackLayout Spacing="5">
+                        <Label
+                            x:Name="promedioEnergiaLabel"
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            TextColor="#2C3E50"
+                            Text="Promedio energía: -" />
+                        <ProgressBar
+                            x:Name="progresoEnergia"
+                            Progress="0"
+                            ProgressColor="#2980B9" 
+                            HeightRequest="12"/>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
