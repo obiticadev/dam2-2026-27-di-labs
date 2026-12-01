@@ -1,0 +1,6 @@
+# Se heredan las reglas generales del repositorio.
+# Esta práctica usa 4 espacios tanto en C# como en XAML.
+[*.{cs,xaml,xml,csproj}]
+indent_style = space
+indent_size = 4
+tab_width = 4

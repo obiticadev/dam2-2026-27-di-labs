@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 · Formulario → objeto</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 48px 20px;
+      background: #f1f5f9;
+      color: #172033;
+      font-family: "Segoe UI", sans-serif;
+    }
+    main { max-width: 1000px; margin: auto; }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    .saved h2 { margin: 0 0 8px; font-size: 22px; }
+    .hint { margin: 0 0 20px; color: #64748b; font-size: 14px; line-height: 1.6; }
+    #clientes { list-style: none; padding: 0; margin: 0; }
+    .client { padding: 16px; border: 1px solid #dce3ee; border-radius: 10px; margin-top: 12px; }
+    .client span { display: block; overflow-wrap: anywhere; }
+    .client .name { font-size: 18px; font-weight: 600; }
+    .client .surname { margin-top: 4px; color: #526179; }
+    #vacio { color: #64748b; padding: 24px 0; }
+    #estado { color: #3730a3; font-size: 14px; margin-bottom: 0; }
+    .exercise {
+      color: #526179;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 10px 0; font-size: 32px; }
+    .intro { color: #526179; line-height: 1.6; margin-bottom: 28px; }
+    .card {
+      padding: 28px;
+      border: 1px solid #dce3ee;
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 12px 35px #17203308;
+    }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: #172033;
+      font: inherit;
+    }
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid #a5b4fc;
+      outline-offset: 3px;
+    }
+    .vip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0 24px;
+      cursor: pointer;
+    }
+    .vip input { width: 20px; height: 20px; accent-color: #4f46e5; }
+    .vip strong { display: block; font-size: 14px; }
+    .vip small { display: block; color: #64748b; margin-top: 3px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #4f46e5;
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+    .result {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      background: #eef2ff;
+    }
+    .result h2 { margin: 0 0 10px; font-size: 15px; color: #3730a3; }
+    #resultado { margin: 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+    details { margin-top: 24px; color: #526179; font-size: 14px; line-height: 1.7; }
+    summary { cursor: pointer; font-weight: 600; }
+    code { color: #3730a3; }
+    ul { padding-left: 22px; }
+    @media (max-width: 740px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      body { padding: 24px 16px; }
+      .card { padding: 20px; }
+      h1 { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="exercise">Práctica 01 · Formulario → objeto</div>
+    <h1>Ficha de cliente</h1>
+    <p class="intro">Rellena el formulario y guarda varios clientes. Cada ficha mostrará el nombre y los apellidos del objeto creado.</p>
+
+    <div class="workspace">
+    <section class="card" aria-label="Ficha de cliente">
+      <form id="formulario">
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" type="text" placeholder="Ej.: Ana" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="apellidos">Apellidos</label>
+          <input id="apellidos" type="text" placeholder="Ej.: García López" autocomplete="family-name" required>
+        </div>
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input id="correo" type="email" placeholder="Ej.: ana@ejemplo.com" autocomplete="email">
+        </div>
+        <label class="vip" for="vip">
+          <input id="vip" type="checkbox">
+          <span>
+            <strong>Cliente VIP</strong>
+            <small>Marca la casilla si es un cliente preferente.</small>
+          </span>
+        </label>
+        <button type="submit">Guardar cliente</button>
+      </form>
+      <p id="estado" role="status"></p>
+    </section>
+    <section class="card saved" aria-labelledby="titulo-clientes">
+      <h2 id="titulo-clientes">Clientes guardados</h2>
+      <p class="hint">Un objeto Cliente por ficha, con dos textos: nombre y apellidos. Solo se conservan mientras esta página siga abierta.</p>
+      <p id="vacio">Todavía no hay clientes. Guarda el primero desde el formulario.</p>
+      <ul id="clientes" aria-label="Clientes guardados"></ul>
+    </section>
+    </div>
+
+    <details>
+      <summary>Pistas para reproducirlo en XAML</summary>
+      <ul>
+        <li>Estructura: <code>ScrollView</code> y <code>VerticalStackLayout</code>.</li>
+        <li>Dos zonas: formulario y clientes guardados. Puedes colocarlas con un <code>Grid</code>.</li>
+        <li>Tarjetas: <code>Border</code> con esquinas redondeadas.</li>
+        <li>Títulos y textos: <code>Label</code>.</li>
+        <li>Campos: <code>NombreEntry</code>, <code>ApellidosEntry</code> y <code>CorreoEntry</code>.</li>
+        <li>Casilla: <code>VipCheckBox</code>. Botón: <code>Button</code> con evento <code>Clicked</code>.</li>
+        <li>Lista sencilla para practicar: un <code>VerticalStackLayout</code> llamado <code>ClientesLayout</code>.</li>
+        <li>Al guardar, añade una ficha al contenedor con dos <code>Label</code>: uno para <code>cliente.Nombre</code> y otro para <code>cliente.Apellidos</code>.</li>
+        <li>Conserva los objetos en una <code>List&lt;Cliente&gt;</code>. Los labels muestran los datos, pero no sustituyen a los objetos.</li>
+      </ul>
+      <p>En C#: leer los controles → crear un objeto <code>Cliente</code> → añadirlo a la lista → añadir sus labels a la vista. No borres las fichas anteriores. Esto todavía no guarda en archivos ni en una base de datos.</p>
+    </details>
+  </main>
+  <script>
+    const clientes = [];
+    document.getElementById("formulario").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const cliente = {
+        nombre: document.getElementById("nombre").value.trim(),
+        apellidos: document.getElementById("apellidos").value.trim(),
+        correo: document.getElementById("correo").value.trim(),
+        vip: document.getElementById("vip").checked
+      };
+      if (!cliente.nombre || !cliente.apellidos) {
+        document.getElementById("estado").textContent = "Escribe un nombre y unos apellidos antes de guardar.";
+        return;
+      }
+      clientes.push(cliente);
+      const ficha = document.createElement("li");
+      ficha.className = "client";
+      const nombre = document.createElement("span");
+      nombre.className = "name";
+      nombre.textContent = cliente.nombre;
+      const apellidos = document.createElement("span");
+      apellidos.className = "surname";
+      apellidos.textContent = cliente.apellidos;
+      ficha.append(nombre, apellidos);
+      document.getElementById("clientes").append(ficha);
+      document.getElementById("vacio").hidden = true;
+      document.getElementById("estado").textContent =
+        `Cliente guardado. Total: ${clientes.length}.`;
+      this.reset();
+      document.getElementById("nombre").focus();
+    });
+  </script>
+</body>
+</html>

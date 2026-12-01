@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="_01_formulario_objeto.MainPage"
+             BackgroundColor="#EBE9E9">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style TargetType="Label">
+                <Setter Property="TextColor" Value="Black" />
+                <Setter Property="FontSize" Value="15" />
+            </Style>
+            <Style TargetType="Entry">
+                <Setter Property="BackgroundColor" Value="#F1F5F9" />
+                <Setter Property="TextColor" Value="#172033" />
+                <Setter Property="PlaceholderColor" Value="#64748B" />
+                <Setter Property="FontSize" Value="16" />
+                <Setter Property="Margin" Value="0,0,0,10" />
+            </Style>
+
+            <Style TargetType="Button">
+                <Setter Property="BackgroundColor" Value="#4F46E5" />
+                <Setter Property="TextColor" Value="White" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="HeightRequest" Value="48" />
+            </Style>
+            <Style TargetType="Border">
+
+                <Setter Property="Stroke" Value="#5A5A5A" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="BackgroundColor" Value="White" />
+                <Setter Property="Padding" Value="15" />
+
+                <Setter Property="StrokeShape">
+                    <Setter.Value>
+                        <RoundRectangle CornerRadius="10" />
+                    </Setter.Value>
+                </Setter>
+
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30,0">
+            <Grid ColumnDefinitions="*,*"
+                  RowDefinitions="*"
+                  ColumnSpacing="5"
+                  Padding="15">
+                <Border Grid.Column="0"
+                        Grid.Row="0">
+                    <VerticalStackLayout Padding="30,0">
+                        <Label Text="Nombre"
+                               TextColor="Black" />
+                        <Entry x:Name="nombre"
+                               Placeholder="Ej.: Ana" />
+                        <Label Text="Apellido" />
+                        <Entry x:Name="apellido"
+                               Placeholder="Ej.: Gomez" />
+                        <Label Text="Correo electrónico" />
+                        <Entry x:Name="correo"
+                               Placeholder="Ej.: ana@ejemplo.com" />
+                        <Grid ColumnDefinitions="AUTO,*"
+                              RowDefinitions="*,*"
+                              HeightRequest="50">
+                            <CheckBox x:Name="esVip"
+                                      Grid.Column="0"
+                                      Grid.Row="0"
+                                      Grid.RowSpan="2"
+                                      Color="#F1F5F9" />
+                            <Label Text="Cliente VIP"
+                                   FontAttributes="Bold"
+                                   Grid.Column="1"
+                                   Grid.Row="0" />
+                            <Label Text="Marcar la casilla si es un cliente preferente."
+                                   FontAttributes="None"
+                                   FontSize="Micro"
+                                   Grid.Column="1"
+                                   Grid.Row="1" />
+
+
+
+
+
+                        </Grid>
+                        <Button Text="Guardar cliente"
+                                Clicked="guardarCliente"
+                                Margin="10" />
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Grid.Row="0">
+                    <Grid RowDefinitions="AUTO, *"
+                          RowSpacing="15">
+                        <Border BackgroundColor="Azure"
+                                Grid.Row="0">
+                            <Label Text="Vista dinámica de clientes"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center" />
+                        </Border>
+
+                        <CollectionView x:Name="ClienteView"
+                                        Grid.Row="1"
+                                        SelectionMode="None">
+                            <CollectionView.EmptyView>
+                                <Label Text="Todavía no hay clientes" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <VerticalStackLayout Padding="10"
+                                                         Spacing="5">
+                                        <Label Text="{Binding Nombre}"
+                                               FontAttributes="Bold" />
+                                        <Label Text="{Binding Apellidos}" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
