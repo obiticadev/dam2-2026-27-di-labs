@@ -1,0 +1,15 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.FiltrosPage" Title="E5 · Buscar y filtrar">
+    <Grid Padding="24" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+        <Label Text="La vista no es el almacén" Style="{StaticResource Titulo}" />
+        <Entry x:Name="Busqueda" Grid.Row="1" Placeholder="Buscar por nombre o apellidos" TextChanged="CambiarTexto" />
+        <HorizontalStackLayout Grid.Row="2" Spacing="16">
+            <Picker x:Name="Ciudad" Title="Ciudad" WidthRequest="240" SelectedIndexChanged="CambiarFiltro" />
+            <Picker x:Name="Tipo" Title="Tipo" WidthRequest="240" SelectedIndexChanged="CambiarFiltro" />
+        </HorizontalStackLayout>
+        <CollectionView x:Name="Lista" Grid.Row="3" EmptyView="Ningún cliente coincide.">
+            <CollectionView.ItemTemplate><DataTemplate><Label Padding="12" Text="{Binding NombreCompleto}" /></DataTemplate></CollectionView.ItemTemplate>
+        </CollectionView>
+        <Label x:Name="Estado" Grid.Row="4" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,5 @@
+Ana#Ruiz#Madrid#ana@ejemplo.test##True
+Luis#Gil#Alcalá#luis@ejemplo.test#Prefiere recogida#False
+Esta línea no tiene seis campos
+Eva#Ruiz#Madrid#eva@ejemplo.test##no-es-bool
+Otra#Persona#Madrid#ANA@ejemplo.test##False

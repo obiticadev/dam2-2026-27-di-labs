@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="../../soporte/Modelos.cs" Link="Datos/Modelos.cs" />
+    <Compile Include="../comun/DatosLab.cs" Link="Datos/DatosLab.cs" />
+    <MauiXaml Include="../vistas/*.xaml" Link="Pages/%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+    <MauiXaml Include="../comun/AppShell.xaml" Link="AppShell.xaml" Generator="MSBuild:Compile" />
+    <Compile Include="../comun/AppShell.xaml.cs" Link="AppShell.xaml.cs" />
+    <Compile Include="../comun/DetallePage.cs" Link="Pages/DetallePage.cs" />
+  </ItemGroup>
+</Project>

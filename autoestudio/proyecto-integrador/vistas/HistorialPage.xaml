@@ -1,0 +1,33 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Integrador.HistorialPage" Title="Historial y estadísticas">
+    <Grid Padding="24" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
+        <Label Text="Filtrar sin destruir los datos" Style="{StaticResource Titulo}" />
+        <Entry x:Name="Busqueda" Grid.Row="1" Placeholder="Buscar en nota o nombre del cliente" TextChanged="CambiarTexto" />
+        <HorizontalStackLayout Grid.Row="2" Spacing="12">
+            <Label Text="Desde" VerticalOptions="Center" /><DatePicker x:Name="Desde" />
+            <Label Text="Hasta" VerticalOptions="Center" /><DatePicker x:Name="Hasta" />
+            <Picker x:Name="Tipo" Title="Tipo de cliente" WidthRequest="180" SelectedIndexChanged="CambiarTipo" />
+            <Button Text="Aplicar rango" Clicked="Calcular" />
+        </HorizontalStackLayout>
+        <Label x:Name="Medias" Grid.Row="3" />
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="10">
+            <Label Text="Actividad" /><ProgressBar x:Name="MediaActividad" Grid.Column="1" VerticalOptions="Center" />
+            <Label Text="Energía" Grid.Column="2" /><ProgressBar x:Name="MediaEnergia" Grid.Column="3" VerticalOptions="Center" />
+        </Grid>
+        <CollectionView x:Name="Lista" Grid.Row="5" SelectionMode="Single" SelectionChanged="Seleccionar" EmptyView="No hay registros en esta consulta.">
+            <CollectionView.ItemTemplate><DataTemplate>
+                <Grid Padding="12" RowDefinitions="Auto,Auto,Auto">
+                    <VisualStateManager.VisualStateGroups><VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal"><VisualState.Setters><Setter Property="BackgroundColor" Value="Transparent" /></VisualState.Setters></VisualState>
+                        <VisualState Name="Selected"><VisualState.Setters><Setter Property="BackgroundColor" Value="#CDEBDD" /></VisualState.Setters></VisualState>
+                    </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                    <Label Text="{Binding Cliente}" FontAttributes="Bold" />
+                    <Label Grid.Row="1" Text="{Binding Nota}" />
+                    <Label Grid.Row="2" Text="{Binding Resumen}" />
+                </Grid>
+            </DataTemplate></CollectionView.ItemTemplate>
+        </CollectionView>
+        <Button x:Name="BorrarBoton" Grid.Row="6" Text="Borrar registro seleccionado" IsEnabled="False" Clicked="Borrar" />
+        <Label x:Name="Estado" Grid.Row="7" />
+    </Grid>
+</ContentPage>

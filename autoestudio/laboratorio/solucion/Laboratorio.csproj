@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../soporte/Proyecto.props" />
+  <Import Project="../Laboratorio.props" />
+  <PropertyGroup>
+    <ApplicationTitle>Autoestudio · laboratorio resuelto</ApplicationTitle>
+    <ApplicationId>org.dam2.autoestudio.lab.solucion</ApplicationId>
+    <AssemblyName>Autoestudio.Laboratorio.Solucion</AssemblyName>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,12 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.NavegacionPage" Title="E9 · Shell y feedback">
+    <VerticalStackLayout Padding="24" Spacing="16">
+        <Label Text="Navegar y volver sin perder datos" Style="{StaticResource Titulo}" />
+        <Label x:Name="Resumen" />
+        <Button Text="Ir a clientes (ruta principal)" Clicked="IrClientes" />
+        <Button Text="Abrir detalle (ruta apilada)" Clicked="IrDetalle" />
+        <Button x:Name="BotonEstado" Text="Pulsa para activar/desactivar la operación inferior" Clicked="Alternar" />
+        <Button x:Name="Operacion" Text="Operación de muestra" Clicked="Operar" />
+        <Label x:Name="Estado" Text="Ejercicio: estados Normal, PointerOver, Pressed y Disabled. La selección de E3 es otro estado distinto." />
+    </VerticalStackLayout>
+</ContentPage>

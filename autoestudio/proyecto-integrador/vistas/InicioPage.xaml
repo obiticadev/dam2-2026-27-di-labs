@@ -1,0 +1,13 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Integrador.InicioPage" Title="Inicio">
+    <VerticalStackLayout Padding="24" Spacing="16" MaximumWidthRequest="800">
+        <Label Text="Diario de atención de una tienda" Style="{StaticResource Titulo}" />
+        <Label Text="Aplicación de práctica con datos ficticios. Crea clientes, registra atenciones y consulta sus resultados." />
+        <Label x:Name="Resumen" />
+        <Button Text="Gestionar clientes" Clicked="IrClientes" />
+        <Button Text="Registrar una atención" Clicked="IrRegistro" />
+        <Label Text="Ubicación del archivo de ESTA aplicación:" FontAttributes="Bold" />
+        <Label x:Name="Ruta" LineBreakMode="CharacterWrap" />
+        <Label x:Name="Estado" Text="Las operaciones confirmadas se guardan automáticamente. No se toca ninguna entrega." />
+    </VerticalStackLayout>
+</ContentPage>

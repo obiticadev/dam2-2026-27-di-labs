@@ -1,0 +1,35 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Integrador.ClientesPage" Title="Clientes">
+    <ContentPage.Resources>
+        <Style x:Key="Campo" TargetType="Label"><Setter Property="FontAttributes" Value="Bold" /></Style>
+    </ContentPage.Resources>
+    <Grid Padding="24" ColumnDefinitions="*,*" ColumnSpacing="24" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Label Text="Lista y formulario" Style="{StaticResource Titulo}" Grid.ColumnSpan="2" />
+        <CollectionView x:Name="Lista" Grid.Row="1" SelectionMode="Single" SelectionChanged="Seleccionar" EmptyView="Todavía no hay clientes. Crea el primero.">
+            <CollectionView.ItemTemplate><DataTemplate>
+                <Grid Padding="12" RowDefinitions="Auto,Auto">
+                    <VisualStateManager.VisualStateGroups><VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal"><VisualState.Setters><Setter Property="BackgroundColor" Value="Transparent" /></VisualState.Setters></VisualState>
+                        <VisualState Name="Selected"><VisualState.Setters><Setter Property="BackgroundColor" Value="#CDEBDD" /></VisualState.Setters></VisualState>
+                    </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                    <Label><Label.FormattedText><FormattedString>
+                        <Span Text="{Binding Apellidos}" FontAttributes="Bold" /><Span Text=", " /><Span Text="{Binding Nombre}" />
+                    </FormattedString></Label.FormattedText></Label>
+                    <Label Grid.Row="1" Text="{Binding Correo}" />
+                </Grid>
+            </DataTemplate></CollectionView.ItemTemplate>
+        </CollectionView>
+        <ScrollView Grid.Row="1" Grid.Column="1"><VerticalStackLayout Spacing="8">
+            <Label Text="Nombre" Style="{StaticResource Campo}" /><Entry x:Name="Nombre" />
+            <Label Text="Apellidos" Style="{StaticResource Campo}" /><Entry x:Name="Apellidos" />
+            <Label Text="Ciudad" Style="{StaticResource Campo}" /><Entry x:Name="Ciudad" />
+            <Label Text="Correo único" Style="{StaticResource Campo}" /><Entry x:Name="Correo" />
+            <HorizontalStackLayout><CheckBox x:Name="Vip" /><Label Text="VIP" VerticalOptions="Center" /></HorizontalStackLayout>
+            <Button Text="Añadir y guardar" Clicked="Anadir" />
+            <Button x:Name="BotonModificar" Text="Modificar y guardar" Clicked="Modificar" IsEnabled="False" />
+            <Button x:Name="BotonBorrar" Text="Borrar y guardar" Clicked="Borrar" IsEnabled="False" />
+            <Button Text="Limpiar selección y formulario" Clicked="Limpiar" />
+        </VerticalStackLayout></ScrollView>
+        <Label x:Name="Estado" Grid.Row="2" Grid.ColumnSpan="2" />
+    </Grid>
+</ContentPage>

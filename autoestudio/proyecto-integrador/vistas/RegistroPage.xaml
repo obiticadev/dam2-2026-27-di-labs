@@ -1,0 +1,22 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Integrador.RegistroPage" Title="Registrar atención">
+    <ScrollView><VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="750">
+        <Label Text="Del control al registro" Style="{StaticResource Titulo}" />
+        <Label Text="Cliente" /><Picker x:Name="ClienteElegido" Title="Selecciona un cliente" ItemDisplayBinding="{Binding NombreCompleto}" />
+        <Label Text="Fecha" /><DatePicker x:Name="Fecha" />
+        <Label Text="Nota" /><Editor x:Name="Nota" HeightRequest="100" />
+        <Label Text="Actividad 0–10" /><Slider x:Name="Actividad" Minimum="0" Maximum="10" ValueChanged="CambiarActividad" />
+        <Label x:Name="ValorActividad" Text="0" /><ProgressBar x:Name="BarraActividad" />
+        <Label Text="Energía 1–5" /><Stepper x:Name="Energia" Minimum="1" Maximum="5" Value="1" ValueChanged="CambiarEnergia" />
+        <Label x:Name="ValorEnergia" Text="1" />
+        <Button x:Name="GuardarBoton" Text="Guardar atención" Clicked="Guardar">
+            <VisualStateManager.VisualStateGroups><VisualStateGroup Name="CommonStates">
+                <VisualState Name="Normal"><VisualState.Setters><Setter Property="BackgroundColor" Value="#25634E" /></VisualState.Setters></VisualState>
+                <VisualState Name="PointerOver"><VisualState.Setters><Setter Property="BackgroundColor" Value="#174634" /></VisualState.Setters></VisualState>
+                <VisualState Name="Pressed"><VisualState.Setters><Setter Property="BackgroundColor" Value="#103326" /></VisualState.Setters></VisualState>
+                <VisualState Name="Disabled"><VisualState.Setters><Setter Property="BackgroundColor" Value="#68766F" /></VisualState.Setters></VisualState>
+            </VisualStateGroup></VisualStateManager.VisualStateGroups>
+        </Button>
+        <Label x:Name="Estado" />
+    </VerticalStackLayout></ScrollView>
+</ContentPage>

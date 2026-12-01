@@ -1,0 +1,21 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.EstilosPage" Title="E4 · Ámbito de recursos">
+    <ContentPage.Resources>
+        <!-- Implícito: se aplica a los Label del ámbito. -->
+        <Style TargetType="Label"><Setter Property="TextColor" Value="#225C44" /><Setter Property="FontSize" Value="18" /></Style>
+        <Style x:Key="Destacado" TargetType="Label">
+            <Setter Property="FontSize" Value="24" /><Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+        <Style x:Key="Aviso" TargetType="Label" BasedOn="{StaticResource Destacado}">
+            <Setter Property="TextColor" Value="#8C2C20" />
+        </Style>
+    </ContentPage.Resources>
+    <VerticalStackLayout Padding="24" Spacing="16">
+        <Label Text="Este label recibe el estilo implícito local." />
+        <Label Text="Este también, sin repetir propiedades." />
+        <Label Text="Este usa Destacado." Style="{StaticResource Destacado}" />
+        <Label Text="Aviso hereda de Destacado y cambia el color." Style="{StaticResource Aviso}" />
+        <Label Text="Este valor local prevalece sobre el Setter." TextColor="#153D86" />
+        <Button Text="Los botones siguen usando el estilo global de App.xaml" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../soporte/Proyecto.props" />
+  <Import Project="../Integrador.props" />
+  <PropertyGroup>
+    <ApplicationTitle>Autoestudio · integrador inicial</ApplicationTitle>
+    <ApplicationId>org.dam2.autoestudio.integrador.inicio</ApplicationId>
+    <AssemblyName>Autoestudio.Integrador.Inicio</AssemblyName>
+  </PropertyGroup>
+</Project>

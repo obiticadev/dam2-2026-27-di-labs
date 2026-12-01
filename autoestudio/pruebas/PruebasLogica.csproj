@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../soporte/Modelos.cs" Link="Modelos.cs" />
+    <Compile Include="../laboratorio/solucion/Logica.cs" Link="Logica.cs" />
+    <Compile Include="../proyecto-integrador/solucion/Almacen.cs" Link="Almacen.cs" />
+  </ItemGroup>
+</Project>

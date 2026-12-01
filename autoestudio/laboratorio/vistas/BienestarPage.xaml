@@ -1,0 +1,26 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.BienestarPage" Title="E8 · Registro y estadísticas">
+    <Grid Padding="24" ColumnDefinitions="*,*" ColumnSpacing="24" RowDefinitions="*,Auto">
+        <ScrollView><VerticalStackLayout Spacing="10">
+            <Label Text="Nuevo registro" Style="{StaticResource Titulo}" />
+            <Label Text="Fecha" /><DatePicker x:Name="Fecha" />
+            <Label Text="Nota" /><Editor x:Name="Nota" HeightRequest="75" />
+            <Label Text="Actividad 0–10" /><Slider x:Name="Actividad" Minimum="0" Maximum="10" ValueChanged="CambiarActividad" />
+            <Label x:Name="ValorActividad" Text="0" /><ProgressBar x:Name="BarraActividad" />
+            <Label Text="Energía 1–5" /><Stepper x:Name="Energia" Minimum="1" Maximum="5" Value="1" ValueChanged="CambiarEnergia" />
+            <Label x:Name="ValorEnergia" Text="1" />
+            <Button Text="Añadir registro" Clicked="Anadir" />
+            <Button Text="Sustituir por muestra 4 y 8" Clicked="Muestra" />
+        </VerticalStackLayout></ScrollView>
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="10">
+            <Label Text="Consulta" Style="{StaticResource Titulo}" />
+            <HorizontalStackLayout Grid.Row="1" Spacing="8"><Label Text="Desde" VerticalOptions="Center" /><DatePicker x:Name="Desde" /><Label Text="Hasta" VerticalOptions="Center" /><DatePicker x:Name="Hasta" /></HorizontalStackLayout>
+            <Button Grid.Row="2" Text="Calcular" Clicked="Calcular" />
+            <Label x:Name="Promedio" Grid.Row="3" /><ProgressBar x:Name="BarraMedia" Grid.Row="4" />
+            <CollectionView x:Name="Lista" Grid.Row="5" EmptyView="Sin registros." SelectionMode="Single" SelectionChanged="Eliminar">
+                <CollectionView.ItemTemplate><DataTemplate><Label Padding="10" Text="{Binding Nota}" /></DataTemplate></CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+        <Label x:Name="Estado" Grid.Row="1" Grid.ColumnSpan="2" Text="Pulsa un registro para confirmar su borrado. E7 guarda esta colección." />
+    </Grid>
+</ContentPage>

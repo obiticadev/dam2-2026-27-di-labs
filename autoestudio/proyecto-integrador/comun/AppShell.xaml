@@ -1,0 +1,7 @@
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:p="clr-namespace:Autoestudio.Integrador" x:Class="Autoestudio.AppShell" Title="Diario de atención" FlyoutBehavior="Flyout">
+    <FlyoutItem Title="Inicio" Route="inicio"><ShellContent ContentTemplate="{DataTemplate p:InicioPage}" /></FlyoutItem>
+    <FlyoutItem Title="Clientes" Route="clientes"><ShellContent ContentTemplate="{DataTemplate p:ClientesPage}" /></FlyoutItem>
+    <FlyoutItem Title="Registro" Route="registro"><ShellContent ContentTemplate="{DataTemplate p:RegistroPage}" /></FlyoutItem>
+    <FlyoutItem Title="Historial y estadísticas" Route="historial"><ShellContent ContentTemplate="{DataTemplate p:HistorialPage}" /></FlyoutItem>
+</Shell>

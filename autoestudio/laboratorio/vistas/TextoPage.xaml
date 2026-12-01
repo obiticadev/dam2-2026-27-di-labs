@@ -1,0 +1,11 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.TextoPage" Title="E6 · Persistencia en texto">
+    <VerticalStackLayout Padding="24" Spacing="14">
+        <Label Text="Guardar no es lo mismo que añadir" Style="{StaticResource Titulo}" />
+        <Label Text="Opera sobre los clientes de E3. Cargar sustituye los datos en memoria; requiere confirmación." />
+        <Label x:Name="Ruta" LineBreakMode="CharacterWrap" />
+        <Button Text="Guardar clientes (también si no queda ninguno)" Clicked="Guardar" />
+        <Button Text="Cargar desde el archivo" Clicked="Cargar" />
+        <Label x:Name="Estado" Text="El archivo se llama clientes-lab.txt; nunca se toca tu práctica original." />
+    </VerticalStackLayout>
+</ContentPage>

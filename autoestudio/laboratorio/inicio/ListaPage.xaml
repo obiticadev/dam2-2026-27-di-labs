@@ -1,0 +1,24 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:d="clr-namespace:Autoestudio.Datos" x:Class="Autoestudio.Lab.ListaPage" Title="E2 · Lista con labels">
+    <Grid Padding="24" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="16">
+        <Label Text="Una colección, una plantilla" Style="{StaticResource Titulo}" />
+        <HorizontalStackLayout Grid.Row="1" Spacing="12">
+            <Entry x:Name="Nombre" Placeholder="Nombre" WidthRequest="240" />
+            <Entry x:Name="Apellidos" Placeholder="Apellidos" WidthRequest="240" />
+            <Button Text="Añadir" Clicked="Anadir" />
+        </HorizontalStackLayout>
+        <CollectionView x:Name="Lista" Grid.Row="2" EmptyView="Añade el primer cliente.">
+            <!-- TODO E2 · PIEZA 3: cómo se dibuja CADA cliente. Ejemplo hermano: ejemplos/E2-estanteria.md
+                 Paso A (primero, para ver filas cuanto antes):
+                   <CollectionView.ItemTemplate>
+                       <DataTemplate x:DataType="d:Cliente">
+                           <Label Text="{Binding NombreCompleto}" Padding="12" />
+                       </DataTemplate>
+                   </CollectionView.ItemTemplate>
+                 Paso B (cuando A funcione): sustituye el Label por uno con
+                   Label.FormattedText → FormattedString → Span Apellidos (Bold) + Span ", " + Span Nombre.
+                 Dentro del DataTemplate el contexto es UN Cliente: {Binding Nombre} es su propiedad. -->
+        </CollectionView>
+        <Label x:Name="Estado" Grid.Row="3" Text="E2 pendiente: colección, ItemsSource y plantilla." />
+    </Grid>
+</ContentPage>

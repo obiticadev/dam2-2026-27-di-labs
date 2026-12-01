@@ -1,0 +1,16 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.JsonPage" Title="E7 · Formato y almacenamiento">
+    <Grid Padding="24" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+        <Label Text="Un JSON, dos destinos" Style="{StaticResource Titulo}" />
+        <Label Grid.Row="1" Text="Los registros se crean en E8. Usa un destino cada vez: archivo o Preferences; no son dos copias sincronizadas." />
+        <HorizontalStackLayout Grid.Row="2" Spacing="12">
+            <Button Text="Guardar archivo" Clicked="GuardarArchivo" /><Button Text="Cargar archivo" Clicked="CargarArchivo" />
+        </HorizontalStackLayout>
+        <HorizontalStackLayout Grid.Row="3" Spacing="12">
+            <Button Text="Guardar Preferences" Clicked="GuardarPreferencias" /><Button Text="Cargar Preferences" Clicked="CargarPreferencias" />
+        </HorizontalStackLayout>
+        <Label x:Name="Ruta" Grid.Row="4" LineBreakMode="CharacterWrap" />
+        <Editor x:Name="VistaJson" Grid.Row="5" IsReadOnly="True" AutoSize="Disabled" />
+        <Label x:Name="Estado" Grid.Row="6" />
+    </Grid>
+</ContentPage>

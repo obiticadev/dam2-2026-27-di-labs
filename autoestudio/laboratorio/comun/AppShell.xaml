@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:p="clr-namespace:Autoestudio.Lab"
+       x:Class="Autoestudio.AppShell" Title="Laboratorio de patrones" FlyoutBehavior="Flyout">
+    <!-- Menú preparado para poder practicar cada ejercicio sin construir los anteriores. -->
+    <FlyoutItem Title="E1 · Formulario" Route="formulario">
+        <ShellContent ContentTemplate="{DataTemplate p:FormularioPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E2 · Lista con labels" Route="lista">
+        <ShellContent ContentTemplate="{DataTemplate p:ListaPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E3 · Selección y CRUD" Route="clientes">
+        <ShellContent ContentTemplate="{DataTemplate p:ClientesPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E4 · Estilos" Route="estilos">
+        <ShellContent ContentTemplate="{DataTemplate p:EstilosPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E5 · Filtros" Route="filtros">
+        <ShellContent ContentTemplate="{DataTemplate p:FiltrosPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E6 · Texto" Route="texto">
+        <ShellContent ContentTemplate="{DataTemplate p:TextoPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E7 · JSON" Route="json">
+        <ShellContent ContentTemplate="{DataTemplate p:JsonPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E8 · Bienestar" Route="bienestar">
+        <ShellContent ContentTemplate="{DataTemplate p:BienestarPage}" />
+    </FlyoutItem>
+    <FlyoutItem Title="E9 · Shell y feedback" Route="navegacion">
+        <ShellContent ContentTemplate="{DataTemplate p:NavegacionPage}" />
+    </FlyoutItem>
+</Shell>

@@ -1,0 +1,2 @@
+Ana#Ruiz#Madrid#ana@ejemplo.test##True
+Luis#Gil#Alcalá#luis@ejemplo.test#Prefiere recogida#False

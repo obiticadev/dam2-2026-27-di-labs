@@ -1,0 +1,19 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.EstilosPage" Title="E4 · Ámbito de recursos">
+    <ContentPage.Resources>
+        <!-- TODO E4 · Ejemplo hermano: ejemplos/E4-estilos-ficha.md
+             1 · Implícito (SIN x:Key): <Style TargetType="Label"> con Setter TextColor y FontSize.
+             2 · Explícito: <Style x:Key="Destacado" TargetType="Label"> con FontSize grande y FontAttributes Bold.
+             3 · Heredado: <Style x:Key="Aviso" TargetType="Label" BasedOn="{StaticResource Destacado}"> que cambia TextColor.
+             Orden: Destacado debe declararse ANTES que Aviso. -->
+    </ContentPage.Resources>
+    <VerticalStackLayout Padding="24" Spacing="16">
+        <Label Text="Este label debe recibir el estilo implícito local." />
+        <Label Text="Este también, sin repetir propiedades." />
+        <!-- TODO E4 · 4 · Aplicar con Style="{StaticResource Destacado}" y Style="{StaticResource Aviso}" en los dos Label siguientes. -->
+        <Label Text="Este usará Destacado." />
+        <Label Text="Aviso heredará de Destacado y cambiará el color." />
+        <Label Text="Este valor local debe prevalecer sobre el Setter." TextColor="#153D86" />
+        <Button Text="Los botones ya usan el estilo global de App.xaml" />
+    </VerticalStackLayout>
+</ContentPage>

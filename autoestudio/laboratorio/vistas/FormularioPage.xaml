@@ -1,0 +1,13 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.FormularioPage" Title="E1 · Del control al objeto">
+    <VerticalStackLayout Padding="24" Spacing="12" MaximumWidthRequest="650" HorizontalOptions="Fill">
+        <Label Text="Preparar un cliente" Style="{StaticResource Titulo}" />
+        <Label Text="Datos ficticios. Primero lee, después valida y finalmente construye el objeto." />
+        <Label Text="Nombre" /><Entry x:Name="Nombre" Placeholder="Nombre obligatorio" />
+        <Label Text="Ciudad" /><Entry x:Name="Ciudad" Placeholder="Ciudad" />
+        <Label Text="Correo" /><Entry x:Name="Correo" Placeholder="persona@ejemplo.test" />
+        <HorizontalStackLayout Spacing="8"><CheckBox x:Name="Vip" /><Label Text="VIP" VerticalOptions="Center" /></HorizontalStackLayout>
+        <Button Text="Preparar cliente" Clicked="Preparar" />
+        <Label x:Name="Resultado" Text="Todavía no has creado ningún cliente." SemanticProperties.Description="Resultado de la operación" />
+    </VerticalStackLayout>
+</ContentPage>

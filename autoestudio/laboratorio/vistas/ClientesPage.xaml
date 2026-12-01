@@ -1,0 +1,31 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Autoestudio.Lab.ClientesPage" Title="E3 · Selección y CRUD">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Añadir" Clicked="Anadir" /><ToolbarItem Text="Modificar" Clicked="Modificar" />
+        <ToolbarItem Text="Borrar" Clicked="Borrar" /><ToolbarItem Text="Limpiar" Clicked="Limpiar" />
+    </ContentPage.ToolbarItems>
+    <Grid Padding="24" ColumnDefinitions="*,*" ColumnSpacing="24" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Label Text="Clientes en memoria" Style="{StaticResource Titulo}" Grid.ColumnSpan="2" />
+        <CollectionView x:Name="Lista" Grid.Row="1" SelectionMode="Single" SelectionChanged="Seleccionar" EmptyView="No hay clientes.">
+            <CollectionView.ItemTemplate><DataTemplate>
+                <Grid Padding="12" RowDefinitions="Auto,Auto">
+                    <VisualStateManager.VisualStateGroups><VisualStateGroup Name="CommonStates">
+                        <VisualState Name="Normal"><VisualState.Setters><Setter Property="BackgroundColor" Value="Transparent" /></VisualState.Setters></VisualState>
+                        <VisualState Name="Selected"><VisualState.Setters><Setter Property="BackgroundColor" Value="#CDEBDD" /></VisualState.Setters></VisualState>
+                    </VisualStateGroup></VisualStateManager.VisualStateGroups>
+                    <Label Text="{Binding NombreCompleto}" FontAttributes="Bold" />
+                    <Label Grid.Row="1" Text="{Binding Correo}" />
+                </Grid>
+            </DataTemplate></CollectionView.ItemTemplate>
+        </CollectionView>
+        <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="8">
+            <Label Text="Nombre" /><Entry x:Name="Nombre" />
+            <Label Text="Apellidos" /><Entry x:Name="Apellidos" />
+            <Label Text="Ciudad" /><Entry x:Name="Ciudad" />
+            <Label Text="Correo único" /><Entry x:Name="Correo" />
+            <HorizontalStackLayout><CheckBox x:Name="Vip" /><Label Text="VIP" VerticalOptions="Center" /></HorizontalStackLayout>
+            <Label Text="Se puede cambiar el correo si no pertenece a otro cliente. El Id no cambia." />
+        </VerticalStackLayout>
+        <Label x:Name="Estado" Grid.Row="2" Grid.ColumnSpan="2" Text="Selecciona una fila para editarla. E6 permite guardar esta colección." />
+    </Grid>
+</ContentPage>
