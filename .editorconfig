@@ -11,8 +11,13 @@ indent_size = 4
 [*.md]
 trim_trailing_whitespace = false
 
-[*.{xml,fxml,xaml,yml,yaml,json}]
+[*.{xml,fxml,yml,yaml,json}]
 indent_size = 2
+
+# XAML (.NET MAUI): 4 espacios; el formato al guardar lo aplica XAML Styler (Settings.XamlStyler)
+[*.xaml]
+indent_size = 4
+tab_width = 4
 
 [*.{bat,cmd,ps1}]
 end_of_line = crlf

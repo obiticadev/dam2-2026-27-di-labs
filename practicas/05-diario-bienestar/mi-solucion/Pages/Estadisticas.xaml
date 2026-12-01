@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Ej5_Diario_de_Bienestar.Pages.Estadisticas"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Estadísticas"
+             BackgroundColor="#F3F4F6">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20"
+                             Spacing="20">
+
+            <Label Text="Resumen de Bienestar"
+                   FontSize="24"
+                   TextColor="#2C3E50"
+                   HorizontalOptions="Center" />
+
+            <HorizontalStackLayout Spacing="20"
+                                   HorizontalOptions="Center">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Desde:"
+                           FontAttributes="Bold"
+                           TextColor="#2C3E50" />
+                    <DatePicker x:Name="pickerDesde"
+                                Format="dd/MM/yyyy" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Hasta:"
+                           FontAttributes="Bold"
+                           TextColor="#2C3E50" />
+                    <DatePicker x:Name="pickerHasta"
+                                Format="dd/MM/yyyy" />
+                </VerticalStackLayout>
+            </HorizontalStackLayout>
+
+            <Button Text="Calcular Estadísticas"
+                    BackgroundColor="#6C3483"
+                    TextColor="White"
+                    HorizontalOptions="Center"
+                    Clicked="OnCalcularClicked" />
+
+            <Border Padding="16"
+                    BackgroundColor="#D5F5E3"
+                    Stroke="#A9DFBF"
+                    StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="10">
+                    <Label x:Name="labelActividad"
+                           Text="Promedio actividad física: Sin datos"
+                           FontAttributes="Bold"
+                           TextColor="#2C3E50" />
+                    <ProgressBar x:Name="barraActividad"
+                                 Progress="0"
+                                 ProgressColor="Red" />
+
+                    <Label x:Name="labelEnergia"
+                           Text="Promedio energía: Sin datos"
+                           FontAttributes="Bold"
+                           TextColor="#2C3E50" />
+                    <ProgressBar x:Name="barraEnergia"
+                                 Progress="0"
+                                 ProgressColor="Blue" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

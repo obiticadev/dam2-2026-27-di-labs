@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="Ej5_Diario_de_Bienestar.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:Ej5_Diario_de_Bienestar.Pages"
+       Title="DiarioBienestar"
+       FlyoutBehavior="Flyout">
+
+    <FlyoutItem Title="Inicio">
+        <ShellContent ContentTemplate="{DataTemplate pages:Inicio}"
+                      Route="Inicio" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Registro Diario">
+        <ShellContent ContentTemplate="{DataTemplate pages:RegistroDiario}"
+                      Route="RegistroDiario" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Estadísticas">
+        <ShellContent ContentTemplate="{DataTemplate pages:Estadisticas}"
+                      Route="Estadisticas" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Registros guardados">
+        <ShellContent ContentTemplate="{DataTemplate pages:RegistrosGuardados}"
+                      Route="RegistrosGuardados" />
+    </FlyoutItem>
+
+</Shell>

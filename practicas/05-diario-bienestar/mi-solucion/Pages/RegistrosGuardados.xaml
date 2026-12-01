@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="Ej5_Diario_de_Bienestar.Pages.RegistrosGuardados"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Ej5_Diario_de_Bienestar.Models"
+             Title="Registros guardados"
+             BackgroundColor="White">
+
+    <CollectionView x:Name="listaRegistros"
+                    Margin="20,10"
+                    SelectionMode="None">
+        <CollectionView.EmptyView>
+            <Label Text="Todavía no hay registros guardados."
+                   TextColor="Gray"
+                   HorizontalOptions="Center"
+                   Margin="0,30" />
+        </CollectionView.EmptyView>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:RegistroDiario">
+                <Border Margin="0,6"
+                        Padding="12"
+                        Stroke="#DDDDDD"
+                        StrokeThickness="1"
+                        BackgroundColor="#FAFAFA">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="6" />
+                    </Border.StrokeShape>
+
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+                          ColumnSpacing="16">
+                        <Button Grid.Column="0"
+                                Text="Eliminar"
+                                BackgroundColor="Red"
+                                TextColor="White"
+                                FontSize="12"
+                                VerticalOptions="Center"
+                                Clicked="OnEliminarClicked" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Fecha, StringFormat='Fecha: {0:dd/MM/yyyy}'}"
+                               TextColor="Black"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="2"
+                               Text="{Binding Nota, StringFormat='Anotación: {0}'}"
+                               TextColor="Black"
+                               LineBreakMode="WordWrap"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="3"
+                               Text="{Binding NivelActividad, StringFormat='Actividad Física: {0}'}"
+                               TextColor="Black"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center" />
+                        <Label Grid.Column="4"
+                               Text="{Binding NivelEnergia, StringFormat='Nivel de Energía: {0}'}"
+                               TextColor="Black"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

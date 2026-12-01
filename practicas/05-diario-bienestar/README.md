@@ -17,7 +17,7 @@ Notas técnicas: `FlyoutItem` en `AppShell.xaml`; clase `RegistroDiario` con `Fe
 
 | Carpeta | Contenido |
 |---|---|
-| `mi-solucion/` | Todavía no existe: no hay entrega propia |
+| `mi-solucion/` | Solución propia (`Ej5_Diario_de_Bienestar`): menú Flyout, Inicio, Registro Diario, Estadísticas y Registros guardados con JSON + `Preferences` |
 | `solucion-profesor/` | Solución del profesor (`DiarioBienestar`), copiada sin modificar desde el aula (2026-11-30) |
 
 Enunciado con facsímil, manual, lectura de la solución y aclaraciones: nota «DI — Actividad 5 — Mi Diario de Bienestar» de la bóveda.

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Ej5_Diario_de_Bienestar.Pages.Inicio"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Inicio"
+    BackgroundColor="#F4F3DC">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="20"
+            HorizontalOptions="Center"
+            Spacing="20">
+
+            <Border
+                Padding="20"
+                BackgroundColor="White"
+                MaximumWidthRequest="520"
+                Stroke="#D8D6C0"
+                StrokeThickness="1">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        x:Name="labelSaludo"
+                        FontAttributes="Bold"
+                        FontSize="26"
+                        HorizontalOptions="Center"
+                        TextColor="Black" />
+                    <Label
+                        FontSize="16"
+                        Text="¡Bienvenido a tu Diario de Bienestar!"
+                        TextColor="Black" />
+                    <Label
+                        FontSize="13"
+                        Text="Registra cómo te sientes y tus actividades diarias para mejorar tu bienestar."
+                        TextColor="Gray" />
+                    <Label FontSize="13" TextColor="#555555">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span FontAttributes="Bold" Text="Cómo usarlo:&#10;" />
+                                <Span Text="• Registro Diario: apunta cómo te sientes, tu actividad física y tu energía.&#10;" />
+                                <Span Text="• Estadísticas: consulta tus promedios entre dos fechas.&#10;" />
+                                <Span Text="• Registros guardados: revisa tu historial y borra lo que quieras." />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+            <Image
+                Aspect="AspectFit"
+                HeightRequest="260"
+                HorizontalOptions="Center"
+                Source="book.png" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
