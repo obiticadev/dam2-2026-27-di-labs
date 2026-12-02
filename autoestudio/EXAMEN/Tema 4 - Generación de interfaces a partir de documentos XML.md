@@ -2,11 +2,11 @@
 
 Apuntes y tarea · .NET 9 MAUI como caso práctico
 
-> **Qué es este documento.** Reúne en un solo archivo **todo el texto de los cinco bloques** del Tema 4 del Aula Virtual (convertidos a Markdown en `DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/`). El contenido original se conserva completo: tablas, código y explicaciones.
+> **Qué es este documento.** Reúne en un solo archivo **los dos recursos del Tema 4 del Aula Virtual**: los cinco bloques de *RA2 Genera interfaces gráficos de usuario basados en XML* (bloques 1–5) y la ampliación *Recursos y Estilos en .NET MAUI* (bloque 6). El contenido original se conserva completo: tablas, código y explicaciones.
 > Los recuadros **🧪 Ejemplo añadido** y **🎯 Para el examen** **no están en el original**: son ejemplos de cómo funciona cada cosa, para estudiar.
 > Los diagramas del original (que eran imágenes/HTML) se han redibujado en texto.
 >
-> ⚠️ El índice del Aula Virtual menciona una **tarea final** («bloque 6»), pero no se extrajo con los apuntes y no está aquí.
+> ⚠️ El índice del RA2 menciona una **tarea final**, pero el recurso publicado (revisado el 2/12/2026) no la incluye.
 
 ---
 
@@ -42,6 +42,12 @@ Apuntes y tarea · .NET 9 MAUI como caso práctico
   - [5.3. Secuencia de ejecución](#b5-3)
   - [5.4. Eventos que se encadenan](#b5-4)
   - [🧪 Mover un evento del XAML al C# (y al revés)](#b5-mover)
+- [6. Ampliación: Recursos y estilos en .NET MAUI](#b6)
+  - [6.1. ResourceDictionary: el almacén](#b6-1)
+  - [6.2. Ámbitos y orden de búsqueda (lookup)](#b6-2)
+  - [6.3. StaticResource frente a DynamicResource](#b6-3)
+  - [6.4. Cuándo usar cada uno: cambio de tema en vivo](#b6-4)
+  - [6.5. Estilos con DynamicResource interno](#b6-5)
 - [Chuleta final](#chuleta)
 
 ---
@@ -562,7 +568,7 @@ El atributo `Style="{StaticResource BotonPrimario}"` hace que el botón herede t
 
 Los tres botones comparten el mismo estilo. Si se cambia el color en el `Style`, cambian los tres a la vez. Esa es la ventaja de centralizar: un solo punto de mantenimiento.
 
-**StaticResource vs. DynamicResource.** `StaticResource` resuelve el recurso una sola vez, al inflar el XAML. `DynamicResource` lo resuelve cada vez que se usa y reacciona a cambios en tiempo de ejecución (por ejemplo, si se cambia el tema claro/oscuro). Para estilos fijos, `StaticResource` es lo habitual y lo que pide la tarea.
+**StaticResource vs. DynamicResource.** `StaticResource` resuelve el recurso una sola vez, al inflar el XAML. `DynamicResource` lo resuelve cada vez que se usa y reacciona a cambios en tiempo de ejecución (por ejemplo, si se cambia el tema claro/oscuro). Para estilos fijos, `StaticResource` es lo habitual y lo que pide la tarea. *(Comparativa completa, ámbitos y orden de búsqueda en el [bloque 6](#b6).)*
 
 > **🧪 Ejemplo añadido — la diferencia en acción.**
 >
@@ -1053,6 +1059,302 @@ Si un evento se declara en XAML pero el método no existe en el code-behind, el 
 
 ---
 
+<a id="b6"></a>
+## 6. Ampliación: Recursos y estilos en .NET MAUI
+
+*ResourceDictionary, StaticResource y DynamicResource paso a paso*
+
+Este bloque amplía el [3.4](#b3-4): allí se vio **cómo** definir y aplicar un estilo; aquí, **dónde vive**, **cómo se busca** y **cómo se lee**.
+
+<a id="b6-1"></a>
+### 6.1. ResourceDictionary: el almacén de estilos y recursos
+
+Una confusión habitual al empezar con .NET MAUI es pensar que un `Style` «es» un `ResourceDictionary`. Son piezas distintas:
+
+- **`ResourceDictionary` (el contenedor):** un almacén de pares clave → valor, muy parecido a un `Dictionary<string, object>`. Cada entrada se identifica con `x:Key`.
+- **`Style` (un ítem almacenado):** uno más de los tipos de objeto que se guardan en el diccionario, igual que un `Color`, un `double`, un `Thickness`, un `IValueConverter` o un `ControlTemplate`.
+
+```text
+ResourceDictionary  (contenedor clave → valor, como Dictionary<string, object>)
+├── "ColorPrimario" → Color            (colores de paleta, #512bd4)
+├── "TituloGrande"  → x:Double (28)    (tamaños de fuente o dimensiones)
+├── "BotonTema"     → Style            ← tu estilo vive aquí dentro
+└── "MiConverter"   → IValueConverter  (convertidores, plantillas, etc.)
+```
+
+**¿De dónde sale el ResourceDictionary?** Tanto la clase `Application` como cualquier `VisualElement` (páginas, layouts como `Grid` o `VerticalStackLayout`, y controles individuales) tienen una propiedad `Resources` de tipo `ResourceDictionary`.
+
+**Atajo del parser XAML:** si añades recursos directamente dentro de `<Application.Resources>` o `<ContentPage.Resources>`, no hace falta escribir `<ResourceDictionary>`: el parser lo crea solo. Solo es obligatorio si vas a declarar `MergedDictionaries`.
+
+```xml
+<!-- App.xaml -->
+<Application.Resources>
+    <!-- Recurso de tipo Color -->
+    <Color x:Key="ColorPrimario">#512bd4</Color>
+
+    <!-- Recurso de tipo Style guardado en el mismo ResourceDictionary -->
+    <Style x:Key="BotonTema" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ColorPrimario}" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+</Application.Resources>
+```
+
+> **🧪 Ejemplo añadido — recursos que no son estilos.** Para usar números o márgenes como recurso se usan los tipos del namespace `x:` o de MAUI:
+>
+> ```xml
+> <ContentPage.Resources>
+>     <x:Double x:Key="TituloGrande">28</x:Double>
+>     <Thickness x:Key="MargenEstandar">16,8</Thickness>
+> </ContentPage.Resources>
+>
+> <Label Text="Hola" FontSize="{StaticResource TituloGrande}"
+>        Margin="{StaticResource MargenEstandar}" />
+> ```
+
+<a id="b6-2"></a>
+### 6.2. Dónde configurar ResourceDictionary y orden de búsqueda
+
+#### Los 4 ámbitos
+
+| Nivel | Dónde se define | Alcance |
+| --- | --- | --- |
+| **1. Aplicación** | `App.xaml`, dentro de `<Application.Resources>` | Global: todas las páginas y controles. |
+| **2. Archivos externos combinados** | `ResourceDictionary.MergedDictionaries` (p. ej. `Colors.xaml`, `Styles.xaml`) | Para modularizar paletas, tipografías y estilos en proyectos reales. |
+| **3. Página** | `<ContentPage.Resources>` | Solo esa página y sus descendientes en el árbol visual. |
+| **4. Layout o control** | `<Grid.Resources>`, `<VerticalStackLayout.Resources>`, `<Button.Resources>` | Local a ese contenedor o componente. |
+
+La combinación de diccionarios externos en `App.xaml` ya se mostró en el [ejemplo del ResourceDictionary](#b3-rd) (opción B).
+
+```text
+1. App.xaml (Application.Resources)
+   + 2. MergedDictionaries (Colors/Styles)
+     └── 3. ContentPage.Resources       (solo esta página y sus hijos)
+           ├── 4a. Layout.Resources     (Grid / VerticalStackLayout)
+           └── 4b. Control.Resources    (Button, Label, Entry…)   ← más específico = máxima prioridad
+```
+
+#### Orden de búsqueda (lookup) ascendente
+
+Al evaluar `{StaticResource Clave}` o `{DynamicResource Clave}`, el motor busca la clave **subiendo por el árbol visual**, del elemento más cercano a la raíz:
+
+```text
+Control propio → Padre → Abuelo → … → Page.Resources → App.Resources
+```
+
+| Si la clave no existe… | Resultado |
+| --- | --- |
+| con `StaticResource` | Se lanza una `XamlParseException` al cargar la vista. |
+| con `DynamicResource` | Sin excepción: la propiedad se queda con su valor por defecto hasta que la clave se añada desde C#. |
+
+#### Sobrescritura en niveles inferiores
+
+Como la búsqueda se detiene en la **primera coincidencia**, se puede definir un recurso global y sobrescribirlo en una página con la misma clave:
+
+```xml
+<!-- App.xaml (global) -->
+<Application.Resources>
+    <Color x:Key="ColorFondo">White</Color>
+</Application.Resources>
+
+<!-- MiPagina.xaml (sobrescribe) -->
+<ContentPage.Resources>
+    <Color x:Key="ColorFondo">AliceBlue</Color>
+</ContentPage.Resources>
+```
+
+```text
+Label  BackgroundColor="{StaticResource ColorFondo}"   ① busca en sus propios recursos → no está
+  ▲
+Grid (padre) — sin "ColorFondo"                         ② sube al Grid → no está
+  ▲
+MiPagina.Resources  "ColorFondo" → AliceBlue  ✓         ③ ENCONTRADO: la búsqueda se detiene aquí
+  ▲
+App.Resources       "ColorFondo" → White               (no se alcanza)
+```
+
+<a id="b6-3"></a>
+### 6.3. StaticResource frente a DynamicResource
+
+| Pieza | Rol | Qué hace exactamente |
+| --- | --- | --- |
+| `ResourceDictionary` | Almacén | Guarda pares clave → valor. Vive en `App.Resources`, `Page.Resources`, etc. |
+| `StaticResource` | Lectura única | Busca la clave al cargar el XAML, copia el valor en la propiedad y suelta la referencia. |
+| `DynamicResource` | Lectura suscrita | Busca la clave, asigna el valor y mantiene una suscripción por si el recurso cambia. |
+
+Cómo resuelven internamente (pseudocódigo conceptual):
+
+```csharp
+// StaticResource: lee una sola vez y libera la referencia
+var valor = DiccionarioRecursos["ColorPrimario"];
+Propiedad = valor;
+
+// DynamicResource: lee y queda suscrito a cambios futuros
+var valorDinamico = DiccionarioRecursos["ColorPrimario"];
+Propiedad = valorDinamico;
+DiccionarioRecursos.ResourceChanged += (clave, nuevoValor) =>
+{
+    if (clave == "ColorPrimario")
+        Propiedad = nuevoValor; // actualiza la UI automáticamente
+};
+```
+
+```text
+StaticResource:   Diccionario ──1 consulta──▶ Propiedad UI (valor congelado)      ✓ rápido y ligero
+DynamicResource:  Diccionario ◀─suscripción─▶ Propiedad UI (se actualiza si cambia) ⚡ reactivo
+```
+
+| Criterio | StaticResource | DynamicResource |
+| --- | --- | --- |
+| Evaluación | Una sola vez al cargar el XAML. | Continua durante la vida del control. |
+| Reacción a cambios en C# | No actualiza la UI si el recurso se sobrescribe. | Actualiza la UI al instante. |
+| Rendimiento | Óptimo, sin suscripciones. | Algo más costoso (mantiene enlaces vivos). |
+| Orden de declaración en XAML | Debe declararse **antes** de usarse. | Puede declararse después o añadirse por código. |
+| Si la clave no existe | `XamlParseException`. | Sin excepción; valor por defecto hasta que exista. |
+
+Un mismo diccionario admite los dos modos de lectura a la vez:
+
+```xml
+<!-- App.Resources: "ColorFondo" → White -->
+<Label TextColor="{StaticResource ColorFondo}" />         <!-- 1 lookup -->
+<Grid  BackgroundColor="{DynamicResource ColorFondo}" />  <!-- suscripción -->
+```
+
+<a id="b6-4"></a>
+### 6.4. Cuándo usar cada uno y ejemplo completo
+
+**`StaticResource` — opción por defecto (≈90 % de los casos).** Para valores que no cambian mientras la pantalla está visible:
+
+- Dimensiones y márgenes: `Margin`, `Padding`, alturas de botones, tamaños de fuente fijos.
+- Estilos base que no se van a reemplazar en caliente.
+- Colores fijos: corporativos o de estado (rojo de error, verde de éxito).
+
+```xml
+<Label Text="Bienvenido a la aplicación"
+       FontSize="{StaticResource TituloGrande}"
+       Margin="{StaticResource MargenEstandar}" />
+<!-- App.Resources: TituloGrande = 28 → el parser lo lee 1 vez → FontSize = 28 (congelado) -->
+```
+
+**`DynamicResource` — solo para lo que debe reaccionar en vivo** al modificar el diccionario desde C#:
+
+- Cambio de tema manual en tiempo real (el usuario elige paleta sin reiniciar la vista).
+- Accesibilidad dinámica: ajuste global del tamaño de texto.
+- Apps *white-label*: colores corporativos descargados tras iniciar sesión.
+
+> **Consejo:** si solo necesitas seguir el modo claro/oscuro **del sistema operativo**, usa `AppThemeBinding` en lugar de `DynamicResource`.
+>
+> ```xml
+> <Label TextColor="{AppThemeBinding Light=Black, Dark=White}" />
+> ```
+
+#### Ejemplo completo: cambio de tema en vivo
+
+**1. `App.xaml` — recursos iniciales**
+
+```xml
+<Application.Resources>
+    <Color x:Key="ColorFondoPrincipal">White</Color>
+    <Color x:Key="ColorTexto">#1e293b</Color>
+</Application.Resources>
+```
+
+**2. `MainPage.xaml` — consumo con `DynamicResource` y evento `Clicked`**
+
+```xml
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MiApp.MainPage">
+    <Grid BackgroundColor="{DynamicResource ColorFondoPrincipal}">
+        <VerticalStackLayout Spacing="16" Padding="24" VerticalOptions="Center">
+            <Label Text="Panel de Configuración"
+                   TextColor="{DynamicResource ColorTexto}"
+                   FontSize="26"
+                   FontAttributes="Bold" />
+            <Button Text="Alternar tema oscuro"
+                    Clicked="OnCambiarTema" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>
+```
+
+**3. `MainPage.xaml.cs` — modificación del diccionario en code-behind**
+
+```csharp
+private bool _esOscuro = false;
+
+private void OnCambiarTema(object sender, EventArgs e)
+{
+    _esOscuro = !_esOscuro;
+
+    if (_esOscuro)
+    {
+        Application.Current.Resources["ColorFondoPrincipal"] = Colors.Black;
+        Application.Current.Resources["ColorTexto"] = Colors.White;
+    }
+    else
+    {
+        Application.Current.Resources["ColorFondoPrincipal"] = Colors.White;
+        Application.Current.Resources["ColorTexto"] = Color.FromArgb("#1e293b");
+    }
+}
+```
+
+**Funcionamiento:**
+
+```text
+① Carga XAML          ② Usuario pulsa       ③ C# modifica          ④ UI actualizada
+toma valores    ──▶   el botón        ──▶   el diccionario   ──▶   DynamicResource
+iniciales             (OnCambiarTema)       (Resources["…"]=…)     reevalúa y repinta
+```
+
+> **🧪 Ejemplo añadido — qué pasaría con `StaticResource`.** Si en `MainPage.xaml` se cambian los dos `DynamicResource` por `StaticResource`, el código C# se ejecuta igual y el diccionario cambia, pero **la pantalla no cambia de color**: los controles copiaron el valor al cargar y ya no miran el diccionario.
+
+<a id="b6-5"></a>
+### 6.5. Estilos con DynamicResource interno y guía práctica
+
+**El matiz clave:** si un `Style` guardado en un `ResourceDictionary` usa `DynamicResource` dentro de sus `Setter`, el control aplica ese estilo con **`StaticResource`**. El vínculo dinámico vive dentro de cada `Setter` y se propaga solo al control.
+
+```text
+<Button Style="{StaticResource BotonTema}" />
+        │ 1 lookup
+        ▼
+Style "BotonTema"
+├── Setter BackgroundColor = DynamicResource ──▶ "ColorPrimario" (suscripción activa)
+└── Setter TextColor       = DynamicResource ──▶ "ColorTexto"    (suscripción activa)
+```
+
+```xml
+<!-- 1. Definición en el ResourceDictionary -->
+<Style x:Key="BotonTema" TargetType="Button">
+    <Setter Property="BackgroundColor" Value="{DynamicResource ColorPrimario}" />
+    <Setter Property="TextColor" Value="{DynamicResource ColorTexto}" />
+    <Setter Property="CornerRadius" Value="10" />
+</Style>
+
+<!-- 2. Consumo en el control: el estilo se aplica con StaticResource -->
+<Button Style="{StaticResource BotonTema}"
+        Text="Guardar cambios"
+        Clicked="OnGuardarClicked" />
+```
+
+Así, `Application.Current.Resources["ColorPrimario"] = Colors.Teal;` recolorea en vivo todos los botones con `BotonTema`, sin tocar el estilo.
+
+#### Guía rápida de decisión: 3 reglas
+
+| Regla | Usa | Para |
+| --- | --- | --- |
+| **1 · Por defecto** | `StaticResource` | Casi todo: dimensiones, márgenes, colores fijos y **al aplicar estilos**. |
+| **2 · Cambios en vivo** | `DynamicResource` | Valores que vas a sobrescribir desde C# con la pantalla visible. |
+| **3 · Tema del SO** | `AppThemeBinding` | Seguir el modo claro/oscuro del sistema operativo. |
+
+**En una frase:** el `ResourceDictionary` es **dónde** se guardan los recursos; `StaticResource` y `DynamicResource` son **cómo** se leen: uno lee una vez y el otro se queda suscrito.
+
+[↑ Índice](#indice)
+
+---
+
 <a id="chuleta"></a>
 ## Chuleta final
 
@@ -1064,21 +1366,26 @@ Si un evento se declara en XAML pero el método no existe en el code-behind, el 
 | Definir un estilo | `<Style x:Key="Clave" TargetType="Button"><Setter Property="…" Value="…" /></Style>` dentro de `ContentPage.Resources` o `Application.Resources` |
 | Aplicar un estilo | `Style="{StaticResource Clave}"` |
 | Estilo para todos los controles de un tipo | `Style` **sin** `x:Key` |
-| Recurso que cambia en ejecución | `{DynamicResource Clave}` |
+| Recurso que cambia en ejecución | `{DynamicResource Clave}` + `Application.Current.Resources["Clave"] = …;` |
+| Seguir el tema claro/oscuro del SO | `{AppThemeBinding Light=…, Dark=…}` |
+| Estilo que reacciona a cambios | `Setter` con `{DynamicResource …}`, y el estilo se aplica con `{StaticResource …}` |
+| Saber qué recurso gana | Busca de abajo arriba: control → padres → página → App; gana la **primera** coincidencia |
+| Separar estilos en archivos | `ResourceDictionary.MergedDictionaries` en `App.xaml` |
 | Propiedad compleja | Elemento de propiedad: `<Clase.Propiedad>…</Clase.Propiedad>` |
 | Ver el código generado | `obj/…/Microsoft.Maui.Controls.SourceGen/…/Página.xaml.sg.cs` |
 | Que XamlC revise el XAML | Compilar en **Release** |
 
-**Las cinco ideas del tema en una línea cada una:**
+**Las seis ideas del tema en una línea cada una:**
 
 1. XML/XAML es **declarativo**: describe el resultado; C# imperativo da órdenes.
 2. De los cinco lenguajes (XAML, XUL, UIML, SVG, MXML), **gana el que tiene ecosistema vivo**: XAML.
 3. En XAML, **elemento = clase, atributo = propiedad**, y `x:` es el vocabulario del propio lenguaje.
 4. El XAML **genera código** (`partial`, `InitializeComponent`, un campo por `x:Name`); el modo de compilación cambia el cuándo, no el qué.
 5. Un evento se conecta **en XAML o en C#**: mismo resultado, distinta visibilidad en el documento.
+6. El `ResourceDictionary` es **dónde** se guardan los recursos; `StaticResource` (lee una vez) y `DynamicResource` (se queda suscrito) son **cómo** se leen.
 
 [↑ Índice](#indice)
 
 ---
 
-**Fuentes:** [material original del Aula Virtual](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/index.html) — páginas [01](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/01-ventajas.html) · [02](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/02-comparativa.html) · [03](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/03-anatomia-xaml.html) · [04](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/04-codigo-generado.html) · [05](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/05-eventos.html) · [actividad del aula](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223353). Copia en Markdown en la bóveda: `DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/`.
+**Fuentes:** [material original del Aula Virtual](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/index.html) — páginas [01](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/01-ventajas.html) · [02](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/02-comparativa.html) · [03](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/03-anatomia-xaml.html) · [04](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/04-codigo-generado.html) · [05](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/05-eventos.html) · [actividad del aula](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223353) · [Recursos y Estilos en .NET MAUI](https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=224410). Copia en Markdown en la bóveda: `DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/`.
