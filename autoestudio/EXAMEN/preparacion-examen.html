@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Preparación del examen · Tema 4 · Desarrollo de Interfaces</title>
+<style>
+:root{color-scheme:light;--bg:#f5f8f6;--surface:#fff;--soft:#ebf2ee;--ink:#20352f;--muted:#52645d;--accent:#25634e;--accent-soft:#cdebdd;--line:#cbd9d1;--warn:#795100;--warn-bg:#fcefd2;--code-bg:#14211c;--code-ink:#dce8e2;--rail:255px;font-family:"Segoe UI",system-ui,sans-serif;scroll-padding-top:24px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1714;--surface:#15221d;--soft:#1b2b25;--ink:#e2eee8;--muted:#a6bab0;--accent:#79cca7;--accent-soft:#234637;--line:#3a5146;--warn:#f2c266;--warn-bg:#3a2e12;--code-bg:#09120e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1714;--surface:#15221d;--soft:#1b2b25;--ink:#e2eee8;--muted:#a6bab0;--accent:#79cca7;--accent-soft:#234637;--line:#3a5146;--warn:#f2c266;--warn-bg:#3a2e12;--code-bg:#09120e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.65}::selection{background:var(--accent-soft);color:var(--ink)}*{scrollbar-color:var(--line) var(--bg)}a{color:var(--accent);text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button,input,select{font:inherit}button{cursor:pointer;min-height:42px;border:1px solid var(--line);border-radius:6px;padding:7px 12px;color:var(--ink);background:var(--surface)}button:hover{background:var(--soft);border-color:var(--accent)}input,select{min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 10px;max-width:100%;caret-color:var(--accent)}input::placeholder{color:var(--muted)}
+.skip{position:absolute;top:-100px;left:16px;z-index:20;background:var(--surface);padding:12px}.skip:focus{top:12px}.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);max-width:1510px;margin:auto}.rail{position:sticky;top:0;height:100dvh;overflow-y:auto;border-right:1px solid var(--line);padding:28px 20px 36px;background:var(--soft)}.rail .brand{font-weight:700;font-size:1.1rem;margin:0 0 4px}.rail p{font-size:.87rem;color:var(--muted)}.rail nav,#practical-nav{display:grid;gap:3px}.rail nav a{padding:7px 8px;text-decoration:none;border-radius:4px;color:var(--ink);font-size:.9rem}.rail nav a:hover,.rail nav a[aria-current=location]{background:var(--accent-soft)}.rail nav .sub{padding-left:20px;font-size:.84rem}.rail hr{border:0;border-top:1px solid var(--line);margin:18px 0}.rail button{width:100%;margin-top:12px}.rail .source{font-size:.82rem}
+main{min-width:0;padding:40px clamp(20px,4vw,70px) 90px;max-width:1180px}header{padding-bottom:30px;border-bottom:1px solid var(--line)}h1,h2,h3,h4{line-height:1.22;text-wrap:balance}h1{font-size:clamp(2rem,4vw,3rem);max-width:23ch;margin:0 0 18px;letter-spacing:-.025em}h2{font-size:1.8rem;margin:0 0 18px}h3{font-size:1.32rem;margin:0 0 14px}h4{font-size:1.06rem;margin:26px 0 10px}p{margin:0 0 16px;max-width:73ch}li{max-width:73ch;margin-bottom:8px}li>p{margin-top:10px}.lead{font-size:1.13rem;max-width:65ch;color:var(--muted)}.notice{background:var(--accent-soft);padding:18px 20px;border-radius:6px;margin:20px 0}.notice p:last-child{margin-bottom:0}.caution{background:var(--warn-bg);color:var(--warn)}.note{font-size:.91rem;color:var(--muted)}.label{display:inline-block;font-size:.78rem;font-weight:650;background:var(--soft);padding:3px 8px;border-radius:4px;margin:0 0 12px}.label.confirmed{background:var(--accent-soft);color:var(--accent)}.label.proposed{background:var(--warn-bg);color:var(--warn)}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:24px 0 6px}.search-wrap{flex:1;min-width:180px}.search-wrap label{display:block;font-size:.88rem;margin-bottom:5px}.search-wrap input{width:100%}#search-status{font-size:.87rem;color:var(--muted);min-height:1.65em;margin:8px 0 0}.section{padding-top:46px}.exercise{padding:30px 0;border-bottom:1px solid var(--line);scroll-margin-top:24px}.exercise>p{max-width:72ch}.exercise summary{font-weight:650;cursor:pointer;padding:14px 0;color:var(--accent);min-height:48px}.exercise details[open]>summary{margin-bottom:10px}.exercise details{border-top:1px solid var(--line);margin-top:20px}.answer{padding:0 0 10px}.task{font-size:1.07rem;max-width:69ch}.code-wrap{margin:15px 0 24px;min-width:0}.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border:1px solid var(--line);border-bottom:0;padding:6px 12px;font-size:.83rem;border-radius:6px 6px 0 0}.copy{font-size:.8rem;min-height:34px;padding:3px 10px}pre{background:var(--code-bg);color:var(--code-ink);padding:18px;margin:0;overflow:auto;tab-size:4;border-radius:0 0 6px 6px;line-height:1.6;font-size:.86rem}code{font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:.9em;background:var(--soft);padding:.12em .3em;border-radius:3px;overflow-wrap:anywhere}pre code{font-size:inherit;background:none;padding:0;color:inherit;overflow-wrap:normal}.table-wrap{overflow-x:auto;margin:20px 0 26px;border:1px solid var(--line);border-radius:5px}table{border-collapse:collapse;width:100%;font-size:.9rem}caption{text-align:left;font-weight:650;padding:12px;background:var(--soft)}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line);min-width:130px}thead th{background:var(--soft)}tbody th{font-weight:600}tr:last-child td,tr:last-child th{border-bottom:0}.matrix{min-width:890px}.map{min-width:640px}.meta{font-size:.87rem;color:var(--muted)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pair>*{min-width:0}.compact{padding-left:22px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}.controls label{font-size:.9rem}.controls select{display:block;margin-top:4px}.generated{border:1px solid var(--line);padding:20px;border-radius:6px;margin-top:16px}.footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}.empty{padding:18px;background:var(--warn-bg);color:var(--warn)}[hidden]{display:none!important}.mobile-nav{display:none}.sources li{font-size:.9rem}.quicklinks{display:flex;gap:20px;flex-wrap:wrap;margin:20px 0 0}.quicklinks a{font-weight:600}
+@media(max-width:1020px){:root{--rail:215px}main{padding:30px 24px 70px}.rail{padding:24px 14px}.pair{grid-template-columns:1fr}}
+@media(max-width:720px){.shell{display:block}.rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 20px}.rail .brand{font-size:1rem}.rail>p,.rail hr,.rail .source,.rail #side-nav{display:none}.rail button{width:auto;margin:10px 0 0}.mobile-nav{display:block;margin-top:12px;width:100%}main{padding:26px 18px 60px}h1{font-size:2rem}h2{font-size:1.55rem}.section{padding-top:34px}.exercise{padding:26px 0}.toolbar>button{flex:1}.notice{padding:16px}pre{font-size:.81rem;padding:14px}.code-head{padding:6px 10px}.lead{font-size:1.04rem}}
+@media print{ :root[data-theme],:root:not([data-theme]){color-scheme:light;--bg:#fff;--surface:#fff;--soft:#f1f3f2;--ink:#111;--muted:#333;--accent:#174b36;--accent-soft:#edf4ef;--line:#bbb;--warn:#5a3c00;--warn-bg:#fff7e2;--code-bg:#f2f4f3;--code-ink:#111}body{font-size:10pt}.shell{display:block}.rail,.toolbar,.copy,.controls,.quicklinks,#search-status,.skip{display:none!important}main{max-width:none;padding:0}.section{padding-top:22px}.exercise{padding:18px 0}.exercise[hidden],.section[hidden]{display:block!important}details>summary{display:none}details>.answer{display:block!important}.notice{break-inside:avoid}h2,h3,h4{break-after:avoid}.code-head{break-after:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}pre code{white-space:pre-wrap}.table-wrap{overflow:visible}.matrix,.map{min-width:0}th,td{min-width:0;padding:6px;font-size:8pt}a{color:inherit}.footer{margin-top:20px}}
+</style>
+</head>
+<body>
+<a href="#contenido" class="skip">Saltar al contenido</a>
+<div class="shell">
+<aside class="rail" aria-label="Navegación de la guía">
+<p class="brand">Desarrollo de Interfaces</p>
+<p>Tema 4 · RA2<br>Práctica sobre código existente</p>
+<nav id="side-nav" aria-label="Índice">
+<a href="#alcance">Qué está confirmado</a>
+<a href="#mapa">Qué te pueden pedir</a>
+<a href="#base">Aplicación para practicar</a>
+<a href="#practica">Casos prácticos resueltos</a>
+<div id="practical-nav"></div>
+<a href="#teoria">Teoría: cómo usar las dos tablas</a>
+<a href="#tablas">Las tablas de referencia</a>
+<a href="#generador">Comparaciones para practicar</a>
+<a href="#simulacro">Simulacro de cinco preguntas</a>
+<a href="#entrega">Cómo justificar y entregar</a>
+<a href="#fuentes">Fuentes y límites</a>
+</nav>
+<select class="mobile-nav" aria-label="Ir a un apartado" id="mobile-nav"><option value="">Ir a un apartado…</option></select>
+<hr><a class="source" href="Guía del examen de Desarrollo de Interfaces.md">Abrir la guía de partida</a>
+<button id="theme" type="button">Cambiar a modo oscuro</button>
+</aside>
+<main id="contenido">
+<header>
+<h1>Qué pueden pedirte y cómo resolverlo</h1>
+<p class="lead">Una guía de práctica del Tema 4: leer el enunciado, localizar el código, hacer el cambio y demostrar que la aplicación sigue funcionando.</p>
+<div class="notice"><p><strong>No tienes que construir una app desde cero.</strong> Te dan una aplicación que compila. La tarea es cambiar <em>cómo</em> está implementada, manteniendo <em>qué</em> hace. Aquí puedes ensayar esos cambios con soluciones desplegables.</p></div>
+<div class="quicklinks"><a href="#p1">Practicar estilos</a><a href="#p5">Practicar eventos</a><a href="#teoria">Preparar la comparativa</a></div>
+<div class="toolbar">
+<div class="search-wrap"><label for="search">Buscar en los casos y las preguntas resueltas</label><input id="search" type="search" placeholder="Ej.: App.xaml, sender, SVG, x:Class…" autocomplete="off"></div>
+<button id="clear" type="button">Limpiar búsqueda</button><button id="expand" type="button">Abrir soluciones</button><button id="collapse" type="button">Cerrar soluciones</button><button id="print" type="button">Imprimir guía</button>
+</div><p id="search-status" role="status" aria-live="polite">Las soluciones están cerradas para que puedas intentar primero el ejercicio.</p>
+</header>
+<noscript><p class="notice caution">Esta guía necesita JavaScript para mostrar los casos. Actívalo en tu navegador y vuelve a abrir el archivo. No utiliza Internet ni envía datos.</p></noscript>
+
+<section class="section" id="alcance">
+<h2>Qué entra realmente</h2>
+<p>La autoridad para esta preparación es tu <strong>Guía del examen de Desarrollo de Interfaces.md</strong>, contrastada con los cinco bloques del Tema 4 conservados del aula. «Confirmado» significa que lo recoge esa guía; no que conozcamos el enunciado que te van a entregar.</p>
+<div class="table-wrap"><table><caption>Lo conocido y lo que aún no sabemos</caption><thead><tr><th>Estado</th><th>Contenido</th></tr></thead><tbody>
+<tr><th>Formato confirmado</th><td>Cinco preguntas: una teórica y cuatro prácticas. App .NET MAUI proporcionada, ya hecha y que compila. Entrega de un documento con respuestas y capturas.</td></tr>
+<tr><th>Teoría delimitada</th><td>Comparativa de lenguajes XML combinando los apartados <strong>2.1 y 2.3</strong>. No sabemos qué lenguajes ni qué criterios seleccionará.</td></tr>
+<tr><th>Práctica indicada</th><td>Trasladar estilos existentes a un <code>ResourceDictionary</code> y usar <code>StaticResource</code> cuando sean explícitos. Conservar la funcionalidad.</td></tr>
+<tr><th>Contenido destacado</th><td>Suscripción en C# del <strong>5.2</strong>; cabecera XAML; recursos estáticos y dinámicos; archivos generados, <code>bin/</code>, <code>obj/</code> y modos de procesamiento. Que se destaquen no asigna automáticamente una pregunta a cada uno.</td></tr>
+<tr><th>No conocido</th><td>Los cuatro enunciados prácticos exactos, el proyecto, los nombres de sus controles, la distribución de puntos y la evidencia específica de «A entregar».</td></tr>
+</tbody></table></div>
+<p><strong>Límite de esta guía:</strong> solo el Tema 4. No añado bases de datos, JSON, CRUD, navegación Shell, MVVM, comandos ni ejercicios de otras unidades. Que Persistencia esté agrupada con RA2 en Obsidian no la convierte en contenido de este examen.</p>
+<div class="notice caution"><p><strong>App no es AppShell.</strong> Para compartir estilos entre todas las páginas, el lugar habitual es <code>Application.Resources</code> en <code>App.xaml</code>. <code>Shell.Resources</code> en <code>AppShell.xaml</code> pertenece al ámbito de Shell: no lo uses como sustituto universal de los recursos de la aplicación.</p></div>
+</section>
+
+<section class="section" id="mapa"><h2>Del enunciado al archivo que tienes que tocar</h2>
+<p>Estos son patrones de pregunta, no una predicción de las cuatro preguntas oficiales. Los casos con la etiqueta «Variante propuesta» sirven para practicar mecanismos del tema.</p>
+<div class="table-wrap"><table class="map"><thead><tr><th>Si el enunciado dice…</th><th>Qué haces</th><th>Caso y apartado</th></tr></thead><tbody>
+<tr><td>«Centraliza el aspecto de estos botones»</td><td>Estilo con <code>x:Key</code>, <code>TargetType</code>, <code>Setter</code> y aplicación explícita. Quitas los valores locales trasladados.</td><td><a href="#p1">Estilos de página</a> · 3.4</td></tr>
+<tr><td>«Reutilízalo en otras páginas»</td><td>Mueves el recurso a <code>App.xaml</code>; evitas que una copia local oculte el global.</td><td><a href="#p2">Ámbito global</a> · 3.3–3.4 + guía</td></tr>
+<tr><td>«Aplícalo a todos los controles de este tipo»</td><td>Estilo implícito, si el enunciado no exige una clave explícita.</td><td><a href="#p3">Implícitos y propiedades complejas</a> · 3.3–3.4</td></tr>
+<tr><td>«Extrae un color / explica por qué no cambia»</td><td>Recurso con clave, tipo correcto y referencia estática o dinámica según lo solicitado.</td><td><a href="#p4">StaticResource / DynamicResource</a> · 3.4 + guía</td></tr>
+<tr><td>«Conecta el evento desde C#»</td><td>Quitas el atributo XAML y añades <code>+=</code> después de <code>InitializeComponent()</code>.</td><td><a href="#p5">Suscripción en C#</a> · 5.2</td></tr>
+<tr><td>«Decláralo en XAML / distingue los eventos del Entry»</td><td>Conexión por nombre y firma adecuada; pruebas la interacción que dispara cada evento.</td><td><a href="#p6">Eventos declarativos y Entry</a> · 5.1, 5.4</td></tr>
+<tr><td>«Explica la cabecera o el árbol»</td><td>Distingues namespaces, clase, nombre de instancia, propiedades y jerarquía.</td><td><a href="#p7">Anatomía XAML</a> · 3.1–3.5</td></tr>
+<tr><td>«Renombra este control o este manejador»</td><td>Actualizas XAML y sus referencias C#; no editas campos generados.</td><td><a href="#p8">Nombres y clase parcial</a> · 4.1, 4.4</td></tr>
+<tr><td>«Localiza lo generado y explica qué hace»</td><td>Inspeccionas la salida correspondiente al proyecto real, no modificas <code>obj/</code>.</td><td><a href="#p9">Código generado</a> · 4.1–4.3</td></tr>
+<tr><td>«Los controles se crean a partir de datos»</td><td>Suscribes cada instancia al crearla y utilizas <code>sender</code>.</td><td><a href="#p10">Controles dinámicos</a> · 1 y 5 + guía</td></tr>
+</tbody></table></div></section>
+
+<section class="section" id="base"><h2>Una aplicación mínima para ensayar</h2>
+<p>Si ya tienes una app del aula que funciona, practica sobre una <strong>copia</strong>. Si prefieres un punto de partida pequeño, crea un proyecto .NET MAUI con las herramientas del aula y sustituye los dos archivos de su página por estos. <strong>No son un proyecto completo:</strong> requieren la plantilla MAUI, sus recursos, SDK y workloads.</p>
+<p>El namespace de ejemplo es <code>PracticaExamen</code>. Si tu proyecto usa otro, cambia tanto <code>x:Class="PracticaExamen.MainPage"</code> como <code>namespace PracticaExamen;</code>. La aplicación debe seguir iniciando esa página con su configuración existente.</p>
+<article class="exercise"><h3>Estado inicial: qué debes ver antes de modificar nada</h3>
+<p>Un marco redondeado contiene el título, un campo de usuario, dos botones verdes y un estado. Escribe <code>Ana</code> y pulsa Guardar: aparece <code>Guardado 1: Ana</code>. Pulsa de nuevo: <code>Guardado 2: Ana</code>. Cancelar vacía el campo y muestra <code>Cancelado</code>. Es una simulación visual de guardado: <strong>no escribe en disco</strong>.</p>
+<details><summary>Ver los dos archivos completos de partida</summary><div class="answer" id="base-code"></div></details>
+<p class="note">Los casos son independientes salvo que se indique lo contrario. Empieza cada uno desde esta base o desde la versión que se especifique. No acumules cambios contradictorios entre ejercicios.</p></article></section>
+
+<section class="section" id="practica"><h2>Casos prácticos: enunciado → solución → prueba</h2>
+<p>Primero intenta identificar <strong>archivo, técnica y resultado que hay que conservar</strong>. Después abre la solución. Cada caso incluye una prueba y qué podrías mostrar en el documento de entrega.</p>
+<p id="no-results" class="empty" hidden>No hay casos que coincidan. Prueba otro término o pulsa «Limpiar búsqueda».</p>
+<div id="practical-cases"></div></section>
+
+<section class="section" id="teoria"><h2>Teoría: no copiar dos tablas, cruzar sus datos</h2>
+<p>El 2.1 te permite responder <strong>de dónde viene, para qué sirve y cuál es su estado</strong>. El 2.3 te permite responder <strong>cómo representa componentes, propiedades, eventos, disposición, lógica, procesamiento y multiplataforma</strong>.</p>
+<ol><li>Subraya los <strong>lenguajes</strong> que piden y no añadas otros por costumbre.</li><li>Localiza los <strong>criterios</strong>: contexto y estado en 2.1; funcionamiento en 2.3.</li><li>Usa una fila por criterio y una columna por lenguaje, si piden una tabla.</li><li>Si piden elegir o justificar, cierra con una <strong>conclusión aplicada al caso</strong>, no con «es mejor».</li></ol>
+<div class="notice"><p><strong>Ejemplo de cruce:</strong> para elegir entre XAML y SVG en una app MAUI con formularios, el ámbito .NET de XAML sale del 2.1; sus controles, eventos C# y contenedores salen del 2.3. Que SVG esté activo no lo convierte en un sistema de formularios MAUI.</p></div>
+<div id="theory-cases"></div></section>
+
+<section class="section" id="tablas"><h2>Las dos tablas, listas para consultar</h2>
+<p>Referencia de estudio basada en 2.1 y 2.3, con redacción aclarada. Los estados son <strong>los descritos por los apuntes en 2026</strong>, no una investigación externa sobre versiones actuales.</p>
+<div id="reference-tables"></div>
+<div class="notice caution"><p><strong>Dos matices que evitan respuestas incorrectas:</strong> SVG sí puede recibir eventos DOM y usar JavaScript; lo que no ofrece es el control semántico <code>Button</code> de MAUI. Y «XAML es multiplataforma» se refiere a destinos compatibles del framework: no significa que el mismo archivo funcione sin cambios en MAUI, WPF y cualquier otro sistema XAML.</p></div>
+</section>
+
+<section class="section" id="generador"><h2>Practicar otra combinación de las tablas</h2>
+<p>Selecciona dos lenguajes. Se propone una pregunta que cruza contexto y conceptos, y una respuesta modelo generada con los datos de las tablas. <strong>No corrige tu texto ni predice la pregunta oficial.</strong></p>
+<div class="controls"><label>Primer lenguaje<select id="lang-a"></select></label><label>Segundo lenguaje<select id="lang-b"></select></label><button id="new-comparison" type="button">Proponer comparación</button></div>
+<div id="comparison" class="generated" aria-live="polite"></div>
+</section>
+
+<section class="section" id="simulacro"><h2>Un simulacro con el formato de cinco preguntas</h2>
+<p><strong>Propuesta de entrenamiento, no examen filtrado.</strong> Arranca desde la aplicación mínima. Aquí sí puedes encadenar los cuatro cambios: al terminar deben seguir funcionando Guardar y Cancelar. No se asignan puntos ni tiempos oficiales inventados.</p>
+<ol><li><strong>Teoría:</strong> compara XAML y SVG por ámbito, estado, unidad básica, eventos y lenguaje de lógica. Concluye cuál encaja para la interfaz de la app proporcionada. <a href="#t1">Respuesta modelo</a>.</li><li><strong>Práctica:</strong> extrae el aspecto de los dos botones a un estilo explícito de página. Conserva textos, nombres y eventos. <a href="#p1">Solución</a>.</li><li><strong>Práctica:</strong> permite reutilizar ese mismo estilo en todas las páginas sin duplicarlo. Explica por qué eliges <code>App.xaml</code>. <a href="#p2">Solución</a>.</li><li><strong>Práctica:</strong> conecta Guardar desde C# sin modificar su lógica ni ejecutar dos veces el manejador. <a href="#p5">Solución</a>.</li><li><strong>Práctica:</strong> renombra <code>EstadoLabel</code> como <code>ResultadoLabel</code>, actualiza las referencias e identifica cómo se relacionan ese nombre, la clase parcial e <code>InitializeComponent()</code>. <a href="#p8">Solución</a> y <a href="#p9">explicación del código generado</a>.</li></ol>
+<p>Para variar el simulacro, sustituye una práctica por un estilo implícito (<a href="#p3">P3</a>), un análisis de cabecera (<a href="#p7">P7</a>) o una suscripción declarativa (<a href="#p6">P6</a>). Son alternativas, no tareas adicionales del examen real.</p>
+</section>
+
+<section class="section" id="entrega"><h2>Cómo explicar que tu cambio resuelve lo pedido</h2>
+<p>Una app que «se ve igual» puede ser una solución perfecta: precisamente has cambiado la implementación sin alterar el resultado. Debes mostrar <strong>la técnica en el código y la conservación del comportamiento en ejecución</strong>, según «A entregar».</p>
+<div class="table-wrap"><table><thead><tr><th>En tu respuesta</th><th>Ejemplo para estilos</th><th>Ejemplo para eventos</th></tr></thead><tbody>
+<tr><th>Qué se pedía</th><td>Centralizar las propiedades visuales repetidas.</td><td>Suscribir Guardar desde C#.</td></tr>
+<tr><th>Qué cambiaste</th><td><code>MainPage.xaml</code>: estilo, setters y referencias; retirada de valores locales movidos.</td><td>Quité <code>Clicked</code> del XAML y añadí una línea con <code>+=</code> tras <code>InitializeComponent()</code>.</td></tr>
+<tr><th>Por qué sirve</th><td>Los botones comparten un punto de mantenimiento y mantienen sus valores originales.</td><td>Cambia el lugar de la conexión, no el método que atiende el evento.</td></tr>
+<tr><th>Cómo lo probaste</th><td>Aspecto antes/después, Guardar y Cancelar siguen respondiendo.</td><td>Un clic incrementa una vez; dos clics incrementan dos veces.</td></tr>
+<tr><th>Capturas útiles</th><td>Definición + uso del estilo; ejecución con el mismo aspecto.</td><td>XAML sin suscripción + constructor con ella; resultado de una pulsación.</td></tr>
+</tbody></table></div>
+<p><strong>Modelo de redacción:</strong> «En <code>MainPage.xaml</code> trasladé las propiedades visuales repetidas al estilo <code>BotonAccion</code>. Lo apliqué mediante <code>StaticResource</code> y eliminé los valores locales equivalentes. Conservé <code>x:Name</code>, <code>Text</code> y los manejadores. Al ejecutar, los botones mantienen su aspecto; Guardar incrementa el contador una vez y Cancelar limpia el campo».</p>
+<p class="note">No hace falta cambiar un color solo para que la captura sea diferente. Eso rompería el requisito de conservar el aspecto si no te piden modificarlo. Tampoco una captura de código demuestra por sí sola que lo hayas ejecutado.</p>
+</section>
+
+<section class="section sources" id="fuentes"><h2>Fuentes, alcance y comprobaciones</h2>
+<ul><li><a href="Guía del examen de Desarrollo de Interfaces.md">Guía del examen de Desarrollo de Interfaces</a>: formato e indicaciones de partida. Se conserva sin modificar.</li>
+<li>Contenido del aula conservado localmente: <a href="../../../DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 1 - Por qué XML para interfaces.md">1. Ventajas</a> · <a href="../../../DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 2 - Comparativa de lenguajes XML de interfaz.md">2. Comparativa</a> · <a href="../../../DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 3 - Anatomía del documento XAML.md">3. Anatomía</a> · <a href="../../../DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 4 - Qué genera MAUI a partir del XAML.md">4. Código generado</a> · <a href="../../../DAM2/Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 5 - Eventos y controladores.md">5. Eventos</a>. Los enlaces requieren conservar la estructura de carpetas; el contenido de práctica de este HTML es autónomo.</li>
+<li>Los enunciados, datos y soluciones de entrenamiento son <strong>elaboración añadida</strong>. No representan preguntas oficiales ni una rúbrica del profesor.</li>
+<li>Los ejemplos se han preparado para la sintaxis del tema y de MAUI. <strong>Este HTML no ejecuta .NET MAUI</strong>; hay que compilar y probar los cambios en el entorno del aula. La representación esquemática de código generado no reemplaza los archivos de tu compilación.</li></ul>
+<p class="footer">Preparación local · 2 de diciembre de 2026 · Sin dependencias externas, sin cuentas y sin envío de datos. Para practicar: enunciado primero, solución después, prueba real al final.</p>
+</section>
+</main></div>
+<script>
+'use strict';
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code = (name, value, lang='xml') => `<div class="code-wrap"><div class="code-head"><span>${esc(name)} · ${esc(lang)}</span><button class="copy" type="button" aria-label="Copiar ${esc(name)}">Copiar código</button></div><pre tabindex="0"><code class="language-${lang}">${esc(value.trim())}</code></pre></div>`;
+const table = (heads, rows, caption='') => `<div class="table-wrap"><table>${caption?`<caption>${esc(caption)}</caption>`:''}<thead><tr>${heads.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((v,i)=>i===0?`<th scope="row">${esc(v)}</th>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const baseXaml = `<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PracticaExamen.MainPage">
+    <Border Stroke="#5A5A5A" StrokeThickness="1" Padding="15" Margin="24">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="10" />
+        </Border.StrokeShape>
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Registro de usuario" FontSize="24" />
+            <Entry x:Name="UsuarioEntry" Placeholder="Usuario" />
+            <Button x:Name="GuardarButton" Text="Guardar"
+                    BackgroundColor="#25634E" TextColor="White"
+                    CornerRadius="10" HeightRequest="48"
+                    Clicked="OnGuardarClicked" />
+            <Button x:Name="CancelarButton" Text="Cancelar"
+                    BackgroundColor="#25634E" TextColor="White"
+                    CornerRadius="10" HeightRequest="48"
+                    Clicked="OnCancelarClicked" />
+            <Label x:Name="EstadoLabel" Text="Sin cambios" />
+        </VerticalStackLayout>
+    </Border>
+</ContentPage>`;
+const baseCs = `namespace PracticaExamen;
+
+public partial class MainPage : ContentPage
+{
+    private int guardados = 0;
+
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    private void OnGuardarClicked(object? sender, EventArgs e)
+    {
+        guardados++;
+        EstadoLabel.Text = $"Guardado {guardados}: {UsuarioEntry.Text}";
+    }
+
+    private void OnCancelarClicked(object? sender, EventArgs e)
+    {
+        UsuarioEntry.Text = string.Empty;
+        EstadoLabel.Text = "Cancelado";
+    }
+}`;
+document.getElementById('base-code').innerHTML = code('MainPage.xaml · archivo completo',baseXaml)+code('MainPage.xaml.cs · archivo completo',baseCs,'csharp');
+
+const cases = [
+{
+id:'p1', title:'Estilos explícitos en los recursos de la página', status:'Técnica indicada en la guía', confirmed:true, ref:'3.3 y 3.4 · MainPage.xaml',
+task:'«Los botones Guardar y Cancelar repiten propiedades de presentación. Agrúpalas en un diccionario de recursos de la página y reutilízalas mediante un estilo explícito, sin modificar el aspecto ni la funcionalidad».',
+start:'Parte de la app mínima. Los dos botones tienen el mismo fondo, color de texto, radio y altura. Sus textos y sus eventos son distintos.',
+answer:`<h4>Qué significa exactamente</h4><p>No se trata de meter los botones en un diccionario. Un <code>ResourceDictionary</code> guarda <strong>recursos reutilizables</strong>: aquí, un objeto <code>Style</code>. Ese estilo contiene <code>Setter</code> que asignan propiedades a los controles que lo usan.</p>
+<ol><li>Abre <code>MainPage.xaml</code> y compara las propiedades repetidas. Anota sus valores originales.</li><li>Después de abrir <code>ContentPage</code> y antes de su contenido visual, añade la propiedad <code>ContentPage.Resources</code>. Dentro coloca un único <code>ResourceDictionary</code>. Si ya existe, integra los recursos; no declares la propiedad dos veces.</li><li>Define <code>Style</code> con <code>x:Key="BotonAccion"</code> y <code>TargetType="Button"</code>. Crea un <code>Setter</code> por propiedad visual repetida.</li><li>En cada botón, añade <code>Style="{StaticResource BotonAccion}"</code> y <strong>retira</strong> las cuatro propiedades que has movido.</li><li>Conserva <code>x:Name</code>, <code>Text</code> y <code>Clicked</code>: identifican el control, diferencian su contenido y conectan la lógica.</li></ol>
+${code('MainPage.xaml · insertar dentro de ContentPage, antes del Border',`<ContentPage.Resources>
+    <ResourceDictionary>
+        <Style x:Key="BotonAccion" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#25634E" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HeightRequest" Value="48" />
+        </Style>
+    </ResourceDictionary>
+</ContentPage.Resources>`)}
+${code('MainPage.xaml · sustituir los dos Button originales',`<Button x:Name="GuardarButton" Text="Guardar"
+        Style="{StaticResource BotonAccion}"
+        Clicked="OnGuardarClicked" />
+<Button x:Name="CancelarButton" Text="Cancelar"
+        Style="{StaticResource BotonAccion}"
+        Clicked="OnCancelarClicked" />`)}
+<p><strong>Cómo leerlo:</strong> <code>x:Key</code> es el nombre del recurso, no un nombre de control; <code>TargetType</code> determina a qué tipo de control se puede aplicar; <code>Setter.Property</code> indica la propiedad que se asigna. <code>StaticResource</code> localiza el recurso por su clave.</p>
+<h4>Prueba y evidencia</h4><p>Ejecuta: ambos botones deben verse como antes. Escribe Ana, pulsa Guardar una vez y luego Cancelar. Debes ver el mismo resultado funcional descrito en la base. Captura el diccionario, los botones que lo usan y la aplicación ejecutándose.</p>
+<h4>Errores que tienes que saber reconocer</h4><ul><li><strong>No cambia el color del estilo:</strong> queda un <code>BackgroundColor</code> local en el botón. El valor local prevalece sobre el setter; elimínalo si lo has trasladado al estilo.</li><li><strong>No encuentra el recurso:</strong> revisa la clave exacta y el ámbito. <code>BotonAccion</code> y <code>BotonAcción</code> no son la misma clave.</li><li><strong>Tipo incorrecto:</strong> no apliques un estilo de <code>Button</code> a un <code>Label</code>.</li><li><strong>He centralizado demasiado:</strong> si dos botones no tenían el mismo aspecto, no los igualas por comodidad. Usa estilos distintos para conservar sus valores.</li></ul>
+<p><strong>Variante para repetir:</strong> extrae solo el aspecto de Guardar a un estilo llamado <code>BotonGuardar</code>. Cancelar debe conservar exactamente su implementación original. Así ensayas el caso en que solo piden un control.</p>`
+},
+{
+id:'p2',title:'De estilo de página a estilo global: App.xaml, no AppShell',status:'Variante propuesta sobre el ámbito de recursos',ref:'3.3–3.4 y guía · App.xaml + MainPage.xaml',
+task:'«El estilo debe poder utilizarse desde varias páginas de la aplicación sin repetir la definición. Cambia su ubicación y conserva el resultado».',
+start:'Continúa desde P1. En MainPage.xaml ya hay un estilo explícito BotonAccion aplicado a los dos botones.',
+answer:`<ol><li>Abre <code>App.xaml</code>. Localiza <code>Application.Resources</code> y su <code>ResourceDictionary</code>. La plantilla puede tener diccionarios combinados para colores y estilos: <strong>consérvalos</strong>.</li><li>Mueve el objeto <code>Style</code> completo de P1 al diccionario de <code>App.xaml</code>. No copies una segunda definición local con la misma clave.</li><li>Retira la definición de <code>MainPage.xaml</code>. Si el diccionario de la página contiene otros recursos, déjalos. Si queda vacío, puedes retirar ese bloque vacío.</li><li>Los botones siguen usando <code>Style="{StaticResource BotonAccion}"</code>. No hay que cambiar la clave por mover el recurso de ámbito.</li></ol>
+${code('App.xaml · integrar este Style dentro del ResourceDictionary existente',`<Style x:Key="BotonAccion" TargetType="Button">
+    <Setter Property="BackgroundColor" Value="#25634E" />
+    <Setter Property="TextColor" Value="White" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="HeightRequest" Value="48" />
+</Style>`)}
+${code('Esquema de ubicación · no sustituye tu App.xaml completo',`<Application ...>
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Conserva los MergedDictionaries que ya tenga la app. -->
+            <!-- Añade aquí el Style BotonAccion. -->
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>`,'text')}
+<h4>Por qué funciona</h4><p>Para un <code>StaticResource</code> en un control, la búsqueda recorre sus recursos, los de los antecesores y los de la aplicación. La primera coincidencia gana. Un recurso local con la misma clave puede ocultar el global.</p>
+${table(['Ubicación','Ámbito y uso'],[['ContentPage.Resources','Recurso de esa página y su ámbito descendiente. No es el lugar para compartir con otras páginas independientes.'],['Application.Resources en App.xaml','Recurso disponible en toda la aplicación. Es la respuesta a «global para todas las páginas».'],['Shell.Resources en AppShell.xaml','Recurso del Shell y del ámbito donde sea resoluble. No garantiza disponibilidad desde cualquier página fuera de ese árbol.']])}
+<h4>Prueba y evidencia</h4><p>Compila y abre la página de nuevo. Los botones mantienen el aspecto y sus eventos. Si la app proporcionada tiene otra página, aplica allí la misma clave a un botón compatible y comprueba que la resuelve sin una copia local. Si solo tienes una página, no afirmes haber hecho esa segunda prueba: muestra la ubicación global y la ejecución disponible.</p>
+<p><strong>Cómo justificarlo:</strong> «La definición deja de ser local y pasa al diccionario de la aplicación. Los consumidores no cambian. He eliminado la copia de página para que no oculte el recurso global».</p>
+<p><strong>Variante para repetir:</strong> introduce temporalmente una copia local con otro color. Comprueba qué definición gana y luego restaura los valores originales. Es una prueba de ámbito, no un cambio que debas entregar.</p>`
+},
+{
+id:'p3',title:'Estilo implícito y propiedades complejas: el Border',status:'Variante propuesta del apartado de estilos',ref:'3.3 y 3.4 · MainPage.xaml',
+task:'«Centraliza el aspecto de los Border de esta página sin asignar Style individualmente. Incluye la forma redondeada y conserva la presentación».',
+start:'Vuelve a la app mínima. El Border tiene Stroke, StrokeThickness, Padding y un objeto RoundRectangle en StrokeShape.',
+answer:`<p><strong>La decisión:</strong> un estilo implícito no tiene <code>x:Key</code>; se selecciona por <code>TargetType</code> dentro de su ámbito. Úsalo si realmente piden afectar a todos los controles de ese tipo. Si solo piden uno, el estilo explícito de P1 es más preciso.</p>
+<ol><li>Añade este estilo a los recursos de la página, integrándolo en el diccionario existente si ya hay uno.</li><li>Mueve las propiedades visuales del Border a los setters. Para un objeto como <code>RoundRectangle</code>, utiliza <code>Setter.Value</code>: no es una cadena simple.</li><li>En el Border original quita esos valores locales y el bloque <code>Border.StrokeShape</code>. Conserva su contenido y <code>Margin="24"</code>, que aquí dejamos como disposición de ese marco concreto.</li></ol>
+${code('MainPage.xaml · recursos de página',`<ContentPage.Resources>
+    <ResourceDictionary>
+        <Style TargetType="Border">
+            <Setter Property="Stroke" Value="#5A5A5A" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Padding" Value="15" />
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="10" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ResourceDictionary>
+</ContentPage.Resources>`)}
+${code('MainPage.xaml · forma final del Border, conservar sus hijos',`<Border Margin="24">
+    <!-- El VerticalStackLayout original va aquí, sin modificarlo. -->
+</Border>`)}
+<p>No escribes <code>Style="{StaticResource ...}"</code> porque no has definido una clave explícita. El estilo implícito de <code>Border</code> se aplica por tipo. Si un control ya tiene un estilo explícito, no supongas que se combinará automáticamente con este; revisa el estilo que tiene asignado.</p>
+<h4>Prueba y evidencia</h4><p>Ejecuta y compara borde, radio y espacio interior. Guardar y Cancelar siguen funcionando porque no has tocado su lógica. Si el enunciado afecta a varios Border, comprueba todos, no solo el primero. Muestra el estilo sin clave y un control sin asignación individual.</p>
+<p><strong>Variante explícita:</strong> añade <code>x:Key="MarcoFormulario"</code> al estilo y <code>Style="{StaticResource MarcoFormulario}"</code> al Border. Ahora solo lo reciben los Border que lo soliciten. No dejes ambas versiones a la vez salvo que haya un motivo claro.</p>
+<p class="note">La forma con <code>ContentPage.Resources</code> y <code>ResourceDictionary</code> explícito se usa aquí para visualizar el contenedor. MAUI también admite añadir los recursos directamente dentro del elemento de propiedad, como muestran los apuntes.</p>`
+},
+{
+id:'p4',title:'Extraer recursos y distinguir StaticResource de DynamicResource',status:'Contenido destacado; ejercicio concreto propuesto',ref:'3.4 y guía · recursos y referencias',
+task:'«Define un color reutilizable y úsalo en la página. Explica qué ocurriría si se sustituye ese recurso durante la ejecución».',
+start:'Vuelve a la base. Esta variante usa el Label de estado para aislar el comportamiento del recurso; no reemplaza el ejercicio de estilos de P1.',
+answer:`<ol><li>Declara un recurso de tipo <code>Color</code> con clave <code>ColorAccion</code> en los recursos de la página.</li><li>Referencia esa clave en <code>TextColor</code> del Label. La propiedad espera un color: no le pases por error una clave que contiene un <code>Style</code>.</li><li>Para una apariencia fija utiliza <code>StaticResource</code>. Para observar la sustitución en ejecución, repite la prueba con <code>DynamicResource</code>.</li></ol>
+${code('MainPage.xaml · recurso dentro del diccionario de la página',`<Color x:Key="ColorAccion">#25634E</Color>`)}
+${code('MainPage.xaml · versión estática del Label',`<Label x:Name="EstadoLabel" Text="Sin cambios"
+       TextColor="{StaticResource ColorAccion}" />`)}
+${code('MainPage.xaml · alternativa dinámica, sustituye la anterior',`<Label x:Name="EstadoLabel" Text="Sin cambios"
+       TextColor="{DynamicResource ColorAccion}" />`)}
+<p>Para hacer una prueba controlada, añade <strong>temporalmente</strong> al final de <code>OnGuardarClicked</code> esta línea. El recurso está en la página, por eso se usa <code>Resources</code> de la página:</p>
+${code('MainPage.xaml.cs · línea de prueba dentro del manejador',`Resources["ColorAccion"] = Colors.Orange;`,'csharp')}
+${table(['Referencia','Resultado al sustituir la entrada del diccionario'],[['StaticResource','Resuelve el recurso al cargar el XAML. El Label conserva el color resuelto inicialmente; no queda suscrito a la sustitución de esa clave.'],['DynamicResource','Mantiene la referencia dinámica a la clave. Tras la sustitución, el Label recibe el nuevo color.']])}
+<h4>Qué se explica, y qué no</h4><p><code>StaticResource</code> no significa «el objeto es inmutable». Aquí comprobamos <strong>sustituir la entrada del diccionario</strong>, no modificar internamente un objeto ya compartido. Tampoco <code>DynamicResource</code> cambia el tema por sí solo: reacciona cuando se actualiza el recurso correspondiente.</p>
+<h4>Prueba y evidencia</h4><p>Reinicia la app para cada versión. Antes del clic el texto es verde; tras Guardar, con referencia estática sigue verde y con dinámica cambia a naranja. El mensaje y el contador siguen funcionando. Luego <strong>retira la línea temporal</strong> si el enunciado exige mantener la apariencia original.</p>
+<p><strong>Posible diagnóstico:</strong> si la clave no existe, revisa definición y ámbito. En carga en ejecución puede aparecer una <code>XamlParseException</code>. No «arregles» un nombre mal escrito cambiando a <code>DynamicResource</code>.</p>
+<p><strong>Variante integrada con P1:</strong> define el color antes del estilo y usa <code>Value="{StaticResource ColorAccion}"</code> en el setter de <code>BackgroundColor</code>. Debes conservar el color original. Es una extracción adicional, no obligatoria si solo piden un estilo.</p>`
+},
+{
+id:'p5',title:'Mover una suscripción de evento del XAML al C#',status:'Apartado 5.2 destacado expresamente en la guía',confirmed:true,ref:'5.1–5.3 · MainPage.xaml + MainPage.xaml.cs',
+task:'«El evento del botón Guardar debe quedar suscrito desde el code-behind. No cambies la operación que realiza ni dupliques su ejecución».',
+start:'Parte de la base o de P1/P2. Guardar tiene Clicked="OnGuardarClicked" en el XAML y el método ya existe en C#.',
+answer:`<ol><li>En <code>MainPage.xaml</code>, quita únicamente <code>Clicked="OnGuardarClicked"</code> de Guardar. Conserva su <code>x:Name</code>, estilo y resto de atributos.</li><li>En el constructor de <code>MainPage.xaml.cs</code>, después de <code>InitializeComponent()</code>, conecta el evento con <code>+=</code>.</li><li>No reescribas el cuerpo de <code>OnGuardarClicked</code>. Estás cambiando la conexión, no la lógica.</li></ol>
+${code('MainPage.xaml · botón sin conexión declarativa',`<Button x:Name="GuardarButton" Text="Guardar"
+        BackgroundColor="#25634E" TextColor="White"
+        CornerRadius="10" HeightRequest="48" />`)}
+<p class="note">Si vienes de P1, conserva <code>Style="{StaticResource BotonAccion}"</code> en lugar de volver a poner las propiedades visuales locales.</p>
+${code('MainPage.xaml.cs · sustituir solo el constructor',`public MainPage()
+{
+    InitializeComponent();
+    GuardarButton.Clicked += OnGuardarClicked;
+}`,'csharp')}
+${code('Firma que ya tiene el método · no cambies su cuerpo',`private void OnGuardarClicked(object? sender, EventArgs e)
+{
+    guardados++;
+    EstadoLabel.Text = $"Guardado {guardados}: {UsuarioEntry.Text}";
+}`,'csharp')}
+<h4>Por qué va después, y por qué sin paréntesis</h4><p><code>InitializeComponent()</code> inicializa la página y las referencias a los controles definidos en XAML. Antes de esa llamada, no debes usar <code>GuardarButton</code>. La expresión <code>+= OnGuardarClicked</code> registra el método para cuando ocurra el evento; <code>OnGuardarClicked(...)</code> sería una llamada inmediata, no una suscripción.</p>
+${code('Secuencia de una pulsación',`Gesto del usuario
+  → GuardarButton.Clicked
+  → OnGuardarClicked(sender, e)
+  → guardados aumenta una vez
+  → cambia EstadoLabel.Text
+  → se actualiza la pantalla`,'text')}
+<h4>Prueba que detecta el error importante</h4><p>Arranca de nuevo y pulsa Guardar una vez. Debe mostrar <code>Guardado 1</code>, no <code>Guardado 2</code>. La segunda pulsación debe mostrar <code>Guardado 2</code>. Si salta de dos en dos, probablemente has mantenido la conexión XAML además del <code>+=</code>, o has suscrito dos veces en C#.</p>
+<p><strong>Evidencia:</strong> captura del XAML sin <code>Clicked</code>, del constructor con la suscripción y de la app tras un clic. El resultado visible por sí solo no demuestra dónde conectaste el evento.</p>
+<p><strong>Variante para repetir:</strong> haz lo mismo con Cancelar. No suscribas en <code>OnAppearing</code> sin controlar el ciclo de vida: varias apariciones pueden registrar el mismo manejador varias veces. Para este ejercicio basta con el constructor.</p>`
+},
+{
+id:'p6',title:'Volver a XAML y reconocer los eventos de un Entry',status:'Variantes propuestas de los eventos del tema',ref:'5.1, 5.3 y 5.4 · XAML + code-behind',
+task:'«Haz visible en el documento XAML qué método atiende el botón»; otra variante sería «identifica cuándo se disparan los eventos declarados en el Entry».',
+start:'Para la primera variante, parte de P5. Para la segunda, usa una copia independiente de la base y añade solo la instrumentación indicada.',
+answer:`<h4>Variante A · de C# a XAML</h4><ol><li>Retira del constructor <code>GuardarButton.Clicked += OnGuardarClicked;</code>.</li><li>Añade <code>Clicked="OnGuardarClicked"</code> al botón en XAML.</li><li>Conserva el manejador y repite la prueba de una pulsación → un incremento.</li></ol>
+${code('MainPage.xaml · conexión declarativa',`<Button x:Name="GuardarButton" Text="Guardar"
+        BackgroundColor="#25634E" TextColor="White"
+        CornerRadius="10" HeightRequest="48"
+        Clicked="OnGuardarClicked" />`)}
+<p>La ventaja aquí es que quien inspecciona el XAML puede localizar la conexión sin buscar en el constructor. <strong>El flujo del clic no cambia.</strong> Esto no obliga a trasladar la lógica al XML: el método sigue en C#.</p>
+<h4>Variante B · distinguir TextChanged, Completed y Unfocused</h4>
+${code('MainPage.xaml · sustituir el Entry de la base',`<Entry x:Name="UsuarioEntry" Placeholder="Usuario"
+       TextChanged="OnUsuarioTextChanged"
+       Completed="OnUsuarioCompleted"
+       Unfocused="OnUsuarioUnfocused" />`)}
+${code('MainPage.xaml.cs · añadir estos métodos de observación',`private void OnUsuarioTextChanged(object? sender, TextChangedEventArgs e)
+{
+    System.Diagnostics.Debug.WriteLine($"TextChanged: {e.NewTextValue}");
+}
+
+private void OnUsuarioCompleted(object? sender, EventArgs e)
+{
+    System.Diagnostics.Debug.WriteLine("Completed: se ha confirmado la entrada");
+}
+
+private void OnUsuarioUnfocused(object? sender, FocusEventArgs e)
+{
+    System.Diagnostics.Debug.WriteLine("Unfocused: el campo pierde el foco");
+}`,'csharp')}
+${table(['Acción','Evento relevante','Qué no debes concluir'],[['Cambiar el contenido del Entry','TextChanged: lleva TextChangedEventArgs con texto anterior/nuevo.','También puede dispararse por una asignación de texto desde C#, no solo por una tecla.'],['Confirmar con Enter/Retorno según plataforma','Completed: EventArgs.','No equivale a cada cambio del texto.'],['Mover el foco fuera del Entry','Unfocused: FocusEventArgs.','El orden no lo decide la posición de los atributos XAML.']])}
+<h4>Prueba y evidencia</h4><p>Ejecuta en Debug y observa la salida de depuración: escribe, confirma la entrada y mueve el foco de forma deliberada. Anota <strong>la secuencia real de tu prueba</strong>; Enter no implica universalmente el mismo cambio de foco en todas las plataformas. Cancelar también puede producir <code>TextChanged</code> al vaciar el campo. Esta instrumentación escribe trazas y no altera los mensajes de la app.</p>
+<p><strong>Variante C:</strong> si piden mover estos eventos a C#, quita los tres atributos y usa, después de <code>InitializeComponent()</code>, <code>UsuarioEntry.TextChanged += OnUsuarioTextChanged;</code>, <code>UsuarioEntry.Completed += OnUsuarioCompleted;</code> y <code>UsuarioEntry.Unfocused += OnUsuarioUnfocused;</code>. Los métodos y sus firmas se conservan.</p>`
+},
+{
+id:'p7',title:'Interpretar la cabecera, las propiedades y el árbol XAML',status:'Cabecera destacada; enunciados de aplicación propuestos',ref:'3.1–3.3 y 3.5 · MainPage.xaml',
+task:'«Explica la cabecera línea por línea y relaciona cada parte con C#»; o «representa el árbol de controles y expresa una propiedad compleja como elemento».',
+start:'Usa la cabecera y la estructura de la aplicación mínima. Aquí no necesitas cambiar la lógica ni inventar una pantalla nueva.',
+answer:`${code('MainPage.xaml · cabecera que se interpreta',`<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PracticaExamen.MainPage">`)}
+${table(['Parte','Explicación que darías'],[['Declaración XML','XML 1.0 y codificación UTF-8. No es una instrucción exclusiva de MAUI.'],['ContentPage','Elemento raíz; representa una página de MAUI. Las líneas siguientes siguen siendo parte de su etiqueta de apertura.'],['xmlns','Namespace predeterminado del vocabulario MAUI: permite etiquetas como Button sin prefijo. La URI identifica el vocabulario; no hay que descargar esa página web.'],['xmlns:x','Asocia el prefijo x al vocabulario del lenguaje XAML. Se usa en directivas como x:Class, x:Name y x:Key.'],['x:Class','Nombre completo de la clase parcial asociada: PracticaExamen.MainPage. Debe coincidir con namespace y clase del code-behind.']])}
+<h4>Tres identificadores que no se intercambian</h4><ul><li><code>x:Class="PracticaExamen.MainPage"</code>: clase de la página.</li><li><code>x:Name="GuardarButton"</code>: nombre de una instancia de control en su namescope; permite referenciarla desde el code-behind de esta página.</li><li><code>x:Key="BotonAccion"</code>: clave de un recurso dentro de su diccionario; se busca con <code>StaticResource</code>.</li></ul>
+<p>En <code>&lt;Button Text="Guardar" /&gt;</code>, el elemento representa un objeto <code>Button</code> y <code>Text</code> es una propiedad. Pero <strong>no todos los atributos son propiedades ordinarias</strong>: <code>Clicked</code> es un evento, <code>x:Name</code> una directiva y <code>xmlns</code> una declaración de namespace. <code>FontSize="24"</code> empieza como texto XML y MAUI lo convierte al tipo numérico esperado.</p>
+${code('Árbol de la aplicación mínima',`ContentPage
+└─ Border
+   └─ VerticalStackLayout
+      ├─ Label (título)
+      ├─ Entry (UsuarioEntry)
+      ├─ Button (GuardarButton)
+      ├─ Button (CancelarButton)
+      └─ Label (EstadoLabel)`,'text')}
+<p><code>Border.StrokeShape</code> no es otro control colocado debajo del formulario: es la propiedad <code>StrokeShape</code> del Border, cuyo valor es un <code>RoundRectangle</code>. Lo mismo ocurre con <code>ContentPage.Resources</code>: configura recursos, no añade un segundo hijo visual a la página.</p>
+<h4>Variante de transformación de sintaxis</h4><p>Si piden expresar como elemento el valor del título, conserva el Label y sustituye su atributo <code>Text</code> por esta forma. No dejes ambas asignaciones de la misma propiedad.</p>
+${code('MainPage.xaml · alternativa equivalente del Label de título',`<Label FontSize="24">
+    <Label.Text>Registro de usuario</Label.Text>
+</Label>`)}
+<h4>Prueba y evidencia</h4><p>Compila y compara la pantalla: la transformación equivalente no debe cambiar el título. Si la pregunta solo pide interpretar, entrega una explicación ligada a las líneas reales. Si te piden reorganizar el árbol, no muevas elementos sin revisar el contenedor: cambiar un Grid por un StackLayout puede cambiar la disposición aunque los atributos del control sean iguales.</p>`
+},
+{
+id:'p8',title:'Renombrar un control o un manejador sin romper la clase parcial',status:'Variante propuesta de las consecuencias del código generado',ref:'4.1 y 4.4; 5.1 · XAML + C#',
+task:'«Renombra EstadoLabel como ResultadoLabel, conserva el comportamiento y explica por qué hay que actualizar el code-behind».',
+start:'Usa la base. EstadoLabel aparece en XAML y se utiliza en los dos manejadores C#.',
+answer:`<ol><li>En <code>MainPage.xaml</code>, cambia solo <code>x:Name="EstadoLabel"</code> por <code>x:Name="ResultadoLabel"</code>.</li><li>Busca las referencias a <code>EstadoLabel</code> en <code>MainPage.xaml.cs</code> y sustitúyelas por <code>ResultadoLabel</code>. En la base hay dos.</li><li>Compila. No declares manualmente un campo nuevo ni edites los archivos generados de <code>obj/</code>.</li></ol>
+${code('MainPage.xaml · nuevo nombre',`<Label x:Name="ResultadoLabel" Text="Sin cambios" />`)}
+${code('MainPage.xaml.cs · manejadores completos con las referencias actualizadas',`private void OnGuardarClicked(object? sender, EventArgs e)
+{
+    guardados++;
+    ResultadoLabel.Text = $"Guardado {guardados}: {UsuarioEntry.Text}";
+}
+
+private void OnCancelarClicked(object? sender, EventArgs e)
+{
+    UsuarioEntry.Text = string.Empty;
+    ResultadoLabel.Text = "Cancelado";
+}`,'csharp')}
+<h4>Qué está pasando por debajo</h4><p><code>partial</code> permite que varias partes formen <strong>una sola clase</strong>. Una parte la escribes en <code>MainPage.xaml.cs</code>; otra la genera la herramienta. A partir del <code>x:Name</code> de este control de página, la herramienta genera la referencia que utilizas en C#. Al cambiar el nombre, desaparece la referencia antigua. No existen dos páginas ni hay que crear una segunda clase.</p>
+<h4>Variante: renombrar el manejador</h4><p>Si piden <code>OnGuardarClicked</code> → <code>OnRegistrarClicked</code>, cambia el nombre del método y la conexión que esté activa:</p>
+<ul><li>Si está en XAML: <code>Clicked="OnRegistrarClicked"</code>.</li><li>Si está en C#: <code>GuardarButton.Clicked += OnRegistrarClicked;</code>.</li></ul>
+<p>No cambies el cuerpo. Si dejas una conexión al nombre antiguo, tendrás un error de compilación o de carga según el procesamiento de XAML. El <code>x:Name</code> del botón y el nombre del manejador no tienen que ser iguales: son cosas distintas.</p>
+<h4>Variante: desajuste de x:Class</h4><p>Si el XAML dice <code>x:Class="PracticaExamen.MainPage"</code> pero el code-behind declara otro namespace o clase, corrige la identidad para que coincidan. No intentes reparar <code>InitializeComponent()</code> escribiendo una versión vacía: ocultaría el error y no construiría la interfaz.</p>
+<h4>Prueba y evidencia</h4><p>Compila y realiza Guardar y Cancelar: ambos deben actualizar el Label renombrado. Captura el nuevo <code>x:Name</code> y las referencias C# coherentes. Si solo pruebas Guardar, puedes dejar una referencia rota en otra operación.</p>`
+},
+{
+id:'p9',title:'Identificar InitializeComponent, obj/, bin/ y los modos de XAML',status:'Contenido destacado; inspección concreta propuesta',ref:'4.1–4.4 y guía · archivos originales y generados',
+task:'«Localiza el código que genera la herramienta, relaciona los campos con el XAML y explica qué se obtiene al compilar».',
+start:'Usa un proyecto MAUI que compile en el entorno del aula. Anota su versión de .NET, destino y configuración, en lugar de asumir una ruta fija.',
+answer:`<ol><li>Compila el destino que estés utilizando. Busca en el IDE las fuentes generadas o ve a la definición de <code>InitializeComponent()</code>.</li><li>Identifica una referencia a un nombre como <code>GuardarButton</code> y relaciónala con su <code>x:Name</code> en XAML.</li><li>Observa cómo se inicializa la página. Según versión y configuración puede haber carga del XAML, código compilado u otra forma generada.</li><li>Explica qué parte escribiste tú y qué parte se regenera. <strong>No modifiques la generada.</strong></li></ol>
+${code('Esquema conceptual · no copiarlo en el proyecto',`MainPage.xaml
+  x:Class="PracticaExamen.MainPage"
+  x:Name="GuardarButton"
+           │
+           └─ herramientas de compilación / generación
+                    │
+MainPage.xaml.cs     │    otra parte generada de MainPage
+partial MainPage ────┴─── campos + InitializeComponent()
+                    │
+             una sola clase MainPage`,'text')}
+${table(['Lugar','Qué encontrarías','Qué no es'],[['MainPage.xaml.cs','Tu constructor, los manejadores y la lógica escrita a mano.','No es el archivo generado que debas regenerar manualmente.'],['obj/','Archivos intermedios; datos de NuGet como project.assets.json; código generado cuando se emite a disco.','No es el lugar para guardar cambios duraderos.'],['bin/','Salidas de compilación y, según destino/configuración, ejecutables o paquetes.','No es el almacén de datos de usuario de la app.']])}
+<p><strong>Precisión sobre las rutas:</strong> el tema muestra nombres como <code>MainPage.xaml.sg.cs</code> bajo <code>obj/</code>. El nombre, la ruta y que el generador emita el archivo a disco dependen del SDK y la configuración. Puede aparecer en las fuentes generadas del IDE sin estar en la ruta exacta del ejemplo. No inventes una captura si tu compilación lo presenta de otra manera.</p>
+${table(['Modo','Qué se prepara antes de ejecutar','Qué ocurre al abrir la página'],[['Carga en ejecución','El XAML queda como recurso para su carga.','Se procesa la descripción para crear e inicializar controles.'],['XamlC','El XAML se procesa durante la compilación y se generan instrucciones IL.','Se ejecutan las instrucciones para crear e inicializar los controles, sin interpretar el XML original de la misma forma.'],['Generación de fuente XAML','El XAML se traduce a C# que se compila junto al resto. El tema lo sitúa como opción de MAUI 10.','Se ejecuta el código resultante para crear e inicializar los controles.']])}
+<p><strong>Idea que conviene escribir bien:</strong> los controles <em>no</em> están ya instanciados en tiempo de compilación. En todos los modos son objetos que se crean al ejecutar la página. Cambia cómo se preparan las instrucciones, no que se necesiten objetos en memoria.</p>
+<p>Los apuntes sitúan la carga en ejecución en Debug y XamlC en Release para su contexto MAUI 9; comprueba el proyecto real antes de afirmar qué modo usa. Tener una parte generada con campos e <code>InitializeComponent()</code> tampoco demuestra por sí solo que toda la interfaz use la nueva generación de fuente XAML de MAUI 10.</p>
+<h4>Prueba y evidencia</h4><p>Muestra el código o la vista generada que realmente encontraste y marca su correspondencia con el XAML. Explica <code>bin/</code> y <code>obj/</code> sobre las carpetas reales. No borres carpetas ni cambies el modo de compilación si la pregunta solo pide inspeccionarlas.</p>`
+},
+{
+id:'p10',title:'Controles dinámicos: un evento por cada instancia',status:'Variante complementaria de práctica, no enunciado confirmado',ref:'Ejemplo imperativo del bloque 1; 5.2 y regla de clase de la guía',
+task:'«El número de botones depende de una lista. Conecta el evento de cada botón y determina cuál se ha pulsado».',
+start:'Este caso es independiente: vuelve a la base y conserva sus dos botones. Añade un contenedor para los botones de práctica. No es una propuesta para sustituir la app del examen por otra.',
+answer:`<p>Un control fijo puede declararse y conectarse en XAML. Si el código crea un número variable de botones, conecta sus eventos al crear <strong>cada instancia</strong>. Que sea fijo no prohíbe usar C#: la distinción es una elección práctica, no una restricción del lenguaje.</p>
+<ol><li>Añade el contenedor siguiente al final del <code>VerticalStackLayout</code> original.</li><li>Después de <code>InitializeComponent()</code>, crea los botones y añádelos al contenedor. El ejemplo usa datos ficticios fijos para simular una lista variable.</li><li>Suscribe todas las instancias al mismo manejador. Usa <code>sender</code> para identificar el botón pulsado, no una variable de bucle capturada incorrectamente.</li></ol>
+${code('MainPage.xaml · dentro del contenedor visual existente',`<VerticalStackLayout x:Name="AccionesLayout" Spacing="8" />`)}
+${code('MainPage.xaml.cs · sustituir el constructor de la base',`public MainPage()
+{
+    InitializeComponent();
+
+    string[] acciones = { "Consultar", "Revisar", "Confirmar" };
+    foreach (string accion in acciones)
+    {
+        var boton = new Button { Text = accion };
+        boton.Clicked += OnAccionClicked;
+        AccionesLayout.Children.Add(boton);
+    }
+}`,'csharp')}
+${code('MainPage.xaml.cs · añadir un manejador compartido',`private void OnAccionClicked(object? sender, EventArgs e)
+{
+    if (sender is Button boton)
+    {
+        EstadoLabel.Text = $"Acción: {boton.Text}";
+    }
+}`,'csharp')}
+<p><code>sender</code> contiene el objeto que ha emitido el evento. El patrón <code>sender is Button boton</code> comprueba el tipo y da acceso a sus propiedades. Los tres botones comparten un método, no una instancia de control. El nombre de la variable local <code>boton</code> no es un <code>x:Name</code>.</p>
+<h4>Prueba y evidencia</h4><p>Pulsa los tres botones: el estado debe identificar cada texto correcto una vez. Comprueba que Guardar y Cancelar originales siguen funcionando. Captura el bucle, la suscripción, el manejador y el resultado. Si te piden conservar la pantalla original, esta ampliación solo sirve para ensayar y no debe añadirse a la entrega real.</p>
+<p><strong>Variante relacionada del bloque 1:</strong> si te dan un botón fijo creado en C# y piden declararlo en XAML, conserva texto, propiedades y manejador, añade el elemento al contenedor adecuado y elimina su creación y adición anteriores en C#. No mantengas las dos versiones: aparecerían dos botones.</p>`
+}
+];
+const renderCase = c => `<article class="exercise searchable" id="${c.id}"><span class="label ${c.confirmed?'confirmed':'proposed'}">${esc(c.status)}</span><h3>${c.id.toUpperCase()} · ${esc(c.title)}</h3><p class="meta">${esc(c.ref)}</p><p class="task"><strong>Posible enunciado:</strong> ${esc(c.task)}</p><p><strong>Punto de partida:</strong> ${esc(c.start)}</p><details><summary>Ver solución paso a paso, prueba y variante</summary><div class="answer">${c.answer}</div></details></article>`;
+document.getElementById('practical-cases').innerHTML = cases.map(renderCase).join('');
+const shortTitles=['Estilos de página','Recursos globales','Estilos implícitos y Border','Static / DynamicResource','Suscripción en C#','Eventos XAML y Entry','Cabecera y árbol XAML','Renombrar y clase parcial','Código generado','Controles dinámicos'];
+document.getElementById('practical-nav').innerHTML = cases.map((c,i)=>`<a class="sub" href="#${c.id}">${c.id.toUpperCase()} · ${esc(shortTitles[i])}</a>`).join('');
+
+const languageNames = ['XAML','XUL','UIML','SVG','MXML'];
+const criteria = [
+['origen','Origen','2.1'],['ambito','Ámbito de aplicación','2.1'],['estado','Estado según los apuntes (2026)','2.1'],
+['unidad','Unidad básica','2.3'],['propiedades','Propiedades','2.3'],['eventos','Eventos','2.3'],
+['layout','Disposición (layout)','2.3'],['logica','Lenguaje de lógica','2.3'],['procesamiento','Compilación o procesamiento','2.3'],['plataformas','Multiplataforma','2.3']
+];
+const languages = {
+XAML:{origen:'Microsoft, 2006, con WPF; extendido a otros frameworks XAML.',ambito:'Interfaces de escritorio y móviles en el ecosistema .NET; MAUI es el caso práctico del tema.',estado:'Activo y en evolución.',unidad:'Elemento asociado a una clase .NET; por ejemplo, Button.',propiedades:'Atributos y elementos de propiedad.',eventos:'Atributo con el nombre del manejador C#; por ejemplo, Clicked="OnGuardarClicked".',layout:'Contenedores como Grid y StackLayout.',logica:'C# en el code-behind de MAUI.',procesamiento:'Puede cargarse en ejecución, compilarse a IL con XamlC o traducirse a C# mediante generación de fuente, según versión/configuración.',plataformas:'El mismo XAML de MAUI puede dirigirse a varios targets compatibles del framework.'},
+XUL:{origen:'Mozilla, 1999; motor Gecko.',ambito:'Interfaces de aplicaciones Gecko, como Thunderbird y antiguas extensiones de Firefox.',estado:'En retirada; los apuntes lo sitúan en Thunderbird y remanentes de Firefox.',unidad:'Elemento asociado a un widget de Gecko.',propiedades:'Atributos.',eventos:'Atributo con código JavaScript; por ejemplo, oncommand.',layout:'Cajas como hbox y vbox.',logica:'JavaScript.',procesamiento:'Interpretado por Gecko.',plataformas:'Ligado a Gecko; no es una descripción independiente de cualquier runtime.'},
+UIML:{origen:'Ámbito académico y empresarial, 1998–2008; Harmonia y OASIS.',ambito:'Descripción abstracta de interfaces para transformarlas a toolkits como Swing, HTML o Qt.',estado:'De nicho; sin adopción industrial masiva.',unidad:'Elemento <part> que representa un componente abstracto de interfaz.',propiedades:'Elementos <property>.',eventos:'Sección <behavior> separada.',layout:'Abstracto; depende del toolkit de destino.',logica:'Depende del toolkit al que se transforma.',procesamiento:'Transformación a otra representación o lenguaje para el destino.',plataformas:'Multiplataforma por diseño, mediante transformación a distintos toolkits.'},
+SVG:{origen:'W3C, recomendación de 2001.',ambito:'Gráficos vectoriales en web: iconos, mapas y visualizaciones. No es un sistema de controles MAUI.',estado:'Activo y ampliamente utilizado.',unidad:'Forma geométrica, como <rect>, y otros elementos gráficos; no un control Button.',propiedades:'Atributos.',eventos:'Eventos del DOM que se pueden atender con JavaScript; no proporciona un botón MAUI con Clicked.',layout:'Coordenadas y transformaciones.',logica:'JavaScript para añadir comportamiento.',procesamiento:'Procesado/renderizado por el navegador en el contexto de la tabla.',plataformas:'Disponible en navegadores compatibles.'},
+MXML:{origen:'Macromedia/Adobe, 2004; Flex y runtime Flash/AIR.',ambito:'Aplicaciones RIA basadas en Flex para Flash Player o AIR.',estado:'En desuso tras el fin de Flash; Flex quedó en mantenimiento residual según los apuntes.',unidad:'Componente Flex; por ejemplo, <mx:Button>.',propiedades:'Atributos y elementos.',eventos:'Atributo con código ActionScript; por ejemplo, click.',layout:'Contenedores como HBox, VBox y Canvas.',logica:'ActionScript.',procesamiento:'Compilado típicamente a SWF.',plataformas:'Depende de los entornos Flash/AIR.'}
+};
+const compareTable = (names, keys, caption='') => table(['Criterio',...names], keys.map(key=>[criteria.find(c=>c[0]===key)[1],...names.map(n=>languages[n][key])]),caption);
+document.getElementById('reference-tables').innerHTML =
+  table(['Lenguaje','Origen','Ámbito de aplicación','Estado (2026)'],languageNames.map(n=>[n,languages[n].origen,languages[n].ambito,languages[n].estado]),'2.1 · Tabla general: contexto y estado')+
+  compareTable(languageNames,criteria.slice(3).map(c=>c[0]),'2.3 · Comparativa por concepto');
+// La matriz conceptual se encuentra en el segundo contenedor.
+document.querySelectorAll('#reference-tables table')[1].classList.add('matrix');
+
+const theory = [
+{id:'t1',title:'Comparar dos lenguajes y justificar una elección',
+task:'«Compara XAML y SVG por ámbito, estado, unidad básica, eventos y lenguaje de lógica. ¿Cuál usarías para describir la interfaz de la app MAUI proporcionada? Justifica la elección».',
+where:'2.1: ámbito y estado. 2.3: unidad básica, eventos y lenguaje de lógica.',
+answer:compareTable(['XAML','SVG'],['ambito','estado','unidad','eventos','logica'])+`<p><strong>Conclusión:</strong> para los formularios y controles de esta aplicación elegiría XAML: representa controles del framework MAUI y conecta sus eventos con C#. SVG es apropiado para gráficos vectoriales y puede incorporar interacción DOM con JavaScript, pero dibujar un rectángulo no proporciona por sí solo un botón MAUI. Los dos están activos según la tabla; el estado no elimina su diferencia de ámbito.</p><p><strong>Por qué es una buena respuesta:</strong> usa criterios de ambas tablas y termina respondiendo al contexto, no diciendo simplemente «XAML es más moderno».</p>`},
+{id:'t2',title:'Relacionar origen, estado y ecosistema de ejecución',
+task:'«Contrasta XUL y MXML: origen, estado, eventos, lógica y procesamiento. Explica por qué no debes confundir sus lenguajes de comportamiento».',
+where:'2.1: origen y estado. 2.3: eventos, lógica y compilación.',
+answer:compareTable(['XUL','MXML'],['origen','estado','eventos','logica','procesamiento'])+`<p><strong>Conclusión:</strong> XUL se asocia a Gecko y JavaScript; MXML a Flex/Flash y ActionScript. Que ambos utilicen XML para describir componentes no los hace intercambiables ni implica que compartan motor, compilación o lenguaje de lógica. No respondería que los dos se ejecutan en el navegador actual como HTML.</p>`},
+{id:'t3',title:'Distinguir interfaz concreta de descripción abstracta',
+task:'«Compara XAML y UIML en ámbito, estado, unidad básica, propiedades, disposición y multiplataforma. ¿Qué significa que UIML sea abstracto?».',
+where:'2.1: ámbito y estado. 2.3: unidad, propiedades, layout y multiplataforma.',
+answer:compareTable(['XAML','UIML'],['ambito','estado','unidad','propiedades','layout','plataformas'])+`<p><strong>Conclusión:</strong> en el XAML de MAUI, una etiqueta se corresponde con una clase del framework y se utiliza su modelo de layout. UIML describe partes abstractas que una herramienta transforma para un toolkit destino. «Multiplataforma» no significa el mismo mecanismo en ambos: MAUI dispone de targets de su framework; UIML pretende transformar una descripción a distintos toolkits.</p>`},
+{id:'t4',title:'Completar una tabla mixta de los cinco lenguajes',
+task:'«Completa para cada lenguaje su ámbito y estado actual según el temario, y añade su unidad básica y su lenguaje de lógica».',
+where:'Dos columnas proceden de 2.1 y dos de 2.3. No hace falta copiar la tabla general completa si no piden origen.',
+answer:table(['Lenguaje','Ámbito','Estado','Unidad básica','Lógica'],languageNames.map(n=>[n,languages[n].ambito,languages[n].estado,languages[n].unidad,languages[n].logica]))+`<p><strong>Cómo resolverlo con apuntes:</strong> dibuja primero las columnas que pide el enunciado; completa ámbito/estado desde 2.1 y luego unidad/lógica desde 2.3. Mantén las mismas filas para no cruzar el comportamiento de un lenguaje con el origen de otro.</p>`},
+{id:'t5',title:'Identificar un lenguaje a partir de pistas cruzadas',
+task:'«Identifica el lenguaje de cada descripción y justifica con un dato de contexto y otro de funcionamiento: A) W3C, gráficos por coordenadas. B) Interfaz abstracta con partes y propiedades. C) Framework .NET con eventos C#. D) Componentes Flex con ActionScript. E) Widgets Gecko con JavaScript».',
+where:'Origen/ámbito: 2.1. Unidad, layout y lógica: 2.3.',
+answer:table(['Caso','Lenguaje','Justificación cruzada'],[['A','SVG','W3C y ámbito de gráficos vectoriales (2.1); formas y coordenadas/transformaciones (2.3).'],['B','UIML','Descripción abstracta para toolkits (2.1); <part> y <property> (2.3).'],['C','XAML','Ecosistema .NET (2.1); elementos asociados a clases y manejadores C# en MAUI (2.3).'],['D','MXML','Flex/Flash/AIR (2.1); componentes Flex y lógica ActionScript (2.3).'],['E','XUL','Aplicaciones Gecko de Mozilla (2.1); widgets Gecko y JavaScript (2.3).']])+`<p><strong>Para justificar:</strong> el nombre solo puede quedarse corto si el enunciado pide razonamiento. Añade la pareja de pistas que lo identifica; no inventes sintaxis que no recuerdes.</p>`},
+{id:'t6',title:'Corregir afirmaciones con una explicación breve',
+task:'«Indica si son correctas las afirmaciones siguientes y corrige las incorrectas usando las tablas: SVG tiene un control Button como MAUI; XUL y MXML usan JavaScript; UIML declara propiedades mediante elementos; compartir XML implica compartir runtime; XAML y SVG están activos según el material».',
+where:'2.1: estado y contexto. 2.3: unidad, propiedades y lenguaje de lógica.',
+answer:table(['Afirmación','Respuesta y corrección'],[['SVG tiene un control Button como MAUI.','Incorrecta. SVG describe formas y texto; puede añadir interacción DOM con JavaScript, pero no tiene el control Button de MAUI.'],['XUL y MXML usan JavaScript.','Incorrecta. La tabla asigna JavaScript a XUL y ActionScript a MXML.'],['UIML declara propiedades mediante elementos.','Correcta. Utiliza elementos <property>.'],['Compartir XML implica compartir runtime.','Incorrecta. Los entornos son distintos: .NET/MAUI, Gecko, transformación a toolkit, navegador o Flash/AIR.'],['XAML y SVG están activos según el material.','Correcta, pero en ámbitos diferentes: interfaces .NET y gráficos vectoriales respectivamente.']])+`<p><strong>Error que evitas:</strong> corregir una frase falsa con otra demasiado absoluta. «SVG no tiene Button de MAUI» es preciso; «SVG no admite eventos» no lo es.</p>`},
+{id:'t7',title:'Elegir por contexto, sin confundir vigencia con utilidad',
+task:'«Asocia un lenguaje a cada contexto y justifica con ámbito y conceptos: formulario de una app MAUI; gráfico vectorial web interactivo; descripción abstracta transformable a varios toolkits; mantenimiento de una interfaz histórica Flex».',
+where:'2.1 aporta la aplicación o el estado; 2.3 aporta los componentes, la lógica o el procesamiento que lo explican.',
+answer:table(['Contexto','Elección','Justificación'],[['Formulario MAUI','XAML','Ámbito .NET; controles y layout MAUI; eventos con manejadores C#.'],['Gráfico vectorial web interactivo','SVG','Formas, coordenadas y transformaciones; interacción mediante eventos DOM y JavaScript.'],['Descripción abstracta transformable','UIML','Partes abstractas y transformación a toolkits destino.'],['Interfaz histórica Flex','MXML','Componentes Flex y ActionScript, compilación típicamente SWF; su estado de desuso no impide identificar tecnología heredada.']])+`<p><strong>Conclusión:</strong> responde al caso que te dan. Identificar MXML en un mantenimiento histórico no equivale a recomendarlo para una app nueva. Del mismo modo, que SVG esté vigente no lo vuelve sustituto de todos los controles de interfaz.</p>`},
+{id:'t8',title:'Una respuesta corta que integra varias columnas',
+task:'«En un párrafo, distingue XAML, XUL y MXML teniendo en cuenta ámbito, estado y comportamiento. No hagas una lista de fechas».',
+where:'2.1: ámbito/estado. 2.3: eventos/lógica/procesamiento. El formato pedido es un párrafo, no necesariamente una tabla.',
+answer:`<p><strong>Modelo de respuesta:</strong> «XAML se utiliza en interfaces del ecosistema .NET y está activo según el temario; en MAUI conecta eventos como <code>Clicked</code> con manejadores C# y admite procesamiento compilado. XUL pertenece al entorno Gecko de Mozilla, está en retirada y utiliza JavaScript en eventos como <code>oncommand</code>. MXML pertenece a Flex/Flash o AIR, está en desuso tras el fin de Flash y conecta sus eventos con ActionScript, compilándose típicamente a SWF. Los tres usan XML, pero describen componentes de ecosistemas diferentes y no comparten automáticamente su ejecución ni su lógica».</p><p><strong>Cómo construirlo sin memorizarlo:</strong> por cada lenguaje toma ámbito y estado del 2.1; añade lógica o eventos del 2.3. Utiliza el mismo orden para los tres. Si el enunciado pide otro criterio, sustitúyelo: no entregues un párrafo aprendido que no responde a la pregunta.</p>`}
+];
+document.getElementById('theory-cases').innerHTML = theory.map(t=>`<article class="exercise searchable" id="${t.id}"><span class="label proposed">Pregunta de entrenamiento · no oficial</span><h3>${t.id.toUpperCase()} · ${esc(t.title)}</h3><p class="task">${esc(t.task)}</p><p class="meta"><strong>Dónde mirar:</strong> ${esc(t.where)}</p><details><summary>Ver respuesta modelo y cómo construirla</summary><div class="answer">${t.answer}</div></details></article>`).join('');
+
+const status = document.getElementById('search-status');
+const searchInput = document.getElementById('search');
+const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const searchables = [...document.querySelectorAll('.searchable')];
+const searchableText = new Map(searchables.map(el=>[el,normalize(el.textContent)]));
+function filterCases(){
+    const terms = normalize(searchInput.value.trim()).split(/\s+/).filter(Boolean);
+    let count=0;
+    for(const el of searchables){
+        const match = terms.every(term=>searchableText.get(el).includes(term));
+        el.hidden = !match;
+        if(match) count++;
+    }
+    document.getElementById('no-results').hidden = !terms.length || count>0;
+    status.textContent = terms.length ? `${count} de ${searchables.length} casos y preguntas coinciden. Las tablas de referencia permanecen visibles.` : `${searchables.length} casos y preguntas disponibles. Abre una solución cuando quieras comprobar tu respuesta.`;
+}
+searchInput.addEventListener('input',filterCases);
+document.getElementById('clear').addEventListener('click',()=>{searchInput.value='';filterCases();searchInput.focus();});
+document.getElementById('expand').addEventListener('click',()=>{
+    document.querySelectorAll('details').forEach(d=>{if(!d.closest('[hidden]'))d.open=true;});
+    status.textContent='Soluciones visibles abiertas. Puedes volver a cerrarlas individualmente.';
+});
+document.getElementById('collapse').addEventListener('click',()=>{
+    document.querySelectorAll('details').forEach(d=>d.open=false);
+    status.textContent='Soluciones cerradas. Los enunciados siguen visibles.';
+});
+function revealTarget(){
+    const id=decodeURIComponent(location.hash.slice(1));
+    const el=document.getElementById(id);
+    if(el?.hidden){searchInput.value='';filterCases();el.scrollIntoView();}
+}
+window.addEventListener('hashchange',revealTarget);
+document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(link){
+        const target=document.getElementById(link.getAttribute('href').slice(1));
+        if(target?.hidden){searchInput.value='';filterCases();}
+    }
+});
+const mobileNav=document.getElementById('mobile-nav');
+document.querySelectorAll('#side-nav a').forEach(a=>{
+    const option=document.createElement('option');option.value=a.hash;option.textContent=a.textContent;mobileNav.append(option);
+});
+mobileNav.addEventListener('change',()=>{if(mobileNav.value){location.hash=mobileNav.value;revealTarget();}});
+const navLinks=[...document.querySelectorAll('#side-nav a')];
+let navFrame=false;
+function updateCurrent(){
+    let active=null,nearest=-Infinity;
+    for(const a of navLinks){
+        const target=document.getElementById(a.hash.slice(1));
+        if(!target||target.hidden)continue;
+        const top=target.getBoundingClientRect().top;
+        if(top<=110&&top>=nearest){nearest=top;active=a;}
+    }
+    for(const a of navLinks){if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}
+    navFrame=false;
+}
+window.addEventListener('scroll',()=>{if(!navFrame){navFrame=true;requestAnimationFrame(updateCurrent);}},{passive:true});
+updateCurrent();
+const themeButton=document.getElementById('theme');
+const themeQuery=window.matchMedia('(prefers-color-scheme: dark)');
+function darkMode(){return document.documentElement.dataset.theme ? document.documentElement.dataset.theme==='dark' : themeQuery.matches;}
+function themeLabel(){themeButton.textContent=darkMode()?'Cambiar a modo claro':'Cambiar a modo oscuro';}
+themeButton.addEventListener('click',()=>{document.documentElement.dataset.theme=darkMode()?'light':'dark';themeLabel();});
+themeQuery.addEventListener('change',themeLabel);themeLabel();
+document.addEventListener('click',async event=>{
+    const button=event.target.closest('.copy');if(!button)return;
+    const text=button.closest('.code-wrap').querySelector('code').textContent;
+    let copied=false;
+    try {if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);copied=true;}}catch{}
+    if(!copied){
+        const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.top='-9999px';document.body.append(area);area.select();
+        try{copied=document.execCommand('copy');}catch{}area.remove();button.focus();
+    }
+    button.textContent=copied?'Copiado':'Selecciona el código';
+    status.textContent=copied?'Código copiado. Adapta el namespace y el punto de inserción a tu proyecto.':'No se pudo acceder al portapapeles. Selecciona el bloque y cópialo manualmente.';
+    if(!copied){const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(button.closest('.code-wrap').querySelector('code'));selection.removeAllRanges();selection.addRange(range);}
+});
+const selectA=document.getElementById('lang-a'),selectB=document.getElementById('lang-b');
+for(const name of languageNames){for(const select of [selectA,selectB]){const opt=document.createElement('option');opt.value=name;opt.textContent=name;select.append(opt);}}
+selectA.value='XAML';selectB.value='SVG';
+let comparisonCount=0;
+const conceptSets=[['unidad','eventos','logica'],['propiedades','layout','plataformas'],['unidad','procesamiento','logica']];
+function newComparison(){
+    const a=selectA.value,b=selectB.value,box=document.getElementById('comparison');
+    if(a===b){box.innerHTML='<p><strong>Elige dos lenguajes diferentes</strong> para construir una comparación.</p>';return;}
+    const concepts=conceptSets[comparisonCount++%conceptSets.length];
+    const keys=['ambito','estado',...concepts];
+    const labels=keys.map(k=>criteria.find(c=>c[0]===k)[1].toLowerCase());
+    box.innerHTML=`<h3>Comparar ${esc(a)} y ${esc(b)}</h3><p><strong>Enunciado propuesto:</strong> compara ambos lenguajes por ${esc(labels.join(', '))}. Termina con una diferencia que permita distinguir su ámbito o su funcionamiento.</p><p class="meta">Ámbito y estado: 2.1. Resto de criterios: 2.3.</p><details><summary>Ver respuesta de referencia</summary><div class="answer">${compareTable([a,b],keys)}<p><strong>Construye la conclusión:</strong> «${esc(a)} se emplea en [su ámbito] y describe [su unidad básica]; ${esc(b)} se emplea en [su ámbito] y describe [su unidad básica]. Por eso, compartir XML no implica que sus componentes o su ejecución sean intercambiables».</p><p>Adapta esa frase a los datos de las filas. Si el enunciado añade un contexto de uso, acaba eligiendo para ese contexto y justificando el criterio decisivo.</p></div></details>`;
+}
+document.getElementById('new-comparison').addEventListener('click',newComparison);
+newComparison();
+let beforePrintState=null;
+window.addEventListener('beforeprint',()=>{
+    if(beforePrintState)return;
+    beforePrintState=[...document.querySelectorAll('details')].map(d=>[d,d.open]);
+    beforePrintState.forEach(([d])=>d.open=true);
+});
+window.addEventListener('afterprint',()=>{
+    beforePrintState?.forEach(([d,open])=>d.open=open);beforePrintState=null;
+});
+document.getElementById('print').addEventListener('click',()=>window.print());
+revealTarget();
+</script>
+</body>
+</html>
