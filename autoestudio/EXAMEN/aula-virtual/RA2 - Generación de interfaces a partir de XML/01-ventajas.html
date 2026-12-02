@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Por qué XML para interfaces</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <nav class="breadcrumb"><a href="index.html">Índice</a> › 1. Por qué XML para interfaces</nav>
+
+    <h1>1. Por qué XML para interfaces</h1>
+    <div class="subhead">Separar la descripción de la interfaz de su lógica</div>
+
+    <p>Una interfaz de usuario se puede construir de dos formas: escribiendo código imperativo que crea y configura cada control, o describiendo la interfaz en un documento declarativo que la herramienta traduce a objetos. XML es la segunda opción. La diferencia no es cosmética: cambia qué se puede versionar, qué se puede reutilizar y qué se puede inspeccionar.</p>
+
+    <div class="card-grid">
+        <div class="card">
+            <strong>Enfoque imperativo (C# puro)</strong>
+            <span>Se dan órdenes paso a paso: crear objetos, configurar propiedades y ensamblar la jerarquía manualmente.</span>
+            <pre><code>var layout = new VerticalStackLayout { 
+    Padding = 30 
+};
+
+var boton = new Button {
+    Text = "Entrar",
+    BackgroundColor = Colors.Blue,
+    TextColor = Colors.White
+};
+boton.Clicked += OnEntrarClicked;
+
+layout.Children.Add(boton);
+Content = layout;</code></pre>
+        </div>
+
+        <div class="card">
+            <strong>Enfoque declarativo (XAML)</strong>
+            <span>Se describe directamente el resultado final y su jerarquía visual mediante etiquetas anidadas.</span>
+            <pre><code>&lt;VerticalStackLayout Padding="30"&gt;
+
+    &lt;Button Text="Entrar"
+            BackgroundColor="Blue"
+            TextColor="White"
+            Clicked="OnEntrarClicked" /&gt;
+
+&lt;/VerticalStackLayout&gt;</code></pre>
+        </div>
+    </div>
+
+    <div class="info">
+        <strong>Fíjate en la diferencia:</strong> en C# tienes que leer la lógica de ejecución para deducir qué aspecto tendrá la pantalla. En XAML, la propia indentación del texto refleja exactamente cómo están anidados los controles en la interfaz.
+    </div>
+
+    <h2>1.1. Ventajas concretas</h2>
+
+    <h3>Independencia de plataforma</h3>
+    <p>El mismo documento XAML de MAUI se compila para Windows, Android, iOS y macOS. La herramienta traduce el mismo árbol de elementos a controles nativos de cada plataforma. Sin un documento intermedio, cada plataforma requería una interfaz escrita a mano en su propio toolkit. Esto es exactamente lo que buscaba UIML en los años 2000, y lo que XAML resolvió dentro de un framework vivo.</p>
+
+    <div class="diagram-box">
+        <svg viewBox="0 0 780 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Un único documento XAML se traduce a controles nativos en Windows, Android, iOS y macOS">
+            <defs>
+                <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+                </marker>
+            </defs>
+            <!-- Bloque XAML -->
+            <rect x="20" y="65" width="190" height="100" rx="12" fill="#0f172a"/>
+            <text x="115" y="96" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="13" font-weight="bold">MainPage.xaml</text>
+            <text x="115" y="122" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="11">&lt;Button Text="Entrar" /&gt;</text>
+            <text x="115" y="146" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">1 único documento XML</text>
+
+            <!-- Flecha a MAUI -->
+            <line x1="210" y1="115" x2="275" y2="115" stroke="#3b82f6" stroke-width="2.5" marker-end="url(#arrow1)"/>
+
+            <!-- Bloque MAUI Handlers -->
+            <rect x="285" y="65" width="170" height="100" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+            <text x="370" y="102" text-anchor="middle" fill="#1e3a8a" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">.NET MAUI</text>
+            <text x="370" y="124" text-anchor="middle" fill="#334155" font-family="system-ui, sans-serif" font-size="12">Handlers nativos</text>
+            <text x="370" y="144" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">(traduce cada etiqueta)</text>
+
+            <!-- Flechas a plataformas -->
+            <path d="M 455 95 C 500 95, 500 35, 545 35" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow1)"/>
+            <path d="M 455 108 C 500 108, 500 88, 545 88" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow1)"/>
+            <path d="M 455 122 C 500 122, 500 142, 545 142" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow1)"/>
+            <path d="M 455 135 C 500 135, 500 195, 545 195" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow1)"/>
+
+            <!-- Plataformas -->
+            <rect x="555" y="16" width="205" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="570" y="40" fill="#0f172a" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Android</text>
+            <text x="748" y="40" text-anchor="end" fill="#64748b" font-family="monospace" font-size="11">MaterialButton</text>
+
+            <rect x="555" y="69" width="205" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="570" y="93" fill="#0f172a" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Windows</text>
+            <text x="748" y="93" text-anchor="end" fill="#64748b" font-family="monospace" font-size="11">WinUI Button</text>
+
+            <rect x="555" y="123" width="205" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="570" y="147" fill="#0f172a" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">iOS</text>
+            <text x="748" y="147" text-anchor="end" fill="#64748b" font-family="monospace" font-size="11">UIButton</text>
+
+            <rect x="555" y="176" width="205" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="570" y="200" fill="#0f172a" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">macOS</text>
+            <text x="748" y="200" text-anchor="end" fill="#64748b" font-family="monospace" font-size="11">UIButton (Catalyst)</text>
+        </svg>
+        <div class="diagram-caption">El mismo elemento <code>&lt;Button&gt;</code> en XAML se materializa como el control nativo de cada sistema operativo.</div>
+    </div>
+
+    <h3>Legibilidad y control de versiones</h3>
+    <p>Un cambio en un documento XML produce un diff legible: una línea modificada, un atributo cambiado, un elemento añadido. Si la interfaz se construyera con código imperativo, un cambio de posición de un botón aparecería mezclado con llamadas a constructores, configuración de propiedades y registros de eventos. El documento XML aísla el cambio visual.</p>
+
+    <h3>Interoperabilidad de herramientas</h3>
+    <p>Al ser un formato de texto estructurado y estándar, múltiples herramientas pueden leerlo, validarlo y transformarlo sin romper el proyecto. En frameworks como WPF existe un diseñador visual que genera y lee XAML directamente; en .NET MAUI no hay diseñador visual <em>drag &amp; drop</em>, pero el formato XAML permite herramientas como <strong>XAML Hot Reload</strong>, <strong>XAML Live Preview</strong>, autocompletado inteligente y exportadores desde herramientas de diseño (como Figma).</p>
+
+    <h3>Separación de responsabilidades</h3>
+    <p>Quien diseña la interfaz toca el XAML. Quien programa la lógica toca el C#. El contrato entre ambos es el documento XML: los nombres de los controles (<code>x:Name</code>) y los nombres de los manejadores de eventos (<code>Clicked="..."</code>). Esa frontera permite que dos personas trabajen en paralelo sin pisarse.</p>
+
+    <h3>Inspeccionabilidad</h3>
+    <p>Un documento XML se puede abrir, buscar, comparar y analizar con herramientas estándar. Puedes saber qué controles tiene una pantalla sin ejecutarla. Puedes contar cuántos <code>Entry</code> hay en un formulario con una búsqueda de texto. Esa capacidad de auditoría es la que permite tareas como la que se pide en el bloque 6.</p>
+
+    <div class="info">
+        Estas ventajas no son exclusivas de XAML. Cualquier lenguaje de descripción de interfaces basado en XML las comparte en mayor o menor medida. Lo que cambia entre ellos es el ecosistema, el estado del proyecto y la herramienta que los soporta.
+    </div>
+
+    <nav class="breadcrumb" style="margin-top:2rem;"><a href="index.html">‹ Volver al índice</a> · <a href="02-comparativa.html">Siguiente: comparativa ›</a></nav>
+
+</div>
+</body>
+</html>

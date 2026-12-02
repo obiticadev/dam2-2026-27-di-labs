@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RA2 · Interfaces a partir de XML</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <h1>RA2 · Generación de interfaces a partir de XML</h1>
+    <div class="subhead">Apuntes y tarea · .NET 9 MAUI como caso práctico</div>
+
+    <p>En el tema anterior construiste interfaces con MAUI y XAML. Este tema no repite esa construcción: se centra en el <strong>documento XML como artefacto</strong> —qué genera la herramienta, qué escribes tú, cómo se compara XAML con otros lenguajes de descripción de interfaces, y cómo se modifica y se explota sin depender del diseñador visual.</p>
+
+    <p>El tema se organiza en cinco bloques de estudio y una tarea final. La tarea es independiente de las aplicaciones que hayas hecho antes: se entrega un proyecto nuevo con un enunciado y un código de partida que se proporcionan aquí.</p>
+
+    <h2>Contenido</h2>
+
+    <div class="card-grid">
+        <a class="card" href="01-ventajas.html">
+            <strong>1. Por qué XML para interfaces</strong>
+            <span>Separación UI/lógica, multiplataforma, control de versiones e interoperabilidad de herramientas.</span>
+        </a>
+        <a class="card" href="02-comparativa.html">
+            <strong>2. Comparativa de lenguajes XML de interfaz</strong>
+            <span>XAML, XUL, UIML, SVG y MXML: origen, estado, sintaxis representativa y ámbito de aplicación.</span>
+        </a>
+        <a class="card" href="03-anatomia-xaml.html">
+            <strong>3. Anatomía del documento XAML</strong>
+            <span>Elementos, atributos, namespaces, <code>x:Name</code>, recursos y jerarquía de controles.</span>
+        </a>
+        <a class="card" href="04-codigo-generado.html">
+            <strong>4. Qué genera MAUI a partir del XAML</strong>
+            <span><code>InitializeComponent</code>, inflado en runtime, XamlC y Source Generation.</span>
+        </a>
+        <a class="card" href="05-eventos.html">
+            <strong>5. Eventos y controladores</strong>
+            <span>Declaración en XAML, firma del manejador, secuencia de ejecución y diferencia declarativo/imperativo.</span>
+        </a>
+    </div>
+
+    <div class="info">
+        Los cinco lenguajes del temario (XAML, XUL, UIML, SVG y MXML) se tratan en el bloque 2. El resto de bloques usa XAML de .NET MAUI como caso práctico porque es el que tienes instalado y el que permite generar código ejecutable en el aula.
+    </div>
+
+    <div class="footer-note">Módulo de Desarrollo de Interfaces · RA2</div>
+
+</div>
+</body>
+</html>

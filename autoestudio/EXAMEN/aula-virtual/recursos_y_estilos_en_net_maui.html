@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recursos y Estilos en .NET MAUI: ResourceDictionary, StaticResource y DynamicResource</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        maui: {
+                            DEFAULT: '#512bd4',
+                            dark: '#3d1fa8',
+                            light: '#ede9fe',
+                            soft: '#f5f3ff'
+                        },
+                        static: {
+                            DEFAULT: '#2563eb',
+                            light: '#dbeafe',
+                            dark: '#1e40af'
+                        },
+                        dynamic: {
+                            DEFAULT: '#d97706',
+                            light: '#fef3c7',
+                            dark: '#92400e'
+                        },
+                        ok: {
+                            DEFAULT: '#059669',
+                            light: '#d1fae5',
+                            dark: '#065f46'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos base para bloques de código y resaltado de sintaxis */
+        .code-block {
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+        }
+        .tok-tag { color: #cba6f7; }
+        .tok-attr { color: #89b4fa; }
+        .tok-str { color: #a6e3a1; }
+        .tok-kw { color: #cba6f7; }
+        .tok-type { color: #f9e2af; }
+        .tok-method { color: #89b4fa; }
+        .tok-comment { color: #6c7086; font-style: italic; }
+        .tok-num { color: #fab387; }
+
+        /* Animación suave al cambiar de página */
+        .page-section {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos de impresión */
+        @media print {
+            .no-print { display: none !important; }
+            .page-section { display: block !important; break-after: page; }
+            body { background: #ffffff !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== ENCABEZADO Y NAVEGACIÓN ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-maui-light text-maui">.NET MAUI</span>
+                        <span class="text-xs font-medium text-slate-500">Guía técnica de XAML y C#</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+                        Recursos y Estilos en .NET MAUI
+                    </h1>
+                    <p class="text-sm text-slate-500">
+                        ResourceDictionary, StaticResource y DynamicResource explicados paso a paso
+                    </p>
+                </div>
+
+                <!-- Botón discreto para alternar modo de lectura -->
+                <div class="no-print flex items-center gap-2 self-start sm:self-center">
+                    <button id="toggleViewBtn" type="button"
+                        class="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4 text-maui" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <span id="toggleViewText">Ver todo continuo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de navegación de 5 páginas -->
+            <nav id="pageNav" class="no-print mt-4 flex items-center gap-1.5 overflow-x-auto pb-1" aria-label="Navegación de páginas">
+                <button type="button" data-page="1" class="nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    1. ResourceDictionary
+                </button>
+                <button type="button" data-page="2" class="nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    2. Ámbitos y Lookup
+                </button>
+                <button type="button" data-page="3" class="nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    3. Static vs Dynamic
+                </button>
+                <button type="button" data-page="4" class="nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    4. Cuándo usar y Ejemplo
+                </button>
+                <button type="button" data-page="5" class="nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    5. Estilos y Guía Práctica
+                </button>
+            </nav>
+
+            <!-- Barra de progreso -->
+            <div id="progressWrapper" class="no-print mt-3">
+                <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                    <span id="progressLabel">Página 1 de 5</span>
+                    <span class="hidden sm:inline">Usa las teclas ← y → para navegar</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-maui rounded-full transition-all duration-300" style="width: 20%;"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+        <!-- =========================================================
+             PÁGINA 1: ResourceDictionary, el almacén de estilos y recursos
+        ========================================================== -->
+        <section id="page-1" class="page-section space-y-6" data-page-index="1">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-maui text-white font-bold flex items-center justify-center text-base shadow-sm">1</span>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">ResourceDictionary: el almacén de estilos y recursos</h2>
+                    <p class="text-sm text-slate-500">El contenedor fundamental donde viven colores, dimensiones y estilos</p>
+                </div>
+            </div>
+
+            <!-- Tarjeta conceptual -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <p class="text-slate-700 leading-relaxed">
+                    Una confusión habitual al comenzar con .NET MAUI es pensar que un <code class="px-1.5 py-0.5 rounded bg-maui-soft text-maui font-mono text-sm">Style</code> "es" un <code class="px-1.5 py-0.5 rounded bg-maui-soft text-maui font-mono text-sm">ResourceDictionary</code>. En realidad son piezas distintas:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-maui-soft border border-maui/20">
+                        <h3 class="font-bold text-maui text-base mb-1">ResourceDictionary (el contenedor)</h3>
+                        <p class="text-sm text-slate-700">
+                            Es un almacén de pares <strong>clave → valor</strong>, muy similar a un <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-maui/20">Dictionary&lt;string, object&gt;</code>. Cada entrada se identifica mediante el atributo <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-maui/20">x:Key</code>.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <h3 class="font-bold text-slate-800 text-base mb-1">Style (un ítem almacenado)</h3>
+                        <p class="text-sm text-slate-700">
+                            Es simplemente uno de los muchos tipos de objetos que se guardan dentro del diccionario, al igual que un <code class="font-mono text-xs">Color</code>, un <code class="font-mono text-xs">double</code>, un <code class="font-mono text-xs">Thickness</code>, un <code class="font-mono text-xs">IValueConverter</code> o un <code class="font-mono text-xs">ControlTemplate</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG 1: Anatomía de un ResourceDictionary -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Anatomía interna de un ResourceDictionary</h3>
+                <div class="w-full overflow-x-auto">
+                    <svg viewBox="0 0 760 290" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anatomía de un ResourceDictionary con sus pares clave valor">
+                        <!-- Contenedor principal -->
+                        <rect x="20" y="15" width="720" height="260" rx="16" fill="#f5f3ff" stroke="#512bd4" stroke-width="2"/>
+                        <rect x="20" y="15" width="720" height="44" rx="16" fill="#512bd4"/>
+                        <rect x="20" y="43" width="720" height="16" fill="#512bd4"/>
+                        <text x="45" y="42" fill="#ffffff" font-size="15" font-weight="700" font-family="Inter, sans-serif">ResourceDictionary  (contenedor clave → valor)</text>
+                        <text x="695" y="42" text-anchor="end" fill="#ddd6fe" font-size="12" font-family="JetBrains Mono, monospace">Dictionary&lt;string, object&gt;</text>
+
+                        <!-- Fila 1: ColorPrimario -->
+                        <rect x="45" y="76" width="210" height="38" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+                        <text x="60" y="100" fill="#512bd4" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">"ColorPrimario"</text>
+                        <line x1="255" y1="95" x2="315" y2="95" stroke="#512bd4" stroke-width="2" marker-end="url(#arrowMau1)"/>
+                        <rect x="320" y="76" width="170" height="38" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                        <circle cx="342" cy="95" r="8" fill="#512bd4"/>
+                        <text x="360" y="100" fill="#1e293b" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">Color</text>
+                        <text x="510" y="100" fill="#64748b" font-size="12" font-family="Inter, sans-serif">Colores de paleta (#512bd4)</text>
+
+                        <!-- Fila 2: TituloGrande -->
+                        <rect x="45" y="124" width="210" height="38" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+                        <text x="60" y="148" fill="#512bd4" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">"TituloGrande"</text>
+                        <line x1="255" y1="143" x2="315" y2="143" stroke="#512bd4" stroke-width="2" marker-end="url(#arrowMau1)"/>
+                        <rect x="320" y="124" width="170" height="38" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="336" y="148" fill="#1e293b" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">x:Double (28)</text>
+                        <text x="510" y="148" fill="#64748b" font-size="12" font-family="Inter, sans-serif">Tamaños de fuente o dimensiones</text>
+
+                        <!-- Fila 3: BotonTema (Destacada) -->
+                        <rect x="45" y="172" width="210" height="38" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                        <text x="60" y="196" fill="#1e40af" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">"BotonTema"</text>
+                        <line x1="255" y1="191" x2="315" y2="191" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue1)"/>
+                        <rect x="320" y="172" width="170" height="38" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                        <text x="336" y="196" fill="#1e40af" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">Style</text>
+                        <text x="510" y="196" fill="#1e40af" font-size="12" font-weight="600" font-family="Inter, sans-serif">← Tu estilo vive aquí dentro</text>
+
+                        <!-- Fila 4: MiConverter -->
+                        <rect x="45" y="220" width="210" height="38" rx="8" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.5"/>
+                        <text x="60" y="244" fill="#512bd4" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">"MiConverter"</text>
+                        <line x1="255" y1="239" x2="315" y2="239" stroke="#512bd4" stroke-width="2" marker-end="url(#arrowMau1)"/>
+                        <rect x="320" y="220" width="170" height="38" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="336" y="244" fill="#1e293b" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">IValueConverter</text>
+                        <text x="510" y="244" fill="#64748b" font-size="12" font-family="Inter, sans-serif">Convertidores, plantillas, etc.</text>
+
+                        <defs>
+                            <marker id="arrowMau1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#512bd4"/>
+                            </marker>
+                            <marker id="arrowBlue1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- ¿De dónde sale el ResourceDictionary? -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <h3 class="text-lg font-bold text-slate-900">¿De dónde sale el ResourceDictionary?</h3>
+                <p class="text-slate-700 leading-relaxed">
+                    En .NET MAUI, tanto la propia clase <code class="px-1.5 py-0.5 rounded bg-slate-100 text-maui font-mono text-sm">Application</code> como cualquier <code class="px-1.5 py-0.5 rounded bg-slate-100 text-maui font-mono text-sm">VisualElement</code> (páginas, layouts como <code class="font-mono text-sm">Grid</code> o <code class="font-mono text-sm">VerticalStackLayout</code>, y controles individuales) exponen una propiedad llamada <code class="px-1.5 py-0.5 rounded bg-maui-soft text-maui font-mono text-sm font-semibold">Resources</code> cuyo tipo es <code class="font-mono text-sm">ResourceDictionary</code>.
+                </p>
+                <div class="p-4 rounded-xl bg-ok-light/50 border border-ok/30 text-sm text-ok-dark">
+                    <strong>Atajo del parser XAML:</strong> Cuando añades recursos directamente dentro de <code class="font-mono bg-white/80 px-1 rounded">&lt;Application.Resources&gt;</code> o <code class="font-mono bg-white/80 px-1 rounded">&lt;ContentPage.Resources&gt;</code>, no necesitas escribir la etiqueta <code class="font-mono bg-white/80 px-1 rounded">&lt;ResourceDictionary&gt;</code> de forma explícita: el parser la instancia automáticamente. Solo es obligatoria si vas a declarar <code class="font-mono bg-white/80 px-1 rounded">MergedDictionaries</code>.
+                </div>
+
+                <!-- Ejemplo XAML -->
+                <div class="rounded-xl overflow-hidden border border-slate-700">
+                    <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400 flex items-center justify-between">
+                        <span>App.xaml</span>
+                        <span>XAML · .NET MAUI</span>
+                    </div>
+                    <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;Application.Resources&gt;</span>
+    <span class="tok-comment">&lt;!-- Recurso de tipo Color --&gt;</span>
+    <span class="tok-tag">&lt;Color</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"ColorPrimario"</span><span class="tok-tag">&gt;</span>#512bd4<span class="tok-tag">&lt;/Color&gt;</span>
+
+    <span class="tok-comment">&lt;!-- Recurso de tipo Style guardado en el mismo ResourceDictionary --&gt;</span>
+    <span class="tok-tag">&lt;Style</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"BotonTema"</span> <span class="tok-attr">TargetType</span>=<span class="tok-str">"Button"</span><span class="tok-tag">&gt;</span>
+        <span class="tok-tag">&lt;Setter</span> <span class="tok-attr">Property</span>=<span class="tok-str">"BackgroundColor"</span> <span class="tok-attr">Value</span>=<span class="tok-str">"{DynamicResource ColorPrimario}"</span> <span class="tok-tag">/&gt;</span>
+        <span class="tok-tag">&lt;Setter</span> <span class="tok-attr">Property</span>=<span class="tok-str">"TextColor"</span> <span class="tok-attr">Value</span>=<span class="tok-str">"White"</span> <span class="tok-tag">/&gt;</span>
+        <span class="tok-tag">&lt;Setter</span> <span class="tok-attr">Property</span>=<span class="tok-str">"CornerRadius"</span> <span class="tok-attr">Value</span>=<span class="tok-str">"8"</span> <span class="tok-tag">/&gt;</span>
+    <span class="tok-tag">&lt;/Style&gt;</span>
+<span class="tok-tag">&lt;/Application.Resources&gt;</span></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PÁGINA 2: Dónde configurar ResourceDictionary y orden de búsqueda
+        ========================================================== -->
+        <section id="page-2" class="page-section space-y-6 hidden" data-page-index="2">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-maui text-white font-bold flex items-center justify-center text-base shadow-sm">2</span>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Dónde configurar ResourceDictionary y orden de búsqueda</h2>
+                    <p class="text-sm text-slate-500">Los 4 ámbitos de configuración, la resolución ascendente (Lookup) y la sobrescritura</p>
+                </div>
+            </div>
+
+            <!-- Los 4 lugares -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-maui text-white text-xs font-bold">1</span>
+                        <h3 class="font-bold text-slate-900">Nivel de Aplicación</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-2">
+                        Definido en <code class="font-mono text-xs text-maui bg-maui-soft px-1.5 py-0.5 rounded">App.xaml</code> dentro de <code class="font-mono text-xs">&lt;Application.Resources&gt;</code>.
+                    </p>
+                    <p class="text-xs text-slate-500">Disponible de forma global en todas las páginas y controles de la aplicación.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-maui text-white text-xs font-bold">2</span>
+                        <h3 class="font-bold text-slate-900">Archivos externos combinados</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-2">
+                        Mediante <code class="font-mono text-xs text-maui bg-maui-soft px-1.5 py-0.5 rounded">ResourceDictionary.MergedDictionaries</code> (ej. <code class="font-mono text-xs">Colors.xaml</code> y <code class="font-mono text-xs">Styles.xaml</code>).
+                    </p>
+                    <p class="text-xs text-slate-500">Ideal para modularizar paletas de colores, tipografías y estilos en proyectos reales.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-static text-white text-xs font-bold">3</span>
+                        <h3 class="font-bold text-slate-900">Nivel de Página</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-2">
+                        Definido en <code class="font-mono text-xs text-static bg-static-light px-1.5 py-0.5 rounded">&lt;ContentPage.Resources&gt;</code>.
+                    </p>
+                    <p class="text-xs text-slate-500">Visible únicamente para esa página y todos los elementos descendientes en su árbol visual.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded-md bg-ok text-white text-xs font-bold">4</span>
+                        <h3 class="font-bold text-slate-900">Nivel de Layout o Control</h3>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-2">
+                        Definido en <code class="font-mono text-xs">&lt;Grid.Resources&gt;</code>, <code class="font-mono text-xs">&lt;VerticalStackLayout.Resources&gt;</code> o <code class="font-mono text-xs">&lt;Button.Resources&gt;</code>.
+                    </p>
+                    <p class="text-xs text-slate-500">Ámbito estrictamente local para un contenedor o componente concreto.</p>
+                </div>
+            </div>
+
+            <!-- Ejemplo MergedDictionaries -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+                <h3 class="text-base font-bold text-slate-900">Ejemplo: combinando diccionarios externos en <code class="font-mono text-maui">App.xaml</code></h3>
+                <div class="rounded-xl overflow-hidden border border-slate-700">
+                    <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">App.xaml</div>
+                    <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;Application.Resources&gt;</span>
+    <span class="tok-tag">&lt;ResourceDictionary&gt;</span>
+        <span class="tok-tag">&lt;ResourceDictionary.MergedDictionaries&gt;</span>
+            <span class="tok-tag">&lt;ResourceDictionary</span> <span class="tok-attr">Source</span>=<span class="tok-str">"Resources/Styles/Colors.xaml"</span> <span class="tok-tag">/&gt;</span>
+            <span class="tok-tag">&lt;ResourceDictionary</span> <span class="tok-attr">Source</span>=<span class="tok-str">"Resources/Styles/Styles.xaml"</span> <span class="tok-tag">/&gt;</span>
+        <span class="tok-tag">&lt;/ResourceDictionary.MergedDictionaries&gt;</span>
+    <span class="tok-tag">&lt;/ResourceDictionary&gt;</span>
+<span class="tok-tag">&lt;/Application.Resources&gt;</span></code></pre>
+                </div>
+            </div>
+
+            <!-- SVG 2: Diagrama de capas de los 4 ámbitos -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Ámbitos anidados de ResourceDictionary</h3>
+                <div class="w-full overflow-x-auto">
+                    <svg viewBox="0 0 760 280" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Capas de configuración de ResourceDictionary">
+                        <!-- Capa 1: App.xaml -->
+                        <rect x="20" y="15" width="720" height="250" rx="16" fill="#f5f3ff" stroke="#512bd4" stroke-width="2"/>
+                        <text x="40" y="42" fill="#512bd4" font-size="14" font-weight="700" font-family="Inter, sans-serif">1. App.xaml (Application.Resources)</text>
+                        <rect x="465" y="24" width="255" height="28" rx="6" fill="#512bd4"/>
+                        <text x="592" y="42" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">+ 2. MergedDictionaries (Colors/Styles)</text>
+
+                        <!-- Capa 2: ContentPage -->
+                        <rect x="55" y="64" width="650" height="182" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                        <text x="75" y="90" fill="#1e40af" font-size="13" font-weight="700" font-family="Inter, sans-serif">3. ContentPage.Resources  (solo esta página y sus hijos)</text>
+
+                        <!-- Capa 3: Layout -->
+                        <rect x="90" y="108" width="580" height="120" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                        <text x="110" y="133" fill="#065f46" font-size="13" font-weight="700" font-family="Inter, sans-serif">4a. Layout.Resources  (Grid / VerticalStackLayout)</text>
+
+                        <!-- Capa 4: Control -->
+                        <rect x="130" y="150" width="500" height="60" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5 3"/>
+                        <text x="380" y="177" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700" font-family="Inter, sans-serif">4b. Control.Resources  (Button, Label, Entry...)</text>
+                        <text x="380" y="196" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter, sans-serif">Ámbito más específico: tiene máxima prioridad en la búsqueda</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Orden de búsqueda (Lookup) y sobrescritura -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">Orden de búsqueda (Lookup) ascendente</h3>
+                    <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                        Cuando XAML evalúa <code class="font-mono text-static bg-static-light px-1.5 py-0.5 rounded text-xs">{StaticResource Clave}</code> o <code class="font-mono text-dynamic bg-dynamic-light px-1.5 py-0.5 rounded text-xs">{DynamicResource Clave}</code>, el motor busca la clave subiendo por el árbol visual desde el elemento más cercano hacia la raíz:
+                    </p>
+                    <div class="mt-3 p-3 rounded-xl bg-slate-100 font-mono text-xs sm:text-sm text-slate-800 text-center font-semibold">
+                        Control propio → Padre → Abuelo → ... → Page.Resources → App.Resources
+                    </div>
+                </div>
+
+                <!-- Qué pasa si no existe la clave -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm">
+                        <p class="font-bold text-red-800 mb-1">Si la clave no existe con StaticResource:</p>
+                        <p class="text-red-700">Se lanza una <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-red-200">XamlParseException</code> en el momento de cargar la vista.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm">
+                        <p class="font-bold text-amber-900 mb-1">Si la clave no existe con DynamicResource:</p>
+                        <p class="text-amber-800">No lanza excepción inmediata; deja la propiedad con su valor por defecto a la espera de que la clave se añada después desde C#.</p>
+                    </div>
+                </div>
+
+                <!-- Sobrescritura -->
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 mb-2">Sobrescritura de recursos en niveles inferiores</h3>
+                    <p class="text-sm text-slate-700 mb-3">
+                        Como la búsqueda se detiene en la primera coincidencia, puedes definir un recurso global en <code class="font-mono text-xs">App.xaml</code> y sobrescribirlo localmente en una página concreta usando la misma clave:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="rounded-xl overflow-hidden border border-slate-700">
+                            <div class="bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-400">App.xaml (global)</div>
+                            <pre class="code-block p-3.5 text-xs overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;Application.Resources&gt;</span>
+    <span class="tok-tag">&lt;Color</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"ColorFondo"</span><span class="tok-tag">&gt;</span>White<span class="tok-tag">&lt;/Color&gt;</span>
+<span class="tok-tag">&lt;/Application.Resources&gt;</span></code></pre>
+                        </div>
+                        <div class="rounded-xl overflow-hidden border border-slate-700">
+                            <div class="bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-400">MiPagina.xaml (sobrescribe)</div>
+                            <pre class="code-block p-3.5 text-xs overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;ContentPage.Resources&gt;</span>
+    <span class="tok-tag">&lt;Color</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"ColorFondo"</span><span class="tok-tag">&gt;</span>AliceBlue<span class="tok-tag">&lt;/Color&gt;</span>
+<span class="tok-tag">&lt;/ContentPage.Resources&gt;</span></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG 3: Árbol visual con flechas ascendentes de Lookup -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Búsqueda ascendente (Lookup) e intercepción por sobrescritura</h3>
+                <div class="w-full overflow-x-auto">
+                    <svg viewBox="0 0 760 310" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Árbol visual mostrando el lookup ascendente">
+                        <!-- Nivel 4 (Arriba): App.Resources -->
+                        <rect x="60" y="18" width="320" height="52" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+                        <text x="80" y="40" fill="#475569" font-size="13" font-weight="700" font-family="Inter, sans-serif">App.Resources</text>
+                        <text x="80" y="58" fill="#64748b" font-size="11" font-family="JetBrains Mono, monospace">"ColorFondo" → White (no se alcanza)</text>
+
+                        <!-- Nivel 3: Page.Resources (INTERCEPTA) -->
+                        <rect x="60" y="96" width="320" height="56" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+                        <text x="80" y="119" fill="#065f46" font-size="13" font-weight="700" font-family="Inter, sans-serif">MiPagina.Resources  ✓ ENCONTRADO</text>
+                        <text x="80" y="138" fill="#047857" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">"ColorFondo" → AliceBlue</text>
+
+                        <!-- Nivel 2: Grid -->
+                        <rect x="60" y="176" width="320" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <text x="80" y="204" fill="#334155" font-size="13" font-weight="600" font-family="Inter, sans-serif">Grid (Padre) — sin "ColorFondo"</text>
+
+                        <!-- Nivel 1 (Abajo): Label -->
+                        <rect x="60" y="246" width="320" height="48" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                        <text x="80" y="268" fill="#1e40af" font-size="13" font-weight="700" font-family="Inter, sans-serif">Label (Control origen)</text>
+                        <text x="80" y="284" fill="#1d4ed8" font-size="11" font-family="JetBrains Mono, monospace">BackgroundColor="{StaticResource ColorFondo}"</text>
+
+                        <!-- Flechas ascendentes -->
+                        <line x1="220" y1="246" x2="220" y2="227" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowUpBlue)"/>
+                        <line x1="220" y1="176" x2="220" y2="157" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowUpBlue)"/>
+                        <!-- Flecha detenida -->
+                        <line x1="220" y1="96" x2="220" y2="76" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 3"/>
+
+                        <!-- Caja explicativa derecha -->
+                        <rect x="425" y="96" width="310" height="126" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+                        <text x="445" y="122" fill="#065f46" font-size="13" font-weight="700" font-family="Inter, sans-serif">La búsqueda se detiene aquí</text>
+                        <text x="445" y="145" fill="#475569" font-size="12" font-family="Inter, sans-serif">1. El Label busca en sus propios recursos.</text>
+                        <text x="445" y="166" fill="#475569" font-size="12" font-family="Inter, sans-serif">2. Sube al Grid padre y no lo encuentra.</text>
+                        <text x="445" y="187" fill="#475569" font-size="12" font-family="Inter, sans-serif">3. Sube a MiPagina.Resources y toma</text>
+                        <text x="445" y="206" fill="#059669" font-size="12" font-weight="700" font-family="Inter, sans-serif">   AliceBlue (sobrescribe a White).</text>
+
+                        <line x1="380" y1="124" x2="420" y2="124" stroke="#059669" stroke-width="2" marker-end="url(#arrowRightGreen)"/>
+
+                        <defs>
+                            <marker id="arrowUpBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                            </marker>
+                            <marker id="arrowRightGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#059669"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PÁGINA 3: StaticResource vs DynamicResource
+        ========================================================== -->
+        <section id="page-3" class="page-section space-y-6 hidden" data-page-index="3">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-maui text-white font-bold flex items-center justify-center text-base shadow-sm">3</span>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">StaticResource vs DynamicResource</h2>
+                    <p class="text-sm text-slate-500">La relación entre el almacén y los dos mecanismos de lectura</p>
+                </div>
+            </div>
+
+            <!-- Tabla de roles -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Roles en el sistema de recursos</h3>
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-maui text-white">
+                            <th class="py-3 px-4 rounded-tl-xl font-semibold">Pieza</th>
+                            <th class="py-3 px-4 font-semibold">Rol</th>
+                            <th class="py-3 px-4 rounded-tr-xl font-semibold">Qué hace exactamente</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr class="bg-white">
+                            <td class="py-3 px-4 font-mono font-semibold text-maui">ResourceDictionary</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Almacén</td>
+                            <td class="py-3 px-4 text-slate-600">Guarda pares clave → valor. Vive en <code class="font-mono text-xs">App.Resources</code>, <code class="font-mono text-xs">Page.Resources</code>, etc.</td>
+                        </tr>
+                        <tr class="bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-semibold text-static">StaticResource</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Lectura única</td>
+                            <td class="py-3 px-4 text-slate-600">Busca la clave al cargar el XAML, copia el valor en la propiedad y suelta la referencia.</td>
+                        </tr>
+                        <tr class="bg-white">
+                            <td class="py-3 px-4 font-mono font-semibold text-dynamic">DynamicResource</td>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Lectura suscrita</td>
+                            <td class="py-3 px-4 text-slate-600">Busca la clave, asigna el valor y mantiene una suscripción activa por si el recurso cambia.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pseudocódigo conceptual -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-3">
+                <h3 class="text-base font-bold text-slate-900">Cómo resuelven internamente (pseudocódigo conceptual)</h3>
+                <div class="rounded-xl overflow-hidden border border-slate-700">
+                    <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">Comparativa interna · Pseudocódigo C#</div>
+                    <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-comment">// StaticResource: lee una sola vez y libera la referencia</span>
+<span class="tok-kw">var</span> valor = DiccionarioRecursos[<span class="tok-str">"ColorPrimario"</span>];
+Propiedad = valor;
+
+<span class="tok-comment">// DynamicResource: lee y queda suscrito a cambios futuros</span>
+<span class="tok-kw">var</span> valorDinamico = DiccionarioRecursos[<span class="tok-str">"ColorPrimario"</span>];
+Propiedad = valorDinamico;
+DiccionarioRecursos.ResourceChanged += (clave, nuevoValor) =&gt;
+{
+    <span class="tok-kw">if</span> (clave == <span class="tok-str">"ColorPrimario"</span>)
+        Propiedad = nuevoValor; <span class="tok-comment">// actualiza la UI automáticamente</span>
+};</code></pre>
+                </div>
+            </div>
+
+            <!-- SVG 4: Comparativa lado a lado -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Comparativa visual: StaticResource vs DynamicResource</h3>
+                <div class="w-full overflow-x-auto">
+                    <svg viewBox="0 0 760 270" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparativa lado a lado entre StaticResource y DynamicResource">
+                        <!-- Panel Izquierdo: StaticResource -->
+                        <rect x="15" y="15" width="350" height="240" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                        <text x="190" y="45" text-anchor="middle" fill="#1e40af" font-size="15" font-weight="700" font-family="Inter, sans-serif">StaticResource</text>
+
+                        <rect x="40" y="70" width="110" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                        <text x="95" y="96" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="600" font-family="Inter, sans-serif">Diccionario</text>
+
+                        <line x1="150" y1="92" x2="220" y2="92" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrS4)"/>
+                        <text x="185" y="83" text-anchor="middle" fill="#475569" font-size="10" font-weight="600" font-family="Inter, sans-serif">1 consulta</text>
+
+                        <rect x="225" y="70" width="115" height="44" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                        <text x="282" y="96" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="600" font-family="Inter, sans-serif">Propiedad UI</text>
+
+                        <rect x="225" y="130" width="115" height="32" rx="6" fill="#dbeafe" stroke="#60a5fa" stroke-dasharray="4 3"/>
+                        <text x="282" y="150" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="600" font-family="Inter, sans-serif">Valor congelado</text>
+
+                        <text x="190" y="196" text-anchor="middle" fill="#475569" font-size="12" font-family="Inter, sans-serif">Copia el valor y olvida el diccionario.</text>
+                        <text x="190" y="226" text-anchor="middle" fill="#059669" font-size="13" font-weight="700" font-family="Inter, sans-serif">✓ Rápido y ligero en memoria</text>
+
+                        <!-- Panel Derecho: DynamicResource -->
+                        <rect x="395" y="15" width="350" height="240" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                        <text x="570" y="45" text-anchor="middle" fill="#92400e" font-size="15" font-weight="700" font-family="Inter, sans-serif">DynamicResource</text>
+
+                        <rect x="420" y="70" width="110" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+                        <text x="475" y="96" text-anchor="middle" fill="#92400e" font-size="12" font-weight="600" font-family="Inter, sans-serif">Diccionario</text>
+
+                        <line x1="530" y1="92" x2="600" y2="92" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrD4)"/>
+                        <text x="565" y="83" text-anchor="middle" fill="#475569" font-size="10" font-weight="600" font-family="Inter, sans-serif">suscripción</text>
+
+                        <rect x="605" y="70" width="115" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+                        <text x="662" y="96" text-anchor="middle" fill="#92400e" font-size="12" font-weight="600" font-family="Inter, sans-serif">Propiedad UI</text>
+
+                        <!-- Bucle de notificación -->
+                        <path d="M 662 114 Q 662 162 568 162 Q 475 162 475 120" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrD4)"/>
+                        <text x="568" y="177" text-anchor="middle" fill="#92400e" font-size="10" font-weight="600" font-family="Inter, sans-serif">si cambia el recurso → notifica y actualiza</text>
+
+                        <text x="570" y="204" text-anchor="middle" fill="#475569" font-size="12" font-family="Inter, sans-serif">Mantiene un enlace vivo con la clave.</text>
+                        <text x="570" y="228" text-anchor="middle" fill="#d97706" font-size="13" font-weight="700" font-family="Inter, sans-serif">⚡ Reactivo en tiempo de ejecución</text>
+
+                        <defs>
+                            <marker id="arrS4" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                            </marker>
+                            <marker id="arrD4" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#d97706"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tabla comparativa completa -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
+                <h3 class="text-base font-bold text-slate-900 mb-3">Tabla comparativa completa</h3>
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-slate-800 text-white">
+                            <th class="py-3 px-4 rounded-tl-xl font-semibold">Criterio</th>
+                            <th class="py-3 px-4 font-semibold text-blue-300">StaticResource</th>
+                            <th class="py-3 px-4 rounded-tr-xl font-semibold text-amber-300">DynamicResource</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        <tr>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Evaluación</td>
+                            <td class="py-3 px-4 text-slate-600">Una sola vez al cargar el XAML.</td>
+                            <td class="py-3 px-4 text-slate-600">Continua durante la vida del control.</td>
+                        </tr>
+                        <tr class="bg-slate-50">
+                            <td class="py-3 px-4 font-semibold text-slate-800">Reacción a cambios en C#</td>
+                            <td class="py-3 px-4 text-slate-600">No actualiza la UI si el recurso se sobrescribe.</td>
+                            <td class="py-3 px-4 text-slate-600">Actualiza la UI al instante.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Rendimiento</td>
+                            <td class="py-3 px-4 text-slate-600">Óptimo, sin sobrecarga de suscripciones.</td>
+                            <td class="py-3 px-4 text-slate-600">Ligeramente mayor coste por mantener enlaces vivos.</td>
+                        </tr>
+                        <tr class="bg-slate-50">
+                            <td class="py-3 px-4 font-semibold text-slate-800">Orden de declaración en XAML</td>
+                            <td class="py-3 px-4 text-slate-600">Debe declararse <em>antes</em> de ser referenciado.</td>
+                            <td class="py-3 px-4 text-slate-600">Puede declararse después o añadirse por código.</td>
+                        </tr>
+                        <tr>
+                            <td class="py-3 px-4 font-semibold text-slate-800">Si la clave no existe</td>
+                            <td class="py-3 px-4 text-red-700 font-medium">Lanza <code class="font-mono text-xs">XamlParseException</code>.</td>
+                            <td class="py-3 px-4 text-amber-800 font-medium">Sin excepción; usa valor por defecto hasta que exista.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SVG 5: Arquitectura visual integrada -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Arquitectura integrada: un mismo diccionario, dos modos de lectura</h3>
+                <div class="w-full overflow-x-auto">
+                    <svg viewBox="0 0 760 290" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arquitectura integrada de ResourceDictionary consumido por StaticResource y DynamicResource">
+                        <!-- Diccionario superior -->
+                        <rect x="130" y="16" width="500" height="96" rx="14" fill="#f5f3ff" stroke="#512bd4" stroke-width="2"/>
+                        <text x="380" y="40" text-anchor="middle" fill="#512bd4" font-size="14" font-weight="700" font-family="Inter, sans-serif">ResourceDictionary  (App.Resources)</text>
+                        <rect x="155" y="54" width="215" height="42" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+                        <text x="262" y="79" text-anchor="middle" fill="#1e293b" font-size="12" font-family="JetBrains Mono, monospace">"ColorFondo" → White</text>
+                        <rect x="390" y="54" width="215" height="42" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+                        <text x="497" y="79" text-anchor="middle" fill="#1e293b" font-size="12" font-family="JetBrains Mono, monospace">"BotonTema" → Style</text>
+
+                        <!-- Flecha izquierda (StaticResource) -->
+                        <line x1="210" y1="184" x2="210" y2="118" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrUpS5)"/>
+                        <rect x="120" y="134" width="180" height="24" rx="6" fill="#dbeafe"/>
+                        <text x="210" y="150" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700" font-family="Inter, sans-serif">StaticResource (1 lookup)</text>
+
+                        <!-- Flecha derecha (DynamicResource) -->
+                        <line x1="550" y1="184" x2="550" y2="118" stroke="#d97706" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#arrUpD5)"/>
+                        <rect x="450" y="134" width="200" height="24" rx="6" fill="#fef3c7"/>
+                        <text x="550" y="150" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700" font-family="Inter, sans-serif">DynamicResource (suscripción)</text>
+
+                        <!-- Control izquierdo: Label -->
+                        <rect x="50" y="188" width="320" height="82" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                        <text x="70" y="213" fill="#1e40af" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">&lt;Label</text>
+                        <text x="85" y="233" fill="#1e3a8a" font-size="12" font-family="JetBrains Mono, monospace">TextColor="{StaticResource</text>
+                        <text x="85" y="251" fill="#1e3a8a" font-size="12" font-family="JetBrains Mono, monospace">            ColorFondo}" /&gt;</text>
+
+                        <!-- Control derecho: Grid -->
+                        <rect x="390" y="188" width="320" height="82" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+                        <text x="410" y="213" fill="#92400e" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">&lt;Grid</text>
+                        <text x="425" y="233" fill="#78350f" font-size="12" font-family="JetBrains Mono, monospace">BackgroundColor="{DynamicResource</text>
+                        <text x="425" y="251" fill="#78350f" font-size="12" font-family="JetBrains Mono, monospace">                  ColorFondo}" /&gt;</text>
+
+                        <defs>
+                            <marker id="arrUpS5" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                            </marker>
+                            <marker id="arrUpD5" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#d97706"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PÁGINA 4: Cuándo usar cada uno y ejemplo completo
+        ========================================================== -->
+        <section id="page-4" class="page-section space-y-6 hidden" data-page-index="4">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-maui text-white font-bold flex items-center justify-center text-base shadow-sm">4</span>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Cuándo usar cada uno y ejemplo completo</h2>
+                    <p class="text-sm text-slate-500">Criterios prácticos y cambio de tema en vivo con XAML y code-behind</p>
+                </div>
+            </div>
+
+            <!-- Cuándo usar StaticResource -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-static-light text-static-dark text-xs font-bold">StaticResource</span>
+                    <h3 class="text-lg font-bold text-slate-900">¿Cuándo usar StaticResource?</h3>
+                </div>
+                <p class="text-sm sm:text-base text-slate-700">
+                    Debe ser tu <strong>opción por defecto en el 90% de los casos</strong>. Úsalo siempre que el valor permanezca constante mientras la pantalla está visible:
+                </p>
+                <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                    <li><strong>Dimensiones y márgenes:</strong> <code class="font-mono text-xs">Margin</code>, <code class="font-mono text-xs">Padding</code>, alturas de botones o tamaños de fuente fijos.</li>
+                    <li><strong>Estilos base:</strong> Estilos estructurales que no vas a reemplazar en caliente.</li>
+                    <li><strong>Colores fijos:</strong> Colores corporativos o estados de alerta (rojo de error, verde de éxito) que no cambian dinámicamente.</li>
+                </ul>
+
+                <div class="rounded-xl overflow-hidden border border-slate-700">
+                    <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">Ejemplo con StaticResource</div>
+                    <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;Label</span> <span class="tok-attr">Text</span>=<span class="tok-str">"Bienvenido a la aplicación"</span>
+       <span class="tok-attr">FontSize</span>=<span class="tok-str">"{StaticResource TituloGrande}"</span>
+       <span class="tok-attr">Margin</span>=<span class="tok-str">"{StaticResource MargenEstandar}"</span> <span class="tok-tag">/&gt;</span></code></pre>
+                </div>
+
+                <!-- SVG 6: Flujo lineal StaticResource -->
+                <div class="pt-2 overflow-x-auto">
+                    <svg viewBox="0 0 740 130" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujo lineal en un paso de StaticResource">
+                        <rect x="10" y="10" width="720" height="110" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+                        <!-- Paso 1 -->
+                        <rect x="35" y="34" width="175" height="62" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+                        <text x="122" y="58" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700" font-family="Inter, sans-serif">App.Resources</text>
+                        <text x="122" y="78" text-anchor="middle" fill="#64748b" font-size="11" font-family="JetBrains Mono, monospace">TituloGrande = 28</text>
+
+                        <line x1="210" y1="65" x2="275" y2="65" stroke="#2563eb" stroke-width="2" marker-end="url(#arrS6)"/>
+                        <text x="242" y="56" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter, sans-serif">lee 1 vez</text>
+
+                        <!-- Paso 2 -->
+                        <rect x="280" y="34" width="175" height="62" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                        <text x="367" y="58" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700" font-family="Inter, sans-serif">Parser XAML</text>
+                        <text x="367" y="78" text-anchor="middle" fill="#475569" font-size="11" font-family="Inter, sans-serif">Resuelve al cargar</text>
+
+                        <line x1="455" y1="65" x2="520" y2="65" stroke="#059669" stroke-width="2" marker-end="url(#arrG6)"/>
+                        <text x="487" y="56" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter, sans-serif">asigna</text>
+
+                        <!-- Paso 3 -->
+                        <rect x="525" y="34" width="180" height="62" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="1.5"/>
+                        <text x="615" y="58" text-anchor="middle" fill="#065f46" font-size="12" font-weight="700" font-family="Inter, sans-serif">Propiedad UI</text>
+                        <text x="615" y="78" text-anchor="middle" fill="#047857" font-size="11" font-family="Inter, sans-serif">FontSize = 28 (congelado)</text>
+
+                        <defs>
+                            <marker id="arrS6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                            </marker>
+                            <marker id="arrG6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#059669"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Cuándo usar DynamicResource -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-dynamic-light text-dynamic-dark text-xs font-bold">DynamicResource</span>
+                    <h3 class="text-lg font-bold text-slate-900">¿Cuándo usar DynamicResource?</h3>
+                </div>
+                <p class="text-sm sm:text-base text-slate-700">
+                    Resérvalo exclusivamente para propiedades que deban <strong>reaccionar en vivo</strong> cuando modifiques el diccionario desde C#:
+                </p>
+                <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+                    <li><strong>Cambio de tema manual en tiempo real:</strong> El usuario elige entre paletas personalizadas sin reiniciar la vista.</li>
+                    <li><strong>Accesibilidad dinámica:</strong> Ajuste global del tamaño de texto desde un control de preferencias.</li>
+                    <li><strong>Aplicaciones white-label:</strong> Colores corporativos descargados tras iniciar sesión que sobrescriben la paleta base.</li>
+                </ul>
+                <div class="p-4 rounded-xl bg-amber-50 border-l-4 border-dynamic text-sm text-amber-900">
+                    <strong>Consejo práctico:</strong> Si solo necesitas adaptarte automáticamente al modo claro/oscuro del sistema operativo, utiliza <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-amber-200">AppThemeBinding</code> en lugar de <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-amber-200">DynamicResource</code>.
+                </div>
+            </div>
+
+            <!-- Ejemplo completo funcional -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                <h3 class="text-lg font-bold text-slate-900">Ejemplo completo: cambio de tema en vivo</h3>
+
+                <div class="space-y-4">
+                    <!-- 1. App.xaml -->
+                    <div class="rounded-xl overflow-hidden border border-slate-700">
+                        <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">1. App.xaml — Recursos iniciales</div>
+                        <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;Application.Resources&gt;</span>
+    <span class="tok-tag">&lt;Color</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"ColorFondoPrincipal"</span><span class="tok-tag">&gt;</span>White<span class="tok-tag">&lt;/Color&gt;</span>
+    <span class="tok-tag">&lt;Color</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"ColorTexto"</span><span class="tok-tag">&gt;</span>#1e293b<span class="tok-tag">&lt;/Color&gt;</span>
+<span class="tok-tag">&lt;/Application.Resources&gt;</span></code></pre>
+                    </div>
+
+                    <!-- 2. MainPage.xaml -->
+                    <div class="rounded-xl overflow-hidden border border-slate-700">
+                        <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">2. MainPage.xaml — Consumo con DynamicResource y evento Clicked</div>
+                        <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-tag">&lt;ContentPage</span> <span class="tok-attr">xmlns</span>=<span class="tok-str">"http://schemas.microsoft.com/dotnet/2021/maui"</span>
+             <span class="tok-attr">xmlns:x</span>=<span class="tok-str">"http://schemas.microsoft.com/winfx/2009/xaml"</span>
+             <span class="tok-attr">x:Class</span>=<span class="tok-str">"MiApp.MainPage"</span><span class="tok-tag">&gt;</span>
+
+    <span class="tok-tag">&lt;Grid</span> <span class="tok-attr">BackgroundColor</span>=<span class="tok-str">"{DynamicResource ColorFondoPrincipal}"</span><span class="tok-tag">&gt;</span>
+        <span class="tok-tag">&lt;VerticalStackLayout</span> <span class="tok-attr">Spacing</span>=<span class="tok-str">"16"</span> <span class="tok-attr">Padding</span>=<span class="tok-str">"24"</span> <span class="tok-attr">VerticalOptions</span>=<span class="tok-str">"Center"</span><span class="tok-tag">&gt;</span>
+            <span class="tok-tag">&lt;Label</span> <span class="tok-attr">Text</span>=<span class="tok-str">"Panel de Configuración"</span>
+                   <span class="tok-attr">TextColor</span>=<span class="tok-str">"{DynamicResource ColorTexto}"</span>
+                   <span class="tok-attr">FontSize</span>=<span class="tok-str">"26"</span>
+                   <span class="tok-attr">FontAttributes</span>=<span class="tok-str">"Bold"</span> <span class="tok-tag">/&gt;</span>
+
+            <span class="tok-tag">&lt;Button</span> <span class="tok-attr">Text</span>=<span class="tok-str">"Alternar tema oscuro"</span>
+                    <span class="tok-attr">Clicked</span>=<span class="tok-str">"OnCambiarTema"</span> <span class="tok-tag">/&gt;</span>
+        <span class="tok-tag">&lt;/VerticalStackLayout&gt;</span>
+    <span class="tok-tag">&lt;/Grid&gt;</span>
+<span class="tok-tag">&lt;/ContentPage&gt;</span></code></pre>
+                    </div>
+
+                    <!-- 3. MainPage.xaml.cs -->
+                    <div class="rounded-xl overflow-hidden border border-slate-700">
+                        <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">3. MainPage.xaml.cs — Modificación del diccionario en code-behind</div>
+                        <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-kw">private bool</span> _esOscuro = <span class="tok-kw">false</span>;
+
+<span class="tok-kw">private void</span> <span class="tok-method">OnCambiarTema</span>(<span class="tok-kw">object</span> sender, <span class="tok-type">EventArgs</span> e)
+{
+    _esOscuro = !_esOscuro;
+
+    <span class="tok-kw">if</span> (_esOscuro)
+    {
+        <span class="tok-type">Application</span>.Current.Resources[<span class="tok-str">"ColorFondoPrincipal"</span>] = <span class="tok-type">Colors</span>.Black;
+        <span class="tok-type">Application</span>.Current.Resources[<span class="tok-str">"ColorTexto"</span>] = <span class="tok-type">Colors</span>.White;
+    }
+    <span class="tok-kw">else</span>
+    {
+        <span class="tok-type">Application</span>.Current.Resources[<span class="tok-str">"ColorFondoPrincipal"</span>] = <span class="tok-type">Colors</span>.White;
+        <span class="tok-type">Application</span>.Current.Resources[<span class="tok-str">"ColorTexto"</span>] = <span class="tok-type">Color</span>.FromArgb(<span class="tok-str">"#1e293b"</span>);
+    }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- SVG 7: Línea de tiempo horizontal -->
+                <div class="pt-2 overflow-x-auto">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Línea de tiempo del cambio de tema</h4>
+                    <svg viewBox="0 0 760 135" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Línea de tiempo del cambio de tema con DynamicResource">
+                        <rect x="10" y="10" width="740" height="115" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+                        <!-- Línea conectora -->
+                        <line x1="95" y1="54" x2="665" y2="54" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+
+                        <!-- Hito 1 -->
+                        <circle cx="95" cy="54" r="14" fill="#2563eb"/>
+                        <text x="95" y="59" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="Inter, sans-serif">1</text>
+                        <text x="95" y="88" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700" font-family="Inter, sans-serif">Carga XAML</text>
+                        <text x="95" y="104" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter, sans-serif">Toma valores iniciales</text>
+
+                        <!-- Hito 2 -->
+                        <circle cx="285" cy="54" r="14" fill="#512bd4"/>
+                        <text x="285" y="59" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="Inter, sans-serif">2</text>
+                        <text x="285" y="88" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700" font-family="Inter, sans-serif">Usuario pulsa botón</text>
+                        <text x="285" y="104" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter, sans-serif">Dispara OnCambiarTema</text>
+
+                        <!-- Hito 3 -->
+                        <circle cx="475" cy="54" r="14" fill="#d97706"/>
+                        <text x="475" y="59" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="Inter, sans-serif">3</text>
+                        <text x="475" y="88" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700" font-family="Inter, sans-serif">C# modifica recurso</text>
+                        <text x="475" y="104" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter, sans-serif">Cambia el diccionario</text>
+
+                        <!-- Hito 4 -->
+                        <circle cx="665" cy="54" r="14" fill="#059669"/>
+                        <text x="665" y="59" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700" font-family="Inter, sans-serif">4</text>
+                        <text x="665" y="88" text-anchor="middle" fill="#065f46" font-size="11" font-weight="700" font-family="Inter, sans-serif">UI actualizada</text>
+                        <text x="665" y="104" text-anchor="middle" fill="#047857" font-size="10" font-family="Inter, sans-serif">DynamicResource reevalúa</text>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PÁGINA 5: Estilos con DynamicResource interno y guía práctica
+        ========================================================== -->
+        <section id="page-5" class="page-section space-y-6 hidden" data-page-index="5">
+            <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-maui text-white font-bold flex items-center justify-center text-base shadow-sm">5</span>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Estilos con DynamicResource interno y guía práctica</h2>
+                    <p class="text-sm text-slate-500">El patrón profesional para combinar rendimiento y reactividad</p>
+                </div>
+            </div>
+
+            <!-- Explicación del matiz clave -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="p-4 rounded-xl bg-maui-soft border-l-4 border-maui">
+                    <h3 class="font-bold text-maui text-base mb-1">El matiz clave</h3>
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                        Si un <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-maui/20">Style</code> guardado en un <code class="font-mono text-xs bg-white px-1.5 py-0.5 rounded border border-maui/20">ResourceDictionary</code> utiliza <code class="font-mono text-xs text-dynamic font-semibold">DynamicResource</code> dentro de sus <code class="font-mono text-xs">Setter</code>, el control debe aplicar ese estilo con <code class="font-mono text-xs text-static font-semibold">StaticResource</code>. El vínculo dinámico vive dentro de cada <code class="font-mono text-xs">Setter</code> y se propaga automáticamente al control.
+                    </p>
+                </div>
+
+                <!-- SVG 8: Diagrama de Button -> StaticResource Style -> DynamicResource Setters -->
+                <div class="pt-2 overflow-x-auto">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Cómo se propaga DynamicResource desde un Style</h4>
+                    <svg viewBox="0 0 760 250" class="w-full h-auto max-w-3xl mx-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Button aplicando Style con StaticResource mientras los Setter usan DynamicResource">
+                        <!-- Control Button -->
+                        <rect x="20" y="80" width="200" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                        <text x="120" y="108" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">&lt;Button /&gt;</text>
+                        <text x="120" y="130" text-anchor="middle" fill="#1e3a8a" font-size="11" font-family="JetBrains Mono, monospace">Style="{StaticResource</text>
+                        <text x="120" y="148" text-anchor="middle" fill="#1e3a8a" font-size="11" font-family="JetBrains Mono, monospace">        BotonTema}"</text>
+
+                        <!-- Flecha StaticResource -->
+                        <line x1="220" y1="125" x2="295" y2="125" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrS8)"/>
+                        <text x="257" y="114" text-anchor="middle" fill="#2563eb" font-size="10" font-weight="700" font-family="Inter, sans-serif">1 lookup</text>
+
+                        <!-- Style BotonTema -->
+                        <rect x="300" y="45" width="210" height="160" rx="12" fill="#f5f3ff" stroke="#512bd4" stroke-width="2"/>
+                        <text x="405" y="70" text-anchor="middle" fill="#512bd4" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">Style "BotonTema"</text>
+
+                        <rect x="318" y="86" width="174" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+                        <text x="405" y="105" text-anchor="middle" fill="#334155" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Setter BackgroundColor</text>
+                        <text x="405" y="121" text-anchor="middle" fill="#d97706" font-size="10" font-weight="700" font-family="Inter, sans-serif">DynamicResource</text>
+
+                        <rect x="318" y="142" width="174" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+                        <text x="405" y="161" text-anchor="middle" fill="#334155" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">Setter TextColor</text>
+                        <text x="405" y="177" text-anchor="middle" fill="#d97706" font-size="10" font-weight="700" font-family="Inter, sans-serif">DynamicResource</text>
+
+                        <!-- Flechas DynamicResource -->
+                        <line x1="492" y1="108" x2="575" y2="90" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrD8)"/>
+                        <line x1="492" y1="164" x2="575" y2="178" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrD8)"/>
+
+                        <!-- Colores en ResourceDictionary -->
+                        <rect x="580" y="64" width="160" height="48" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+                        <text x="660" y="86" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">"ColorPrimario"</text>
+                        <text x="660" y="102" text-anchor="middle" fill="#78350f" font-size="10" font-family="Inter, sans-serif">Suscripción activa</text>
+
+                        <rect x="580" y="152" width="160" height="48" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+                        <text x="660" y="174" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace">"ColorTexto"</text>
+                        <text x="660" y="190" text-anchor="middle" fill="#78350f" font-size="10" font-family="Inter, sans-serif">Suscripción activa</text>
+
+                        <defs>
+                            <marker id="arrS8" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+                            </marker>
+                            <marker id="arrD8" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#d97706"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+
+                <!-- Ejemplo XAML completo -->
+                <div class="rounded-xl overflow-hidden border border-slate-700">
+                    <div class="bg-slate-900 px-4 py-2 text-xs font-mono text-slate-400">Ejemplo XAML — Style con DynamicResource interno</div>
+                    <pre class="code-block p-4 text-xs sm:text-sm overflow-x-auto leading-relaxed"><code><span class="tok-comment">&lt;!-- 1. Definición en ResourceDictionary --&gt;</span>
+<span class="tok-tag">&lt;Style</span> <span class="tok-attr">x:Key</span>=<span class="tok-str">"BotonTema"</span> <span class="tok-attr">TargetType</span>=<span class="tok-str">"Button"</span><span class="tok-tag">&gt;</span>
+    <span class="tok-tag">&lt;Setter</span> <span class="tok-attr">Property</span>=<span class="tok-str">"BackgroundColor"</span> <span class="tok-attr">Value</span>=<span class="tok-str">"{DynamicResource ColorPrimario}"</span> <span class="tok-tag">/&gt;</span>
+    <span class="tok-tag">&lt;Setter</span> <span class="tok-attr">Property</span>=<span class="tok-str">"TextColor"</span> <span class="tok-attr">Value</span>=<span class="tok-str">"{DynamicResource ColorTexto}"</span> <span class="tok-tag">/&gt;</span>
+    <span class="tok-tag">&lt;Setter</span> <span class="tok-attr">Property</span>=<span class="tok-str">"CornerRadius"</span> <span class="tok-attr">Value</span>=<span class="tok-str">"10"</span> <span class="tok-tag">/&gt;</span>
+<span class="tok-tag">&lt;/Style&gt;</span>
+
+<span class="tok-comment">&lt;!-- 2. Consumo en el control: el estilo se aplica con StaticResource --&gt;</span>
+<span class="tok-tag">&lt;Button</span> <span class="tok-attr">Style</span>=<span class="tok-str">"{StaticResource BotonTema}"</span>
+        <span class="tok-attr">Text</span>=<span class="tok-str">"Guardar cambios"</span>
+        <span class="tok-attr">Clicked</span>=<span class="tok-str">"OnGuardarClicked"</span> <span class="tok-tag">/&gt;</span></code></pre>
+                </div>
+            </div>
+
+            <!-- Tarjeta de cierre / Guía rápida de decisión -->
+            <div class="rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-maui to-indigo-700 text-white shadow-md space-y-5">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold tracking-wide uppercase mb-2">Guía rápida de decisión</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold">3 reglas para acertar siempre</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                        <div class="text-xs font-bold uppercase tracking-wider text-blue-200 mb-1">Regla 1 · Por defecto</div>
+                        <p class="font-bold text-base mb-1">StaticResource</p>
+                        <p class="text-xs sm:text-sm text-indigo-100">Úsalo para casi todo: dimensiones, márgenes, colores fijos y al aplicar estilos.</p>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-200 mb-1">Regla 2 · Cambios en vivo</div>
+                        <p class="font-bold text-base mb-1">DynamicResource</p>
+                        <p class="text-xs sm:text-sm text-indigo-100">Resérvalo para valores que vas a sobrescribir desde C# con la pantalla visible.</p>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-200 mb-1">Regla 3 · Tema del SO</div>
+                        <p class="font-bold text-base mb-1">AppThemeBinding</p>
+                        <p class="text-xs sm:text-sm text-indigo-100">Si solo sigues el modo claro/oscuro del sistema operativo, es la opción más limpia.</p>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-white/20">
+                    <p class="text-sm sm:text-base text-white/95 leading-relaxed">
+                        <strong>En una frase:</strong> el <code class="font-mono bg-white/15 px-1.5 py-0.5 rounded">ResourceDictionary</code> es <em>dónde</em> se guardan los recursos; <code class="font-mono bg-white/15 px-1.5 py-0.5 rounded">StaticResource</code> y <code class="font-mono bg-white/15 px-1.5 py-0.5 rounded">DynamicResource</code> son <em>cómo</em> se leen de ese diccionario, con la única diferencia de que uno lee una vez y el otro se mantiene suscrito.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BOTONES ANTERIOR / SIGUIENTE ==================== -->
+        <div id="paginationFooter" class="no-print flex items-center justify-between pt-4 border-t border-slate-200">
+            <button id="prevBtn" type="button"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">
+                ← Anterior
+            </button>
+
+            <span id="footerPageIndicator" class="text-xs sm:text-sm font-semibold text-slate-500">1 / 5</span>
+
+            <button id="nextBtn" type="button"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-maui text-white hover:bg-maui-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm cursor-pointer">
+                Siguiente →
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== LÓGICA DE NAVEGACIÓN ==================== -->
+    <script>
+        (function () {
+            const totalPages = 5;
+            let currentPage = 1;
+            let isContinuousMode = false;
+
+            const sections = document.querySelectorAll('.page-section');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressLabel = document.getElementById('progressLabel');
+            const footerIndicator = document.getElementById('footerPageIndicator');
+            const toggleViewBtn = document.getElementById('toggleViewBtn');
+            const toggleViewText = document.getElementById('toggleViewText');
+            const pageNav = document.getElementById('pageNav');
+            const progressWrapper = document.getElementById('progressWrapper');
+            const paginationFooter = document.getElementById('paginationFooter');
+
+            // Actualiza la vista según la página activa o el modo continuo
+            function render() {
+                if (isContinuousMode) {
+                    sections.forEach(sec => sec.classList.remove('hidden'));
+                    pageNav.classList.add('hidden');
+                    progressWrapper.classList.add('hidden');
+                    paginationFooter.classList.add('hidden');
+                    toggleViewText.textContent = 'Vista por páginas';
+                    return;
+                }
+
+                pageNav.classList.remove('hidden');
+                progressWrapper.classList.remove('hidden');
+                paginationFooter.classList.remove('hidden');
+                toggleViewText.textContent = 'Ver todo continuo';
+
+                sections.forEach(sec => {
+                    const idx = Number(sec.getAttribute('data-page-index'));
+                    if (idx === currentPage) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                });
+
+                navButtons.forEach(btn => {
+                    const idx = Number(btn.getAttribute('data-page'));
+                    if (idx === currentPage) {
+                        btn.className = 'nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-maui text-white shadow-sm';
+                        btn.setAttribute('aria-current', 'page');
+                    } else {
+                        btn.className = 'nav-btn flex-shrink-0 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900';
+                        btn.removeAttribute('aria-current');
+                    }
+                });
+
+                prevBtn.disabled = currentPage === 1;
+                nextBtn.disabled = currentPage === totalPages;
+
+                const pct = (currentPage / totalPages) * 100;
+                progressBar.style.width = pct + '%';
+                progressLabel.textContent = `Página ${currentPage} de ${totalPages}`;
+                footerIndicator.textContent = `${currentPage} / ${totalPages}`;
+            }
+
+            function goToPage(page) {
+                if (page < 1 || page > totalPages) return;
+                currentPage = page;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Eventos de botones de navegación
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    goToPage(Number(btn.getAttribute('data-page')));
+                });
+            });
+
+            prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+            nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+
+            // Alternar vista por páginas / continua
+            toggleViewBtn.addEventListener('click', () => {
+                isContinuousMode = !isContinuousMode;
+                render();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Soporte de teclas de flecha izquierda / derecha
+            document.addEventListener('keydown', (e) => {
+                if (isContinuousMode) return;
+                if (e.key === 'ArrowRight') {
+                    goToPage(currentPage + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    goToPage(currentPage - 1);
+                }
+            });
+
+            // Inicialización
+            render();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. Eventos y controladores</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <nav class="breadcrumb"><a href="index.html">Índice</a> › 5. Eventos y controladores</nav>
+
+    <h1>5. Eventos y controladores</h1>
+    <div class="subhead">Declaración en XAML, firma y secuencia de ejecución</div>
+
+    <p>En MAUI, un evento se puede declarar en el XAML o suscribir en C#. Ambas formas producen el mismo resultado, pero la declarativa deja constancia en el documento XML de que ese control tiene comportamiento asociado. Esa diferencia es la que conviene saber explicar.</p>
+
+    <h2>5.1. Declaración en XAML</h2>
+
+    <pre><code>&lt;Button x:Name="EntrarButton"
+        Text="Entrar"
+        Clicked="OnEntrarClicked" /&gt;</code></pre>
+
+    <p>El atributo <code>Clicked</code> contiene el nombre del método que se ejecutará. Ese método debe existir en el code-behind con la firma correcta:</p>
+
+    <pre><code>private void OnEntrarClicked(object? sender, EventArgs e)
+{
+    // lógica
+}</code></pre>
+
+    <p>La firma es <code>void</code> con dos parámetros: <code>object? sender</code> (el control que disparó el evento) y <code>EventArgs e</code> (datos del evento). Si el método es <code>async</code>, la firma es <code>async void</code> y se usa para operaciones asíncronas.</p>
+
+    <h2>5.2. Suscripción en C#</h2>
+
+    <p>La alternativa es suscribir el evento en el constructor, después de <code>InitializeComponent()</code>:</p>
+
+    <pre><code>public MainPage()
+{
+    InitializeComponent();
+    EntrarButton.Clicked += OnEntrarClicked;
+}</code></pre>
+
+    <p>El resultado es idéntico. La diferencia es que el XAML ya no describe la interacción: el documento XML solo declara la estructura visual, y el comportamiento queda en C#. Para quien lee el XAML, el botón parece inerte.</p>
+
+    <h2>5.3. Secuencia de ejecución</h2>
+
+    <p>Cuando el usuario pulsa el botón, ocurre lo siguiente:</p>
+
+    <div class="diagram-box">
+        <svg viewBox="0 0 780 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Secuencia de ejecución de un evento desde el toque del usuario hasta el refresco en pantalla">
+            <defs>
+                <marker id="arrow5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+                </marker>
+            </defs>
+
+            <!-- Paso 1 -->
+            <rect x="10" y="30" width="130" height="95" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <circle cx="30" cy="50" r="11" fill="#3b82f6"/>
+            <text x="30" y="54" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">1</text>
+            <text x="75" y="78" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Gesto nativo</text>
+            <text x="75" y="96" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">Android / iOS / Win</text>
+            <text x="75" y="110" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">detecta el clic</text>
+
+            <line x1="140" y1="77" x2="162" y2="77" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow5)"/>
+
+            <!-- Paso 2 -->
+            <rect x="168" y="30" width="130" height="95" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+            <circle cx="188" cy="50" r="11" fill="#3b82f6"/>
+            <text x="188" y="54" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">2</text>
+            <text x="233" y="78" text-anchor="middle" fill="#1e3a8a" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Evento MAUI</text>
+            <text x="233" y="96" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10">Button.Clicked</text>
+            <text x="233" y="110" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">se dispara</text>
+
+            <line x1="298" y1="77" x2="320" y2="77" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow5)"/>
+
+            <!-- Paso 3 -->
+            <rect x="326" y="30" width="135" height="95" rx="12" fill="#0f172a"/>
+            <circle cx="346" cy="50" r="11" fill="#3b82f6"/>
+            <text x="346" y="54" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">3</text>
+            <text x="393" y="78" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Code-behind</text>
+            <text x="393" y="96" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="10">OnEntrarClicked</text>
+            <text x="393" y="110" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">ejecuta la lógica C#</text>
+
+            <line x1="461" y1="77" x2="483" y2="77" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow5)"/>
+
+            <!-- Paso 4 -->
+            <rect x="489" y="30" width="130" height="95" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+            <circle cx="509" cy="50" r="11" fill="#8b5cf6"/>
+            <text x="509" y="54" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">4</text>
+            <text x="554" y="78" text-anchor="middle" fill="#5b21b6" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Cambio de estado</text>
+            <text x="554" y="96" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10">Label.Text = ...</text>
+            <text x="554" y="110" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="10">o navegación</text>
+
+            <line x1="619" y1="77" x2="641" y2="77" stroke="#10b981" stroke-width="2" marker-end="url(#arrow5)"/>
+
+            <!-- Paso 5 -->
+            <rect x="647" y="30" width="123" height="95" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+            <circle cx="667" cy="50" r="11" fill="#10b981"/>
+            <text x="667" y="54" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-size="11" font-weight="bold">5</text>
+            <text x="708" y="78" text-anchor="middle" fill="#065f46" font-family="system-ui, sans-serif" font-size="12" font-weight="bold">Refresco UI</text>
+            <text x="708" y="96" text-anchor="middle" fill="#047857" font-family="system-ui, sans-serif" font-size="10">MAUI actualiza</text>
+            <text x="708" y="110" text-anchor="middle" fill="#047857" font-family="system-ui, sans-serif" font-size="10">la vista nativa</text>
+        </svg>
+        <div class="diagram-caption">El flujo es idéntico tanto si el evento se declaró en XAML como si se suscribió en C# con <code>+=</code>.</div>
+    </div>
+
+    <ol>
+        <li><strong>El control nativo detecta el gesto.</strong> Android, Windows o iOS reciben el toque o clic en el control que MAUI creó.</li>
+        <li><strong>MAUI dispara el evento <code>Clicked</code>.</strong> El árbol de objetos creado por <code>InitializeComponent()</code> ya tiene el delegado conectado al método <code>OnEntrarClicked</code>.</li>
+        <li><strong>Se ejecuta el método en el code-behind.</strong> El parámetro <code>sender</code> es el <code>Button</code> que disparó el evento.</li>
+        <li><strong>El método modifica propiedades de controles</strong> (por ejemplo, <code>UsuarioEntry.Text</code>) o navega a otra página.</li>
+        <li><strong>MAUI actualiza la interfaz nativa</strong> para reflejar los cambios.</li>
+    </ol>
+
+    <p>La secuencia es siempre la misma, tanto si el evento se declaró en XAML como si se suscribió en C#. Lo que cambia es dónde está escrita la conexión.</p>
+
+    <h2>5.4. Eventos que se encadenan</h2>
+
+    <p>Un control puede tener varios eventos declarados. Por ejemplo, un <code>Entry</code> puede combinar <code>TextChanged</code>, <code>Completed</code> y <code>Unfocused</code>:</p>
+
+    <pre><code>&lt;Entry x:Name="UsuarioEntry"
+       Placeholder="Usuario"
+       TextChanged="OnUsuarioTextChanged"
+       Completed="OnUsuarioCompleted"
+       Unfocused="OnUsuarioUnfocused" /&gt;</code></pre>
+
+    <ul>
+        <li><code>TextChanged</code> se dispara en cada cambio del texto (por ejemplo, en cada pulsación de tecla).</li>
+        <li><code>Completed</code> se dispara únicamente cuando el usuario pulsa la tecla Enter / Retorno del teclado.</li>
+        <li><code>Unfocused</code> se dispara cuando el campo pierde el foco (por ejemplo, al tocar otro control de la pantalla).</li>
+    </ul>
+
+    <p>El orden de ejecución depende de la interacción real del usuario, no del orden en el que los atributos estén escritos en el XAML.</p>
+
+    <div class="info">
+        Si un evento se declara en XAML pero el método no existe en el code-behind, el compilador XAML lanza error en Release (XamlC) o la app falla en runtime en Debug. Es un error frecuente al renombrar métodos: hay que actualizar el atributo del XAML y el nombre del método en C# a la vez.
+    </div>
+
+    <nav class="breadcrumb" style="margin-top:2rem;"><a href="04-codigo-generado.html">‹ Anterior: código generado</a> </nav>
+
+</div>
+</body>
+</html>

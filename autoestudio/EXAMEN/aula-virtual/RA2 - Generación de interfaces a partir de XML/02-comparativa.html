@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Comparativa de lenguajes XML de interfaz</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <nav class="breadcrumb"><a href="index.html">Índice</a> › 2. Comparativa de lenguajes XML de interfaz</nav>
+
+    <h1>2. Comparativa de lenguajes XML de interfaz</h1>
+    <div class="subhead">XAML, XUL, UIML, SVG y MXML</div>
+
+    <p>Los cinco lenguajes comparten una idea: describir una interfaz de usuario con etiquetas y atributos XML. Pero responden a contextos distintos, tienen estados de madurez muy diferentes y no cubren el mismo ámbito. Esta sección los sitúa y los compara por concepto, no por sintaxis exhaustiva.</p>
+
+    <h2>2.1. Tabla general</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Lenguaje</th>
+                <th>Origen</th>
+                <th>Ámbito de aplicación</th>
+                <th>Estado en 2026</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>XAML</strong></td>
+                <td>Microsoft, 2006 (WPF). Extendido a MAUI, WinUI, Avalonia, Xamarin.Forms.</td>
+                <td>Aplicaciones de escritorio, móviles y multiplataforma dentro del ecosistema .NET.</td>
+                <td>Vivo y en evolución (.NET 9/10). Es el estándar de facto en .NET.</td>
+            </tr>
+            <tr>
+                <td><strong>XUL</strong></td>
+                <td>Mozilla, 1999. Motor Gecko.</td>
+                <td>Aplicaciones basadas en el motor de Firefox (Thunderbird, extensiones antiguas).</td>
+                <td>En retirada. Mozilla migra su UI a HTML/Web Components. XUL sigue vivo solo en Thunderbird y en remanentes de Firefox.</td>
+            </tr>
+            <tr>
+                <td><strong>UIML</strong></td>
+                <td>Académico y empresarial, 1998-2008 (Harmonia, OASIS).</td>
+                <td>Descripción abstracta de interfaces para transformarlas a distintos toolkits (Java Swing, HTML, WML, Qt).</td>
+                <td>Nicho. Sin adopción industrial masiva. Se estudia como antecedente conceptual.</td>
+            </tr>
+            <tr>
+                <td><strong>SVG</strong></td>
+                <td>W3C, 2001 (recomendación).</td>
+                <td>Gráficos vectoriales en web, iconos, mapas, visualizaciones.</td>
+                <td>Vivo y omnipresente. No es un lenguaje de interfaz de usuario en el sentido de MAUI.</td>
+            </tr>
+            <tr>
+                <td><strong>MXML</strong></td>
+                <td>Macromedia/Adobe, 2004. Runtime Flash/Flex.</td>
+                <td>Aplicaciones RIA (Rich Internet Applications) dentro de Flash Player o AIR.</td>
+                <td>Descatalogado. Adobe abandonó Flash en 2020. Flex pasó a Apache y está en mantenimiento residual.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2.2. Sintaxis representativa: un botón en cada lenguaje</h2>
+
+    <p>Para comparar de forma tangible, así se declara un botón con texto y un manejador de evento en cada lenguaje:</p>
+
+    <h3>XAML (MAUI)</h3>
+    <pre><code>&lt;Button Text="Aceptar"
+        Clicked="OnAceptarClicked"
+        HorizontalOptions="Center" /&gt;</code></pre>
+    <p>El atributo <code>Clicked</code> conecta con un método del code-behind. El atributo <code>Text</code> es una propiedad de la clase <code>Button</code>. El nombre del evento coincide con el nombre del evento .NET.</p>
+
+    <h3>XUL</h3>
+    <pre><code>&lt;button label="Aceptar"
+        oncommand="aceptar()"
+        align="center" /&gt;</code></pre>
+    <p>El atributo se llama <code>label</code>, no <code>Text</code>. El evento se llama <code>oncommand</code>, no <code>Clicked</code>. El manejador se declara como código JavaScript inline o como nombre de función. La sintaxis es próxima a HTML, no a un mapeo de clases.</p>
+
+    <h3>UIML</h3>
+    <pre><code>&lt;structure&gt;
+    &lt;part id="btnAceptar" class="Button" /&gt;
+&lt;/structure&gt;
+&lt;style&gt;
+    &lt;property part-name="btnAceptar" name="label"&gt;Aceptar&lt;/property&gt;
+    &lt;property part-name="btnAceptar" name="position"&gt;center&lt;/property&gt;
+&lt;/style&gt;</code></pre>
+    <p>UIML separa la estructura (<code>&lt;part&gt;</code>), la presentación (<code>&lt;style&gt;</code> con elementos <code>&lt;property&gt;</code>) y el comportamiento (<code>&lt;behavior&gt;</code>) en secciones distintas. Es más verboso, pero permite describir la interfaz de forma abstracta e independiente del toolkit destino.</p>
+
+    <h3>SVG</h3>
+    <pre><code>&lt;rect x="10" y="10" width="100" height="40" rx="6" fill="#3b82f6" /&gt;
+&lt;text x="60" y="35" text-anchor="middle" fill="white"&gt;Aceptar&lt;/text&gt;</code></pre>
+    <p>No hay botón. Hay un rectángulo y un texto. Para que sea interactivo hay que añadir JavaScript que escuche eventos del DOM. SVG describe formas, no controles: la semántica de "botón" no existe en el lenguaje.</p>
+
+    <h3>MXML</h3>
+    <pre><code>&lt;mx:Button label="Aceptar"
+           click="aceptar()"
+           horizontalCenter="0" /&gt;</code></pre>
+    <p>Similar a XAML en estructura, pero con prefijo de namespace obligatorio (<code>mx:</code>) y un runtime distinto (Flash). El atributo <code>click</code> conecta con ActionScript, no con C#. El atributo <code>horizontalCenter</code> es específico del sistema de layout de Flex.</p>
+
+    <h2>2.3. Comparativa por concepto</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Concepto</th>
+                <th>XAML</th>
+                <th>XUL</th>
+                <th>UIML</th>
+                <th>SVG</th>
+                <th>MXML</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Unidad básica</td>
+                <td>Elemento = clase .NET</td>
+                <td>Elemento = widget Gecko</td>
+                <td><code>&lt;part&gt;</code> abstracta de UI</td>
+                <td>Elemento = forma geométrica</td>
+                <td>Elemento = componente Flex</td>
+            </tr>
+            <tr>
+                <td>Propiedades</td>
+                <td>Atributos y elementos de propiedad</td>
+                <td>Atributos</td>
+                <td>Elementos <code>&lt;property&gt;</code></td>
+                <td>Atributos</td>
+                <td>Atributos y elementos</td>
+            </tr>
+            <tr>
+                <td>Eventos</td>
+                <td>Atributo con nombre de método C#</td>
+                <td>Atributo con código JS</td>
+                <td>Sección <code>&lt;behavior&gt;</code> separada</td>
+                <td>No nativo (JS vía DOM)</td>
+                <td>Atributo con código ActionScript</td>
+            </tr>
+            <tr>
+                <td>Layout</td>
+                <td>Contenedores (<code>Grid</code>, <code>StackLayout</code>)</td>
+                <td>Cajas (<code>hbox</code>, <code>vbox</code>)</td>
+                <td>Abstracto, depende del toolkit destino</td>
+                <td>Coordenadas absolutas y transforms</td>
+                <td>Contenedores (<code>HBox</code>, <code>VBox</code>, <code>Canvas</code>)</td>
+            </tr>
+            <tr>
+                <td>Lenguaje de lógica</td>
+                <td>C# (code-behind)</td>
+                <td>JavaScript</td>
+                <td>Cualquiera (genera código para el toolkit)</td>
+                <td>JavaScript</td>
+                <td>ActionScript</td>
+            </tr>
+            <tr>
+                <td>Compilación</td>
+                <td>Sí (XamlC, IL, SourceGen)</td>
+                <td>No (interpretado por Gecko)</td>
+                <td>No (transformación a otro lenguaje)</td>
+                <td>No (interpretado por navegador)</td>
+                <td>Sí (compilado a SWF)</td>
+            </tr>
+            <tr>
+                <td>Multiplataforma</td>
+                <td>Sí (mismo XAML, múltiples targets)</td>
+                <td>Solo Gecko</td>
+                <td>Sí, por diseño</td>
+                <td>Sí (navegadores)</td>
+                <td>Solo Flash/AIR</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2.4. Por qué unos triunfaron y otros no</h2>
+
+    <h3>XAML: integración con un framework vivo</h3>
+    <p>XAML no triunfó por ser XML. Triunfó porque estaba respaldado por .NET, Visual Studio y un modelo de objetos coherente: cada etiqueta es una clase, cada atributo una propiedad, y el compilador puede verificar la correspondencia. Las herramientas leen y validan el mismo formato, y el resultado se compila a código eficiente. Esa combinación (framework + herramientas + compilador) es lo que UIML nunca tuvo.</p>
+
+    <h3>XUL: atado a un motor en declive</h3>
+    <p>XUL funcionó mientras Firefox fue la plataforma de aplicaciones basadas en Gecko. Cuando Mozilla decidió migrar su propia UI a HTML y Web Components, XUL perdió su razón de ser. Un lenguaje de interfaz atado a un runtime específico muere cuando el runtime deja de ser estratégico.</p>
+
+    <h3>UIML: abstracto sin herramienta</h3>
+    <p>UIML proponía lo correcto: describir la interfaz una vez y transformarla a distintos toolkits. Pero la transformación requería escribir y mantener mapeos para cada toolkit destino, y no había una herramienta que hiciera práctico el flujo. Sin ecosistema, el coste de adopción superaba el beneficio de la abstracción.</p>
+
+    <h3>SVG: no compite en la misma categoría</h3>
+    <p>SVG no es un lenguaje de interfaz de usuario en el sentido de los otros cuatro. Describe gráficos vectoriales. Se puede usar para dibujar un botón, pero el botón no existe como concepto en el lenguaje: hay que añadir JavaScript para darle comportamiento. Su éxito es real, pero en otro ámbito (visualización, iconografía, mapas).</p>
+
+    <h3>MXML: murió con Flash</h3>
+    <p>MXML era un buen lenguaje de descripción de interfaces para el runtime Flash. Cuando Adobe abandonó Flash en 2020, MXML perdió su runtime y, con él, su razón de existir. Es el ejemplo más claro de que un lenguaje de interfaz no sobrevive a su plataforma.</p>
+
+    <div class="info">
+        La lección de la comparativa: un lenguaje XML de interfaz no triunfa por su sintaxis, sino por el ecosistema que lo sostiene (framework, herramientas, compilador, comunidad). XAML es el único de los cinco que tiene los cuatro elementos vivos en 2026.
+    </div>
+
+    <nav class="breadcrumb" style="margin-top:2rem;"><a href="01-ventajas.html">‹ Anterior: ventajas</a> · <a href="03-anatomia-xaml.html">Siguiente: anatomía del XAML ›</a></nav>
+
+</div>
+</body>
+</html>

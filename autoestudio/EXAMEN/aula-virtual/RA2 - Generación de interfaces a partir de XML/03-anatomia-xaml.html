@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Anatomía del documento XAML</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <nav class="breadcrumb"><a href="index.html">Índice</a> › 3. Anatomía del documento XAML</nav>
+
+    <h1>3. Anatomía del documento XAML</h1>
+    <div class="subhead">Elementos, atributos, namespaces y jerarquía</div>
+
+    <p>Un archivo XAML de MAUI tiene una estructura fija que conviene reconocer antes de modificarlo. Este bloque no enseña qué controles existen (eso ya lo sabes); enseña cómo se organiza el documento y qué significa cada parte.</p>
+
+    <h2>3.1. Estructura mínima</h2>
+
+    <pre><code>&lt;?xml version="1.0" encoding="utf-8" ?&gt;
+&lt;ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MiApp.MainPage"&gt;
+
+    &lt;VerticalStackLayout Padding="30"&gt;
+        &lt;Label x:Name="TituloLabel"
+               Text="Login"
+               FontSize="32"
+               HorizontalOptions="Center" /&gt;
+
+        &lt;Entry x:Name="UsuarioEntry"
+               Placeholder="Usuario" /&gt;
+
+        &lt;Button x:Name="EntrarButton"
+                Text="Entrar"
+                Clicked="OnEntrarClicked" /&gt;
+    &lt;/VerticalStackLayout&gt;
+
+&lt;/ContentPage&gt;</code></pre>
+
+    <h3>Declaración XML</h3>
+    <p>La primera línea (<code>&lt;?xml ... ?&gt;</code>) es la declaración estándar de XML. Indica versión y codificación. No es específica de MAUI; cualquier procesador XML la entiende.</p>
+
+    <h3>Namespaces</h3>
+    <p>El atributo <code>xmlns</code> define el namespace por defecto: el vocabulario de elementos que se pueden usar en el documento. En MAUI apunta a <code>http://schemas.microsoft.com/dotnet/2021/maui</code>, que es donde viven las clases <code>ContentPage</code>, <code>Label</code>, <code>Button</code>, etc.</p>
+    <p>El atributo <code>xmlns:x</code> define el namespace del vocabulario XAML en sí (no de MAUI): atributos como <code>x:Name</code>, <code>x:Class</code>, <code>x:Key</code> pertenecen a ese namespace. La <code>x:</code> es una convención, no una obligación, pero es la que usa todo el mundo.</p>
+
+    <h3><code>x:Class</code></h3>
+    <p>Indica el nombre completo de la clase C# asociada a este documento. En el ejemplo, <code>MiApp.MainPage</code>. Esa clase es la que hereda de <code>ContentPage</code> y la que contiene el método <code>InitializeComponent()</code> y los manejadores de eventos.</p>
+
+    <h2>3.2. Elementos y atributos</h2>
+
+    <p>Cada elemento XML corresponde a una clase .NET. Cada atributo corresponde a una propiedad de esa clase. La correspondencia no es arbitraria: el compilador XAML la verifica.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>En el XAML</th>
+                <th>En .NET</th>
+                <th>Tipo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><code>&lt;Button&gt;</code></td><td>Clase <code>Microsoft.Maui.Controls.Button</code></td><td>Elemento</td></tr>
+            <tr><td><code>Text="Entrar"</code></td><td>Propiedad <code>Button.Text</code></td><td>String</td></tr>
+            <tr><td><code>FontSize="32"</code></td><td>Propiedad <code>Label.FontSize</code></td><td>Double (conversor automático)</td></tr>
+            <tr><td><code>HorizontalOptions="Center"</code></td><td>Propiedad <code>View.HorizontalOptions</code></td><td>Struct <code>LayoutOptions</code></td></tr>
+            <tr><td><code>x:Name="EntrarButton"</code></td><td>Campo generado en la clase parcial</td><td>Atributo XAML</td></tr>
+            <tr><td><code>Clicked="OnEntrarClicked"</code></td><td>Evento <code>Button.Clicked</code></td><td>Delegado</td></tr>
+        </tbody>
+    </table>
+
+    <p>Los conversores de tipo son importantes: cuando escribes <code>FontSize="32"</code>, el valor es un string en el XML pero se convierte a <code>double</code> al crear el objeto. Lo mismo ocurre con estructuras y enums: <code>"Center"</code> se convierte a <code>LayoutOptions.Center</code>. Si el valor no se puede convertir, el compilador XAML lanza error o la app falla en runtime.</p>
+
+    <h2>3.3. Propiedades como elementos</h2>
+
+    <p>No todas las propiedades se pueden expresar como atributo. Las propiedades complejas (listas, objetos anidados, recursos) se expresan como elementos hijos con notación de punto:</p>
+
+    <pre><code>&lt;ContentPage.Resources&gt;
+    &lt;Style TargetType="Button"&gt;
+        &lt;Setter Property="BackgroundColor" Value="#3b82f6" /&gt;
+        &lt;Setter Property="TextColor" Value="White" /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;</code></pre>
+
+    <p><code>ContentPage.Resources</code> es la propiedad <code>Resources</code> de la clase <code>ContentPage</code>, expresada como elemento. Dentro, <code>Style</code> es un objeto que se añade a esa colección. Esta notación es la que permite definir estilos, plantillas y recursos sin salir del XML.</p>
+
+    <h2>3.4. Estilos: definir y aplicar con StaticResource</h2>
+
+    <p>Un <code>Style</code> en <code>Resources</code> no tiene efecto por sí solo: hay que <strong>aplicarlo</strong> a un control. La aplicación se hace con la extensión de marcado <code>{StaticResource clave}</code>, donde <code>clave</code> es el valor de <code>x:Key</code> del estilo.</p>
+
+    <h3>Paso 1. Definir el estilo en los recursos de la página</h3>
+
+    <pre><code>&lt;ContentPage.Resources&gt;
+    &lt;Style x:Key="BotonPrimario" TargetType="Button"&gt;
+        &lt;Setter Property="BackgroundColor" Value="#3b82f6" /&gt;
+        &lt;Setter Property="TextColor" Value="White" /&gt;
+        &lt;Setter Property="CornerRadius" Value="8" /&gt;
+        &lt;Setter Property="Padding" Value="12,8" /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;</code></pre>
+
+    <ul>
+        <li><code>x:Key="BotonPrimario"</code>: identificador del estilo dentro de la colección de recursos. Sin <code>x:Key</code>, el estilo se aplicaría automáticamente a todos los controles de su <code>TargetType</code> (estilo implícito).</li>
+        <li><code>TargetType="Button"</code>: el estilo solo se puede aplicar a controles <code>Button</code>. Aplicarlo a un <code>Label</code> lanza error en compilación (XamlC) o en runtime.</li>
+        <li><code>Setter Property="..." Value="..."</code>: cada <code>Setter</code> establece una propiedad del control. Los valores se convierten al tipo de la propiedad igual que si se escribieran inline.</li>
+    </ul>
+
+    <h3>Paso 2. Aplicar el estilo al control</h3>
+
+    <pre><code>&lt;Button x:Name="GuardarButton"
+        Text="Guardar incidencia"
+        Style="{StaticResource BotonPrimario}"
+        Clicked="OnGuardarClicked" /&gt;</code></pre>
+
+    <p>El atributo <code>Style="{StaticResource BotonPrimario}"</code> hace que el botón herede todas las propiedades definidas en el <code>Style</code>. Los atributos inline que se escriban en el botón <strong>tienen prioridad</strong> sobre los del estilo: si el botón define <code>TextColor="Black"</code> además del estilo, el texto será negro, no blanco.</p>
+
+    <h3>Paso 3. Reutilizar el estilo en varios controles</h3>
+
+    <pre><code>&lt;Button Text="Guardar"   Style="{StaticResource BotonPrimario}" /&gt;
+&lt;Button Text="Cancelar"  Style="{StaticResource BotonPrimario}" /&gt;
+&lt;Button Text="Eliminar"  Style="{StaticResource BotonPrimario}" /&gt;</code></pre>
+
+    <p>Los tres botones comparten el mismo estilo. Si se cambia el color en el <code>Style</code>, cambian los tres a la vez. Esa es la ventaja de centralizar: un solo punto de mantenimiento.</p>
+
+    <div class="info">
+        <strong>StaticResource vs. DynamicResource.</strong> <code>StaticResource</code> resuelve el recurso una sola vez, al inflar el XAML. <code>DynamicResource</code> lo resuelve cada vez que se usa y reacciona a cambios en tiempo de ejecución (por ejemplo, si se cambia el tema claro/oscuro). Para estilos fijos, <code>StaticResource</code> es lo habitual y lo que pide la tarea.
+    </div>
+
+    <h3>Estilos implícitos (sin <code>x:Key</code>)</h3>
+
+    <p>Si se omite <code>x:Key</code>, el estilo se aplica automáticamente a todos los controles del <code>TargetType</code> que estén dentro del ámbito de los recursos:</p>
+
+    <pre><code>&lt;ContentPage.Resources&gt;
+    &lt;Style TargetType="Button"&gt;
+        &lt;Setter Property="BackgroundColor" Value="#3b82f6" /&gt;
+        &lt;Setter Property="TextColor" Value="White" /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;
+
+&lt;!-- Todos los Button de la página heredan el estilo sin escribirlo --&gt;
+&lt;Button Text="Guardar" /&gt;
+&lt;Button Text="Cancelar" /&gt;</code></pre>
+
+    <p>Es útil para hojas de estilo globales, pero menos flexible cuando se quieren varios estilos distintos. Para la tarea, se usa <code>x:Key</code> explícito porque solo se quiere estilizar el botón de guardar.</p>
+
+    <h3>Propiedades útiles en un <code>Style</code> de <code>Button</code></h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Propiedad</th>
+                <th>Tipo</th>
+                <th>Efecto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><code>BackgroundColor</code></td><td>Color</td><td>Color de fondo del botón.</td></tr>
+            <tr><td><code>TextColor</code></td><td>Color</td><td>Color del texto.</td></tr>
+            <tr><td><code>CornerRadius</code></td><td>int</td><td>Radio de las esquinas redondeadas (0 = recto).</td></tr>
+            <tr><td><code>Padding</code></td><td>Thickness</td><td>Espacio interior. Acepta <code>"12"</code>, <code>"12,8"</code> o <code>"12,8,12,8"</code>.</td></tr>
+            <tr><td><code>FontSize</code></td><td>double</td><td>Tamaño de la fuente.</td></tr>
+            <tr><td><code>FontAttributes</code></td><td>enum</td><td><code>Bold</code>, <code>Italic</code>, <code>None</code>.</td></tr>
+            <tr><td><code>MinimumHeightRequest</code></td><td>double</td><td>Altura mínima del botón.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        <strong>Error frecuente.</strong> Aplicar un <code>Style</code> con <code>TargetType="Button"</code> a un control que no es un <code>Button</code> (por ejemplo, a un <code>Label</code>) lanza un error de compilación XamlC en Release y una excepción en runtime en Debug. El <code>TargetType</code> no es una sugerencia: es un contrato.
+    </div>
+
+    <h2>3.5. Jerarquía y árbol de controles</h2>
+
+    <p>La anidación de elementos define el árbol de controles. El <code>ContentPage</code> tiene un hijo (<code>VerticalStackLayout</code>), que tiene tres hijos (<code>Label</code>, <code>Entry</code>, <code>Button</code>). Ese árbol es el que MAUI construye en memoria al ejecutar <code>InitializeComponent()</code>.</p>
+
+    <div class="diagram-box">
+        <svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparación entre el árbol de objetos en memoria y el resultado visual en pantalla">
+            <!-- Panel Izquierdo: Árbol de objetos -->
+            <text x="195" y="24" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">Árbol de objetos en memoria</text>
+            <text x="195" y="42" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Construido por InitializeComponent()</text>
+
+            <!-- Líneas jerárquicas -->
+            <path d="M 80 96 L 80 128 L 105 128" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <path d="M 145 148 L 145 256" fill="none" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="145" y1="176" x2="175" y2="176" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="145" y1="216" x2="175" y2="216" stroke="#94a3b8" stroke-width="2"/>
+            <line x1="145" y1="256" x2="175" y2="256" stroke="#94a3b8" stroke-width="2"/>
+
+            <!-- Nodos -->
+            <rect x="40" y="62" width="185" height="34" rx="8" fill="#0f172a"/>
+            <text x="132" y="83" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="12" font-weight="bold">ContentPage</text>
+
+            <rect x="105" y="111" width="215" height="34" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8"/>
+            <text x="212" y="132" text-anchor="middle" fill="#1e3a8a" font-family="monospace" font-size="12" font-weight="bold">VerticalStackLayout</text>
+
+            <rect x="175" y="160" width="185" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="267" y="180" text-anchor="middle" fill="#334155" font-family="monospace" font-size="11">Label ("Login")</text>
+
+            <rect x="175" y="200" width="185" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="267" y="220" text-anchor="middle" fill="#334155" font-family="monospace" font-size="11">Entry ("Usuario")</text>
+
+            <rect x="175" y="240" width="185" height="32" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="267" y="260" text-anchor="middle" fill="#1d4ed8" font-family="monospace" font-size="11" font-weight="bold">Button ("Entrar")</text>
+
+            <!-- Separador central -->
+            <line x1="400" y1="25" x2="400" y2="280" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="6,6"/>
+
+            <!-- Panel Derecho: Resultado visual -->
+            <text x="590" y="24" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">Resultado visual en pantalla</text>
+            <text x="590" y="42" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Disposición vertical del contenedor</text>
+
+            <!-- Marco ContentPage -->
+            <rect x="445" y="60" width="290" height="220" rx="16" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+            <text x="460" y="79" fill="#64748b" font-family="monospace" font-size="10">ContentPage</text>
+
+            <!-- Marco VerticalStackLayout -->
+            <rect x="465" y="88" width="250" height="174" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="476" y="104" fill="#3b82f6" font-family="monospace" font-size="10">VerticalStackLayout (Padding="30")</text>
+
+            <!-- Label -->
+            <text x="590" y="138" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="22" font-weight="bold">Login</text>
+
+            <!-- Entry -->
+            <rect x="495" y="154" width="190" height="34" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="508" y="176" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Usuario</text>
+
+            <!-- Button -->
+            <rect x="495" y="204" width="190" height="38" rx="8" fill="#3b82f6"/>
+            <text x="590" y="228" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">Entrar</text>
+        </svg>
+        <div class="diagram-caption">Cada nivel de anidación en el XAML corresponde a una relación padre-hijo en memoria y determina cómo se calcula el layout.</div>
+    </div>
+
+    <p>La jerarquía no es solo visual: afecta a la herencia de propiedades, a la propagación de eventos y al layout. Un <code>Button</code> dentro de un <code>VerticalStackLayout</code> se coloca debajo del anterior; dentro de un <code>Grid</code>, en la celda que le corresponda.</p>
+
+    <div class="info">
+        Cuando edites XAML a mano, ten en cuenta que mover un elemento de sitio en el árbol puede cambiar su comportamiento aunque sus atributos no cambien. Un control dentro de un <code>Grid</code> con <code>Row</code> y <code>Column</code> no se comporta igual si lo mueves a un <code>StackLayout</code>, aunque el control sea el mismo.
+    </div>
+
+    <nav class="breadcrumb" style="margin-top:2rem;"><a href="02-comparativa.html">‹ Anterior: comparativa</a> · <a href="04-codigo-generado.html">Siguiente: código generado ›</a></nav>
+
+</div>
+</body>
+</html>

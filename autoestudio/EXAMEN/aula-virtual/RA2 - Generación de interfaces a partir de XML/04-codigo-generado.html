@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Qué genera MAUI a partir del XAML</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+    <nav class="breadcrumb"><a href="index.html">Índice</a> › 4. Código generado</nav>
+
+    <h1>4. Qué genera MAUI a partir del XAML</h1>
+    <div class="subhead">InitializeComponent, inflado en runtime y compilación</div>
+
+    <p>El XAML no es un archivo pasivo que la app lee al arrancar. Es la fuente de la que se deriva código ejecutable. Entender ese proceso es lo que separa "usar MAUI" de "entender MAUI".</p>
+
+    <h2>4.1. La clase parcial</h2>
+    <p>Cuando creas <code>MainPage.xaml</code>, Visual Studio genera automáticamente <code>MainPage.xaml.cs</code> con una clase parcial:</p>
+
+    <pre><code>public partial class MainPage : ContentPage {
+    public MainPage() {
+        InitializeComponent();
+    }
+    private void OnEntrarClicked(object? sender, EventArgs e) {
+        // lógica
+    }
+}</code></pre>
+
+    <p>La palabra <code>partial</code> significa que la clase se completa en otro archivo. Ese otro archivo lo genera la herramienta a partir del XAML. Ahí está la declaración de <code>InitializeComponent()</code> y los campos para cada <code>x:Name</code>.</p>
+
+    <div class="diagram-box">
+        <svg viewBox="0 0 780 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujo de generación de código: MainPage.xaml genera MainPage.xaml.sg.cs que se fusiona con MainPage.xaml.cs en una sola clase compilada">
+            <defs>
+                <marker id="arrow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+                </marker>
+            </defs>
+
+            <!-- Arriba izquierda: XAML -->
+            <rect x="20" y="20" width="190" height="82" rx="12" fill="#0f172a"/>
+            <text x="115" y="46" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="12" font-weight="bold">MainPage.xaml</text>
+            <text x="115" y="68" text-anchor="middle" fill="#e2e8f0" font-family="monospace" font-size="10">x:Name="UsuarioEntry"</text>
+            <text x="115" y="86" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="10">(lo escribes tú)</text>
+
+            <!-- Flecha XAML -> Generado -->
+            <line x1="210" y1="61" x2="265" y2="61" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow4)"/>
+            <text x="237" y="52" text-anchor="middle" fill="#64748b" font-family="system-ui, sans-serif" font-size="9">genera</text>
+
+            <!-- Arriba centro: .xaml.sg.cs -->
+            <rect x="275" y="20" width="225" height="82" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="5,3"/>
+            <text x="387" y="45" text-anchor="middle" fill="#1e3a8a" font-family="monospace" font-size="11" font-weight="bold">MainPage.xaml.sg.cs</text>
+            <text x="387" y="66" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10">Entry UsuarioEntry;</text>
+            <text x="387" y="84" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10">void InitializeComponent()</text>
+
+            <!-- Abajo centro: .xaml.cs -->
+            <rect x="275" y="140" width="225" height="82" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+            <text x="387" y="165" text-anchor="middle" fill="#0f172a" font-family="monospace" font-size="12" font-weight="bold">MainPage.xaml.cs</text>
+            <text x="387" y="186" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10">public MainPage() { ... }</text>
+            <text x="387" y="204" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10">void OnEntrarClicked(...)</text>
+
+            <!-- Flechas hacia clase compilada -->
+            <path d="M 500 61 C 540 61, 540 105, 575 105" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow4)"/>
+            <path d="M 500 181 C 540 181, 540 135, 575 135" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow4)"/>
+
+            <!-- Derecha: Clase compilada -->
+            <rect x="585" y="65" width="175" height="110" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+            <text x="672" y="95" text-anchor="middle" fill="#065f46" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">Clase MainPage</text>
+            <text x="672" y="114" text-anchor="middle" fill="#047857" font-family="system-ui, sans-serif" font-size="11">(compilada en IL)</text>
+            <text x="672" y="140" text-anchor="middle" fill="#064e3b" font-family="system-ui, sans-serif" font-size="10">Campos x:Name +</text>
+            <text x="672" y="156" text-anchor="middle" fill="#064e3b" font-family="system-ui, sans-serif" font-size="10">InitializeComponent + Lógica</text>
+        </svg>
+        <div class="diagram-caption">El compilador de C# une ambas mitades <code>partial</code> en una única clase <code>MainPage</code>.</div>
+    </div>
+
+    <h2>4.2. Dónde está el código generado en .NET 9</h2>
+    <p>En .NET 9 MAUI, el archivo de código generado para el <em>code-behind</em> tiene extensión <code>.xaml.sg.cs</code> y se guarda dentro de la carpeta <code>obj/</code> del proyecto, separado por plataforma destino:</p>
+
+    <pre><code>obj/Debug/net9.0-android/Microsoft.Maui.Controls.SourceGen/.../MainPage.xaml.sg.cs
+obj/Debug/net9.0-windows10.0.19041.0/Microsoft.Maui.Controls.SourceGen/.../MainPage.xaml.sg.cs</code></pre>
+
+    <p>Si lo abres, verás algo equivalente a:</p>
+
+    <pre><code>public partial class MainPage : global::Microsoft.Maui.Controls.ContentPage {
+    private global::Microsoft.Maui.Controls.Label TituloLabel;
+    private global::Microsoft.Maui.Controls.Entry UsuarioEntry;
+    private global::Microsoft.Maui.Controls.Button EntrarButton;
+
+    private void InitializeComponent() {
+        global::Microsoft.Maui.Controls.Xaml.Extensions.LoadFromXaml(this, typeof(MainPage));
+        TituloLabel = global::Microsoft.Maui.Controls.NameScopeExtensions.FindByName&lt;global::Microsoft.Maui.Controls.Label&gt;(this, "TituloLabel");
+        UsuarioEntry = global::Microsoft.Maui.Controls.NameScopeExtensions.FindByName&lt;global::Microsoft.Maui.Controls.Entry&gt;(this, "UsuarioEntry");
+        EntrarButton = global::Microsoft.Maui.Controls.NameScopeExtensions.FindByName&lt;global::Microsoft.Maui.Controls.Button&gt;(this, "EntrarButton");
+    }
+}</code></pre>
+
+    <p>Ese código es el que permite que, en el code-behind, puedas escribir <code>UsuarioEntry.Text</code> sin declarar el campo tú. La herramienta lo declaró por ti a partir del <code>x:Name</code>.</p>
+
+    <h2>4.3. Modos de compilación del XAML</h2>
+    <p>Imagina que el diseño en XAML es como un <strong>mueble desmontado con su manual de instrucciones</strong>. Existen tres formas distintas de armarlo para mostrárselo al usuario:</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Modo</th>
+                <th>Qué ocurre</th>
+                <th>Cuándo se usa</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Inflado en runtime</strong><br><small><em>(Armarlo sobre la marcha)</em></small></td>
+                <td>El archivo XAML se guarda intacto dentro de la app como un manual en papel. Al abrir la pantalla, <code>LoadFromXaml</code> lee el texto línea por línea y crea los controles visuales en ese preciso instante usando reflexión.</td>
+                <td><strong>Debug (por defecto en .NET 9).</strong> Es un poco más lento al cargar, pero resulta muy práctico al programar: permite cambiar la interfaz y ver el resultado al instante sin reiniciar la app (<em>Hot Reload</em>).</td>
+            </tr>
+            <tr>
+                <td><strong>XamlC</strong><br><small><em>(Montado de fábrica)</em></small></td>
+                <td>Antes de publicar la app, el compilador lee el XAML y lo deja ya ensamblado en código intermedio (IL). Al abrir la pantalla, los controles ya están listos y no hay que leer ningún archivo XML.</td>
+                <td><strong>Release (producción).</strong> La app abre mucho más rápido y el sistema detecta errores de escritura en el diseño antes de entregar la aplicación al usuario.</td>
+            </tr>
+            <tr>
+                <td><strong>Source Generation</strong><br><small><em>(Traducir el manual antes de fabricar)</em></small></td>
+                <td>Antes de compilar, el XAML se traduce automáticamente a código C# normal y legible por humanos, generando las instrucciones paso a paso antes de ejecutar la app.</td>
+                <td><strong>.NET 10+ (opcional).</strong> Sustituirá progresivamente al inflado en runtime. Combina la máxima velocidad con la posibilidad de pausar el código (poner <em>breakpoints</em>) para depurar fallos visuales.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="info">
+        Para el trabajo de este tema, lo relevante es que el XAML siempre acaba produciendo objetos .NET. El modo cambia el <strong>cuándo</strong> y el <strong>cómo</strong>, no el <strong>qué</strong>.
+    </div>
+
+    <h2>4.4. Consecuencias prácticas</h2>
+    <ul>
+        <li>Si cambias un <code>x:Name</code> en el XAML, el campo generado cambia de nombre. El código que lo usaba en el code-behind deja de compilar hasta que lo actualices.</li>
+        <li>Si añades un <code>x:Name</code> a un control que no lo tenía, la herramienta genera un campo nuevo. Puedes referenciarlo desde ese momento.</li>
+        <li>Si borras un control del XAML, el campo generado desaparece. El código que lo usaba deja de compilar.</li>
+        <li>El código generado no se edita a mano: se regenera en cada compilación. Cualquier cambio manual se pierde.</li>
+    </ul>
+
+    <nav class="breadcrumb" style="margin-top:2rem;"><a href="03-anatomia-xaml.html">‹ Anterior: anatomía</a> · <a href="05-eventos.html">Siguiente: eventos ›</a></nav>
+
+</div>
+</body>
+</html>

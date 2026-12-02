@@ -1,0 +1,193 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.65;
+    background: #f8f9fc;
+    color: #1e293b;
+    padding: 2rem 1rem;
+}
+.container {
+    max-width: 980px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.05);
+    padding: 2.5rem 2.8rem;
+}
+@media (max-width: 640px) {
+    body { padding: 1rem .5rem; }
+    .container { padding: 1.8rem 1.2rem; }
+}
+nav.breadcrumb {
+    font-size: .85rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+}
+nav.breadcrumb a { color: #3b82f6; text-decoration: none; }
+nav.breadcrumb a:hover { text-decoration: underline; }
+h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    color: #0f172a;
+    margin-bottom: .3rem;
+    border-left: 6px solid #3b82f6;
+    padding-left: 1.2rem;
+}
+.subhead {
+    color: #475569;
+    margin-bottom: 2.2rem;
+    padding-left: 1.8rem;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 1rem;
+}
+h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    margin: 2.2rem 0 1rem;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+h2::before { content: "▍"; color: #3b82f6; font-size: 1.5rem; }
+h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.6rem 0 .7rem;
+    color: #1e293b;
+}
+p { margin-bottom: 1rem; color: #334155; }
+ul, ol { margin: .8rem 0 1.2rem 1.8rem; color: #334155; }
+li { margin-bottom: .4rem; }
+code {
+    background: #f1f5f9;
+    padding: .15rem .4rem;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+    font-size: .9em;
+    color: #b91c1c;
+    border: 1px solid #e2e8f0;
+}
+pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 1.2rem 1.5rem;
+    border-radius: 14px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+    font-size: .85rem;
+    line-height: 1.5;
+    margin: 1.2rem 0;
+    border: 1px solid #1e293b;
+}
+pre code { background: transparent; padding: 0; color: #e2e8f0; border: none; font-size: inherit; }
+.note {
+    background: #fef9c3;
+    border-left: 4px solid #eab308;
+    padding: .9rem 1.3rem;
+    border-radius: 0 10px 10px 0;
+    margin: 1.4rem 0;
+    color: #713f12;
+    font-size: .95rem;
+}
+.info {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: .9rem 1.3rem;
+    border-radius: 0 10px 10px 0;
+    margin: 1.4rem 0;
+    color: #1e3a8a;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: .9rem;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,.04);
+}
+th {
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 600;
+    padding: .8rem 1rem;
+    text-align: left;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+td {
+    padding: .8rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+    vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+.card {
+    display: block;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+    text-decoration: none;
+    color: inherit;
+    transition: .15s;
+}
+a.card:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+}
+.card strong { display: block; color: #0f172a; margin-bottom: .3rem; font-size: 1rem; }
+.card span { color: #64748b; font-size: .88rem; }
+.diagram-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.4rem 1rem;
+    margin: 1.5rem 0;
+    text-align: center;
+}
+.diagram-box svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+.diagram-caption {
+    font-size: .84rem;
+    color: #64748b;
+    margin-top: .8rem;
+}
+.task-box {
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 14px;
+    padding: 1.3rem 1.5rem;
+    margin: 1.5rem 0;
+}
+.task-box h3 { margin-top: 0; color: #5b21b6; }
+.deliverable {
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+    padding: 1rem 1.4rem;
+    border-radius: 0 12px 12px 0;
+    margin: 1.2rem 0;
+    color: #064e3b;
+}
+.footer-note {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+    font-size: .85rem;
+    color: #64748b;
+    text-align: center;
+}
