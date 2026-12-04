@@ -100,8 +100,8 @@
 </ol>
 <p>Dependencias: Node ≥ 20 y, una vez, <code>npm ci --prefix herramientas --no-audit --no-fund</code> (instala <code>marked</code>, la única dependencia, solo para el script). Las pruebas usan además <code>playwright-core</code>, instalado aparte (fuera de <code>herramientas/</code>) y pasado con <code>NODE_PATH</code>; las páginas no necesitan nada.</p>
 <h3 id="configuración-para-cloudflare-pages-desde-git">Configuración para Cloudflare Pages desde Git</h3>
-<p>La web publicada es <a href="https://master-maui.pages.dev/">https://master-maui.pages.dev/</a>. El proyecto actual usa subida directa; para usar la integración Git nativa hay que crear un proyecto Pages conectado al repositorio, no un Worker. Conservar el proyecto actual con despliegue automático requiere configurar CI por separado.</p>
-<p>En un proyecto Pages conectado a Git, usa estos valores:</p>
+<p>La web publicada es <a href="https://master-maui.pages.dev/">https://master-maui.pages.dev/</a>. El proyecto Pages <code>master-maui</code> está conectado directamente a GitHub desde el 2026-12-04; sustituye al proyecto de subida directa conservando la misma URL. No usa un Worker independiente ni GitHub Actions.</p>
+<p>Configuración aplicada al proyecto Pages:</p>
 <ul>
 <li><strong>Repositorio:</strong> <code>obiticadev/dam2-2026-27-di-labs</code>.</li>
 <li><strong>Rama de producción:</strong> <code>main</code>.</li>

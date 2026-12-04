@@ -60,9 +60,9 @@ Dependencias: Node ≥ 20 y, una vez, `npm ci --prefix herramientas --no-audit -
 
 ### Configuración para Cloudflare Pages desde Git
 
-La web publicada es <https://master-maui.pages.dev/>. El proyecto actual usa subida directa; para usar la integración Git nativa hay que crear un proyecto Pages conectado al repositorio, no un Worker. Conservar el proyecto actual con despliegue automático requiere configurar CI por separado.
+La web publicada es <https://master-maui.pages.dev/>. El proyecto Pages `master-maui` está conectado directamente a GitHub desde el 2026-12-04; sustituye al proyecto de subida directa conservando la misma URL. No usa un Worker independiente ni GitHub Actions.
 
-En un proyecto Pages conectado a Git, usa estos valores:
+Configuración aplicada al proyecto Pages:
 
 - **Repositorio:** `obiticadev/dam2-2026-27-di-labs`.
 - **Rama de producción:** `main`.

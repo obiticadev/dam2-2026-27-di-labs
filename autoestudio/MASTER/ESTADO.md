@@ -7,7 +7,7 @@
 - Worker independiente `master-maui` eliminado por petición del alumno; Pages sigue respondiendo 200. No se han eliminado proyectos Pages.
 - El alumno autoriza expresamente **commit y push de MASTER**, sustituyendo para esta operación la restricción anterior de no publicar en Git. Se prepara el contenido de `autoestudio/MASTER/`, incluido `sitio/`, y se excluyen `node_modules/`, `.wrangler/` y variables locales con `.gitignore`.
 - Parámetros de Pages desde Git documentados en el README: rama `main`, raíz `autoestudio/MASTER`, sin build, salida `sitio`, vigilancia `autoestudio/MASTER/*`. El generador depende de la bóveda local: hay que regenerar localmente y subir el resultado.
-- **Pendiente:** conexión automática a Git. El Pages actual es Direct Upload y no admite convertirlo a Git nativo: conservarlo exige CI con un secreto de Cloudflare, o crear otro proyecto Pages conectado a Git. No se ha configurado ninguna de esas opciones ni se da B20 por cerrado completamente.
+- **Conexión Git aplicada (2026-12-04):** tras confirmación explícita del alumno, eliminado el Pages de subida directa y recreado `master-maui` con integración GitHub nativa, conservando `master-maui.pages.dev`. Cloudflare confirma repositorio `obiticadev/dam2-2026-27-di-labs`, producción `main`, raíz `autoestudio/MASTER`, comando vacío, salida `sitio`, inclusión de rutas `autoestudio/MASTER/*`, exclusiones vacías y previews desactivadas. Sin Workers independientes ni secretos de CI. Primer despliegue desde Git solicitado sobre el commit `ce08eed`; la revisión final completa de B20 sigue sin acreditarse.
 
 ## Estado anterior de implementación
 
