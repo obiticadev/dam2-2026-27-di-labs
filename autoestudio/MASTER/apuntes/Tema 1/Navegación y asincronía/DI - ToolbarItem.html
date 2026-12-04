@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — ToolbarItem</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--toolbaritem">DI — ToolbarItem</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20ToolbarItem.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#-el-objetivo-de-este-laboratorio">🎯 El objetivo de este laboratorio</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#-lo-que-acabas-de-aprender">💡 Lo que acabas de aprender</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#-el-código-xaml-que-has-estado-manipulando">💻 El código XAML que has estado manipulando</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#-conclusión">🎓 Conclusión</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20ToolbarItem.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Colocar acciones principales y secundarias en la barra.</p>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Acción frecuente → Primary
+Acción secundaria → Secondary
+Prioridad y plataforma → revisar representación real
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Las capturas del HTML son modelos didácticos, no pruebas de un dispositivo MAUI; conservar el límite de interactividad documentado.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Qué se conserva del laboratorio si sus scripts no llegaron a exportarse?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Las instrucciones, el XAML y las representaciones estáticas. No una simulación funcional ni una sesión real ejecutada.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-toolbaritem-primary-vs-secondary">🎛️ ToolbarItem: Primary vs Secondary</h3>
+<blockquote>
+<p><strong>Límite de la exportación:</strong> el laboratorio de ToolbarItem perdió sus scripts en la descarga original. Se conservan su vista estática, instrucciones y código; los botones generados dinámicamente y la interacción no están disponibles.</p>
+</blockquote>
+<p>Ejemplo interactivo: toca los interruptores y observa cómo cambia la barra superior</p>
+<h3 id="-el-objetivo-de-este-laboratorio">🎯 El objetivo de este laboratorio</h3>
+<p>Ya sabes que <code>ToolbarItem</code> tiene una propiedad <code>Order</code> con dos valores: <code>Primary</code> y <code>Secondary</code>. Pero verlo escrito no es lo mismo que <strong>verlo funcionar</strong>.</p>
+<p>En este laboratorio vas a poder <strong>cambiar el Order de cada ToolbarItem en tiempo real</strong> y ver cómo afecta a la barra superior del móvil.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/toolbaritem/01-el-objetivo-de-este-laboratorio.png" alt="🎯 El objetivo de este laboratorio"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p><strong>Primary</strong> — visible directo</p>
+<p><strong>Secondary</strong> — escondido en ⋯</p>
+</div>
+
+
+<hr>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/toolbaritem/02-laboratorio-interactivo.png" alt="🧪 Laboratorio interactivo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧪
+Laboratorio interactivo</p>
+<h5>📋 Cómo usarlo</h5>
+<ol>
+<li>Mira el móvil de la derecha. Ahí ves la app con 3 botones.</li>
+<li>Usa los interruptores de la izquierda para cambiar cada botón entre <strong>Primary</strong> y <strong>Secondary</strong>.</li>
+<li>Observa cómo el botón aparece directamente en la barra o se esconde en el menú &quot;⋯&quot;.</li>
+<li>Pulsa el menú &quot;⋯&quot; para ver los botones que están en Secondary.</li>
+<li>Debajo del móvil, el código XAML se actualiza automáticamente.</li>
+</ol>
+<h5>🎚️ Configuración</h5>
+<p>💾
+Guardar</p>
+<p>PRI
+SEC</p>
+<p>📤
+Compartir</p>
+<p>PRI
+SEC</p>
+<p>🗑️
+Eliminar</p>
+<p>PRI
+SEC</p>
+<ul>
+<li>🔄 Resetear a Primary</li>
+</ul>
+<p>←
+Detalle</p>
+<p>Contenido de la página</p>
+<p>Más contenido</p>
+<p>Y más...</p>
+<pre><code class="language-xml">&lt;ContentPage.ToolbarItems&gt;
+    &lt;ToolbarItem Text=&quot;Guardar&quot; Order=&quot;Primary&quot; /&gt;
+    &lt;ToolbarItem Text=&quot;Compartir&quot; Order=&quot;Primary&quot; /&gt;
+    &lt;ToolbarItem Text=&quot;Eliminar&quot; Order=&quot;Primary&quot; /&gt;
+&lt;/ContentPage.ToolbarItems&gt;
+</code></pre>
+</div>
+
+
+<hr>
+<h3 id="-lo-que-acabas-de-aprender">💡 Lo que acabas de aprender</h3>
+<h4 id="1-primary--visible-directo">1. Primary = visible directo</h4>
+<p>Cuando un <code>ToolbarItem</code> tiene <code>Order=&quot;Primary&quot;</code>, aparece directamente en la barra superior como un icono pulsable. El usuario lo ve sin hacer nada.</p>
+<h4 id="2-secondary--escondido-en-">2. Secondary = escondido en ⋯</h4>
+<p>Cuando un <code>ToolbarItem</code> tiene <code>Order=&quot;Secondary&quot;</code>, se esconde detrás del menú de tres puntos. El usuario tiene que pulsar &quot;⋯&quot; para verlo.</p>
+<h4 id="3-si-no-hay-secondary-no-aparece-el-menú-">3. Si no hay Secondary, no aparece el menú &quot;⋯&quot;</h4>
+<p>Observa que el menú &quot;⋯&quot; solo aparece cuando hay <strong>al menos un ToolbarItem con Secondary</strong>. Si todos son Primary, el menú desaparece.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/toolbaritem/03-resumen.png" alt="📊 Resumen"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📊 Resumen</p>
+<table>
+<thead>
+<tr>
+<th>Configuración</th>
+<th>Aspecto visual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Todos Primary</td>
+<td>💾 📤 🗑️ — todos visibles, sin menú ⋯</td>
+</tr>
+<tr>
+<td>Todos Secondary</td>
+<td>⋯ — solo el menú, todo dentro</td>
+</tr>
+<tr>
+<td>Mezcla</td>
+<td>💾 ⋯ — 1 visible, resto en el menú</td>
+</tr>
+<tr>
+<td>2 Primary + 1 Secondary</td>
+<td>💾 📤 ⋯ — 2 visibles, 1 en el menú</td>
+</tr>
+</tbody></table>
+</div>
+
+
+<p><strong>💡 Regla práctica:</strong></p>
+<ul>
+<li>Máximo <strong>1-2 ToolbarItem con Primary</strong>.</li>
+<li>El resto con <strong>Secondary</strong>.</li>
+<li>Si todos son Primary, la barra superior se satura.</li>
+<li>Si todos son Secondary, el usuario tiene que pulsar &quot;⋯&quot; siempre para hacer cualquier cosa.</li>
+<li>La combinación <strong>1 Primary + N Secondary</strong> es la más común.</li>
+</ul>
+<hr>
+<h3 id="-el-código-xaml-que-has-estado-manipulando">💻 El código XAML que has estado manipulando</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetallePage&quot;
+             Title=&quot;Detalle&quot;&gt;
+
+    &lt;ContentPage.ToolbarItems&gt;
+        &lt;ToolbarItem Text=&quot;Guardar&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;0&quot;
+                     Clicked=&quot;OnGuardarClicked&quot; /&gt;
+
+        &lt;ToolbarItem Text=&quot;Compartir&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;1&quot;
+                     Clicked=&quot;OnCompartirClicked&quot; /&gt;
+
+        &lt;ToolbarItem Text=&quot;Eliminar&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;2&quot;
+                     Clicked=&quot;OnEliminarClicked&quot; /&gt;
+    &lt;/ContentPage.ToolbarItems&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;&gt;
+        &lt;Label Text=&quot;Contenido de la página&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p>Cambia <code>Order=&quot;Primary&quot;</code> por <code>Order=&quot;Secondary&quot;</code> en cualquiera de ellos y observa el efecto. Es exactamente lo que acabas de hacer en el laboratorio.</p>
+<p><strong>📌 Recuerda:</strong> La propiedad <code>Order</code> solo se puede establecer en tiempo de diseño (XAML). Si quieres cambiarla en tiempo de ejecución (como en el laboratorio), tienes que hacerlo desde C# modificando la colección <code>ToolbarItems</code>.</p>
+<hr>
+<h3 id="-conclusión">🎓 Conclusión</h3>
+<p><strong>Primary</strong> = siempre visible en la barra.</p>
+<p><strong>Secondary</strong> = escondido en el menú &quot;⋯&quot;.</p>
+<p>Con esta distinción clara, ya puedes diseñar la barra superior de cualquier página de forma profesional:</p>
+<ul>
+<li>Acción principal → <strong>Primary</strong> (máximo 1-2).</li>
+<li>Acciones secundarias → <strong>Secondary</strong>.</li>
+<li>Acciones destructivas → <strong>Secondary</strong>.</li>
+<li>Si no hay Secondary → el menú &quot;⋯&quot; no aparece.</li>
+</ul>
+<p><strong>💡 Regla de oro:</strong> La barra superior no es una barra de herramientas completa. Es un espacio reducido donde solo caben 1-2 acciones con <code>Primary</code>. Todo lo demás debe ir en <code>Secondary</code> para no saturarla. Así el usuario ve lo importante y tiene el resto accesible en un clic.</p>
+<p>ToolbarItem: Primary vs Secondary · Laboratorio interactivo de .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292469/mod_resource/content/2/ToolbarItem.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=217064">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-warning"><p class="callout-titulo">Modelo visual, no ejecución</p>
+<p>El laboratorio exportado perdió sus scripts. Los dibujos no prueban el comportamiento de una plataforma MAUI concreta. La organización visual de la barra y de las acciones secundarias puede variar por plataforma. No se ha reconstruido ni simulado la interacción ausente.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem?view=net-maui-9.0">Guía oficial de ToolbarItem</a>. Referencia MAUI 9 enlazada por el curso; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Se aplica en la barra del modelo de navegación empleado; la apariencia depende de la plataforma. Consulta <a href="DI%20-%20NavigationPage.html#7-personalización-de-la-barra-de-navegación">NavigationPage</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Controles/ToolbarItem.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

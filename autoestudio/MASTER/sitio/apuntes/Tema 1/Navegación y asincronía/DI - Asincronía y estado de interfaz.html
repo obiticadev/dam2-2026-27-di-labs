@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Asincronía y estado de interfaz</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--asincronía-y-estado-de-interfaz">DI — Asincronía y estado de interfaz</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#1-introducción-a-la-asincronía">1. Introducción a la asincronía</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#2-concepto-básico-async-y-await">2. Concepto básico: async y await</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#3-operaciones-asíncronas-comunes-en-maui">3. Operaciones asíncronas comunes en MAUI</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#4-ventajas-de-las-operaciones-asíncronas">4. Ventajas de las operaciones asíncronas</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#5-el-uso-de-async-void">5. El uso de async void</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#6-problemas-de-async-void-fuera-de-eventos">6. Problemas de async void fuera de eventos</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#7-buenas-prácticas">7. Buenas prácticas</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#8-checklist-final">8. Checklist final</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#9-resumen">9. Resumen</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Esperar operaciones sin bloquear y restituir el estado visual ante éxito, error o cancelación.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Inicio → activar estado de carga
+try → await operación → resultado
+catch → respuesta al fallo
+finally → restituir estado
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>async void se reserva normalmente para manejadores que exigen void; la lógica reutilizable debe devolver Task para coordinarse y observar fallos.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Añadir async a un método ejecuta automáticamente todo su trabajo en otro hilo?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. async permite usar await; no crea por sí mismo un hilo de trabajo. Deben distinguirse espera asíncrona y trabajo intensivo de CPU.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-operaciones-asíncronas-en-net-maui">⚡ Operaciones Asíncronas en .NET MAUI</h3>
+<p>async, await y el uso correcto de async void en eventos</p>
+<h3 id="1-introducción-a-la-asincronía">1. Introducción a la asincronía</h3>
+<p>Las <strong>operaciones asíncronas</strong> son aquellas que permiten ejecutar tareas que pueden tomar tiempo —como leer de un archivo, hacer una llamada a una API, o realizar operaciones de red— <strong>sin bloquear el hilo principal</strong> de la aplicación.</p>
+<p>Esto es crucial para mantener la fluidez de la interfaz de usuario. Si una operación tarda mucho y la ejecutas de forma <strong>síncrona</strong>, la UI <strong>se congela</strong> y deja de responder.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/operaciones-asincronas-en-net-maui/01-comparativa-sincrono-vs-asincrono.png" alt="🧵 Comparativa: Síncrono vs Asíncrono"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧵 Comparativa: Síncrono vs Asíncrono</p>
+<p>❌ Síncrono</p>
+<p>UI libre</p>
+<p>UI BLOQUEADA (operación lenta)</p>
+<p>UI libre</p>
+<p>✅ Asíncrono</p>
+<p>UI responde</p>
+<p>Operación en segundo plano</p>
+<p>UI sigue respondiendo</p>
+<p>En modo síncrono, la UI se congela durante la operación. En asíncrono, la UI sigue funcionando.</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> Las operaciones asíncronas son clave para desarrollar aplicaciones fluidas y responsivas, especialmente en plataformas móviles como .NET MAUI. Permiten realizar trabajos largos sin bloquear la interfaz de usuario, lo que es esencial para una buena experiencia.</p>
+<h4 id="qué-operaciones-conviene-hacer-asíncronamente">¿Qué operaciones conviene hacer asíncronamente?</h4>
+<ul>
+<li><p><strong>Acceso a redes:</strong> Llamadas a APIs, descargas, subidas de archivos.</p>
+</li>
+<li><p><strong>Acceso a archivos:</strong> Leer o escribir archivos grandes, imágenes, PDFs.</p>
+</li>
+<li><p><strong>Bases de datos:</strong> Consultas SQLite, inserts, updates, deletes.</p>
+</li>
+<li><p><strong>Sensores del dispositivo:</strong> GPS, cámara, acelerómetro, brújula.</p>
+</li>
+<li><p><strong>Tareas en segundo plano:</strong> Procesamiento pesado fuera del hilo principal.</p>
+</li>
+<li><p><strong>Animaciones y UI:</strong> Transiciones, efectos, navegación entre páginas.</p>
+</li>
+</ul>
+<hr>
+<h3 id="2-concepto-básico-async-y-await">2. Concepto básico: async y await</h3>
+<p>En C# y .NET, la programación asíncrona se gestiona mediante las palabras clave <strong><code>async</code></strong> y <strong><code>await</code></strong>. Con ellas puedes escribir código que <em>parece</em> secuencial, pero que <strong>no bloquea el hilo principal</strong> mientras espera a que las operaciones se completen.</p>
+<h4 id="ejemplo-de-una-operación-asíncrona">Ejemplo de una operación asíncrona</h4>
+<pre><code class="language-csharp">public async Task ObtenerDatosDeAPI()
+{
+    // Simula una llamada a una API externa
+    var datos = await HttpClient.GetStringAsync(&quot;https://api.example.com/datos&quot;);
+    Console.WriteLine(datos);
+}
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/operaciones-asincronas-en-net-maui/02-que-pasa-cuando-se-ejecuta-este-codigo.png" alt="🔍 ¿Qué pasa cuando se ejecuta este código?"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🔍 ¿Qué pasa cuando se ejecuta este código?</p>
+<p>Se llama a ObtenerDatosDeAPI()</p>
+<p>↓</p>
+<p>Se ejecuta hasta llegar al await</p>
+<p>↓</p>
+<p>await pausa el método sin bloquear el hilo</p>
+<p>↓</p>
+<p>El hilo principal queda libre para otras tareas</p>
+<p>↓</p>
+<p>Cuando la operación termina, el método continúa</p>
+<p>↓</p>
+<p>Se ejecuta Console.WriteLine(datos)</p>
+</div>
+
+
+<p><strong>📌 Punto clave:</strong> En este ejemplo, la llamada a <code>HttpClient.GetStringAsync</code> es asíncrona. Esto significa que la ejecución del método <strong>se pausa</strong> en esa línea hasta que los datos se reciben, pero el <strong>hilo principal sigue funcionando</strong> sin bloquearse.</p>
+<h4 id="tabla-resumen-de-conceptos">Tabla resumen de conceptos</h4>
+<table>
+<thead>
+<tr>
+<th>Palabra clave</th>
+<th>Significado</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>async</code></td>
+<td>Marca el método como asíncrono. Permite usar <code>await</code> dentro.</td>
+<td><code>public async Task MiMetodo()</code></td>
+</tr>
+<tr>
+<td><code>await</code></td>
+<td>Pausa la ejecución hasta que la operación termine, sin bloquear el hilo.</td>
+<td><code>var x = await ObtenerAsync();</code></td>
+</tr>
+<tr>
+<td><code>Task</code></td>
+<td>Representa una operación asíncrona sin valor de retorno.</td>
+<td><code>public async Task Cargar()</code></td>
+</tr>
+<tr>
+<td><code>Task&lt;T&gt;</code></td>
+<td>Representa una operación asíncrona con valor de retorno.</td>
+<td><code>public async Task&lt;string&gt; Obtener()</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="3-operaciones-asíncronas-comunes-en-maui">3. Operaciones asíncronas comunes en MAUI</h3>
+<p>En .NET MAUI hay una gran variedad de operaciones asíncronas disponibles. Estas son las más comunes:</p>
+<h4 id="31-acceso-a-la-red-networking">3.1 Acceso a la red (Networking)</h4>
+<p>MAUI permite realizar llamadas a servicios web o APIs de forma asíncrona con <code>HttpClient</code>.</p>
+<pre><code class="language-csharp">HttpClient client = new HttpClient();
+string result = await client.GetStringAsync(&quot;https://api.example.com/data&quot;);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GetAsync(url)</code></td>
+<td>Petición GET completa (con objeto HttpResponseMessage)</td>
+</tr>
+<tr>
+<td><code>GetStringAsync(url)</code></td>
+<td>Petición GET que devuelve el contenido como string</td>
+</tr>
+<tr>
+<td><code>PostAsync(url, contenido)</code></td>
+<td>Petición POST con datos en el cuerpo</td>
+</tr>
+<tr>
+<td><code>PutAsync(url, contenido)</code></td>
+<td>Petición PUT para actualizar recursos</td>
+</tr>
+<tr>
+<td><code>DeleteAsync(url)</code></td>
+<td>Petición DELETE para eliminar recursos</td>
+</tr>
+</tbody></table>
+<h4 id="32-acceso-a-archivos-file-io">3.2 Acceso a archivos (File I/O)</h4>
+<p>Se pueden leer y escribir archivos de forma asíncrona usando clases del espacio de nombres <code>System.IO</code>.</p>
+<pre><code class="language-csharp">string path = Path.Combine(FileSystem.AppDataDirectory, &quot;archivo.txt&quot;);
+string texto = await File.ReadAllTextAsync(path);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>File.ReadAllTextAsync(path)</code></td>
+<td>Lee todo el contenido de un archivo como string</td>
+</tr>
+<tr>
+<td><code>File.WriteAllTextAsync(path, texto)</code></td>
+<td>Escribe un string en un archivo</td>
+</tr>
+<tr>
+<td><code>FileStream.ReadAsync(buffer, ...)</code></td>
+<td>Lee un bloque de bytes de un stream (archivos grandes)</td>
+</tr>
+<tr>
+<td><code>FileStream.WriteAsync(buffer, ...)</code></td>
+<td>Escribe un bloque de bytes en un stream</td>
+</tr>
+</tbody></table>
+<h4 id="33-acceso-a-base-de-datos-sqlite">3.3 Acceso a base de datos SQLite</h4>
+<p>Si usas SQLite con la librería <strong>SQLite-net</strong>, las operaciones CRUD también son asíncronas:</p>
+<pre><code class="language-csharp">var result = await database.Table&lt;Persona&gt;().ToListAsync();
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>InsertAsync(item)</code></td>
+<td>Inserta un registro</td>
+</tr>
+<tr>
+<td><code>UpdateAsync(item)</code></td>
+<td>Actualiza un registro</td>
+</tr>
+<tr>
+<td><code>DeleteAsync(item)</code></td>
+<td>Elimina un registro</td>
+</tr>
+<tr>
+<td><code>QueryAsync&lt;T&gt;(sql, args)</code></td>
+<td>Consulta personalizada con SQL</td>
+</tr>
+<tr>
+<td><code>ToListAsync()</code></td>
+<td>Obtiene todos los registros como lista</td>
+</tr>
+</tbody></table>
+<h4 id="34-operaciones-de-interfaz-de-usuario">3.4 Operaciones de interfaz de usuario</h4>
+<p>MAUI también permite realizar operaciones de UI de forma asíncrona para no bloquearla:</p>
+<pre><code class="language-csharp">// Mostrar mensajes y diálogos
+await DisplayAlert(&quot;Título&quot;, &quot;Mensaje&quot;, &quot;Aceptar&quot;);
+
+// Navegación asíncrona entre páginas
+await Navigation.PushAsync(new MainPage());
+
+// Animaciones
+await miVista.FadeTo(0, 500); // Anima una vista haciéndola desaparecer
+</code></pre>
+<h4 id="35-acceso-a-sensores-y-funciones-del-dispositivo">3.5 Acceso a sensores y funciones del dispositivo</h4>
+<p>MAUI permite acceder a sensores y características del dispositivo mediante .NET MAUI Essentials:</p>
+<pre><code class="language-csharp">// GPS y localización
+var ubicacion = await Geolocation.GetLastKnownLocationAsync();
+
+// Acceso a la cámara y fotos
+var foto = await MediaPicker.PickPhotoAsync();
+
+// Acceso a las preferencias del usuario
+Preferences.Set(&quot;clave&quot;, &quot;valor&quot;);
+var valor = Preferences.Get(&quot;clave&quot;, &quot;valor_por_defecto&quot;);
+</code></pre>
+<p><strong>📌 Nota:</strong> <code>Preferences</code> es <strong>síncrono</strong> (no requiere <code>await</code>), pero es tan rápido que no bloquea la UI. Es ideal para guardar datos pequeños como tokens, configuraciones, etc.</p>
+<h4 id="36-tareas-programadas-y-operaciones-en-segundo-plano">3.6 Tareas programadas y operaciones en segundo plano</h4>
+<p>A veces necesitas ejecutar una tarea pesada fuera del hilo principal. Para eso está <code>Task.Run</code>:</p>
+<pre><code class="language-csharp">await Task.Run(() =&gt;
+{
+    // Operación pesada que debe ejecutarse en segundo plano
+    RealizarTareaLarga();
+});
+
+// Task.Delay simula una espera sin bloquear el hilo
+await Task.Delay(2000);
+</code></pre>
+<p><strong>💡 Consejo:</strong> <code>Task.Run</code> es para <strong>trabajo pesado de CPU</strong> (cálculos, procesamiento). Para operaciones de I/O (red, archivos), ya son asíncronas por naturaleza: no necesitas envolverlas en <code>Task.Run</code>.</p>
+<hr>
+<h3 id="4-ventajas-de-las-operaciones-asíncronas">4. Ventajas de las operaciones asíncronas</h3>
+<ul>
+<li><p><strong>Mejor rendimiento de la UI:</strong> Mantienes la UI fluida, evitando bloqueos o congelamientos mientras se realizan operaciones como descargas o accesos a archivos.</p>
+</li>
+<li><p><strong>Optimización de recursos:</strong> El dispositivo usa los recursos de forma más eficiente al no bloquear el hilo principal de la aplicación.</p>
+</li>
+<li><p><strong>Mejor experiencia de usuario:</strong> La app sigue respondiendo a la entrada del usuario mientras se realizan tareas en segundo plano.</p>
+</li>
+</ul>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/operaciones-asincronas-en-net-maui/03-comparativa-antes-despues-de-usar-async.png" alt="📊 Comparativa antes/después de usar async"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📊 Comparativa antes/después de usar async</p>
+<p>❌ Sin async (bloquea la UI)</p>
+<pre><code class="language-csharp">private void OnCargarClicked(object sender, EventArgs e)
+{
+    // La UI se congela hasta que la descarga termina
+    var datos = HttpClient.GetStringAsync(url).Result;
+    MostrarDatos(datos);
+}
+</code></pre>
+<p>✅ Con async (no bloquea)</p>
+<pre><code class="language-csharp">private async void OnCargarClicked(object sender, EventArgs e)
+{
+    // La UI sigue respondiendo
+    var datos = await HttpClient.GetStringAsync(url);
+    MostrarDatos(datos);
+}
+</code></pre>
+</div>
+
+
+<p><strong>❌ Error típico:</strong> Nunca uses <code>.Result</code> ni <code>.Wait()</code> en código asíncrono dentro de una app MAUI. Bloquean el hilo de la UI y pueden causar <strong>interbloqueos</strong> (deadlocks). Usa siempre <code>await</code>.</p>
+<hr>
+<h3 id="5-el-uso-de-async-void">5. El uso de async void</h3>
+<p>El uso de <code>async void</code> en métodos de C# está <strong>especialmente reservado</strong> para situaciones muy específicas: <strong>principalmente para manejar eventos</strong>.</p>
+<h4 id="por-qué-async-void-en-los-eventos">¿Por qué async void en los eventos?</h4>
+<p>En C#, los <strong>eventos</strong> requieren una firma específica del método manejador, que generalmente devuelve <code>void</code>. Por lo tanto, cuando quieres manejar un evento de forma asíncrona, <strong>debes usar <code>async void</code></strong> para cumplir con esa firma requerida.</p>
+<pre><code class="language-csharp">private async void Button_Click(object sender, EventArgs e)
+{
+    // Llamada asíncrona dentro de un evento
+    await DoSomethingAsync();
+}
+</code></pre>
+<p>Aquí, el método <code>Button_Click</code> maneja el evento <code>Click</code> de un botón, y debido a que la firma de los métodos de eventos es <code>void</code>, se usa <code>async void</code>.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/operaciones-asincronas-en-net-maui/04-por-que-los-eventos-necesitan-async-void.png" alt="🎯 ¿Por qué los eventos necesitan async void?"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎯 ¿Por qué los eventos necesitan async void?</p>
+<p>Un evento espera un método con esta firma:</p>
+<p>↓</p>
+<p>void NombreDelMetodo(object sender, EventArgs e)</p>
+<p>↓</p>
+<p>No puede ser async Task porque cambia el tipo de retorno</p>
+<p>↓</p>
+<p>Por eso se usa async void (mantiene el void)</p>
+</div>
+
+
+<h4 id="razón-1-firma-de-los-eventos">Razón 1: Firma de los eventos</h4>
+<p>Los manejadores de eventos en C# deben tener un retorno de tipo <code>void</code>. No puedes cambiar la firma del método a <code>Task</code> (que es el tipo de retorno normal para métodos asíncronos). Si cambias el tipo de retorno, el método ya no será compatible con la definición del evento.</p>
+<pre><code class="language-csharp">// Un evento estándar se define así:
+public event EventHandler ButtonClick;
+
+// El manejador de este evento siempre espera un método con esta firma:
+void NombreDelMetodo(object sender, EventArgs e);
+</code></pre>
+<h4 id="razón-2-comportamiento-asíncrono-dentro-del-evento">Razón 2: Comportamiento asíncrono dentro del evento</h4>
+<p>Si el método que maneja el evento realiza operaciones asíncronas (como llamadas a bases de datos o APIs), el uso de <code>async void</code> permite que el método sea asíncrono y pueda usar <code>await</code> internamente, <strong>sin cambiar la firma requerida del evento</strong>.</p>
+<hr>
+<h3 id="6-problemas-de-async-void-fuera-de-eventos">6. Problemas de async void fuera de eventos</h3>
+<p>Usar <code>async void</code> fuera del contexto de eventos <strong>causa problemas graves</strong>. Estas son las dos razones principales:</p>
+<h4 id="problema-1-manejo-de-excepciones">Problema 1: Manejo de excepciones</h4>
+<p>Cuando un método <code>async</code> devuelve <code>Task</code> o <code>Task&lt;T&gt;</code>, las excepciones dentro del método se capturan y se pueden manejar con <code>try/catch</code> o mediante <code>await</code>.</p>
+<p>Sin embargo, si el método es <code>async void</code>, <strong>cualquier excepción que ocurra dentro del método es no controlada</strong> y no se puede manejar fácilmente, lo que puede <strong>hacer crashear la aplicación</strong>.</p>
+<p>❌ async void (peligroso)</p>
+<pre><code class="language-csharp">private async void DoSomething()
+{
+    throw new Exception(&quot;Error no controlado&quot;);
+}
+
+// Si este método lanza una excepción,
+// no se puede capturar fácilmente desde fuera.
+// La app se cierra.
+</code></pre>
+<p>✅ async Task (seguro)</p>
+<pre><code class="language-csharp">private async Task DoSomethingAsync()
+{
+    throw new Exception(&quot;Error controlado&quot;);
+}
+
+// Puedes capturar la excepción:
+try
+{
+    await DoSomethingAsync();
+}
+catch (Exception ex)
+{
+    // Manejar el error
+}
+</code></pre>
+<h4 id="problema-2-dificultad-para-coordinar-el-flujo-asíncrono">Problema 2: Dificultad para coordinar el flujo asíncrono</h4>
+<p>Con un método <code>async Task</code>, puedes esperar su ejecución con <code>await</code>, lo que permite coordinar el flujo de trabajo asíncrono. Con <code>async void</code>, <strong>no puedes esperar el método</strong>, lo que complica el control de flujo.</p>
+<p>❌ async void (no se puede esperar)</p>
+<pre><code class="language-csharp">private async void Cargar()
+{
+    await Task.Delay(1000);
+}
+
+// No puedes hacer esto:
+// await Cargar();  ← ERROR
+</code></pre>
+<p>✅ async Task (se puede esperar)</p>
+<pre><code class="language-csharp">private async Task CargarAsync()
+{
+    await Task.Delay(1000);
+}
+
+// Puedes coordinar el flujo:
+await CargarAsync();
+Console.WriteLine(&quot;Terminó&quot;);
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/operaciones-asincronas-en-net-maui/05-comparativa-resumen-async-void-vs-async-task.png" alt="⚠️ Comparativa resumen: async void vs async Task"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>⚠️ Comparativa resumen: async void vs async Task</p>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th><code>async void</code></th>
+<th><code>async Task</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Uso correcto</strong></td>
+<td>Manejadores de eventos</td>
+<td>Todo lo demás</td>
+</tr>
+<tr>
+<td><strong>Manejo de excepciones</strong></td>
+<td>❌ No controlable</td>
+<td>✅ Con try/catch</td>
+</tr>
+<tr>
+<td><strong>Se puede esperar</strong></td>
+<td>❌ No</td>
+<td>✅ Sí (con await)</td>
+</tr>
+<tr>
+<td><strong>Coordinar flujo</strong></td>
+<td>❌ Muy difícil</td>
+<td>✅ Fácil</td>
+</tr>
+<tr>
+<td><strong>Testear</strong></td>
+<td>❌ Muy difícil</td>
+<td>✅ Fácil</td>
+</tr>
+<tr>
+<td><strong>Recomendado</strong></td>
+<td>⚠️ Solo eventos</td>
+<td>✅ Siempre</td>
+</tr>
+</tbody></table>
+</div>
+
+
+<p><strong>📌 Regla de oro:</strong> Usa <code>async void</code> <strong>solo y exclusivamente</strong> para manejadores de eventos (como <code>Clicked</code>, <code>Tapped</code>, <code>SelectionChanged</code>). En cualquier otro contexto, usa <code>async Task</code> o <code>async Task&lt;T&gt;</code>.</p>
+<hr>
+<h3 id="7-buenas-prácticas">7. Buenas prácticas</h3>
+<p><strong>✅ Buenas prácticas para la programación asíncrona:</strong></p>
+<ul>
+<li>Evitar bloqueos: usa siempre <code>await</code> en las llamadas asíncronas.</li>
+<li>Manejo de excepciones: envuelve el código en <code>try/catch</code>.</li>
+<li>Cancelar operaciones largas: usa <code>CancellationToken</code>.</li>
+<li>Usar <code>async Task</code> siempre que puedas.</li>
+<li>Reservar <code>async void</code> solo para eventos.</li>
+</ul>
+<h4 id="71-evitar-bloqueos">7.1 Evitar bloqueos</h4>
+<p>Usa siempre <code>await</code> en las llamadas asíncronas para evitar bloqueos en el hilo principal. Así la UI permanece fluida mientras se realizan operaciones en segundo plano.</p>
+<pre><code class="language-csharp">public async Task CargarDatosAsync()
+{
+    var datos = await ObtenerDatosDeAPIAsync();
+    ProcesarDatos(datos);
+}
+</code></pre>
+<h4 id="72-manejo-de-excepciones">7.2 Manejo de excepciones</h4>
+<p>Usa <code>try/catch</code> para manejar excepciones en métodos asíncronos y asegurar que las fallas se gestionan adecuadamente. Es crucial para mantener la estabilidad y confiabilidad de la aplicación.</p>
+<pre><code class="language-csharp">public async Task CargarDatosAsync()
+{
+    try
+    {
+        var datos = await ObtenerDatosDeAPIAsync();
+        ProcesarDatos(datos);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($&quot;Error al cargar datos: {ex.Message}&quot;);
+    }
+}
+</code></pre>
+<h4 id="73-cancelar-operaciones-asíncronas">7.3 Cancelar operaciones asíncronas</h4>
+<p>Implementa <code>CancellationToken</code> para permitir la cancelación de operaciones asíncronas largas o potencialmente colgadas. Es útil para mejorar la capacidad de respuesta y evitar que las operaciones se ejecuten indefinidamente.</p>
+<pre><code class="language-csharp">public async Task ObtenerDatosConCancelacionAsync(CancellationToken cancellationToken)
+{
+    var datos = await HttpClient.GetStringAsync(
+        &quot;https://api.example.com/datos&quot;,
+        cancellationToken);
+
+    Console.WriteLine(datos);
+}
+</code></pre>
+<h4 id="74-ejemplo-completo-cargar-datos-con-todas-las-buenas-prácticas">7.4 Ejemplo completo: cargar datos con todas las buenas prácticas</h4>
+<pre><code class="language-csharp">private CancellationTokenSource _cancelacion;
+
+private async void OnCargarClicked(object sender, EventArgs e)
+{
+    // 1. Cancelar la operación anterior si existía
+    _cancelacion?.Cancel();
+    _cancelacion = new CancellationTokenSource();
+
+    // 2. Deshabilitar el botón mientras se procesa
+    BotonCargar.IsEnabled = false;
+    CargandoIndicator.IsRunning = true;
+    CargandoIndicator.IsVisible = true;
+
+    try
+    {
+        // 3. Realizar la operación con cancelación
+        var datos = await ObtenerDatosDeAPIAsync(_cancelacion.Token);
+        MostrarDatos(datos);
+    }
+    catch (OperationCanceledException)
+    {
+        // La operación fue cancelada por el usuario
+        Console.WriteLine(&quot;Operación cancelada&quot;);
+    }
+    catch (Exception ex)
+    {
+        // 4. Manejo de errores
+        await DisplayAlert(&quot;Error&quot;, $&quot;No se pudieron cargar los datos: {ex.Message}&quot;, &quot;OK&quot;);
+    }
+    finally
+    {
+        // 5. Restaurar el estado siempre (éxito, cancelación o error)
+        BotonCargar.IsEnabled = true;
+        CargandoIndicator.IsRunning = false;
+        CargandoIndicator.IsVisible = false;
+    }
+}
+
+private async Task&lt;string&gt; ObtenerDatosDeAPIAsync(CancellationToken token)
+{
+    using var client = new HttpClient();
+    return await client.GetStringAsync(&quot;https://api.example.com/datos&quot;, token);
+}
+</code></pre>
+<p><strong>💡 Observa:</strong> El método del evento es <code>async void</code> (correcto porque es un evento). El método auxiliar es <code>async Task&lt;string&gt;</code> (correcto porque no es un evento). Es el patrón ideal.</p>
+<h4 id="tabla-resumen-de-buenas-prácticas">Tabla resumen de buenas prácticas</h4>
+<table>
+<thead>
+<tr>
+<th>Práctica</th>
+<th>Hacer</th>
+<th>Evitar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Esperar asincronía</strong></td>
+<td><code>await</code></td>
+<td><code>.Result</code> / <code>.Wait()</code></td>
+</tr>
+<tr>
+<td><strong>Tipo de retorno</strong></td>
+<td><code>async Task</code></td>
+<td><code>async void</code> (salvo eventos)</td>
+</tr>
+<tr>
+<td><strong>Manejo de errores</strong></td>
+<td><code>try/catch</code></td>
+<td>Ignorar excepciones</td>
+</tr>
+<tr>
+<td><strong>Cancelación</strong></td>
+<td><code>CancellationToken</code></td>
+<td>Dejar operaciones colgadas</td>
+</tr>
+<tr>
+<td><strong>Estado de UI</strong></td>
+<td>Deshabilitar botones + indicador</td>
+<td>Permitir doble pulsación</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="8-checklist-final">8. Checklist final</h3>
+<ul>
+<li>¿Estoy usando <code>await</code> en todas las llamadas asíncronas?</li>
+<li>¿He evitado usar <code>.Result</code> y <code>.Wait()</code>?</li>
+<li>¿Mis métodos auxiliares devuelven <code>Task</code> o <code>Task&lt;T&gt;</code>?</li>
+<li>¿Solo los manejadores de eventos usan <code>async void</code>?</li>
+<li>¿He envuelto el código en <code>try/catch</code>?</li>
+<li>¿He añadido un <code>CancellationToken</code> a las operaciones largas?</li>
+<li>¿Deshabilito los botones mientras se procesa?</li>
+<li>¿Muestro un indicador de carga cuando la operación tarda?</li>
+<li>¿Restauro el estado de la UI en el bloque <code>finally</code>?</li>
+</ul>
+<hr>
+<h3 id="9-resumen">9. Resumen</h3>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/operaciones-asincronas-en-net-maui/06-la-idea-en-una-frase.png" alt="🧠 La idea en una frase"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧠 La idea en una frase</p>
+<p>Usa <code>async Task</code> siempre. Reserva <code>async void</code> <strong>solo</strong> para manejadores de eventos. Y usa <code>await</code> siempre para no bloquear la UI.</p>
+</div>
+
+
+<h4 id="tabla-resumen-final">Tabla resumen final</h4>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Ejecutar tareas largas sin bloquear el hilo principal (UI)</td>
+</tr>
+<tr>
+<td><strong>Palabras clave</strong></td>
+<td><code>async</code> y <code>await</code></td>
+</tr>
+<tr>
+<td><strong>Tipo de retorno ideal</strong></td>
+<td><code>Task</code> o <code>Task&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Excepción a la regla</strong></td>
+<td><code>async void</code> solo para eventos</td>
+</tr>
+<tr>
+<td><strong>Prohibido</strong></td>
+<td><code>.Result</code> y <code>.Wait()</code> (bloquean la UI)</td>
+</tr>
+<tr>
+<td><strong>Operaciones comunes</strong></td>
+<td>Red, archivos, SQLite, UI, sensores, tareas en segundo plano</td>
+</tr>
+<tr>
+<td><strong>Buenas prácticas</strong></td>
+<td><code>await</code>, <code>try/catch</code>, <code>CancellationToken</code>, indicador de carga</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar <code>async Task</code></strong></td>
+<td>Siempre excepto en eventos</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar <code>async void</code></strong></td>
+<td>Solo en manejadores de eventos: <code>Clicked</code>, <code>Tapped</code>, <code>SelectionChanged</code>, etc.</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Conclusión:</strong> La programación asíncrona es <strong>obligatoria</strong> en .NET MAUI para mantener la UI fluida. La regla es simple: <code>await</code> siempre, <code>async Task</code> siempre, y <code>async void</code> <strong>solo</strong> para eventos. Añade <code>try/catch</code> para manejar errores, <code>CancellationToken</code> para permitir cancelaciones, y un indicador de carga para dar feedback al usuario.</p>
+<p>Operaciones Asíncronas en .NET MAUI · Guía de Desarrollo de Interfaces (DAM)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292463/mod_resource/content/2/Operaciones%20As%C3%ADncronas%20en%20.NET%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=217058">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración añadida — asincronía no equivale a otro hilo</p>
+<p><code>await</code> permite esperar una operación sin bloquear durante la espera; <code>async</code> no envía automáticamente trabajo de CPU a segundo plano. Para una operación de E/S se utiliza su API asíncrona. El cálculo pesado necesita una decisión de ejecución aparte. La actualización de controles debe respetar el hilo de interfaz.</p>
+</div>
+
+
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/Operaciones%20As%C3%ADncronas%20en%20.NET%20MAUI.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

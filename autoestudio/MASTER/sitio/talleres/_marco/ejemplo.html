@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marco · página de prueba</title>
+<link rel="stylesheet" href="marco.css">
+</head>
+<body data-dia="1" data-tipo="modulo" data-readme="../../README.md">
+
+<div class="app-ventana" data-titulo="Club Deportivo (prueba del marco)">
+  <div class="m-shell" data-modo="flyout">
+    <div class="m-nav">
+      <button class="m-hamburguesa" type="button" aria-label="Abrir o cerrar el menú"></button>
+      <button class="m-nav-item" type="button" data-ir="alta">Alta de socio</button>
+      <button class="m-nav-item" type="button" data-ir="socios">Socios</button>
+      <button class="m-nav-item" type="button" data-ir="controles">Controles</button>
+    </div>
+    <div class="m-contenido">
+
+      <section class="pantalla" data-pantalla="alta" data-nombre="Alta de socio">
+        <div class="m-barra"><span class="m-barra-titulo">Alta de socio</span></div>
+        <div class="m-pagina">
+          <div class="m-grid" style="grid-template-columns: 140px 1fr; --row-spacing: 12px; --col-spacing: 12px; align-items: center;">
+            <label class="m-label" for="nombre">Nombre</label>
+            <input class="m-entry" id="nombre" placeholder="Nombre y apellidos" maxlength="40">
+            <label class="m-label" for="edad">Edad</label>
+            <input class="m-entry" id="edad" placeholder="Entre 16 y 99" inputmode="numeric">
+            <span></span>
+            <p class="m-error" id="error" hidden></p>
+          </div>
+          <div class="m-fila">
+            <button class="m-button" type="button" id="guardar">Guardar socio</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pantalla" data-pantalla="socios" data-nombre="Socios">
+        <div class="m-barra">
+          <span class="m-barra-titulo">Socios</span>
+          <div class="m-toolbar">
+            <button class="m-toolbar-item" type="button" id="vaciar">Vaciar</button>
+            <button class="m-toolbar-item" type="button" data-ampliacion="Order secundario" data-ancla="#ampliacion">Ordenar</button>
+          </div>
+        </div>
+        <div class="m-pagina">
+          <div class="m-lista" id="lista" style="--item-spacing: 2px"></div>
+          <p class="m-vacio" id="vacio" hidden>Todavía no hay socios.</p>
+        </div>
+      </section>
+
+      <section class="pantalla" data-pantalla="controles" data-nombre="Controles">
+        <div class="m-barra"><span class="m-barra-titulo">Controles</span></div>
+        <div class="m-pagina">
+          <h1 class="m-headline">Headline</h1>
+          <div class="m-pila" style="--spacing: 12px">
+            <input class="m-entry" placeholder="Entry">
+            <textarea class="m-editor" placeholder="Editor"></textarea>
+            <select class="m-picker"><option>Picker: Fútbol</option><option>Baloncesto</option></select>
+            <input class="m-datepicker" type="date" value="2026-12-03">
+            <div class="m-searchbar"><input type="search" placeholder="SearchBar"></div>
+            <div class="m-fila" style="--spacing: 12px">
+              <input class="m-check" type="checkbox" checked aria-label="CheckBox"> CheckBox
+              <input class="m-switch" type="checkbox" checked aria-label="Switch"> Switch
+              <div class="m-stepper"><button type="button" aria-label="Restar"></button><button class="mas" type="button" aria-label="Sumar"></button></div>
+            </div>
+            <input class="m-slider" type="range" min="0" max="10" value="6" aria-label="Slider">
+            <progress class="m-progress" value="0.6" aria-label="ProgressBar"></progress>
+            <div class="m-border" data-solo-temario>Border de la plantilla (temario)</div>
+            <div class="m-border" style="border-radius: 12px; border-color: #512BD4" data-ampliacion="StrokeShape redondeado" data-ancla="#ampliacion">Border con RoundRectangle (ampliación)</div>
+            <button class="m-button" type="button" disabled>Button deshabilitado</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="marco.js"></script>
+<script>
+  // Datos ficticios en memoria
+  const socios = [
+    { nombre: 'Lucía Ferrer', edad: 24 },
+    { nombre: 'Marcos Ibáñez', edad: 37 },
+  ];
+  const lista = document.getElementById('lista');
+  const vacio = document.getElementById('vacio');
+  let seleccionado = null;
+
+  function pintar() {
+    lista.replaceChildren(...socios.map((s, i) => {
+      const item = document.createElement('div');
+      item.className = 'm-item' + (i === seleccionado ? ' seleccionado' : '');
+      item.textContent = `${s.nombre} · ${s.edad} años`;
+      item.addEventListener('click', () => { seleccionado = i; pintar(); });
+      return item;
+    }));
+    vacio.hidden = socios.length > 0;
+  }
+  pintar();
+
+  document.querySelector('.m-hamburguesa').addEventListener('click', () => document.querySelector('.m-shell').classList.toggle('plegado'));
+  document.querySelectorAll('.m-nav-item').forEach(b => b.addEventListener('click', () => Marco.ir(b.dataset.ir)));
+  document.addEventListener('marco:pantalla', e => {
+    document.querySelectorAll('.m-nav-item').forEach(b => b.classList.toggle('seleccionado', b.dataset.ir === e.detail.id));
+  });
+
+  document.getElementById('guardar').addEventListener('click', async () => {
+    const nombre = document.getElementById('nombre');
+    const edad = document.getElementById('edad');
+    const error = document.getElementById('error');
+    const n = Number(edad.value);
+    let mensaje = '';
+    if (!nombre.value.trim()) mensaje = 'El nombre es obligatorio.';
+    else if (!Number.isInteger(n) || n < 16 || n > 99) mensaje = 'La edad debe ser un número entre 16 y 99.';
+    else if (socios.some(s => s.nombre.toLowerCase() === nombre.value.trim().toLowerCase())) mensaje = 'Ya existe un socio con ese nombre.';
+    error.textContent = mensaje;
+    error.hidden = !mensaje;
+    if (mensaje) return;
+    if (await Marco.alerta('Confirmar alta', `¿Dar de alta a ${nombre.value.trim()}?`, 'Sí', 'No')) {
+      socios.push({ nombre: nombre.value.trim(), edad: n });
+      nombre.value = edad.value = '';
+      pintar();
+      await Marco.alerta('Socio guardado', 'El socio se ha añadido a la lista.', 'OK');
+    }
+  });
+
+  document.getElementById('vaciar').addEventListener('click', async () => {
+    if (await Marco.alerta('Vaciar lista', '¿Borrar todos los socios?', 'Borrar', 'Cancelar')) {
+      socios.length = 0; seleccionado = null; pintar();
+    }
+  });
+</script>
+</body>
+</html>

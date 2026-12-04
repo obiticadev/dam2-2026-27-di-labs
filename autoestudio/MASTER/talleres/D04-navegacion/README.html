@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 4 · Navegación profesional</title>
+<link rel="stylesheet" href="../_marco/documento.css">
+</head>
+<body>
+<nav class="doc-ruta" aria-label="Volver al taller"><a href="modulo.html">← Volver al día 4</a></nav>
+<main class="documento">
+<h1 id="día-4--navegación-profesional">Día 4 · Navegación profesional</h1>
+<p><a href="../../index.html">MASTER</a> · <a href="modulo.html">Módulo interactivo</a> · <a href="fusion.html">Fusión D01–D04</a> · <a href="../../MAPA-VIDEOS.html#día-4--navegación">Mapa del día</a></p>
+<h2 id="1-objetivo-y-qué-aprenderás">1. Objetivo y qué aprenderás</h2>
+<p><strong>Enunciado.</strong> Hoy construyes la navegación de la app del club. Un menú lateral lleva a «Club», con dos pestañas (Socios y Horario), y a «Acerca del club». En Socios, tocar un socio abre su ficha y atrás vuelve a la lista; «Nuevo socio» abre una página que tapa toda la app hasta que la cierras, y «Ayuda» está en el menú de la barra superior. Cada pestaña recuerda dónde te habías quedado.</p>
+<p>Crea un proyecto MAUI <strong>nuevo, desde cero</strong>: la navegación del club con Shell. No arrastres D01–D03. La referencia es <a href="modulo.html">modulo.html</a>; el marco exterior (franja de días, carril de pantallas, interruptor) no se programa en MAUI.</p>
+<p>Practicarás <code>AppShell</code> con <strong>Flyout</strong> (<code>FlyoutItem</code>, <code>MenuItem</code>, <code>Shell.FlyoutHeader</code>), <strong>pestañas</strong> dentro de un elemento del flyout, <strong>rutas</strong> registradas con <code>Routing.RegisterRoute</code> y <code>GoToAsync</code> con un parámetro <code>?id=</code>, <strong>ToolbarItem</strong> primario y secundario, y una <strong>página modal</strong> con <code>PushModalAsync</code>/<code>PopModalAsync</code>. Verás también qué papel tiene <code>NavigationPage</code> (D03 y los vídeos 007/059) y por qué <strong>no se mezcla con Shell</strong>. La barra personalizada (<code>Shell.TitleView</code>) es una ampliación (sección 5).</p>
+<p><strong>Dos horas obligatorias:</strong> 28 min 49 s de vídeos + 65 min de construcción + 15 min de comprobación = <strong>1 h 48 min 49 s</strong>, con 11 min de margen para consultar la documentación de los huecos sin vídeo (<code>&lt;TabBar&gt;</code>, <code>PopModalAsync</code>). El marco mantiene el presupuesto conservador de 39 min del mapa, que incluía TitleView y tramos opcionales. La fusión es opcional, fuera de las dos horas.</p>
+<h2 id="2-vídeos">2. Vídeos</h2>
+<h3 id="principales--trece-tramos-no-vídeos-enteros">Principales · trece tramos, no vídeos enteros</h3>
+<p>Minutos y contenido heredados de la verificación por subtítulos de B1/B2, <strong>no de una nueva inspección audiovisual en B7</strong>. Cada enlace abre el segundo inicial. <strong>Ningún vídeo de Shell elegido se ejecuta en Windows</strong>: las demostraciones de El Camino Dev son en Android y la de Humberto Jaimes no se identificó como Windows; la sección 6 explica qué cambia.</p>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Qué observar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>007 · NavigationPage</td>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=43s" class="doc-tramo">00:43–01:25</a></td>
+<td>La pila LIFO: cada página nueva se apila encima y volver la retira. Es la misma idea que usa Shell por debajo.</td>
+</tr>
+<tr>
+<td>007 · NavigationPage</td>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=256s" class="doc-tramo">04:16–05:40</a></td>
+<td>Envuelve la raíz en <code>NavigationPage</code>. <strong>Solo como contraste</strong>: en una app Shell no se hace (sección 3). El arranque con <code>MainPage =</code> del vídeo es antiguo.</td>
+</tr>
+<tr>
+<td>007 · NavigationPage</td>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=404s" class="doc-tramo">06:44–08:52</a></td>
+<td><code>PushAsync</code> desde un <code>Clicked</code>. Tradúcelo a Shell: apilar el detalle es <code>GoToAsync(&quot;socio?id=…&quot;)</code>.</td>
+</tr>
+<tr>
+<td>007 · NavigationPage</td>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=619s" class="doc-tramo">10:19–13:52</a></td>
+<td><code>PushModalAsync</code> frente a <code>PushAsync</code>: la modal no tiene barra ni botón atrás. <strong>No enseña <code>PopModalAsync</code></strong>: se completa con Learn y la bóveda.</td>
+</tr>
+<tr>
+<td>059 · ToolbarItem</td>
+<td><a href="https://www.youtube.com/watch?v=0pGmktKXg9M&amp;t=51s" class="doc-tramo">00:51–01:31</a></td>
+<td>Qué es un elemento de barra de herramientas.</td>
+</tr>
+<tr>
+<td>059 · ToolbarItem</td>
+<td><a href="https://www.youtube.com/watch?v=0pGmktKXg9M&amp;t=215s" class="doc-tramo">03:35–06:20</a></td>
+<td><code>ContentPage.ToolbarItems</code> en XAML, <code>Text</code> y <code>Clicked</code>.</td>
+</tr>
+<tr>
+<td>059 · ToolbarItem</td>
+<td><a href="https://www.youtube.com/watch?v=0pGmktKXg9M&amp;t=465s" class="doc-tramo">07:45–10:51</a></td>
+<td>El manejador con <code>(ToolbarItem)sender</code>. Necesita una barra: él usa <code>NavigationPage</code>; en tu app la barra la pone Shell.</td>
+</tr>
+<tr>
+<td>059 · ToolbarItem</td>
+<td><a href="https://www.youtube.com/watch?v=0pGmktKXg9M&amp;t=651s" class="doc-tramo">10:51–12:54</a></td>
+<td><code>Order=&quot;Primary&quot;</code> frente a <code>Secondary</code> (menú de tres puntos).</td>
+</tr>
+<tr>
+<td>El Camino Dev · Jerarquía en Shell (parte 2)</td>
+<td><a href="https://www.youtube.com/watch?v=a4x-z6xDmiA&amp;t=405s" class="doc-tramo">06:45–09:52</a></td>
+<td><code>FlyoutItem</code> que agrupa varias <code>ShellContent</code>: el elemento del flyout con pestañas. Demo en Android.</td>
+</tr>
+<tr>
+<td>El Camino Dev · Jerarquía en Shell (parte 2)</td>
+<td><a href="https://www.youtube.com/watch?v=a4x-z6xDmiA&amp;t=592s" class="doc-tramo">09:52–11:58</a></td>
+<td><code>Tab</code> anidado y cuándo hay que declararlo explícitamente.</td>
+</tr>
+<tr>
+<td>Humberto Jaimes · 29 Páginas con pestañas y pila</td>
+<td><a href="https://www.youtube.com/watch?v=qUJherSsyxM&amp;t=67s" class="doc-tramo">01:07–05:15</a></td>
+<td><code>Routing.RegisterRoute</code> y <code>Shell.Current.GoToAsync</code> dentro de un <code>Clicked</code>, en code-behind como en clase.</td>
+</tr>
+<tr>
+<td>Humberto Jaimes · 29 Páginas con pestañas y pila</td>
+<td><a href="https://www.youtube.com/watch?v=qUJherSsyxM&amp;t=377s" class="doc-tramo">06:17–08:43</a></td>
+<td>Query string <code>?nombre=…</code> y <code>[QueryProperty]</code>. Tú pasas el <strong>id</strong>, no el nombre.</td>
+</tr>
+<tr>
+<td>Humberto Jaimes · 29 Páginas con pestañas y pila</td>
+<td><a href="https://www.youtube.com/watch?v=qUJherSsyxM&amp;t=587s" class="doc-tramo">09:47–10:28</a></td>
+<td>Volver con <code>GoToAsync(&quot;..&quot;)</code>.</td>
+</tr>
+</tbody></table>
+<p>Suma: 467 s (007) + 514 s (059) + 313 s (jerarquía) + 435 s (rutas) = <strong>1729 s = 28 min 49 s</strong>.</p>
+<h3 id="complementarios--opcionales-fuera-de-las-dos-horas">Complementarios · opcionales, fuera de las dos horas</h3>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Abhay Prince · TitleView <strong>EN</strong></td>
+<td><a href="https://www.youtube.com/watch?v=beLL3ti-rS0&amp;t=20s" class="doc-tramo">00:20–01:04</a></td>
+<td><code>&lt;TabBar&gt;</code> declarado en <code>AppShell</code>. Es el único de los vídeos elegidos con <code>&lt;TabBar&gt;</code> explícito, y en inglés.</td>
+</tr>
+<tr>
+<td>Humberto Jaimes · 27 Navegación flotante</td>
+<td><a href="https://www.youtube.com/watch?v=7lpka8iEj0Q&amp;t=172s" class="doc-tramo">02:52–04:17</a> · <a href="https://www.youtube.com/watch?v=7lpka8iEj0Q&amp;t=405s" class="doc-tramo">06:45–08:12</a></td>
+<td><code>FlyoutItem</code> con <code>FlyoutIcon</code> y <code>Shell.FlyoutHeader</code>.</td>
+</tr>
+<tr>
+<td>El Camino Dev · Rutas (parte 5)</td>
+<td><a href="https://www.youtube.com/watch?v=DR4k64QZ0Z8&amp;t=62s" class="doc-tramo">01:02–02:04</a> · <a href="https://www.youtube.com/watch?v=DR4k64QZ0Z8&amp;t=187s" class="doc-tramo">03:07–05:34</a></td>
+<td>La propiedad <code>Route</code> y la ambigüedad de las rutas absolutas.</td>
+</tr>
+<tr>
+<td>El Camino Dev · Pasar datos en Shell</td>
+<td><a href="https://www.youtube.com/watch?v=r5amLPFfshY&amp;t=357s" class="doc-tramo">05:57–08:45</a></td>
+<td>De <code>[QueryProperty]</code> a <code>IQueryAttributable</code> con diccionario.</td>
+</tr>
+<tr>
+<td>El Camino Dev · Shell (parte 1)</td>
+<td><a href="https://www.youtube.com/watch?v=h5xFREqq4sg&amp;t=523s" class="doc-tramo">08:43–10:50</a></td>
+<td><code>ShellContent</code> desde cero; tu plantilla ya trae <code>AppShell</code>.</td>
+</tr>
+<tr>
+<td>008 · TabbedPage</td>
+<td><a href="https://www.youtube.com/watch?v=ZVDYrwxz0iw&amp;t=43s" class="doc-tramo">00:43–03:10</a></td>
+<td>Contraste: pestañas sin Shell. En clase las pestañas se hacen con Shell.</td>
+</tr>
+<tr>
+<td>006 · FlyoutPage</td>
+<td><a href="https://www.youtube.com/watch?v=jOsH9s8RcEc&amp;t=68s" class="doc-tramo">01:08–02:34</a></td>
+<td>Contraste: menú lateral sin Shell; el autor avisa de que no es compatible con Shell.</td>
+</tr>
+</tbody></table>
+<p><strong>Sin vídeo verificado</strong> (consulta la sección 3): <code>&lt;TabBar&gt;</code> en castellano, cerrar una modal con <code>PopModalAsync</code>, <code>Shell.TitleView</code> en castellano y cualquier demostración de Shell en Windows. No se presentan como demostrados.</p>
+<h2 id="3-temario-y-documentación-oficial">3. Temario y documentación oficial</h2>
+<h3 id="bóveda-y-prácticas--solo-lectura">Bóveda y prácticas · solo lectura</h3>
+<p>Rutas de temario relativas a la raíz de la bóveda: <code>Asignaturas/DI - Desarrollo de Interfaces/...</code>. Consulta los apartados indicados, no toda la nota.</p>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>Apartados concretos y uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20b%C3%A1sico.html">Shell básico</a></td>
+<td>«Guía visual del bloque», «2. Shell vs NavigationPage», «4. AppShell.xaml y AppShell.xaml.cs», «7. Navegación con GoToAsync» y «8. Paso de parámetros»: ruta relativa que apila, <code>..</code> que vuelve y recepción con <code>[QueryProperty]</code> o <code>IQueryAttributable</code>.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20con%20Flyout.html">Shell con Flyout</a></td>
+<td>«3. Estructura de AppShell.xaml», «4. FlyoutItem», «5. MenuItem (opciones del menú)», «6. FlyoutHeader (cabecera personalizada)», «8.3. Diferencias entre <code>//ruta</code>, <code>ruta</code> y <code>..</code>» y «12. Flyout vs TabBar vs FlyoutPage». Una sección del flyout no se registra; un detalle sí.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20con%20Tabs.html">Shell con Tabs</a></td>
+<td>«Guía visual del bloque» (una pila por pestaña), «3. Estructura de AppShell.xaml», «4. TabBar y Tab» y «10. TabBar vs TabbedPage».</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Tabs%20y%20Flyout%20combinados.html">Tabs y Flyout combinados</a></td>
+<td>«3.1 Estructura jerárquica: Flyout que contiene Tabs»: es la estructura del taller. «2.3»: <code>IsVisible=&quot;False&quot;</code> en el flyout rompe la navegación absoluta.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20Routing%20avanzado.html">Shell Routing avanzado</a></td>
+<td>Solo «7. Paso de objetos complejos sin duplicar → Solución: pasar solo el ID y recuperar el objeto»: por eso la ruta lleva <code>id</code>. El resto (deep linking, botón atrás) queda fuera.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Modal.html">Modal</a></td>
+<td>«Guía visual del bloque», «4. Métodos de navegación modal», «7.1 Botón &quot;Cancelar&quot; / &quot;Cerrar&quot; en el contenido» y «9. Modal vs PushAsync (no modal)»: <code>PopAsync</code> no cierra una modal.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20ToolbarItem.html">ToolbarItem</a></td>
+<td>«Lo que acabas de aprender»: Primary visible, Secondary en el menú de tres puntos; si no hay Secondary, no aparece el menú.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20NavigationPage.html">NavigationPage</a></td>
+<td>«2. El concepto de pila» y «4. Métodos de navegación», para traducir <code>PushAsync</code>/<code>PopAsync</code> de los vídeos a rutas.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Resumen%20de%20navegaci%C3%B3n.html">Resumen de navegación</a></td>
+<td>«2. Mapa mental de la navegación → Shell vs Clásica» y «3. Las 6 técnicas de navegación»: qué técnica pertenece a cada familia.</td>
+</tr>
+<tr>
+<td>Prácticas</td>
+<td><a href="../../apuntes/Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%203%20-%20Biblioteca.html">Actividad 3 · Biblioteca</a> «Qué se pide»: tres páginas con <code>TabBar</code>. <a href="../../apuntes/Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%204%20-%20TienDaApp.html">Actividad 4 · TienDaApp</a> «Qué se pide»: <code>ToolbarItems</code> de altas. <a href="../../apuntes/Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html">Actividad 5 · Diario</a> «Qué se pide»: Flyout con <code>FlyoutItem</code>. Enunciados en <a href="../../practicas/03-biblioteca/README.html">práctica 03</a>, <a href="../../practicas/04-tienda/README.html">04</a> y <a href="../../practicas/05-diario-bienestar/README.html">05</a>.</td>
+</tr>
+</tbody></table>
+<h3 id="microsoft-learn--apartados-y-miembros">Microsoft Learn · apartados y miembros</h3>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Apartados enlazados</th>
+<th>Qué localizar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Jerarquía</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/#app-visual-hierarchy">Jerarquía visual</a></td>
+<td><code>FlyoutItem</code>/<code>TabBar</code> → <code>Tab</code> → <code>ShellContent</code>.</td>
+</tr>
+<tr>
+<td>Pestañas</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs#bottom-tabs">Pestañas inferiores</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs#bottom-and-top-tabs">Abajo y arriba</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs#tab-appearance">Apariencia</a></td>
+<td><code>TabBar</code>, <code>Tab</code>, <code>ShellContent</code>, <code>Title</code>, <code>Icon</code>. Aviso literal de la página: «El tipo TabBar desactiva el flyout». La página <strong>no dice</strong> dónde se dibujan las pestañas en Windows.</td>
+</tr>
+<tr>
+<td>Flyout</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-items">Elementos</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#menu-items">MenuItem</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-header">Cabecera</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-behavior">Comportamiento</a></td>
+<td><code>FlyoutItem</code> («las pestañas se muestran cuando un FlyoutItem contiene más de un objeto ShellContent»), <code>FlyoutDisplayOptions</code> (<code>AsSingleItem</code> por defecto), <code>MenuItem.Clicked</code>, <code>Shell.FlyoutHeader</code>, <code>FlyoutBehavior</code>.</td>
+</tr>
+<tr>
+<td>Rutas</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#register-detail-page-routes">Registrar</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#perform-navigation">Navegar</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#relative-routes">Relativas</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#backwards-navigation">Volver</a></td>
+<td><code>Routing.RegisterRoute</code> solo para páginas fuera de la jerarquía visual; <code>Shell.Current.GoToAsync</code>; <code>&quot;..&quot;</code>. Las rutas absolutas <code>//</code> no sirven para páginas registradas.</td>
+</tr>
+<tr>
+<td>Parámetros</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#pass-data">Pasar datos</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#receive-navigation-data">Recibir datos</a></td>
+<td>Query string <code>?id=</code>, <code>[QueryProperty]</code>, <code>IQueryAttributable.ApplyQueryAttributes</code>. La bóveda advierte que el parámetro no está disponible en el constructor.</td>
+</tr>
+<tr>
+<td>ToolbarItem</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem#create-a-toolbaritem">Crear</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem#define-button-behavior">Comportamiento</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem#primary-and-secondary-toolbar-items">Primario y secundario</a></td>
+<td><code>Text</code>, <code>Clicked</code>, <code>Order</code>, <code>Priority</code>. En Android y Windows los <code>Secondary</code> aparecen tras tres puntos, en una lista vertical.</td>
+</tr>
+<tr>
+<td>Modal</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#push-pages-to-the-modal-stack">Apilar modal</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#pop-pages-from-the-modal-stack">Cerrar modal</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/pages#set-page-presentation-mode">Modo de presentación</a></td>
+<td><code>Navigation.PushModalAsync</code>, <code>Navigation.PopModalAsync</code>. En Shell la propiedad <code>Navigation</code> sigue disponible; <code>Shell.PresentationMode=&quot;Modal&quot;</code> es la alternativa por ruta, no requisito.</td>
+</tr>
+<tr>
+<td>NavigationPage</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#push-pages-to-the-navigation-stack">Apilar</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#pop-pages-from-the-navigation-stack">Desapilar</a></td>
+<td><code>PushAsync</code>, <code>PopAsync</code>. La misma página avisa de que <code>NavigationPage</code> <strong>no es compatible con las aplicaciones Shell</strong> y produce una excepción.</td>
+</tr>
+<tr>
+<td>Contraste</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/flyoutpage#create-a-flyoutpage">FlyoutPage</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/tabbedpage#create-a-tabbedpage">TabbedPage</a></td>
+<td><code>Flyout</code>, <code>Detail</code>, <code>IsPresented</code>; páginas hijas de <code>TabbedPage</code>. No se usan hoy.</td>
+</tr>
+</tbody></table>
+<h2 id="4-tarea--qué-construir">4. Tarea · qué construir</h2>
+<h3 id="proyecto-y-pantallas">Proyecto y pantallas</h3>
+<ol>
+<li>Proyecto MAUI nuevo con la plantilla que ya trae <code>AppShell</code>; code-behind y eventos. Modelo <code>Socio</code> con <code>Id</code> estable, <code>Nombre</code>, <code>Edad</code> y <code>EsVip</code>. Una colección <strong>estática en memoria</strong> con tres socios ficticios (Ana Ruiz / 28, Bruno Díaz / 37 VIP, Carla Gil / 22), para que la lista y la página de detalle lean los mismos objetos. No es un servicio ni se guarda al cerrar.</li>
+<li><code>AppShell.xaml</code>: <code>FlyoutBehavior=&quot;Flyout&quot;</code>, <code>Shell.FlyoutHeader</code> con el nombre del club, un <code>FlyoutItem</code> <strong>Club</strong> con dos <code>ShellContent</code> (<strong>Socios</strong> y <strong>Horario</strong>), un segundo <code>FlyoutItem</code> <strong>Acerca del club</strong> y un <code>MenuItem</code> <strong>Ayuda</strong> cuyo <code>Clicked</code> muestra un <code>DisplayAlert</code>. Al tener dos <code>ShellContent</code>, Club se ve como pestañas. <strong>No uses <code>&lt;TabBar&gt;</code> aquí: desactiva el flyout.</strong> Da a cada elemento su <code>Route</code>.</li>
+<li><code>AppShell.xaml.cs</code>: registra <strong>solo</strong> la ruta del detalle (<code>socio</code> → página de ficha). Las secciones del flyout y las pestañas no se registran.</li>
+<li>Página Socios: lista de los tres socios (con lo que sabes de D03, sin CRUD) y dos <code>ToolbarItem</code>: <strong>Nuevo socio</strong> (<code>Primary</code>) abre la modal; <strong>Ayuda</strong> (<code>Secondary</code>) muestra un <code>DisplayAlert</code>. Tocar un socio navega con una ruta relativa que lleva su id (<code>socio?id=…</code>).</li>
+<li>Página de ficha (ruta <code>socio</code>): recibe el <code>id</code> con <code>[QueryProperty]</code> o <code>IQueryAttributable</code>, <strong>busca el socio por id</strong> y muestra «Parámetro recibido: id = N», nombre, edad y tipo. Si el id no existe, un mensaje en lugar de una ficha vacía. Usa el botón atrás que pone Shell (o <code>GoToAsync(&quot;..&quot;)</code> si añades uno propio).</li>
+<li>Página modal Nuevo socio: Entry de nombre y edad, Label de error en rojo, <strong>Guardar</strong> y <strong>Cancelar</strong>. Se abre con <code>Navigation.PushModalAsync(new …)</code> y se cierra con <code>Navigation.PopModalAsync()</code>. Es una página nueva en cada apertura, así que el borrador anterior no reaparece.</li>
+<li>Horario y Acerca del club: páginas con <code>Label</code> fijos. Horario es la segunda pestaña; Acerca es otro <code>FlyoutItem</code> sin pestañas.</li>
+</ol>
+<h3 id="lógica-c--escríbela-tú">Lógica C# · escríbela tú</h3>
+<ul>
+<li><strong>Navegar por ruta:</strong> en el evento de la lista construye la ruta con el <code>Id</code> del socio tocado. Si usas <code>SelectionChanged</code>, comprueba la selección nula y deja <code>SelectedItem = null</code> después de navegar, para que volver a tocar el mismo socio vuelva a funcionar.</li>
+<li><strong>Recibir:</strong> lee el parámetro en el setter de <code>[QueryProperty]</code> o en <code>ApplyQueryAttributes</code>, nunca en el constructor. Convierte el texto a entero con <code>int.TryParse</code> y busca por <code>Id</code>; no confíes en el índice de la lista.</li>
+<li><strong>Pila:</strong> cada pestaña tiene su propia pila. Si abres la ficha de Carla, cambias a Horario y vuelves a Socios, sigues en la ficha de Carla; atrás vuelve a la lista.</li>
+<li><strong>Modal:</strong> Guardar valida igual que en D01 (nombre obligatorio de hasta 40 caracteres; edad entera 16–99; sin nombres repetidos, ignorando mayúsculas y espacios de los extremos), confirma con <code>DisplayAlert</code>, añade el socio con el id siguiente y <strong>después</strong> llama a <code>PopModalAsync</code>. Cancelar la confirmación deja la modal abierta con lo escrito. Cancelar la modal no añade nada. Usa <code>await</code> en los manejadores (<code>async void</code> solo en eventos).</li>
+<li><strong>ToolbarItem:</strong> un manejador por elemento, conectado una vez.</li>
+</ul>
+<p><strong>Diferencia con los vídeos:</strong> socios de un club con pestañas dentro de un elemento del flyout, ruta con <strong>id</strong> (no nombre), ficha que busca el socio y modal con validación. Ni el <code>MainPage =</code> del 007 ni <code>NavigationPage</code> en la raíz.</p>
+<h3 id="reparto-de-los-65-minutos">Reparto de los 65 minutos</h3>
+<table>
+<thead>
+<tr>
+<th>Minutos</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–8</td>
+<td>Proyecto nuevo, <code>Socio</code> y colección estática.</td>
+</tr>
+<tr>
+<td>8–23</td>
+<td><code>AppShell</code>: cabecera, Club con dos pestañas, Acerca, MenuItem. Comprobar flyout y pestañas.</td>
+</tr>
+<tr>
+<td>23–38</td>
+<td>Lista, registro de la ruta, ficha que recibe el id y busca el socio.</td>
+</tr>
+<tr>
+<td>38–45</td>
+<td>ToolbarItems primario y secundario.</td>
+</tr>
+<tr>
+<td>45–65</td>
+<td>Modal: formulario, validación, confirmación, cierre y refresco de la lista.</td>
+</tr>
+</tbody></table>
+<p>Son estimaciones, no una construcción nativa cronometrada. Pide a la IA una pista sobre un miembro concreto, no la solución. Los 15 minutos de comprobación son aparte.</p>
+<h2 id="5-ampliación-profesional">5. Ampliación profesional</h2>
+<p>Visible en los HTML solo con «Ver con ampliaciones»; lleva la etiqueta <strong>Ampliación: Shell.TitleView</strong>. No hace falta para el temario ni cuenta en las dos horas.</p>
+<h3 id="shelltitleview--barra-personalizada">Shell.TitleView · barra personalizada</h3>
+<ul>
+<li><strong>Qué es:</strong> propiedad adjunta de tipo <code>View</code> que pone cualquier vista en la barra de navegación de la página, en lugar del título de texto. La bóveda no tiene nota de TitleView.</li>
+<li><strong>Dónde se usa:</strong> en la página Socios, un cuadro de color, el título en negrita y un <code>Label</code> con el número de socios.</li>
+<li><strong>Por qué es mejor:</strong> la barra informa (cuántos socios hay) sin quitar espacio a la lista, y se escribe en la propia página.</li>
+<li><strong>Propiedades:</strong> <code>Shell.TitleView</code> (en Shell; en una app con <code>NavigationPage</code> sería <code>NavigationPage.TitleView</code>, la que muestra el 007). <code>WidthRequest</code>/<code>HeightRequest</code>: Learn avisa de que muchas vistas no aparecen en la barra si no se especifica su tamaño. <code>VerticalOptions=&quot;Center&quot;</code> centra en la altura de la barra. Si la página pone <code>Shell.NavBarIsVisible=&quot;False&quot;</code>, el TitleView no se muestra (misma página de Learn).</li>
+<li><strong>Vídeos:</strong> <a href="https://www.youtube.com/watch?v=beLL3ti-rS0&amp;t=234s">Abhay Prince · 03:54–05:44</a> <strong>EN</strong> (Grid, Border, Image y Label en <code>Shell.TitleView</code>); límites de altura en <a href="https://www.youtube.com/watch?v=beLL3ti-rS0&amp;t=680s" class="doc-tramo">11:20–12:26</a>. Contraste con <code>NavigationPage.TitleView</code> en <a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=1437s">007 · 23:57–26:47</a>. Learn: <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/pages#display-views-in-the-navigation-bar">vistas en la barra</a>.</li>
+</ul>
+<p>Fragmento clave (dentro del <code>ContentPage</code> de Socios):</p>
+<pre><code class="language-xml">&lt;Shell.TitleView&gt;
+    &lt;HorizontalStackLayout Spacing=&quot;8&quot; VerticalOptions=&quot;Center&quot;&gt;
+        &lt;Border WidthRequest=&quot;24&quot; HeightRequest=&quot;24&quot; StrokeThickness=&quot;0&quot;
+                BackgroundColor=&quot;{StaticResource Primary}&quot; /&gt;
+        &lt;Label Text=&quot;Socios&quot; FontAttributes=&quot;Bold&quot; FontSize=&quot;16&quot; VerticalOptions=&quot;Center&quot; /&gt;
+        &lt;Label x:Name=&quot;TotalSocios&quot; VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+&lt;/Shell.TitleView&gt;
+</code></pre>
+<p>El texto de <code>TotalSocios</code> se actualiza desde el code-behind al volver de la modal. Ningún vídeo elegido muestra TitleView en Windows: comprueba su altura en tu ventana.</p>
+<h2 id="6-criterios-de-comprobación--windows">6. Criterios de comprobación · Windows</h2>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Abrir el módulo</td>
+<td>Pestaña Socios activa con tres socios; el flyout muestra la cabecera y marca <strong>Club</strong>.</td>
+</tr>
+<tr>
+<td>Pulsar Horario y después Socios</td>
+<td>Cambia la página y la pestaña marcada.</td>
+</tr>
+<tr>
+<td>Pulsar el botón de hamburguesa dos veces</td>
+<td>El flyout se pliega y se vuelve a abrir; las pestañas siguen visibles.</td>
+</tr>
+<tr>
+<td>Acerca del club en el flyout; después Club</td>
+<td>Acerca no tiene pestañas y queda marcada. Club vuelve a la última pestaña usada.</td>
+</tr>
+<tr>
+<td>MenuItem Ayuda</td>
+<td><code>DisplayAlert</code>; no cambia de página ni queda marcado como sección.</td>
+</tr>
+<tr>
+<td>Tocar Bruno Díaz</td>
+<td>Ficha de Bruno con «Parámetro recibido: id = 2»; la pestaña Socios sigue marcada.</td>
+</tr>
+<tr>
+<td>Atrás; Carla con teclado (Tab e Intro)</td>
+<td>Lista; después ficha de Carla con id = 3.</td>
+</tr>
+<tr>
+<td>En la ficha de Carla: Horario y otra vez Socios</td>
+<td>Sigue la ficha de Carla (pila de la pestaña). Atrás vuelve a la lista.</td>
+</tr>
+<tr>
+<td>Abrir Ana, Bruno y Ana seguidas, volviendo cada vez</td>
+<td>Cada ficha es del socio tocado; nunca la anterior.</td>
+</tr>
+<tr>
+<td>ToolbarItem «⋯» (Más opciones); Escape; reabrir y Ayuda</td>
+<td>Lista vertical con Ayuda; Escape la cierra; Ayuda muestra el diálogo.</td>
+</tr>
+<tr>
+<td>ToolbarItem Nuevo socio</td>
+<td>Modal a ventana completa: sin flyout, pestañas ni barra.</td>
+</tr>
+<tr>
+<td>Guardar vacío; edades vacía, abc, 15, 100, 16.5, 1e2; <code>ana ruiz</code></td>
+<td>Error rojo, sin diálogo; conserva lo escrito. Duplicado detectado.</td>
+</tr>
+<tr>
+<td>Escribir Eva Soto / 24 y Cancelar; reabrir</td>
+<td>Vuelve a Socios con tres socios; la modal reabre vacía.</td>
+</tr>
+<tr>
+<td>Eva Soto / 24, Guardar, Cancelar el diálogo; Intro en edad</td>
+<td>Modal abierta con lo escrito; un solo diálogo.</td>
+</tr>
+<tr>
+<td>Confirmar</td>
+<td>La modal se cierra, Socios muestra cuatro filas y Eva abre con id = 4.</td>
+</tr>
+<tr>
+<td>Interruptor de ampliaciones</td>
+<td>Apagado: título «Socios». Encendido: TitleView con «3 socios» (o 4) y etiqueta que lleva a la sección 5. Se recuerda al recargar.</td>
+</tr>
+<tr>
+<td>A/B, días y recarga con <code>#detalle</code></td>
+<td>Módulo y fusión enlazados; los siete días enlazan. La ficha sin parámetro muestra el aviso, no un socio.</td>
+</tr>
+<tr>
+<td><code>file://</code>, sin conexión, a 1920×1080, 1280×800 y 900×700</td>
+<td>Navegable, sin desbordamiento horizontal; a poca altura se desplaza la página interior. Consola limpia y cero peticiones externas.</td>
+</tr>
+</tbody></table>
+<p><strong>Sobre tu proyecto MAUI:</strong> revisa que <code>AppShell.xaml</code> no tenga <code>&lt;TabBar&gt;</code> junto al flyout, que <code>RegisterRoute</code> solo registre la ficha, que el id se lea en <code>ApplyQueryAttributes</code>/<code>[QueryProperty]</code> y que la modal se cierre con <code>PopModalAsync</code> (<code>PopAsync</code> no la cierra). No envuelvas ninguna página de Shell en <code>NavigationPage</code>. El HTML demuestra comportamientos, <strong>no certifica</strong> tu XAML ni ejecuta una app MAUI.</p>
+<p><strong>Windows frente a Android:</strong> ningún vídeo elegido ni la documentación consultada muestran Shell en Windows, así que <strong>compruébalo en tu ventana</strong>. El HTML lo dibuja como lo imita el marco: el flyout como panel lateral con botón de hamburguesa y las pestañas arriba. Learn describe el flyout, sin distinguir plataforma, como accesible «a través de un icono o deslizando desde el lado de la pantalla», y llama «pestañas inferiores» a las del <code>TabBar</code>: es lo que verás en Android. Los <code>ToolbarItem</code> secundarios usan tres puntos en Android y en Windows. Las modales y el botón atrás tienen aspecto nativo distinto. No se ha ejecutado ninguna app nativa como parte de esta referencia.</p>
+<h2 id="7-fusión--opcional">7. Fusión · opcional</h2>
+<p><a href="fusion.html">fusion.html</a> integra <strong>D01 + D02 + D03 + D04 en una única app navegable</strong>. Para construirla, crea <strong>otro proyecto nuevo</strong>; no arrastres los anteriores. Fuera de las dos horas. El HTML reutiliza el marco y su lógica local de referencia; eso no es una instrucción para reutilizar proyectos MAUI.</p>
+<ul>
+<li><strong>Shell (D04):</strong> mismo flyout, cabecera, Acerca y MenuItem. Club tiene las pestañas <strong>Socios</strong> (lista de D03) y <strong>Alta</strong> (formulario de D01 con su resumen). El ToolbarItem Nuevo socio salta a la pestaña Alta con una ruta absoluta (<code>//club/alta</code>, con las <code>Route</code> que hayas puesto). Ayuda queda como <code>Secondary</code>.</li>
+<li><strong>Ficha por ruta (D02 + D04):</strong> doble toque o «Abrir ficha» navegan a <code>socio?id=…</code>. La ficha <strong>muestra el socio de la ruta</strong>, no la selección ni el último alta, y conserva VIP, bloqueo del carné, «Aplicar nombre», recursos estático/dinámico y tema. Su ToolbarItem <strong>Editar</strong> abre la edición.</li>
+<li><strong>Edición modal (D03 + D04):</strong> «Editar seleccionado» y Editar en la ficha abren la edición de D03 como página modal, con el socio pasado de forma explícita. Guardar confirma, reemplaza el objeto conservando su id y cierra la modal; Cancelar o salir la cierran sin guardar nombre, edad ni foto.</li>
+<li><strong>Datos (D01 + D03):</strong> el resumen sigue el último id dado de alta; Limpiar conserva altas y resumen; validación, duplicados y confirmaciones iguales. Borrar quita también la ficha de ese socio de la pila de la pestaña. Si era el último alta, el resumen dice que se eliminó.</li>
+<li>Sin persistencia, servicios, MVVM ni converters: llegan en D05–D06.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Acción de integración</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Alta Ana Ruiz / 28 y Bruno Díaz / 37 en la pestaña Alta; Limpiar</td>
+<td>Resumen Bruno Díaz; Limpiar no lo cambia.</td>
+</tr>
+<tr>
+<td>Socios: seleccionar Bruno y doble toque en Ana</td>
+<td>Ficha de Ana con id = 1; el resumen sigue en Bruno.</td>
+</tr>
+<tr>
+<td>Editar (ToolbarItem): Ana Prado y Cancelar; reabrir</td>
+<td>Modal sin flyout; la ficha sigue Ana Ruiz y la modal reabre con Ana Ruiz.</td>
+</tr>
+<tr>
+<td>Editar a <code>bruno díaz</code>; después Ana Prado y confirmar</td>
+<td>Duplicado rechazado; después ficha Ana Prado con el mismo id. Bruno intacto.</td>
+</tr>
+<tr>
+<td>Abrir ficha de un socio, pestaña Alta y volver a Socios</td>
+<td>Sigue su ficha; atrás vuelve a la lista.</td>
+</tr>
+<tr>
+<td>Borrar ese socio (cancelar y luego confirmar)</td>
+<td>Cancelar conserva todo; confirmar lo quita de la lista y la ficha queda sin socio.</td>
+</tr>
+<tr>
+<td>VIP, bloquear/habilitar, Aplicar Ana Prado, tema oscuro y color</td>
+<td>Solo cambia Ana; el tema sigue al abrir la ficha de Bruno.</td>
+</tr>
+<tr>
+<td>Elegir foto en la edición de Bruno y salir por el carril; editar Ana con foto y guardar</td>
+<td>Bruno sin foto; solo Ana muestra la suya.</td>
+</tr>
+</tbody></table>
+</main>
+</body>
+</html>

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📝 Editor en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-editor-en-net-maui">📝 Editor en .NET MAUI</h1>
+<p>Guía completa: propiedades, eventos, binding básico y buenas prácticas</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#propiedades">Propiedades principales</a></li>
+<li><a href="#eventos">Eventos</a></li>
+<li><a href="#binding">Binding básico</a></li>
+<li><a href="#autoexpandible">Editor autoexpandible</a></li>
+<li><a href="#ejemplo">Ejemplo práctico completo</a></li>
+<li><a href="#comparativa">Editor vs Entry</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>El control <code>Editor</code> (campo de texto multilínea) permite al usuario <strong>introducir y editar texto de varias líneas</strong>. Es el control ideal para comentarios, descripciones, notas, biografías, mensajes largos, o cualquier texto que no quepa en una sola línea.</p>
+<p><img src="assets/editor/01-representacion-visual-editor.png" alt="📱 Representación Visual — Editor"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Editor</p>
+<p>📝 Deja tu comentario</p>
+<p>Me ha encantado esta aplicación. Es muy fácil de usar y tiene todas las funciones que necesito.</p>
+<p>82 / 500</p>
+<ul>
+<li>Enviar comentario</li>
+</ul>
+<p>El Editor permite escribir varias líneas de texto</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> El <code>Editor</code> es como un <code>Entry</code> pero <strong>multilínea</strong>. Mientras que <code>Entry</code> es de una sola línea, <code>Editor</code> crece verticalmente y permite párrafos enteros. Además, puede <strong>autoexpandirse</strong> según el contenido.</p>
+<h3 id="cuándo-usar-editor">¿Cuándo usar Editor?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Editor?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Comentarios o reseñas</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Descripción de un producto</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Notas o apuntes</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Biografía o &quot;sobre mí&quot;</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Mensaje de chat (multilínea)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Nombre, email, contraseña (una línea)</td>
+<td>❌ No (usa <code>Entry</code>)</td>
+</tr>
+<tr>
+<td>Búsqueda de texto</td>
+<td>❌ No (usa <code>SearchBar</code>)</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="2-estructura-básica">2. Estructura básica</h2>
+<h3 id="xaml">XAML</h3>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Comentario:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Editor x:Name=&quot;ComentarioEditor&quot;
+            Placeholder=&quot;Escribe tu comentario aquí...&quot;
+            HeightRequest=&quot;150&quot;
+            TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+    &lt;Label x:Name=&quot;ContadorLabel&quot;
+           Text=&quot;0 caracteres&quot;
+           HorizontalOptions=&quot;End&quot;
+           FontSize=&quot;12&quot;
+           TextColor=&quot;Gray&quot; /&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h3 id="código-c-equivalente">Código C# equivalente</h3>
+<pre><code class="language-csharp">var editor = new Editor
+{
+    Placeholder = &quot;Escribe tu comentario aquí...&quot;,
+    HeightRequest = 150
+};
+
+editor.TextChanged += (sender, e) =&gt;
+{
+    string texto = e.NewTextValue;
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> A diferencia del <code>Entry</code>, el <code>Editor</code> <strong>no tiene propiedad <code>IsPassword</code></strong> (no tiene sentido en texto multilínea) ni <code>ReturnType</code>. Tampoco tiene evento <code>Completed</code>: el usuario puede pulsar Enter sin terminar la edición.</p>
+<hr>
+<p><a id="propiedades"></a></p>
+<h2 id="3-propiedades-principales">3. Propiedades principales</h2>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Text</code></td>
+<td><code>string</code></td>
+<td>Texto actual del Editor</td>
+<td><code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>Placeholder</code></td>
+<td><code>string</code></td>
+<td>Texto de sugerencia cuando está vacío</td>
+<td><code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>PlaceholderColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto del placeholder</td>
+<td>Gris por defecto</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto introducido</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>FontSize</code></td>
+<td><code>double</code></td>
+<td>Tamaño de la fuente</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>FontFamily</code></td>
+<td><code>string</code></td>
+<td>Familia tipográfica</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>FontAttributes</code></td>
+<td><code>FontAttributes</code></td>
+<td>Bold, Italic, None</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>IsSpellCheckEnabled</code></td>
+<td><code>bool</code></td>
+<td>Corrector ortográfico activado</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsTextPredictionEnabled</code></td>
+<td><code>bool</code></td>
+<td>Predicción de texto activada</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>MaxLength</code></td>
+<td><code>int</code></td>
+<td>Longitud máxima del texto</td>
+<td><code>int.MaxValue</code></td>
+</tr>
+<tr>
+<td><code>AutoSize</code></td>
+<td><code>EditorAutoSizeOption</code></td>
+<td>Si el Editor crece según el contenido: <code>Disabled</code> o <code>TextChanges</code></td>
+<td><code>Disabled</code></td>
+</tr>
+<tr>
+<td><code>CursorPosition</code></td>
+<td><code>int</code></td>
+<td>Posición del cursor en el texto</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>SelectionLength</code></td>
+<td><code>int</code></td>
+<td>Longitud de la selección actual</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Keyboard</code></td>
+<td><code>Keyboard</code></td>
+<td>Tipo de teclado</td>
+<td><code>Keyboard.Default</code></td>
+</tr>
+<tr>
+<td><code>IsReadOnly</code></td>
+<td><code>bool</code></td>
+<td>Si el texto se puede editar</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Habilita o deshabilita el control</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Muestra u oculta el control</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> El <code>Editor</code> <strong>no tiene propiedad <code>IsPassword</code></strong> (no aplica) ni evento <code>Completed</code>. Tampoco tiene un <code>ReturnType</code> específico.</p>
+<h3 id="personalización-de-colores-y-fuente">Personalización de colores y fuente</h3>
+<pre><code class="language-xml">&lt;Editor Placeholder=&quot;Escribe aquí...&quot;
+        TextColor=&quot;#512BD4&quot;
+        PlaceholderColor=&quot;#999999&quot;
+        FontSize=&quot;16&quot;
+        FontAttributes=&quot;Italic&quot; /&gt;
+</code></pre>
+<hr>
+<p><a id="eventos"></a></p>
+<h2 id="4-eventos">4. Eventos</h2>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TextChanged</code></td>
+<td>Se dispara cada vez que el texto cambia</td>
+</tr>
+<tr>
+<td><code>Completed</code></td>
+<td>Se dispara cuando el usuario pulsa la tecla &quot;Enter&quot; o &quot;Done&quot; del teclado</td>
+</tr>
+</tbody></table>
+<p><strong>⚠️ Nota:</strong> El evento <code>Completed</code> existe pero <strong>no es tan útil</strong> en el <code>Editor</code> como en el <code>Entry</code>. En un campo multilínea, el usuario puede pulsar Enter para hacer un salto de línea, no necesariamente para terminar.</p>
+<h3 id="ejemplo-con-textchanged">Ejemplo con TextChanged</h3>
+<pre><code class="language-xml">&lt;Editor x:Name=&quot;ComentarioEditor&quot;
+        Placeholder=&quot;Escribe tu comentario...&quot;
+        TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+&lt;Label x:Name=&quot;ContadorLabel&quot;
+       Text=&quot;0 / 500&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+{
+    // e.OldTextValue: texto anterior
+    // e.NewTextValue: texto nuevo
+    int longitud = e.NewTextValue?.Length ?? 0;
+
+    ContadorLabel.Text = $&quot;{longitud} / 500&quot;;
+
+    // Cambiar el color si supera el límite
+    if (longitud &gt; 450)
+    {
+        ContadorLabel.TextColor = Colors.Red;
+    }
+    else
+    {
+        ContadorLabel.TextColor = Colors.Gray;
+    }
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> Un contador de caracteres es muy útil para campos con límite (comentarios, reseñas, tweets, etc.). Actualízalo en el evento <code>TextChanged</code> y cambia de color cuando se acerque al límite.</p>
+<hr>
+<p><a id="binding"></a></p>
+<h2 id="5-binding-básico">5. Binding básico</h2>
+<p>El binding permite <strong>conectar el Editor con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer el texto.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong>. No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h3 id="xaml-con-binding">XAML con Binding</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Tu comentario:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Editor Placeholder=&quot;Escribe aquí...&quot;
+            Text=&quot;{Binding Comentario}&quot;
+            HeightRequest=&quot;150&quot;
+            TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+    &lt;Label x:Name=&quot;ContadorLabel&quot;
+           Text=&quot;0 caracteres&quot;
+           FontSize=&quot;12&quot;
+           TextColor=&quot;Gray&quot;
+           HorizontalOptions=&quot;End&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class ComentarioPage : ContentPage
+{
+    // Propiedad normal donde se guarda el texto del Editor
+    public string Comentario { get; set; }
+
+    public ComentarioPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+    {
+        int longitud = e.NewTextValue?.Length ?? 0;
+        ContadorLabel.Text = $&quot;{longitud} caracteres&quot;;
+    }
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> El binding <code>Text</code> con <code>BindingContext = this</code> es <strong>TwoWay</strong> por defecto en <code>Editor</code>. Cuando el usuario escribe, la propiedad <code>Comentario</code> se actualiza automáticamente.</p>
+<hr>
+<p><a id="autoexpandible"></a></p>
+<h2 id="6-editor-autoexpandible">6. Editor autoexpandible</h2>
+<p>Una de las características más útiles del <code>Editor</code> es la posibilidad de <strong>autoexpandirse según el contenido</strong>. Esto se controla con la propiedad <code>AutoSize</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Comportamiento</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>EditorAutoSizeOption.Disabled</code></td>
+<td>El Editor tiene un tamaño fijo (por defecto)</td>
+</tr>
+<tr>
+<td><code>EditorAutoSizeOption.TextChanges</code></td>
+<td>El Editor crece automáticamente según el contenido</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-editor-autoexpandible">Ejemplo: Editor autoexpandible</h3>
+<pre><code class="language-xml">&lt;Editor x:Name=&quot;NotasEditor&quot;
+        Placeholder=&quot;Escribe tus notas...&quot;
+        AutoSize=&quot;TextChanges&quot;
+        MinimumHeightRequest=&quot;100&quot; /&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Usa <code>AutoSize=&quot;TextChanges&quot;</code> junto con <code>MinimumHeightRequest</code> para que el Editor empiece con un tamaño mínimo y crezca según el contenido. Es perfecto para campos de comentarios donde el usuario puede escribir mucho o poco.</p>
+<p><img src="assets/editor/02-editor-autoexpandible.png" alt="📱 Editor autoexpandible"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Editor autoexpandible</p>
+<p>📝 Nota rápida</p>
+<p>Recordatorio: comprar leche, pan y huevos.</p>
+<p>El Editor crece según el contenido</p>
+</details>
+
+<h3 id="ejemplo-editor-con-altura-mínima-y-máxima">Ejemplo: Editor con altura mínima y máxima</h3>
+<pre><code class="language-xml">&lt;Editor AutoSize=&quot;TextChanges&quot;
+        MinimumHeightRequest=&quot;80&quot;
+        MaximumHeightRequest=&quot;300&quot;
+        Placeholder=&quot;Escribe tu comentario...&quot; /&gt;
+</code></pre>
+<p><strong>📌 Nota:</strong> La combinación de <code>AutoSize=&quot;TextChanges&quot;</code> con <code>MinimumHeightRequest</code> y <code>MaximumHeightRequest</code> te permite tener un Editor que empieza pequeño, crece con el contenido, pero no se hace infinito.</p>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="7-ejemplo-práctico-completo">7. Ejemplo práctico completo</h2>
+<p>Vamos a crear una pantalla de <strong>envío de comentario</strong> con un <code>Editor</code> multilínea, contador de caracteres, límite máximo, y validación.</p>
+<p><img src="assets/editor/03-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado visual del ejemplo</p>
+<p>💬 Enviar comentario</p>
+<p>Me ha encantado esta aplicación. Es muy fácil de usar y tiene todas las funciones que necesito.</p>
+<p>82 / 500</p>
+<p>⚠️ Cuidado con las mayúsculas</p>
+<ul>
+<li>Enviar comentario</li>
+</ul>
+</details>
+
+<h3 id="xaml-completo">XAML completo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ComentarioPage&quot;
+             Title=&quot;Enviar comentario&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+            &lt;Label Text=&quot;💬 Enviar comentario&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;Label Text=&quot;Comparte tu opinión:&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Editor con contador --&gt;
+            &lt;Border Stroke=&quot;LightGray&quot;
+                    StrokeThickness=&quot;1&quot;
+                    Padding=&quot;0&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;Grid&gt;
+                    &lt;Editor x:Name=&quot;ComentarioEditor&quot;
+                            Placeholder=&quot;Escribe tu comentario aquí...&quot;
+                            AutoSize=&quot;TextChanges&quot;
+                            MinimumHeightRequest=&quot;150&quot;
+                            MaximumHeightRequest=&quot;300&quot;
+                            MaxLength=&quot;500&quot;
+                            TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+                    &lt;Label x:Name=&quot;ContadorLabel&quot;
+                           Text=&quot;0 / 500&quot;
+                           FontSize=&quot;11&quot;
+                           TextColor=&quot;Gray&quot;
+                           HorizontalOptions=&quot;End&quot;
+                           VerticalOptions=&quot;End&quot;
+                           Margin=&quot;0,0,10,10&quot; /&gt;
+                &lt;/Grid&gt;
+            &lt;/Border&gt;
+
+            &lt;!-- Advertencia --&gt;
+            &lt;Label x:Name=&quot;AdvertenciaLabel&quot;
+                   Text=&quot;&quot;
+                   FontSize=&quot;12&quot;
+                   TextColor=&quot;Red&quot;
+                   IsVisible=&quot;False&quot; /&gt;
+
+            &lt;!-- Botón de enviar --&gt;
+            &lt;Button x:Name=&quot;EnviarButton&quot;
+                    Text=&quot;Enviar comentario&quot;
+                    IsEnabled=&quot;False&quot;
+                    Clicked=&quot;OnEnviarClicked&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="code-behind-completo">Code-Behind completo</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class ComentarioPage : ContentPage
+{
+    private const int MaxCaracteres = 500;
+    private const int UmbralAdvertencia = 450;
+
+    public ComentarioPage()
+    {
+        InitializeComponent();
+    }
+
+    private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+    {
+        string texto = e.NewTextValue ?? &quot;&quot;;
+        int longitud = texto.Length;
+
+        // Actualizar el contador
+        ContadorLabel.Text = $&quot;{longitud} / {MaxCaracteres}&quot;;
+
+        // Cambiar el color del contador según la proximidad al límite
+        if (longitud &gt;= MaxCaracteres)
+        {
+            ContadorLabel.TextColor = Colors.Red;
+        }
+        else if (longitud &gt;= UmbralAdvertencia)
+        {
+            ContadorLabel.TextColor = Colors.Orange;
+        }
+        else
+        {
+            ContadorLabel.TextColor = Colors.Gray;
+        }
+
+        // Mostrar advertencia
+        if (longitud &gt;= UmbralAdvertencia &amp;&amp; longitud &lt; MaxCaracteres)
+        {
+            AdvertenciaLabel.Text = $&quot;⚠️ Te quedan {MaxCaracteres - longitud} caracteres&quot;;
+            AdvertenciaLabel.IsVisible = true;
+        }
+        else if (longitud &gt;= MaxCaracteres)
+        {
+            AdvertenciaLabel.Text = &quot;❌ Has alcanzado el límite de caracteres&quot;;
+            AdvertenciaLabel.IsVisible = true;
+        }
+        else
+        {
+            AdvertenciaLabel.IsVisible = false;
+        }
+
+        // Habilitar el botón solo si hay al menos 10 caracteres
+        EnviarButton.IsEnabled = longitud &gt;= 10;
+    }
+
+    private async void OnEnviarClicked(object sender, EventArgs e)
+    {
+        string comentario = ComentarioEditor.Text?.Trim() ?? &quot;&quot;;
+
+        if (string.IsNullOrEmpty(comentario))
+        {
+            await DisplayAlert(&quot;Aviso&quot;, &quot;El comentario no puede estar vacío&quot;, &quot;OK&quot;);
+            return;
+        }
+
+        if (comentario.Length &lt; 10)
+        {
+            await DisplayAlert(&quot;Aviso&quot;, &quot;El comentario debe tener al menos 10 caracteres&quot;, &quot;OK&quot;);
+            return;
+        }
+
+        // Confirmar el envío
+        bool confirmar = await DisplayAlert(&quot;Enviar comentario&quot;,
+            $&quot;¿Enviar el siguiente comentario?\n\n\&quot;{comentario}\&quot;&quot;,
+            &quot;Enviar&quot;, &quot;Cancelar&quot;);
+
+        if (confirmar)
+        {
+            // Simular el envío
+            EnviarButton.IsEnabled = false;
+            EnviarButton.Text = &quot;Enviando...&quot;;
+
+            await Task.Delay(1500);
+
+            await DisplayAlert(&quot;Éxito&quot;, &quot;Comentario enviado correctamente&quot;, &quot;OK&quot;);
+
+            // Limpiar el Editor
+            ComentarioEditor.Text = &quot;&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li>El <code>Editor</code> está dentro de un <code>Border</code> para tener un contorno elegante.</li>
+<li>El contador está superpuesto en la esquina inferior derecha con un <code>Grid</code>.</li>
+<li>El contador cambia de color según la proximidad al límite (gris → naranja → rojo).</li>
+<li>El botón &quot;Enviar&quot; solo se habilita si el texto tiene al menos 10 caracteres.</li>
+<li>Se usa <code>MaxLength=&quot;500&quot;</code> para limitar los caracteres desde el propio control.</li>
+<li>El <code>AutoSize=&quot;TextChanges&quot;</code> permite que el Editor crezca según el contenido.</li>
+</ul>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="8-editor-vs-entry">8. Editor vs Entry</h2>
+<h4 id="-editor">📝 Editor</h4>
+<ul>
+<li>Texto multilínea</li>
+<li>Crece verticalmente</li>
+<li>AutoSize disponible</li>
+<li>Ideal para comentarios, notas</li>
+<li>No tiene <code>IsPassword</code></li>
+<li>No tiene <code>ReturnType</code></li>
+<li>Ocupa más espacio</li>
+</ul>
+<h4 id="-entry">⌨️ Entry</h4>
+<ul>
+<li>Texto de una línea</li>
+<li>Altura fija</li>
+<li>IsPassword disponible</li>
+<li>ReturnType disponible</li>
+<li>Evento Completed</li>
+<li>No multilínea</li>
+</ul>
+<h3 id="tabla-comparativa-detallada">Tabla comparativa detallada</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Editor</th>
+<th>Entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Multilínea</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Altura</strong></td>
+<td>Crece con el contenido</td>
+<td>Fija</td>
+</tr>
+<tr>
+<td><strong>IsPassword</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>ReturnType</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Evento Completed</strong></td>
+<td>⚠️ Limitado</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>AutoSize</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>MaxLength</strong></td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Caso de uso</strong></td>
+<td>Comentarios, notas, descripciones</td>
+<td>Formularios, login, búsqueda</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿El texto puede ocupar varias líneas? → <code>Editor</code></li>
+<li>¿Es una sola línea (nombre, email, contraseña)? → <code>Entry</code></li>
+<li>¿Necesitas <code>IsPassword</code>? → <code>Entry</code></li>
+<li>¿Quieres que crezca con el contenido? → <code>Editor</code> con <code>AutoSize=&quot;TextChanges&quot;</code></li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="9-buenas-prácticas-y-errores-comunes">9. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Define siempre un <code>Placeholder</code> que explique qué escribir.</li>
+<li>Usa un <code>HeightRequest</code> mínimo (100-150) o <code>AutoSize=&quot;TextChanges&quot;</code> con <code>MinimumHeightRequest</code>.</li>
+<li>Añade un <strong>contador de caracteres</strong> si hay un límite (<code>MaxLength</code>).</li>
+<li>Cambia el color del contador al acercarse al límite (gris → naranja → rojo).</li>
+<li>Valida el texto antes de enviarlo (longitud mínima, no vacío, etc.).</li>
+<li>Envuelve el Editor en un <code>Border</code> para tener un contorno elegante.</li>
+<li>Habilita el botón de envío solo si el texto cumple los requisitos.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>No definir altura mínima:</strong> El Editor puede quedar demasiado pequeño y no ser usable.</li>
+<li><strong>Olvidar el <code>MaxLength</code>:</strong> El usuario puede escribir texto ilimitado y romper la UI o el backend.</li>
+<li><strong>No validar el texto antes de enviar:</strong> Se pueden enviar comentarios vacíos o demasiado cortos.</li>
+<li><strong>Confundir <code>Editor</code> con <code>Entry</code>:</strong> Si necesitas una sola línea, usa <code>Entry</code>. Si necesitas multilínea, usa <code>Editor</code>.</li>
+<li><strong>Usar <code>Editor</code> para contraseñas:</strong> No tiene <code>IsPassword</code>. Usa <code>Entry</code>.</li>
+<li><strong>No usar <code>AutoSize</code>:</strong> Si el usuario escribe mucho, el texto se corta. Usa <code>AutoSize=&quot;TextChanges&quot;</code>.</li>
+<li><strong>Colocar el contador fuera del Editor:</strong> Queda mejor si está integrado en la esquina inferior derecha.</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;Editor x:Name=&quot;ComentarioEditor&quot;
+        Placeholder=&quot;Escribe tu comentario aquí...&quot;
+        SemanticProperties.Description=&quot;Campo de texto para escribir tu comentario&quot;
+        MaxLength=&quot;500&quot; /&gt;
+</code></pre>
+<h3 id="ejemplo-editor-con-validación-en-tiempo-real">Ejemplo: Editor con validación en tiempo real</h3>
+<pre><code class="language-csharp">private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+{
+    string texto = e.NewTextValue ?? &quot;&quot;;
+
+    // Validar que no tenga solo espacios
+    bool esValido = !string.IsNullOrWhiteSpace(texto);
+
+    // Validar longitud mínima
+    if (texto.Length &lt; 10 &amp;&amp; texto.Length &gt; 0)
+    {
+        AdvertenciaLabel.Text = &quot;Mínimo 10 caracteres&quot;;
+        AdvertenciaLabel.IsVisible = true;
+        EnviarButton.IsEnabled = false;
+    }
+    else if (texto.Length &gt;= 10)
+    {
+        AdvertenciaLabel.IsVisible = false;
+        EnviarButton.IsEnabled = true;
+    }
+    else
+    {
+        AdvertenciaLabel.IsVisible = false;
+        EnviarButton.IsEnabled = false;
+    }
+}
+</code></pre>
+<h3 id="ejemplo-editor-con-text-prediction-y-spell-check">Ejemplo: Editor con text prediction y spell check</h3>
+<pre><code class="language-xml">&lt;!-- Activar autocorrector y predicción --&gt;
+&lt;Editor IsSpellCheckEnabled=&quot;True&quot;
+        IsTextPredictionEnabled=&quot;True&quot;
+        Keyboard=&quot;Text&quot;
+        Placeholder=&quot;Escribe aquí...&quot; /&gt;
+
+&lt;!-- Desactivar autocorrector y predicción (ej. para código o hashtags) --&gt;
+&lt;Editor IsSpellCheckEnabled=&quot;False&quot;
+        IsTextPredictionEnabled=&quot;False&quot;
+        Keyboard=&quot;Chat&quot;
+        Placeholder=&quot;Escribe un hashtag...&quot; /&gt;
+</code></pre>
+<p><strong>📌 Keyboard:</strong> El <code>Editor</code> admite diferentes tipos de teclado:</p>
+<ul>
+<li><code>Keyboard.Default</code> — teclado estándar</li>
+<li><code>Keyboard.Text</code> — teclado de texto</li>
+<li><code>Keyboard.Chat</code> — teclado con emojis y autocompletado</li>
+<li><code>Keyboard.Email</code> — teclado con @ y .com</li>
+<li><code>Keyboard.Url</code> — teclado con / y .com</li>
+</ul>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="10-resumen">10. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Campo de texto multilínea para textos largos</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Crece verticalmente; puede autoexpandirse según el contenido</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Text</code>, <code>Placeholder</code>, <code>AutoSize</code>, <code>MaxLength</code>, <code>IsSpellCheckEnabled</code></td>
+</tr>
+<tr>
+<td><strong>Eventos principales</strong></td>
+<td><code>TextChanged</code>, <code>Completed</code> (limitado)</td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Text=&quot;{Binding PropiedadString}&quot;</code> con <code>BindingContext = this</code> (TwoWay)</td>
+</tr>
+<tr>
+<td><strong>AutoSize</strong></td>
+<td><code>Disabled</code> (por defecto) o <code>TextChanges</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Comentarios, notas, descripciones, biografías</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>Entry</code> (una línea), <code>SearchBar</code> (búsqueda)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>Editor</code> cuando necesites que el usuario escriba <strong>texto de varias líneas</strong>. Define siempre un <code>Placeholder</code>, un <code>HeightRequest</code> mínimo (o <code>AutoSize=&quot;TextChanges&quot;</code> con <code>MinimumHeightRequest</code>), y un <code>MaxLength</code> si hay límite. Añade un contador de caracteres y valida el texto antes de procesarlo. Para una sola línea, usa <code>Entry</code>.</p>
+<p>Guía de Editor en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292176/mod_resource/content/2/editor.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216834">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

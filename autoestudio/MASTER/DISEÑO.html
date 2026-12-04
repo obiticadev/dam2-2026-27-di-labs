@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MASTER de .NET MAUI · Diseño</title>
+<link rel="stylesheet" href="talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="master-de-net-maui--diseño">MASTER de .NET MAUI · Diseño</h1>
+<p>Diseño acordado el 2026-12-03 a partir de IDEA.md. Sustituye lo que en IDEA.md difiera (por ejemplo, <code>resultado.html</code> pasa a ser <code>modulo.html</code> + <code>fusion.html</code>).</p>
+<h2 id="intención">Intención</h2>
+<p>Repasar en <strong>7 mañanas de 2 horas</strong> todo lo visto en Desarrollo de Interfaces (.NET MAUI), con vídeos como modelo de <strong>cómo se piensa y se construye</strong>, y llegar al examen dominando la <strong>fusión de la TienDaApp (actividad 4 y parte de la 3) con el Diario de Bienestar (actividad 5)</strong>, que es lo que se espera que entre. No basta el nivel de clase: cuando el vídeo o internet muestren una forma más profesional y actual de hacer algo que sí está en el temario (por ejemplo, filas con <code>Label</code>/<code>Span</code> formateados en vez de <code>TextCell</code>, o una barra de navegación personalizada), se aprende también, entendiendo cada propiedad y atributo.</p>
+<p>El alumno escribe todo el código él mismo, acompañado por una IA a la que consulta si se atasca o para revisar su trabajo.</p>
+<h2 id="objetivos">Objetivos</h2>
+<ul>
+<li>Cubrir el temario de DI de la bóveda (Tema 1 y RA2) que aparezca en las prácticas 3, 4 y 5.</li>
+<li>Cada día: un módulo <strong>independiente, desde cero</strong>, con sus vídeos, su HTML de resultado y su lógica en C#.</li>
+<li>Al final de la semana, una app completa que integra todos los módulos.</li>
+<li>Practicar la lógica en C# (validar, construir objetos, colecciones, LINQ, persistencia), no solo el XAML.</li>
+</ul>
+<h2 id="no-objetivos">No objetivos</h2>
+<ul>
+<li>Ver los 114 vídeos de la lista. Se seleccionan solo los que cubren el temario.</li>
+<li>Soluciones de referencia en código. El alumno trabaja con la IA al lado.</li>
+<li>Reutilizar el autoestudio anterior (<code>autoestudio/</code> E1–E9 e integrador) como base: no gustó cómo está construido.</li>
+</ul>
+<h2 id="antiobjetivos-fracaso-aunque-funcione">Antiobjetivos (fracaso aunque funcione)</h2>
+<ul>
+<li>Un taller que sea copiar el vídeo: el resultado debe diferir en datos, textos, colores o contexto.</li>
+<li>Arrastrar código de un día a otro: cada día se empieza un proyecto nuevo.</li>
+<li>Vídeos o temas fuera del temario, salvo que un módulo los necesite para hacerse de forma profesional (entonces se marcan como <strong>ampliación</strong>).</li>
+<li>Enlaces o minutos sin verificar presentados como verificados.</li>
+<li>Más de 2 horas de trabajo obligatorio por día.</li>
+</ul>
+<h2 id="restricciones">Restricciones</h2>
+<ul>
+<li><strong>Tiempo:</strong> 2 h por mañana. Orientativo: ~40 min de vídeos (tramos concretos, se pueden ver a 1,25×), ~65 min de construcción y ~15 min de comprobación. La fusión es opcional y queda fuera de esas 2 h.</li>
+<li><strong>Fuentes de vídeo:</strong> primero la lista <a href="https://www.youtube.com/playlist?list=PLA6V-IrRGAMjpeCI8aKxD8zO4d_yubG_j">Curso .NET MAUI — Programar Es Vivir</a> (114 vídeos, ~35 h). El canal no tiene más curso útil: su «Curso C#» son 3 vídeos de introducción y su «Curso XAML» repite la lista de MAUI. Los huecos se cubren con otros contenidos de internet, <strong>preferiblemente en castellano</strong>; si no hay, en inglés.</li>
+<li><strong>Huecos conocidos de la lista:</strong> Shell (TabBar, Flyout de Shell, rutas, <code>Shell.TitleView</code>), archivos de texto, JSON, <code>Preferences</code>, async/await y LINQ. El Flyout sí está cubierto con <code>FlyoutPage</code> (vídeo 6); se complementa con la versión Shell que se usa en clase.</li>
+<li><strong>Temario:</strong> la bóveda <code>DAM2/Asignaturas/DI - Desarrollo de Interfaces/</code> (Tema 1 y RA2). Las referencias se guardan con rutas relativas a la raíz de la bóveda.</li>
+<li><strong>Examen (el próximo, no el del Tema 4 que ya pasó):</strong> se entregan <strong>imágenes de pantallas</strong> y hay que construir la app desde cero, como en las actividades 2–5. Lo más probable es una <strong>mezcla de TienDaApp y Diario de Bienestar</strong>, con elementos de la Biblioteca. Por eso cada <code>modulo.html</code> debe parecerse a esas imágenes de enunciado: pantallas y estados claros, sin código.</li>
+<li><strong>Código de la app:</strong> code-behind y eventos, como en clase. MVVM con comandos queda fuera (no está en los apuntes).</li>
+</ul>
+<h2 id="enfoques-considerados">Enfoques considerados</h2>
+<table>
+<thead>
+<tr>
+<th>Enfoque</th>
+<th>Qué es</th>
+<th>Por qué sí o no</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A · Un módulo por día y una app final (elegido)</strong></td>
+<td>Cada día un tema del temario aplicado a un módulo de la app fusionada; el día 7, la app completa.</td>
+<td>Practica en el contexto del examen (una app con clientes y registros) y termina la semana con el proyecto entero.</td>
+</tr>
+<tr>
+<td>B · Talleres sueltos y proyecto al final</td>
+<td>Días 1–5, mini apps variantes del vídeo; días 6–7, integrador.</td>
+<td>Solo 4 h de integración, que es lo que pide el examen, y repetición de estructura.</td>
+</tr>
+<tr>
+<td>C · Mini ejercicio y aplicación al proyecto cada mañana</td>
+<td>Dos construcciones por día.</td>
+<td>No cabe en 2 h con los vídeos.</td>
+</tr>
+</tbody></table>
+<p><strong>Ajuste del alumno sobre A:</strong> cada día es un <strong>proyecto independiente, empezado de cero</strong>. No se arrastra nada. Además de <code>modulo.html</code>, cada día trae <code>fusion.html</code>, con los módulos del día 1 al día actual juntos, para rehacerlos desde cero si se quiere y reforzar la memoria. El alumno elige: el módulo, la fusión o los dos.</p>
+<h2 id="plan-de-la-semana">Plan de la semana</h2>
+<table>
+<thead>
+<tr>
+<th>Día</th>
+<th>Módulo</th>
+<th>Temario</th>
+<th>Vídeos candidatos (n.º en la lista)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Formulario de alta → objeto; eventos en XAML y con <code>+=</code></td>
+<td>Proyecto, anatomía XAML, Grid/StackLayout, Entry, Button, eventos</td>
+<td>4, 5, 10, 12, 24, 37</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ficha visual con estilo propio</td>
+<td>Recursos, estilos implícitos/explícitos, locales/globales, <code>StaticResource</code>/<code>DynamicResource</code>, Border, temas, estados visuales</td>
+<td>18, 83, 84, 86, 87, 89, 90</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lista de socios con <code>Label</code>/<code>Span</code>, selección, CRUD y foto con FilePicker</td>
+<td>CollectionView, DataTemplate, ObservableCollection, EmptyView, FilePicker, doble toque (Biblioteca)</td>
+<td>15, 49, 50, 51, 52</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Navegación profesional</td>
+<td>Shell TabBar y Flyout, rutas, ToolbarItem, barra personalizada, modal, NavigationPage</td>
+<td>6, 7, 8, 59 + Shell externo</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Registro de bienestar con filtros</td>
+<td>DatePicker, Slider, Stepper, Editor, Picker, ProgressBar, SearchBar, filtrado con LINQ</td>
+<td>28, 31, 32, 33, 36, 39, 42</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Persistencia y lógica</td>
+<td>Archivo de texto, JSON, Preferences, async, medias, validaciones, binding y converter (VIP)</td>
+<td>91–96 + C# externo</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Simulacro de examen: app nueva desde imágenes</td>
+<td>Todo lo anterior</td>
+<td>Repaso</td>
+</tr>
+</tbody></table>
+<p>Los números de vídeo salen de los títulos. Se verifican antes de cerrar cada taller; el que no aporte lo que el taller necesita se sustituye o se quita.</p>
+<h2 id="qué-se-entrega-en-master">Qué se entrega en <code>MASTER/</code></h2>
+<ul>
+<li><strong><code>MAPA-VIDEOS.md</code>:</strong> una fila por vídeo seleccionado o descartado relevante: título y enlace, concepto y nota de la bóveda, qué demuestra, minutos, decisión (encaje directo, ampliación, fuera de alcance, pendiente) y día asociado. Incluye los vídeos externos.</li>
+<li><strong><code>README.md</code>:</strong> cómo usar el máster, el plan de la semana y el enlace a cada día.</li>
+<li><strong><code>talleres/DXX-nombre/README.md</code></strong>, con estas secciones:<ol>
+<li><strong>Objetivo</strong> y qué aprenderás.</li>
+<li><strong>Vídeos</strong>: principal y complementarios, cada uno con tramos <code>mm:ss–mm:ss</code> y qué mirar en cada tramo (qué piensa el autor, dónde pone cada cosa).</li>
+<li><strong>Temario</strong>: enlaces a las notas de la bóveda que cubre.</li>
+<li><strong>Tarea</strong>: qué construir, en qué se diferencia del vídeo y la lógica en C# que hay que escribir.</li>
+<li><strong>Ampliación profesional</strong>: cada concepto que no está en los apuntes, dónde se usa, por qué es mejor, cada propiedad o atributo explicado, el fragmento clave y el enlace al minuto del vídeo que lo explica.</li>
+<li><strong>Criterios de comprobación</strong>: acción → resultado esperado.</li>
+<li><strong>Fusión (opcional)</strong>: qué módulos de días anteriores incluye <code>fusion.html</code>.</li>
+</ol>
+</li>
+<li><strong><code>talleres/DXX-nombre/modulo.html</code>:</strong> referencia visual del módulo del día. Muestra las pantallas, su contenido y los estados necesarios (vacío, con datos, error de validación, seleccionado), y el efecto de las interacciones esenciales (por ejemplo, la pantalla a la que lleva una opción del menú). Funciona sin conexión y con aspecto de app móvil. Diseñado con la skill Impeccable.</li>
+<li><strong>Dos capas en cada HTML:</strong><ul>
+<li><strong>Marco exterior</strong> (menú para elegir día y pantalla, interruptor de ampliaciones, enlaces al README): diseñado con la skill <strong>Impeccable</strong>, cuidado y común a todos los días.</li>
+<li><strong>Ventana de la app</strong> (dentro del marco): <strong>realista</strong>, con el aspecto que tendría la app MAUI en Windows con los controles por defecto o los estilos sencillos que el alumno puede escribir en XAML. Sin efectos que en MAUI no sepa hacer. Es <strong>interactiva</strong>: los botones, las listas, la navegación, las validaciones y los filtros funcionan en el HTML (JS sin dependencias, con datos ficticios en memoria) para ver el comportamiento esperado.</li>
+</ul>
+</li>
+<li><strong>Temario primero, ampliaciones aparte (en los dos HTML):</strong> por defecto cada HTML muestra <strong>solo lo que entra en el temario</strong>, que es lo que se practica para el examen. Un interruptor «Ver con ampliaciones» activa la versión profesional. Cada elemento ampliado lleva una etiqueta <code>Ampliación: &lt;concepto&gt;</code> que remite a su sección del README. En el README, la sección 5 sigue la misma regla: lo fundamental, en la tarea; lo ampliado, separado y marcado. Así el alumno puede hacer solo el temario sin irse por las ramas.</li>
+<li><strong><code>talleres/DXX-nombre/fusion.html</code>:</strong> la app con los módulos 1..N juntos. En el día 1 coincide con el módulo y no se duplica; el día 7 es la app final.</li>
+</ul>
+<h2 id="día-7--simulacro">Día 7 · Simulacro</h2>
+<p><code>modulo.html</code> del día 7 es un <strong>enunciado de examen</strong>: imágenes de pantallas de una app <strong>con otra temática</strong> (ni club ni tienda), que mezcla clientes y registros, para construirla desde cero en 2 h. Al terminar, el alumno la revisa con la IA. <code>fusion.html</code> del día 7 es la app del club completa, opcional y fuera de las 2 h.</p>
+<h2 id="decisiones-tomadas-por-mí-corregibles">Decisiones tomadas por mí (corregibles)</h2>
+<ul>
+<li><strong>Biblioteca (actividad 3):</strong> entra por ser una de las actividades del tipo de examen; se practica su FilePicker (foto del socio) y el doble toque (abrir ficha) en el día 3, con vídeos externos porque la lista no los tiene.</li>
+<li><strong>Temática de la app:</strong> una fusión propia de tienda y bienestar con otro contexto, para que no sea copia de las prácticas: un <strong>club deportivo</strong>, con socios (los clientes, con VIP) y registros diarios de entrenamiento y bienestar (fecha, estado de ánimo con Slider, horas con Stepper, notas con Editor). Mantiene los mismos patrones que la tienda y el diario.</li>
+<li><strong>Modelo de datos de la fusión:</strong> cada registro de bienestar pertenece a un socio (<code>SocioId</code>), que se elige con un Picker al registrar. Las medias y los filtros con LINQ se calculan en general y por socio. Así la fusión se parece a la del examen y la lógica tiene más que practicar.</li>
+<li><strong>Plataforma:</strong> las prácticas apuntan a Android y Windows, y la guía del examen usa rutas de Windows. Los criterios de comprobación se escriben para <strong>Windows</strong>, y se indica cuándo Android se ve distinto (TabBar, Flyout, <code>TitleView</code>, modales). Los HTML usan un marco de app neutro, no el de un móvil concreto.</li>
+<li><strong>Dónde va:</strong> en <code>dam2-2026-27-di-labs/autoestudio/MASTER/</code>, como pide IDEA.md. No se commitea ni se publica sin pedirlo.</li>
+<li><strong>Verificación de vídeos:</strong> transcripción automática con <code>yt-dlp</code> (subtítulos) para localizar tramos y minutos; lo que no se pueda verificar queda marcado como pendiente.</li>
+<li><strong>Estilo visual de los HTML:</strong> coherente en toda la semana (misma app), cada día con su paleta propia dentro del sistema.</li>
+</ul>
+<h2 id="estado">Estado</h2>
+<p>Diseño aprobado por el alumno el 2026-12-03. La construcción se hace por bloques, cada uno en una sesión nueva, siguiendo <code>PLAN.md</code>.</p>
+<h2 id="lo-que-queda-para-quien-lo-construya">Lo que queda para quien lo construya</h2>
+<ul>
+<li>Elegir los tramos concretos de cada vídeo y los vídeos externos de cada hueco.</li>
+<li>Redactar cada README y diseñar cada HTML.</li>
+<li>Ajustar el reparto de temas entre días si la verificación de vídeos lo pide, sin superar las 2 h obligatorias.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — RA2 3 — Anatomía del documento XAML</title>
+<link rel="stylesheet" href="../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--ra2-3--anatomía-del-documento-xaml">DI — RA2 3 — Anatomía del documento XAML</h1>
+<p>Inicio · Desarrollo de Interfaces · RA2</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#31-estructura-mínima">3.1. Estructura mínima</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#32-elementos-y-atributos">3.2. Elementos y atributos</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#33-propiedades-como-elementos">3.3. Propiedades como elementos</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#34-estilos-definir-y-aplicar-con-staticresource">3.4. Estilos: definir y aplicar con StaticResource</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#35-jerarquía-y-árbol-de-controles">3.5. Jerarquía y árbol de controles</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Leer un documento XAML parte por parte, definir y aplicar un <code>Style</code> con <code>x:Key</code> y prever el árbol de objetos que construye <code>InitializeComponent()</code>.</p>
+<ul>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#31-estructura-mínima">3.1. Estructura mínima</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#32-elementos-y-atributos">3.2. Elementos y atributos</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#34-estilos-definir-y-aplicar-con-staticresource">3.4. Estilos: definir y aplicar con StaticResource</a></li>
+<li><a href="DI%20-%20RA2%203%20%E2%80%94%20Anatom%C3%ADa%20del%20documento%20XAML.html#35-jerarquía-y-árbol-de-controles">3.5. Jerarquía y árbol de controles</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Pasar de etiquetas a objetos: elemento = clase, atributo = propiedad, anidamiento = relación padre-hijo.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">&lt;ContentPage x:Class=&quot;MiApp.MainPage&quot;&gt;          → objeto MainPage : ContentPage
+  &lt;ContentPage.Resources&gt;                       → propiedad Resources (sintaxis de elemento)
+    &lt;Style x:Key=&quot;BotonPrimario&quot; TargetType=&quot;Button&quot;&gt; …
+  &lt;VerticalStackLayout Padding=&quot;30&quot;&gt;            → Content = VerticalStackLayout
+    &lt;Label Text=&quot;Login&quot;/&gt;                       → Children[0]
+    &lt;Entry x:Name=&quot;UsuarioEntry&quot;/&gt;              → Children[1]  + campo UsuarioEntry
+    &lt;Button Style=&quot;{StaticResource BotonPrimario}&quot; Text=&quot;Entrar&quot;/&gt;  → Children[2]
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Un atributo escrito en el control tiene prioridad sobre el mismo <code>Setter</code> del estilo.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Defines <code>&lt;Style x:Key=&quot;BotonPrimario&quot; TargetType=&quot;Button&quot;&gt;</code> y lo aplicas a un <code>Label</code>. ¿Qué ocurre?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Error: el <code>TargetType</code> no coincide. Según el material, XamlC lo detecta al compilar en Release y en Debug falla en tiempo de ejecución.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="3-anatomía-del-documento-xaml">3. Anatomía del documento XAML</h3>
+<p>Elementos, atributos, namespaces y jerarquía</p>
+<p>Un archivo XAML de MAUI tiene una estructura fija que conviene reconocer antes de modificarlo. Este bloque no enseña qué controles existen (eso ya lo sabes); enseña cómo se organiza el documento y qué significa cada parte.</p>
+<h3 id="31-estructura-mínima">3.1. Estructura mínima</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage
+    xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+    xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+    x:Class=&quot;MiApp.MainPage&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;30&quot;&gt;
+        &lt;Label x:Name=&quot;TituloLabel&quot;
+               Text=&quot;Login&quot;
+               FontSize=&quot;32&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Entry x:Name=&quot;UsuarioEntry&quot;
+               Placeholder=&quot;Usuario&quot; /&gt;
+
+        &lt;Button x:Name=&quot;EntrarButton&quot;
+                Text=&quot;Entrar&quot;
+                Clicked=&quot;OnEntrarClicked&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="declaración-xml">Declaración XML</h4>
+<p>La primera línea (<code>&lt;?xml ... ?&gt;</code>) es la declaración estándar de XML. Indica versión y codificación. No es específica de MAUI; cualquier procesador XML la entiende.</p>
+<h4 id="namespaces">Namespaces</h4>
+<p>El atributo <code>xmlns</code> define el namespace por defecto: el vocabulario de elementos que se pueden usar en el documento. En MAUI apunta a <code>http://schemas.microsoft.com/dotnet/2021/maui</code>, que es donde viven las clases <code>ContentPage</code>, <code>Label</code>, <code>Button</code>, etc.</p>
+<p>El atributo <code>xmlns:x</code> define el namespace del vocabulario XAML en sí (no de MAUI): atributos como <code>x:Name</code>, <code>x:Class</code>, <code>x:Key</code> pertenecen a ese namespace. La <code>x:</code> es una convención, no una obligación, pero es la que usa todo el mundo.</p>
+<h4 id="xclass"><code>x:Class</code></h4>
+<p>Indica el nombre completo de la clase C# asociada a este documento. En el ejemplo, <code>MiApp.MainPage</code>. Esa clase es la que hereda de <code>ContentPage</code> y la que contiene el método <code>InitializeComponent()</code> y los manejadores de eventos.</p>
+<h3 id="32-elementos-y-atributos">3.2. Elementos y atributos</h3>
+<p>Cada elemento XML corresponde a una clase .NET. Cada atributo corresponde a una propiedad de esa clase. La correspondencia no es arbitraria: el compilador XAML la verifica.</p>
+<table>
+<thead>
+<tr>
+<th>En el XAML</th>
+<th>En .NET</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;Button&gt;</code></td>
+<td>Clase <code>Microsoft.Maui.Controls.Button</code></td>
+<td>Elemento</td>
+</tr>
+<tr>
+<td><code>Text=&quot;Entrar&quot;</code></td>
+<td>Propiedad <code>Button.Text</code></td>
+<td>String</td>
+</tr>
+<tr>
+<td><code>FontSize=&quot;32&quot;</code></td>
+<td>Propiedad <code>Label.FontSize</code></td>
+<td>Double (conversor automático)</td>
+</tr>
+<tr>
+<td><code>HorizontalOptions=&quot;Center&quot;</code></td>
+<td>Propiedad <code>View.HorizontalOptions</code></td>
+<td>Struct <code>LayoutOptions</code></td>
+</tr>
+<tr>
+<td><code>x:Name=&quot;EntrarButton&quot;</code></td>
+<td>Campo generado en la clase parcial</td>
+<td>Atributo XAML</td>
+</tr>
+<tr>
+<td><code>Clicked=&quot;OnEntrarClicked&quot;</code></td>
+<td>Evento <code>Button.Clicked</code></td>
+<td>Delegado</td>
+</tr>
+</tbody></table>
+<p>Los conversores de tipo son importantes: cuando escribes <code>FontSize=&quot;32&quot;</code>, el valor es un string en el XML pero se convierte a <code>double</code> al crear el objeto. Lo mismo ocurre con estructuras y enums: <code>&quot;Center&quot;</code> se convierte a <code>LayoutOptions.Center</code>. Si el valor no se puede convertir, el compilador XAML lanza error o la app falla en runtime.</p>
+<h3 id="33-propiedades-como-elementos">3.3. Propiedades como elementos</h3>
+<p>No todas las propiedades se pueden expresar como atributo. Las propiedades complejas (listas, objetos anidados, recursos) se expresan como elementos hijos con notación de punto:</p>
+<pre><code class="language-xml">&lt;ContentPage.Resources&gt;
+    &lt;Style TargetType=&quot;Button&quot;&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#3b82f6&quot; /&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;
+</code></pre>
+<p><code>ContentPage.Resources</code> es la propiedad <code>Resources</code> de la clase <code>ContentPage</code>, expresada como elemento. Dentro, <code>Style</code> es un objeto que se añade a esa colección. Esta notación es la que permite definir estilos, plantillas y recursos sin salir del XML.</p>
+<h3 id="34-estilos-definir-y-aplicar-con-staticresource">3.4. Estilos: definir y aplicar con StaticResource</h3>
+<p>Un <code>Style</code> en <code>Resources</code> no tiene efecto por sí solo: hay que <strong>aplicarlo</strong> a un control. La aplicación se hace con la extensión de marcado <code>{StaticResource clave}</code>, donde <code>clave</code> es el valor de <code>x:Key</code> del estilo.</p>
+<h4 id="paso-1-definir-el-estilo-en-los-recursos-de-la-página">Paso 1. Definir el estilo en los recursos de la página</h4>
+<pre><code class="language-xml">&lt;ContentPage.Resources&gt;
+    &lt;Style x:Key=&quot;BotonPrimario&quot; TargetType=&quot;Button&quot;&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#3b82f6&quot; /&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+        &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;8&quot; /&gt;
+        &lt;Setter Property=&quot;Padding&quot; Value=&quot;12,8&quot; /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;
+</code></pre>
+<ul>
+<li><code>x:Key=&quot;BotonPrimario&quot;</code>: identificador del estilo dentro de la colección de recursos. Sin <code>x:Key</code>, el estilo se aplicaría automáticamente a todos los controles de su <code>TargetType</code> (estilo implícito).</li>
+<li><code>TargetType=&quot;Button&quot;</code>: el estilo solo se puede aplicar a controles <code>Button</code>. Aplicarlo a un <code>Label</code> lanza error en compilación (XamlC) o en runtime.</li>
+<li><code>Setter Property=&quot;...&quot; Value=&quot;...&quot;</code>: cada <code>Setter</code> establece una propiedad del control. Los valores se convierten al tipo de la propiedad igual que si se escribieran inline.</li>
+</ul>
+<h4 id="paso-2-aplicar-el-estilo-al-control">Paso 2. Aplicar el estilo al control</h4>
+<pre><code class="language-xml">&lt;Button x:Name=&quot;GuardarButton&quot;
+        Text=&quot;Guardar incidencia&quot;
+        Style=&quot;{StaticResource BotonPrimario}&quot;
+        Clicked=&quot;OnGuardarClicked&quot; /&gt;
+</code></pre>
+<p>El atributo <code>Style=&quot;{StaticResource BotonPrimario}&quot;</code> hace que el botón herede todas las propiedades definidas en el <code>Style</code>. Los atributos inline que se escriban en el botón <strong>tienen prioridad</strong> sobre los del estilo: si el botón define <code>TextColor=&quot;Black&quot;</code> además del estilo, el texto será negro, no blanco.</p>
+<h4 id="paso-3-reutilizar-el-estilo-en-varios-controles">Paso 3. Reutilizar el estilo en varios controles</h4>
+<pre><code class="language-xml">&lt;Button Text=&quot;Guardar&quot;   Style=&quot;{StaticResource BotonPrimario}&quot; /&gt;
+&lt;Button Text=&quot;Cancelar&quot;  Style=&quot;{StaticResource BotonPrimario}&quot; /&gt;
+&lt;Button Text=&quot;Eliminar&quot;  Style=&quot;{StaticResource BotonPrimario}&quot; /&gt;
+</code></pre>
+<p>Los tres botones comparten el mismo estilo. Si se cambia el color en el <code>Style</code>, cambian los tres a la vez. Esa es la ventaja de centralizar: un solo punto de mantenimiento.</p>
+<p><strong>StaticResource vs. DynamicResource.</strong> <code>StaticResource</code> resuelve el recurso una sola vez, al inflar el XAML. <code>DynamicResource</code> lo resuelve cada vez que se usa y reacciona a cambios en tiempo de ejecución (por ejemplo, si se cambia el tema claro/oscuro). Para estilos fijos, <code>StaticResource</code> es lo habitual y lo que pide la tarea.</p>
+<h4 id="estilos-implícitos-sin-xkey">Estilos implícitos (sin <code>x:Key</code>)</h4>
+<p>Si se omite <code>x:Key</code>, el estilo se aplica automáticamente a todos los controles del <code>TargetType</code> que estén dentro del ámbito de los recursos:</p>
+<pre><code class="language-xml">&lt;ContentPage.Resources&gt;
+    &lt;Style TargetType=&quot;Button&quot;&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#3b82f6&quot; /&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+    &lt;/Style&gt;
+&lt;/ContentPage.Resources&gt;
+
+&lt;!-- Todos los Button de la página heredan el estilo sin escribirlo --&gt;
+&lt;Button Text=&quot;Guardar&quot; /&gt;
+&lt;Button Text=&quot;Cancelar&quot; /&gt;
+</code></pre>
+<p>Es útil para hojas de estilo globales, pero menos flexible cuando se quieren varios estilos distintos. Para la tarea, se usa <code>x:Key</code> explícito porque solo se quiere estilizar el botón de guardar.</p>
+<h4 id="propiedades-útiles-en-un-style-de-button">Propiedades útiles en un <code>Style</code> de <code>Button</code></h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BackgroundColor</code></td>
+<td>Color</td>
+<td>Color de fondo del botón.</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td>Color</td>
+<td>Color del texto.</td>
+</tr>
+<tr>
+<td><code>CornerRadius</code></td>
+<td>int</td>
+<td>Radio de las esquinas redondeadas (0 = recto).</td>
+</tr>
+<tr>
+<td><code>Padding</code></td>
+<td>Thickness</td>
+<td>Espacio interior. Acepta <code>&quot;12&quot;</code>, <code>&quot;12,8&quot;</code> o <code>&quot;12,8,12,8&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>FontSize</code></td>
+<td>double</td>
+<td>Tamaño de la fuente.</td>
+</tr>
+<tr>
+<td><code>FontAttributes</code></td>
+<td>enum</td>
+<td><code>Bold</code>, <code>Italic</code>, <code>None</code>.</td>
+</tr>
+<tr>
+<td><code>MinimumHeightRequest</code></td>
+<td>double</td>
+<td>Altura mínima del botón.</td>
+</tr>
+</tbody></table>
+<p><strong>Error frecuente.</strong> Aplicar un <code>Style</code> con <code>TargetType=&quot;Button&quot;</code> a un control que no es un <code>Button</code> (por ejemplo, a un <code>Label</code>) lanza un error de compilación XamlC en Release y una excepción en runtime en Debug. El <code>TargetType</code> no es una sugerencia: es un contrato.</p>
+<h3 id="35-jerarquía-y-árbol-de-controles">3.5. Jerarquía y árbol de controles</h3>
+<p>La anidación de elementos define el árbol de controles. El <code>ContentPage</code> tiene un hijo (<code>VerticalStackLayout</code>), que tiene tres hijos (<code>Label</code>, <code>Entry</code>, <code>Button</code>). Ese árbol es el que MAUI construye en memoria al ejecutar <code>InitializeComponent()</code>.</p>
+<p>Árbol de objetos en memoria Construido por InitializeComponent()</p>
+<p>ContentPage</p>
+<p>VerticalStackLayout</p>
+<p>Label (&quot;Login&quot;)</p>
+<p>Entry (&quot;Usuario&quot;)</p>
+<p>Button (&quot;Entrar&quot;)</p>
+<p>Resultado visual en pantalla Disposición vertical del contenedor</p>
+<p>ContentPage</p>
+<p>VerticalStackLayout (Padding=&quot;30&quot;) Login</p>
+<p>Usuario</p>
+<p>Entrar</p>
+<p>Cada nivel de anidación en el XAML corresponde a una relación padre-hijo en memoria y determina cómo se calcula el layout.</p>
+<p>La jerarquía no es solo visual: afecta a la herencia de propiedades, a la propagación de eventos y al layout. Un <code>Button</code> dentro de un <code>VerticalStackLayout</code> se coloca debajo del anterior; dentro de un <code>Grid</code>, en la celda que le corresponda.</p>
+<p>Cuando edites XAML a mano, ten en cuenta que mover un elemento de sitio en el árbol puede cambiar su comportamiento aunque sus atributos no cambien. Un control dentro de un <code>Grid</code> con <code>Row</code> y <code>Column</code> no se comporta igual si lo mueves a un <code>StackLayout</code>, aunque el control sea el mismo.</p>
+<p>‹ Anterior: comparativa · Siguiente: código generado ›</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/03-anatomia-xaml.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223353">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/?view=net-maui-9.0">XAML en .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/xamlc?view=net-maui-9.0">Compilación de XAML</a>. Referencias de .NET MAUI 9/10.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Se amplía en</strong> <a href="../Tema%201/Recursos%20y%20estilos/DI%20-%20Estilos%20locales%20globales%20e%20impl%C3%ADcitos.html">estilos locales, globales e implícitos</a>.</li>
+<li><strong>Se relaciona con</strong> árboles, eventos y binding y con el modelo DOM de AD (otro árbol construido desde XML).</li>
+<li><strong>Continúa en</strong> el código generado.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 3 - Anatomía del documento XAML.md</code>. Antes del primer encabezado, la conversión conserva restos de la interfaz del original que no forman parte del intervalo docente: «Índice › 3. Anatomía del documento XAML». Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Actividad 5 — Mi Diario de Bienestar</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--actividad-5--mi-diario-de-bienestar">DI — Actividad 5 — Mi Diario de Bienestar</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Prácticas</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#qué-se-pide">Qué se pide</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#material-de-apoyo">Material de apoyo</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#descripción-de-la-tarea">Descripción de la tarea</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#documentos-del-enunciado">Documentos del enunciado</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#mapa-de-la-solución-del-profesor">Mapa de la solución del profesor</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#lectura-crítica-de-la-solución-del-profesor">Lectura crítica de la solución del profesor</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#dónde-está-mi-solución">Dónde está mi solución</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Practicar Flyout, <code>DatePicker</code>, <code>Editor</code>, <code>Slider</code> con <code>ProgressBar</code>, <code>Stepper</code>, persistencia con JSON en <code>Preferences</code> y LINQ (<code>Where</code>, <code>Average</code>, <code>OrderByDescending</code>).</p>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Seguir un registro desde que se guarda hasta que se borra.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">RegistroPage: new RegistroDiario{Fecha, Nota, NivelActividad, NivelEnergia}
+   registros.Add(...) → Serialize(List) → Preferences.Set(&quot;registrosDiarios&quot;, json)
+EstadisticasPage.OnAppearing: Get + Deserialize → Where(rango) → Average → ProgressBar (/10, /5)
+ListaRegistrosPage: Get + Deserialize → OrderByDescending(Fecha) → ItemsSource
+   Eliminar → registros.Remove(objeto de ESA lista) → Serialize → Set
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Borrar con <code>Remove</code> solo funciona si el objeto pertenece a la misma lista en memoria (igualdad por referencia).</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>El manual borra así: <code>var lista = Deserialize&lt;List&lt;RegistroDiario&gt;&gt;(json); lista.Remove(registro);</code>. ¿Se borra el registro?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No: la lista recién deserializada contiene objetos nuevos, distintos del <code>registro</code> recibido, y <code>Remove</code> compara referencias. La solución del profesor sí funciona porque elimina de la lista que tiene enlazada al <code>ListView</code>.</p>
+</div>
+
+
+<h2 id="qué-se-pide">Qué se pide</h2>
+<p>Resumen fiel del PDF (8 páginas, en el enunciado convertido):</p>
+<ul>
+<li>Menú lateral (<code>Flyout</code>) con cuatro páginas.</li>
+<li><strong>InicioPage</strong>: saludo con <code>Environment.UserName</code>, mensaje e instrucciones (<code>Frame</code>, <code>Image</code>, <code>Label</code>).</li>
+<li><strong>RegistroPage</strong>: <code>DatePicker</code>, <code>Editor</code>, <code>Slider</code> 0–10 con <code>ProgressBar</code> en tiempo real, <code>Stepper</code> 1–5 y «Guardar Registro»; persistencia JSON + <code>Preferences</code>.</li>
+<li><strong>EstadisticasPage</strong>: rango Desde/Hasta (última semana por defecto), «Calcular Estadísticas», promedios con <code>Where</code> y <code>Average</code>, barra roja (/10) y azul (/5), «Sin datos» si no hay registros.</li>
+<li><strong>RegistrosPage</strong>: lista del más reciente al más antiguo, botón de borrar con confirmación.</li>
+<li>Notas técnicas: <code>FlyoutItem</code>, clase <code>RegistroDiario</code> (<code>Fecha</code>, <code>Nota</code>, <code>NivelActividad</code>, <code>NivelEnergia</code>), <code>System.Text.Json</code> con <code>Preferences.Set/Get</code>.</li>
+</ul>
+<h2 id="material-de-apoyo">Material de apoyo</h2>
+<ul>
+<li>Enunciado en PDF, manual completo y controles y directivas.</li>
+<li>Teoría: <a href="../Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20con%20Flyout.html">Shell con Flyout</a>, <a href="../Controles/DI%20-%20Slider.html">Slider</a>, <a href="../Controles/DI%20-%20Stepper.html">Stepper</a>, <a href="../Controles/DI%20-%20DatePicker.html">DatePicker</a> y <a href="../../RA2/Persistencia/DI%20-%20Archivos%20y%20JSON.html">Archivos y JSON</a>.</li>
+</ul>
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Página de la tarea del aula conservada (descripción y adjuntos). No incluye el estado de la entrega del alumno.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="actividad-5---aplicación-mi-diario-de-bienestar--enunciado">Actividad 5 - Aplicación Mi Diario de Bienestar — Enunciado</h3>
+<blockquote>
+<p>Tarea del aula (id 220915). Texto de la descripción de la tarea y lista de adjuntos, convertidos desde la página de la tarea. Los adjuntos se conservan sin modificar en <code>Archivos/</code>. No se incluye el estado de la entrega del alumno.</p>
+</blockquote>
+<h3 id="descripción-de-la-tarea">Descripción de la tarea</h3>
+<p><strong>Adjuntos de la tarea:</strong></p>
+<ul>
+<li><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%205%20-%20Aplicaci%C3%B3n%20Mi%20Diario%20de%20Bienestar/Archivos/Aplicaci%C3%B3n%20_Mi%20Diario%20de%20Bienestar_.pdf">Aplicación _Mi Diario de Bienestar_.pdf</a> — publicado el 5 de noviembre de 2026, 19:10</li>
+</ul>
+<h3 id="documentos-del-enunciado">Documentos del enunciado</h3>
+<ul>
+<li>Aplicación <em>Mi Diario de Bienestar</em> — conversión con facsímil por página</li>
+</ul>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/assign/view.php?id=220915">tarea del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Enunciado conservado y revisado. La solución del profesor se ha leído archivo por archivo (revisión documental, 2026-11-30); <strong>no se ha compilado ni ejecutado</strong> ninguna aplicación MAUI: en este equipo no hay SDK de .NET y la solución apunta a plataformas móviles y Windows. Los defectos señalados son de lectura del código.</p>
+</div>
+
+
+<h2 id="mapa-de-la-solución-del-profesor">Mapa de la solución del profesor</h2>
+<p>Cada archivo relevante tiene su nota con el código literal, qué hace, paso a paso y puntos de atención. Se omiten las plantillas sin cambios (<code>Platforms</code>, estilos, <code>MauiProgram.cs</code>). Los proyectos completos y los ZIP originales están en <code>Fuentes/DI/aula-virtual/Actividades/Soluciones del profesor</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AppShell.xaml</code></td>
+<td>Cuatro <code>FlyoutItem</code></td>
+</tr>
+<tr>
+<td><code>App.xaml.cs</code></td>
+<td>Tema claro forzado y raíz <code>AppShell</code></td>
+</tr>
+<tr>
+<td><code>RegistroDiario.cs</code></td>
+<td>Modelo con propiedades <code>required</code></td>
+</tr>
+<tr>
+<td><code>InicioPage.xaml</code></td>
+<td>Saludo, textos e imagen en un <code>Frame</code></td>
+</tr>
+<tr>
+<td><code>InicioPage.xaml.cs</code></td>
+<td>Nombre con <code>Environment.UserName</code></td>
+</tr>
+<tr>
+<td><code>RegistroPage.xaml</code></td>
+<td>Formulario con regla 0–10 en <code>AbsoluteLayout</code></td>
+</tr>
+<tr>
+<td><code>RegistroPage.xaml.cs</code></td>
+<td>Guardar en <code>Preferences</code> y barra de progreso</td>
+</tr>
+<tr>
+<td><code>ListaRegistrosPage.xaml</code></td>
+<td><code>ListView</code> con botón Eliminar por fila</td>
+</tr>
+<tr>
+<td><code>ListaRegistrosPage.xaml.cs</code></td>
+<td>Cargar ordenado, confirmar y borrar</td>
+</tr>
+<tr>
+<td><code>EstadisticasPage.xaml</code></td>
+<td>Rango de fechas, botón y resultados</td>
+</tr>
+<tr>
+<td><code>EstadisticasPage.xaml.cs</code></td>
+<td>Filtrar por fechas y promediar</td>
+</tr>
+</tbody></table>
+<h2 id="lectura-crítica-de-la-solución-del-profesor">Lectura crítica de la solución del profesor</h2>
+<div class="callout callout-warning"><p class="callout-titulo">Nombre de la página</p>
+<p>La página de lista se llama <code>ListaRegistrosPage</code>, no <code>RegistrosPage</code> como en el enunciado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`DisplayAlert` sin `await`</p>
+<p><code>RegistroPage</code> confirma el guardado sin <code>await</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Manejador suscrito dos veces</p>
+<p><code>OnSliderValueChanged</code> está en el XAML (<code>ValueChanged</code>) y además se suscribe con <code>+=</code> en el constructor: se ejecuta dos veces por cambio (sin efecto visible, pero duplicado).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`ListView` dentro de `ScrollView`</p>
+<p><code>ListaRegistrosPage.xaml</code> anida un control que ya desplaza dentro de un <code>ScrollView</code>, algo que Learn desaconseja (ver ScrollView).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`Frame` obsoleto</p>
+<p><code>InicioPage</code>, <code>EstadisticasPage</code> y la plantilla de la lista usan <code>Frame</code>, obsoleto en .NET MAUI 9 (Learn recomienda <code>Border</code>).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`Environment.UserName` en móvil</p>
+<p>En Android no devuelve el nombre de la persona, sino el del usuario del proceso; el saludo solo tiene sentido en escritorio.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`Preferences` para una lista que crece</p>
+<p>Learn: en Windows empaquetado cada valor admite hasta 8 KB y la API está pensada para textos pequeños. Para un historial creciente conviene un archivo en <code>AppDataDirectory</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Restos y codificación</p>
+<p>Queda <code>MainPage</code> (contador) sin usar. Las páginas <code>.xaml.cs</code> están en Windows‑1252.</p>
+</div>
+
+
+<h2 id="dónde-está-mi-solución">Dónde está mi solución</h2>
+<p>Repositorio de laboratorios, carpeta <code>dam2-2026-27-di-labs/practicas/05-diario-bienestar/</code>: <code>mi-solucion/</code> (mi proyecto), <code>solucion-profesor/</code> (copia de la del profesor) y <code>README.md</code> con el enunciado. Todavía no hay entrega propia (<code>mi-solucion/</code> no existe).</p>
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/?view=net-maui-9.0">Controles de .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/?view=net-maui-9.0">Shell</a>. Referencias de .NET MAUI 9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Aplica</strong> <a href="../Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20con%20Flyout.html">Shell con Flyout</a> y <a href="../../RA2/Persistencia/DI%20-%20Archivos%20y%20JSON.html">serialización JSON</a>.</li>
+<li><strong>Se compara con</strong> la persistencia en archivo de <a href="DI%20-%20Actividad%204%20-%20TienDaApp.html">la Actividad 4</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad 5 - Aplicación Mi Diario de Bienestar/Actividad 5 - Aplicación Mi Diario de Bienestar - Enunciado.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

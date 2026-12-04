@@ -1,0 +1,85 @@
+/* Solo la ventana MAUI: Grid, tamaños de Image y estilos sencillos de D02. */
+.app-ventana [hidden] { display: none !important; }
+.app-ventana {
+  --club: #512bd4;
+  --superficie: #fff;
+  --fondo-vip: #fff4cf;
+  --trazo-vip: #8a6500;
+  --campo-normal: #fff;
+  --campo-hover: #f3f3f3;
+  --campo-foco: #eaf2ff;
+  --campo-disabled: #e5e5e5;
+}
+.app-ventana .m-pagina { padding-top: 12px; }
+.app-ventana .m-acciones { flex-wrap: wrap; --spacing: 12px; }
+.app-ventana .m-pila { --spacing: 12px; }
+.app-ventana .m-formulario {
+  grid-template-columns: auto minmax(0, 1fr);
+  --row-spacing: 12px;
+  --col-spacing: 16px;
+  align-items: center;
+  max-width: 560px;
+}
+.app-ventana .m-columna { grid-column: 2; }
+.app-ventana #lista { --item-spacing: 4px; max-height: 340px; }
+.app-ventana .m-item { flex-shrink: 0; gap: 12px; overflow-wrap: anywhere; }
+.app-ventana .m-item:focus-visible { outline: 2px solid var(--acento-win); outline-offset: -2px; }
+.app-ventana .m-miniatura { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; }
+.app-ventana .m-foto { width: 96px; height: 96px; object-fit: cover; }
+.app-ventana #con-ficha { max-width: 560px; }
+.app-ventana .m-ficha {
+  border: 2px solid var(--club);
+  border-radius: 12px;
+  background: var(--superficie);
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.app-ventana .m-ficha .m-subheadline { text-align: left; }
+.app-ventana .m-ficha.vip { background: var(--fondo-vip); border-color: var(--trazo-vip); }
+.app-ventana .m-muestra { background: #512bd4; color: #fff; padding: 8px 12px; }
+.app-ventana #recurso-dinamico { background: var(--club); }
+.app-ventana .m-entry { background: var(--campo-normal); color: var(--texto); }
+.app-ventana .m-entry:hover { background: var(--campo-hover); }
+.app-ventana .m-entry:focus { background: var(--campo-foco); }
+.app-ventana .m-entry:disabled { background: var(--campo-disabled); color: #595959; border-bottom-color: #999; }
+.app-ventana[data-tema="oscuro"] {
+  --texto: #fff;
+  --midnight: #fff;
+  --superficie: #212121;
+  --fondo-vip: #3b310f;
+  --trazo-vip: #e2c265;
+  --campo-normal: #212121;
+  --campo-hover: #2c2c2c;
+  --campo-foco: #26354d;
+  --campo-disabled: #393939;
+  --acento-win: #99caff;
+  background: #141414;
+  color-scheme: dark;
+}
+.app-ventana[data-tema="oscuro"] .m-item:hover { background: #242424; }
+.app-ventana[data-tema="oscuro"] .m-item.seleccionado { background: #303030; }
+.app-ventana[data-tema="oscuro"] .m-vacio { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry:disabled { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry::placeholder { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry { border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-entry:focus { border-bottom-color: var(--acento-win); }
+.app-ventana[data-tema="oscuro"] .m-button { background: #ac99ea; color: #242424; }
+.app-ventana[data-tema="oscuro"] .m-button:hover { background: #bdaaf5; }
+.app-ventana[data-tema="oscuro"] .m-button:active { background: #9b87d4; }
+.app-ventana[data-tema="oscuro"] .m-button:disabled { background: #393939; color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-error { color: #ffb4b4; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana,
+.app-ventana[data-tema="oscuro"] .m-alerta-botones { background: #202020; }
+.app-ventana[data-tema="oscuro"] .m-alerta { background: #2b2b2b; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button { background: #393939; color: #fff; border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button:hover { background: #484848; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::before,
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::after { border-color: #fff; }
+/* Ampliación (interruptor): SwipeView con RightItems; SwipeItem con BackgroundColor LightSkyBlue / LightPink. */
+.app-ventana .m-swipe { display: none; margin: -8px -12px -8px auto; align-self: stretch; flex-shrink: 0; border-radius: 0 4px 4px 0; overflow: hidden; } /* a sangre: ocupa el alto y el borde derecho de la fila */
+body.con-ampliaciones .app-ventana .m-item { touch-action: pan-y; }
+body.con-ampliaciones .app-ventana .m-item.abierta .m-swipe { display: flex; }
+.app-ventana .m-swipe button { min-width: 72px; padding: 0 16px; border: 0; font: inherit; color: #000; cursor: pointer; }
+.app-ventana .m-swipe button:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
+.app-ventana .m-swipe-editar { background: #87cefa; }
+.app-ventana .m-swipe-borrar { background: #ffb6c1; }

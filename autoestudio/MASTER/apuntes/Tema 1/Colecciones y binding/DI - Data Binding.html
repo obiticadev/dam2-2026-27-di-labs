@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Data Binding</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--data-binding">DI — Data Binding</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Data%20Binding.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#2-el-modelo-de-datos">2. El Modelo de Datos</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#3-enfoque-1-completamente-sin-binding-imperativo">3. Enfoque 1: Completamente SIN Binding Imperativo</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#4-enfoque-2-introduciendo-data-binding-recomendado">4. Enfoque 2: Introduciendo Data Binding Recomendado</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#5-comparativa-sin-binding-vs-con-binding">5. Comparativa: Sin Binding vs Con Binding</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#6-conceptos-clave-del-binding">6. Conceptos clave del Binding</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#7-optimización-observablecollection-nuevo">7. Optimización: ObservableCollection NUEVO</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#9-resumen">9. Resumen</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Data%20Binding.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Separar los datos de la fabricación manual de la interfaz.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Producto.Codigo / Nombre → Binding → propiedades de la fila
+ObservableCollection.Add → notificación de colección
+Cambio de una propiedad → INotifyPropertyChanged
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>ItemsSource, DataTemplate y notificaciones cumplen funciones distintas. SortedDictionary y ObservableCollection no se sincronizan entre sí automáticamente.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Modificar Nombre dentro de un Producto equivale a añadir otro Producto a la colección?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. Son cambios diferentes: la colección notifica altas y bajas; el objeto debe notificar los cambios de sus propias propiedades cuando la interfaz deba observarlos.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-data-binding-en-net-maui">🔗 Data Binding en .NET MAUI</h3>
+<p>Guía completa: del código imperativo al binding automático</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>En .NET MAUI, el <strong>Data Binding</strong> (enlace de datos) es el mecanismo que <strong>conecta la interfaz de usuario (XAML) con los datos de la aplicación (C#)</strong>. Sin binding, todo el trabajo de actualizar la pantalla recae sobre el código C#. Con binding, el XAML se encarga automáticamente de reflejar los datos.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/01-el-binding-como-puente-de-comunicacion.png" alt="🌉 El binding como puente de comunicación"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🌉 El binding como puente de comunicación</p>
+<p>Datos (C#)</p>
+<p>Producto</p>
+<p>Codigo, Nombre</p>
+<p>⇄</p>
+<p>Binding</p>
+<p>Interfaz (XAML)</p>
+<p>TextCell</p>
+<p>Text, Detail</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El binding es un &quot;tubo de comunicación automatizado&quot; que le dice al XAML de qué propiedad del objeto debe extraer el texto, sin que el código C# tenga que crear los controles visuales manualmente.</p>
+<hr>
+<h3 id="2-el-modelo-de-datos">2. El Modelo de Datos</h3>
+<p>Antes de pintar nada en la pantalla, necesitamos una <strong>clase limpia en C#</strong> que represente lo que queremos guardar. La llamaremos <code>Producto</code>.</p>
+<pre><code class="language-csharp">namespace MauiAppDiccionario;
+
+public class Producto
+{
+    public string Codigo { get; set; }
+    public string Nombre { get; set; }
+}
+</code></pre>
+<p><strong>💡 ¿Por qué una clase modelo?</strong> Porque <strong>separa los datos de la interfaz</strong>. El modelo solo describe <em>qué</em> es un producto (código y nombre), sin saber nada de cómo se va a mostrar en pantalla. Esto hace el código más limpio, testeable y mantenible.</p>
+<h4 id="estructura-de-datos-sorteddictionary">Estructura de datos: SortedDictionary</h4>
+<p>Usaremos un <code>SortedDictionary&lt;string, Producto&gt;</code> ordenado por el código del producto (string). Esto nos permite:</p>
+<ul>
+<li>Guardar productos con una clave única (código).</li>
+<li>Mantener los productos ordenados automáticamente por código.</li>
+<li>Acceder rápidamente a un producto por su código.</li>
+</ul>
+<hr>
+<h3 id="3-enfoque-1-completamente-sin-binding-imperativo">3. Enfoque 1: Completamente SIN Binding Imperativo</h3>
+<p>En este enfoque, <strong>no existe la palabra <code>{Binding}</code> en ningún lado</strong>. Todo se hace a la fuerza (estilo imperativo). Nosotros capturamos el texto del <code>Entry</code>, modificamos el <code>SortedDictionary</code>, y construimos la interfaz <strong>fila por fila a mano</strong>.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/02-representacion-visual-app-sin-binding.png" alt="📱 Representación Visual — App sin Binding"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — App sin Binding</p>
+<p>Introduce el nombre del producto</p>
+<ul>
+<li>Agregar Producto</li>
+</ul>
+<p>PROD-001</p>
+<p>Laptop</p>
+<p>PROD-002</p>
+<p>Mouse</p>
+<p>PROD-003</p>
+<p>Teclado</p>
+</div>
+
+
+<h4 id="1-interfaz-de-usuario-mainpagexaml">1. Interfaz de Usuario (MainPage.xaml)</h4>
+<p>Fíjate en que el <code>ListView</code> está <strong>completamente vacío por dentro</strong>. Solo tiene un <code>x:Name</code> porque necesitamos controlarlo desde C#.</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MauiAppDiccionario.MainPage&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Necesitamos nombres para poder leer y escribir en ellos desde C# --&gt;
+        &lt;Entry x:Name=&quot;TxtProducto&quot;
+               Placeholder=&quot;Introduce el nombre del producto&quot; /&gt;
+
+        &lt;Button Text=&quot;Agregar Producto&quot;
+                Clicked=&quot;BtnAgregar_Clicked&quot; /&gt;
+
+        &lt;!-- El ListView está &quot;desnudo&quot;, no sabe qué va a pintar ni cómo --&gt;
+        &lt;ListView x:Name=&quot;ListaProductosVisual&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="2-código-por-detrás-mainpagexamlcs">2. Código por detrás (MainPage.xaml.cs)</h4>
+<p>Aquí hacemos todo el &quot;trabajo pesado&quot;. Para pintar los elementos en el <code>ListView</code> sin binding, tenemos que <strong>transformar los datos del diccionario en elementos visuales</strong> (<code>TextCell</code>) uno a uno.</p>
+<pre><code class="language-csharp">namespace MauiAppDiccionario;
+
+public partial class MainPage : ContentPage
+{
+    // Usamos el SortedDictionary ordenado por el código del producto (string)
+    private SortedDictionary&lt;string, Producto&gt; _diccionario;
+    private int _contador = 1;
+
+    public MainPage()
+    {
+        InitializeComponent();
+        _diccionario = new SortedDictionary&lt;string, Producto&gt;();
+    }
+
+    private void BtnAgregar_Clicked(object sender, EventArgs e)
+    {
+        // 1. Leer los datos de la pantalla usando el x:Name del Entry
+        string nombreIntroducido = TxtProducto.Text;
+
+        if (!string.IsNullOrWhiteSpace(nombreIntroducido))
+        {
+            // 2. Crear una instancia de nuestro Modelo
+            string nuevoCodigo = $&quot;PROD-{_contador:D3}&quot;;
+            Producto nuevoProducto = new Producto
+            {
+                Codigo = nuevoCodigo,
+                Nombre = nombreIntroducido
+            };
+
+            // 3. Guardarlo en el SortedDictionary (se ordena solo por la clave)
+            _diccionario.Add(nuevoCodigo, nuevoProducto);
+            _contador++;
+
+            // 4. Limpiar el Entry manualmente
+            TxtProducto.Text = string.Empty;
+
+            // 5. RECONSTRUIR LA INTERFAZ VISUAL DESDE C# (Sin Binding)
+            var celdasVisuales = new List&lt;TextCell&gt;();
+
+            foreach (var elemento in _diccionario)
+            {
+                Producto prod = elemento.Value;
+
+                // Fabricamos un control visual por cada producto
+                TextCell celda = new TextCell
+                {
+                    Text = prod.Codigo,    // Asignamos el texto a mano
+                    Detail = prod.Nombre   // Asignamos el detalle a mano
+                };
+
+                celdasVisuales.Add(celda);
+            }
+
+            // Le decimos al ListView que su contenido son estas celdas
+            ListaProductosVisual.ItemsSource = celdasVisuales;
+        }
+    }
+}
+</code></pre>
+<p><strong>❌ Problema de este enfoque:</strong> El código C# tiene que saber cómo es la interfaz. Si mañana quieres cambiar el <code>TextCell</code> por un diseño personalizado (una tarjeta con imagen, por ejemplo), tienes que <strong>reescribir tu código C#</strong>. La lógica de datos y la lógica visual están acopladas.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/03-2-codigo-por-detras-mainpage-xaml-cs.png" alt="2. Código por detrás (MainPage.xaml.cs)"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Usuario escribe en Entry</p>
+<p>↓</p>
+<p>C# lee TxtProducto.Text</p>
+<p>↓</p>
+<p>C# crea Producto</p>
+<p>↓</p>
+<p>C# guarda en SortedDictionary</p>
+<p>↓</p>
+<p>C# recorre el diccionario con foreach</p>
+<p>↓</p>
+<p>C# crea un TextCell por cada producto</p>
+<p>↓</p>
+<p>C# asigna Text y Detail a mano</p>
+<p>↓</p>
+<p>C# asigna la lista al ListView</p>
+</div>
+
+
+<hr>
+<h3 id="4-enfoque-2-introduciendo-data-binding-recomendado">4. Enfoque 2: Introduciendo Data Binding Recomendado</h3>
+<p>Ahora introducimos el concepto de <strong>Binding</strong>. El Binding es simplemente un <strong>&quot;puente&quot; o &quot;tubo de comunicación automatizado&quot;</strong>. En lugar de crear celdas visuales a mano en C# y rellenar sus textos, le decimos al XAML de qué propiedad del objeto debe extraer el texto automáticamente.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/04-resultado-visual-identico-al-anterior.png" alt="📱 Resultado visual (idéntico al anterior)"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado visual (idéntico al anterior)</p>
+<p>Introduce el nombre del producto</p>
+<ul>
+<li>Agregar Producto</li>
+</ul>
+<p>PROD-001</p>
+<p>Laptop</p>
+<p>PROD-002</p>
+<p>Mouse</p>
+<p>PROD-003</p>
+<p>Teclado</p>
+<p>El resultado visual es idéntico, pero el código C# es mucho más simple</p>
+</div>
+
+
+<h4 id="1-interfaz-de-usuario-mainpagexaml--4-enfoque-2-introduciendo-data-binding-recomendado">1. Interfaz de Usuario (MainPage.xaml) — 4. Enfoque 2: Introduciendo Data Binding Recomendado</h4>
+<p>Aquí es donde ocurre la magia. Al <code>ListView</code> le definimos una <strong>plantilla</strong> (<code>DataTemplate</code>). Le decimos: <em>&quot;Oye, vas a recibir una lista de objetos. Quiero que cojas la propiedad <code>Codigo</code> y la pongas en el texto principal, y la propiedad <code>Nombre</code> en el detalle&quot;</em>.</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MauiAppDiccionario.MainPage&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;Entry x:Name=&quot;TxtProducto&quot;
+               Placeholder=&quot;Introduce el nombre del producto&quot; /&gt;
+
+        &lt;Button Text=&quot;Agregar Producto&quot;
+                Clicked=&quot;BtnAgregar_Clicked&quot; /&gt;
+
+        &lt;ListView x:Name=&quot;ListaProductosVisual&quot;&gt;
+
+            &lt;!-- Definimos la plantilla: cómo se verá cada fila --&gt;
+            &lt;ListView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;!-- ¡Aquí está el Binding!
+                         Conectamos directamente con las propiedades del Modelo --&gt;
+                    &lt;TextCell Text=&quot;{Binding Codigo}&quot;
+                              Detail=&quot;{Binding Nombre}&quot; /&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/ListView.ItemTemplate&gt;
+
+        &lt;/ListView&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p><strong>📌 ¿Es absolutamente necesario el <code>{Binding}</code> dentro del ListView?</strong></p>
+<p><strong>Sí</strong>, si quieres que el ListView pinte objetos complejos automáticamente. Si no usas <code>{Binding}</code> dentro del <code>DataTemplate</code>, el ListView no sabría qué campo del objeto <code>Producto</code> debe mostrar en pantalla y pintaría simplemente el nombre de la clase: <code>{MauiAppDiccionario.Producto}</code>.</p>
+<h4 id="2-código-por-detrás-mainpagexamlcs--4-enfoque-2-introduciendo-data-binding-recomendado">2. Código por detrás (MainPage.xaml.cs) — 4. Enfoque 2: Introduciendo Data Binding Recomendado</h4>
+<p>Mira cómo se <strong>simplifica el código C#</strong>. Ya no creamos <code>TextCell</code> dinámicas, ni recorremos el diccionario con un <code>foreach</code> para fabricar controles visuales. Solo le pasamos los <strong>datos puros</strong> al ListView.</p>
+<pre><code class="language-csharp">namespace MauiAppDiccionario;
+
+public partial class MainPage : ContentPage
+{
+    private SortedDictionary&lt;string, Producto&gt; _diccionario;
+    private int _contador = 1;
+
+    public MainPage()
+    {
+        InitializeComponent();
+        _diccionario = new SortedDictionary&lt;string, Producto&gt;();
+    }
+
+    private void BtnAgregar_Clicked(object sender, EventArgs e)
+    {
+        string nombreIntroducido = TxtProducto.Text;
+
+        if (!string.IsNullOrWhiteSpace(nombreIntroducido))
+        {
+            string nuevoCodigo = $&quot;PROD-{_contador:D3}&quot;;
+
+            Producto nuevoProducto = new Producto
+            {
+                Codigo = nuevoCodigo,
+                Nombre = nombreIntroducido
+            };
+
+            _diccionario.Add(nuevoCodigo, nuevoProducto);
+            _contador++;
+
+            TxtProducto.Text = string.Empty;
+
+            // ¡AQUÍ ESTÁ LA MAGIA!
+            // Solo pasamos los datos puros. El XAML se encarga de pintarlos.
+            ListaProductosVisual.ItemsSource = _diccionario.Values.ToList();
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Observa la diferencia:</strong> El código C# ya no sabe nada de <code>TextCell</code>, ni de <code>Text</code>, ni de <code>Detail</code>. Solo pasa la lista de productos. El XAML, mediante el <code>{Binding}</code>, se encarga de extraer las propiedades correctas y pintarlas.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/05-2-codigo-por-detras-mainpage-xaml-cs.png" alt="2. Código por detrás (MainPage.xaml.cs)"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Usuario escribe en Entry</p>
+<p>↓</p>
+<p>C# lee TxtProducto.Text</p>
+<p>↓</p>
+<p>C# crea Producto</p>
+<p>↓</p>
+<p>C# guarda en SortedDictionary</p>
+<p>↓</p>
+<p>C# pasa _diccionario.Values.ToList()</p>
+<p>↓</p>
+<p>XAML lee {Binding Codigo} y {Binding Nombre}</p>
+<p>↓</p>
+<p>XAML pinta cada fila automáticamente</p>
+</div>
+
+
+<hr>
+<h3 id="5-comparativa-sin-binding-vs-con-binding">5. Comparativa: Sin Binding vs Con Binding</h3>
+<h5 id="-sin-binding-imperativo">❌ Sin Binding Imperativo</h5>
+<ul>
+<li>El código C# tiene que saber cómo es la interfaz</li>
+<li>Crea los componentes visuales (TextCell) a mano</li>
+<li>Asigna las propiedades de texto una a una</li>
+<li>Si cambias el diseño, reescribes el C#</li>
+<li>Más código, más propenso a errores</li>
+<li>Lógica de datos y visual acopladas</li>
+</ul>
+<h5 id="-con-binding-recomendado">✅ Con Binding Recomendado</h5>
+<ul>
+<li>El código C# solo se encarga de los datos</li>
+<li>Pasa <code>_diccionario.Values.ToList()</code></li>
+<li>El XAML busca las propiedades automáticamente</li>
+<li>Si cambias el diseño, solo tocas el XAML</li>
+<li>Menos código, más limpio y mantenible</li>
+<li>Separación clara entre datos y vista</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Sin Binding</th>
+<th>Con Binding</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Líneas de código C#</strong></td>
+<td>Muchas (foreach, creación de celdas)</td>
+<td>Pocas (solo pasar la lista)</td>
+</tr>
+<tr>
+<td><strong>Acoplamiento</strong></td>
+<td>Alto (C# conoce la UI)</td>
+<td>Bajo (C# solo conoce los datos)</td>
+</tr>
+<tr>
+<td><strong>Mantenibilidad</strong></td>
+<td>Baja (cambios en UI afectan C#)</td>
+<td>Alta (cambios en UI solo en XAML)</td>
+</tr>
+<tr>
+<td><strong>Reutilización</strong></td>
+<td>Difícil (celdas creadas a mano)</td>
+<td>Alta (plantillas reutilizables)</td>
+</tr>
+<tr>
+<td><strong>Testabilidad</strong></td>
+<td>Difícil (lógica mezclada con UI)</td>
+<td>Alta (datos separados de la vista)</td>
+</tr>
+<tr>
+<td><strong>Complejidad inicial</strong></td>
+<td>Baja (todo explícito)</td>
+<td>Media (requiere entender Binding)</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="6-conceptos-clave-del-binding">6. Conceptos clave del Binding</h3>
+<h4 id="qué-es-exactamente-un-binding">¿Qué es exactamente un Binding?</h4>
+<p>Un <strong>Binding</strong> es una <strong>conexión declarativa</strong> entre una propiedad de un control de la interfaz (como <code>Text</code> de un <code>TextCell</code>) y una propiedad de un objeto de datos (como <code>Codigo</code> de un <code>Producto</code>).</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/06-anatomia-de-un-binding.png" alt="🔗 Anatomía de un Binding"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🔗 Anatomía de un Binding</p>
+<p>Control</p>
+<p>TextCell</p>
+<p>Text=&quot;...&quot;</p>
+<p>←</p>
+<p>Binding</p>
+<p>{Binding Codigo}</p>
+<p>←</p>
+<p>Dato</p>
+<p>Producto</p>
+<p>Codigo</p>
+</div>
+
+
+<h4 id="sintaxis-del-binding">Sintaxis del Binding</h4>
+<table>
+<thead>
+<tr>
+<th>Sintaxis</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>{Binding Codigo}</code></td>
+<td>Enlaza con la propiedad <code>Codigo</code> del objeto actual.</td>
+</tr>
+<tr>
+<td><code>{Binding Nombre}</code></td>
+<td>Enlaza con la propiedad <code>Nombre</code> del objeto actual.</td>
+</tr>
+<tr>
+<td><code>{Binding .}</code></td>
+<td>Enlaza con el objeto completo (útil para pasar como parámetro).</td>
+</tr>
+<tr>
+<td><code>{Binding Path=Codigo}</code></td>
+<td>Forma explícita de especificar la propiedad.</td>
+</tr>
+<tr>
+<td><code>{Binding Codigo, Mode=TwoWay}</code></td>
+<td>Binding bidireccional (los cambios van en ambos sentidos).</td>
+</tr>
+</tbody></table>
+<h4 id="modos-de-binding">Modos de Binding</h4>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Descripción</th>
+<th>Ejemplo de uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OneWay</code></td>
+<td>Los datos fluyen del modelo a la UI (por defecto).</td>
+<td>Mostrar datos en un Label.</td>
+</tr>
+<tr>
+<td><code>TwoWay</code></td>
+<td>Los cambios fluyen en ambos sentidos.</td>
+<td>Entry que actualiza el modelo al escribir.</td>
+</tr>
+<tr>
+<td><code>OneWayToSource</code></td>
+<td>Los cambios fluyen de la UI al modelo.</td>
+<td>Casos específicos de captura de datos.</td>
+</tr>
+<tr>
+<td><code>OneTime</code></td>
+<td>Solo se enlaza una vez (no se actualiza).</td>
+<td>Datos estáticos que no cambian.</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="7-optimización-observablecollection-nuevo">7. Optimización: ObservableCollection NUEVO</h3>
+<p>En el enfoque con Binding, vimos que cada vez que añadimos un producto hacemos:</p>
+<pre><code class="language-csharp">ListaProductosVisual.ItemsSource = _diccionario.Values.ToList();
+</code></pre>
+<p>Esto <strong>funciona</strong>, pero tiene dos problemas importantes que conviene conocer:</p>
+<h5 id="-problema-1-crea-basura">⚠️ Problema 1: Crea basura</h5>
+<ul>
+<li>Cada vez que pulsas el botón se crea una <strong>lista nueva</strong> en memoria</li>
+<li>El recolector de basura tiene que limpiarla después</li>
+<li>Con muchos productos, el rendimiento se resiente</li>
+</ul>
+<h5 id="-problema-2-pierde-el-estado">⚠️ Problema 2: Pierde el estado</h5>
+<ul>
+<li>Si el usuario había hecho <strong>scroll</strong>, la posición se pierde</li>
+<li>Si tenía una fila <strong>seleccionada</strong>, la selección se pierde</li>
+<li>Reasignar el <code>ItemsSource</code> equivale a &quot;reiniciar&quot; la lista</li>
+</ul>
+<p><strong>💡 La solución:</strong> Usar <code>ObservableCollection&lt;T&gt;</code>, una colección especial que <strong>notifica a la UI automáticamente</strong> cada vez que se añade o elimina un elemento. No hace falta reasignar el <code>ItemsSource</code>.</p>
+<h4 id="qué-es-observablecollection">¿Qué es ObservableCollection?</h4>
+<p><code>ObservableCollection&lt;T&gt;</code> es una clase de .NET (namespace <code>System.Collections.ObjectModel</code>) que funciona como una lista normal, pero con un extra: <strong>emite notificaciones cuando cambia</strong>. Los controles como <code>ListView</code> y <code>CollectionView</code> están preparados para escuchar esas notificaciones y actualizarse solos.</p>
+<h4 id="comparativa-list-reasignada-vs-observablecollection">Comparativa: List reasignada vs ObservableCollection</h4>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>List&lt;T&gt; reasignada</th>
+<th>ObservableCollection&lt;T&gt;</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.Add(elemento)</code></td>
+<td>❌ La UI no se entera</td>
+<td>✅ La UI se actualiza sola</td>
+</tr>
+<tr>
+<td><code>.Remove(elemento)</code></td>
+<td>❌ La UI no se entera</td>
+<td>✅ La UI se actualiza sola</td>
+</tr>
+<tr>
+<td><code>.Clear()</code></td>
+<td>❌ La UI no se entera</td>
+<td>✅ La UI se vacía sola</td>
+</tr>
+<tr>
+<td>Reasignar <code>ItemsSource</code></td>
+<td>✅ Hay que hacerlo</td>
+<td>❌ No hace falta</td>
+</tr>
+<tr>
+<td>Memoria</td>
+<td>Crea listas nuevas</td>
+<td>Reutiliza la misma colección</td>
+</tr>
+<tr>
+<td>Scroll / selección</td>
+<td>Se pierde al reasignar</td>
+<td>Se mantiene</td>
+</tr>
+</tbody></table>
+<h4 id="implementación-en-el-ejemplo">Implementación en el ejemplo</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel; // &lt;-- Necesario para ObservableCollection
+
+namespace MauiAppDiccionario;
+
+public partial class MainPage : ContentPage
+{
+    private SortedDictionary&lt;string, Producto&gt; _diccionario;
+
+    // 1. Declaramos la ObservableCollection
+    public ObservableCollection&lt;Producto&gt; ProductosItems { get; set; }
+
+    private int _contador = 1;
+
+    public MainPage()
+    {
+        InitializeComponent();
+
+        _diccionario = new SortedDictionary&lt;string, Producto&gt;();
+
+        // 2. La inicializamos una sola vez en el constructor
+        ProductosItems = new ObservableCollection&lt;Producto&gt;();
+
+        // 3. Vinculamos la colección al ListView de forma permanente
+        ListaProductosVisual.ItemsSource = ProductosItems;
+    }
+
+    private void BtnAgregar_Clicked(object sender, EventArgs e)
+    {
+        string nombreIntroducido = TxtProducto.Text;
+
+        if (!string.IsNullOrWhiteSpace(nombreIntroducido))
+        {
+            string nuevoCodigo = $&quot;PROD-{_contador:D3}&quot;;
+            Producto nuevoProducto = new Producto
+            {
+                Codigo = nuevoCodigo,
+                Nombre = nombreIntroducido
+            };
+
+            // Guardamos en el diccionario para mantener la lógica de negocio
+            _diccionario.Add(nuevoCodigo, nuevoProducto);
+            _contador++;
+            TxtProducto.Text = string.Empty;
+
+            // 4. ¡LA MAGIA! En lugar de reasignar el ItemsSource, solo añadimos
+            ProductosItems.Add(nuevoProducto);
+        }
+    }
+}
+</code></pre>
+<p><strong>📌 Observa las diferencias clave:</strong></p>
+<ul>
+<li>Se añade <code>using System.Collections.ObjectModel;</code> al inicio.</li>
+<li>Se declara <code>ProductosItems</code> como propiedad pública.</li>
+<li>Se inicializa <strong>una sola vez</strong> en el constructor.</li>
+<li>Se vincula el <code>ItemsSource</code> <strong>una sola vez</strong>.</li>
+<li>Al añadir un producto, se usa <code>ProductosItems.Add(...)</code> en lugar de reasignar.</li>
+</ul>
+<h4 id="flujo-con-observablecollection">Flujo con ObservableCollection</h4>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/07-flujo-con-observablecollection.png" alt="Flujo con ObservableCollection"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Usuario escribe en Entry</p>
+<p>↓</p>
+<p>C# lee TxtProducto.Text</p>
+<p>↓</p>
+<p>C# crea Producto</p>
+<p>↓</p>
+<p>C# guarda en SortedDictionary</p>
+<p>↓</p>
+<p>C# añade a ProductosItems con .Add()</p>
+<p>↓</p>
+<p>ObservableCollection notifica al ListView</p>
+<p>↓</p>
+<p>XAML pinta la nueva fila automáticamente</p>
+</div>
+
+
+<p><strong>⚠️ Nota sobre el orden de los elementos:</strong> En este ejemplo concreto, como el código se genera con un contador que va incrementando (<code>PROD-001</code>, <code>PROD-002</code>, <code>PROD-003</code>...), los productos siempre se añaden <strong>en orden creciente</strong>. Por eso <code>ProductosItems.Add(nuevoProducto)</code> mantiene el orden visual correcto.</p>
+<p>Si en algún momento insertaras productos con códigos en desorden (por ejemplo, un <code>PROD-000</code> después de tener <code>PROD-001</code>), el <code>SortedDictionary</code> lo colocaría al principio pero la colección visual lo tendría al final. En ese caso, habría que repoblar:</p>
+<pre><code class="language-csharp">ProductosItems.Clear();
+foreach (var p in _diccionario.Values)
+    ProductosItems.Add(p);
+</code></pre>
+<h4 id="código-comparativo-antes-vs-después">Código comparativo: antes vs después</h4>
+<p>❌ Antes (reasignar ItemsSource)</p>
+<pre><code class="language-csharp">private void BtnAgregar_Clicked(object sender, EventArgs e)
+{
+    // ... crear el producto ...
+
+    _diccionario.Add(nuevoCodigo, nuevoProducto);
+    _contador++;
+    TxtProducto.Text = string.Empty;
+
+    // ❌ Reasigna el ItemsSource cada vez
+    ListaProductosVisual.ItemsSource =
+        _diccionario.Values.ToList();
+}
+</code></pre>
+<p>✅ Después (con ObservableCollection)</p>
+<pre><code class="language-csharp">private void BtnAgregar_Clicked(object sender, EventArgs e)
+{
+    // ... crear el producto ...
+
+    _diccionario.Add(nuevoCodigo, nuevoProducto);
+    _contador++;
+    TxtProducto.Text = string.Empty;
+
+    // ✅ Añade el elemento a la colección
+    ProductosItems.Add(nuevoProducto);
+}
+</code></pre>
+<h4 id="cuándo-usar-cada-enfoque">¿Cuándo usar cada enfoque?</h4>
+<h5 id="usa-tolist--reasignar">Usa <code>ToList()</code> + reasignar</h5>
+<ul>
+<li>Cuando los datos vienen de fuera (una API, por ejemplo)</li>
+<li>Cuando no hay que añadir elementos incrementalmente</li>
+<li>Cuando no te importa perder scroll/selección</li>
+<li>Prototipos muy rápidos</li>
+</ul>
+<h5 id="usa-observablecollection">Usa <code>ObservableCollection</code></h5>
+<ul>
+<li>Cuando la lista cambia en tiempo real</li>
+<li>Cuando el usuario añade/elimina elementos</li>
+<li>Cuando quieres mantener scroll y selección</li>
+<li>Patrón profesional en producción</li>
+</ul>
+<p><strong>💡 Regla de oro:</strong> Si la colección que muestra el <code>ListView</code> va a <strong>cambiar</strong> (añadir, eliminar, modificar), usa siempre <code>ObservableCollection&lt;T&gt;</code>. Es el patrón estándar en .NET MAUI.</p>
+<hr>
+<h3 id="8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Separa los datos de la vista. El modelo <code>Producto</code> no debe saber nada del XAML.</li>
+<li>Usa <code>{Binding Propiedad}</code> en el <code>DataTemplate</code> para que el XAML extraiga los datos automáticamente.</li>
+<li>Usa <code>ObservableCollection&lt;T&gt;</code> cuando la lista vaya a cambiar en tiempo real.</li>
+<li>Implementa <code>INotifyPropertyChanged</code> en el modelo si sus propiedades van a cambiar tras crear el objeto.</li>
+<li>Vincula el <code>ItemsSource</code> una sola vez siempre que sea posible.</li>
+<li>Documenta los modelos con comentarios XML.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>No usar <code>{Binding}</code> dentro del DataTemplate:</strong> el ListView pintaría el nombre de la clase (<code>MauiAppDiccionario.Producto</code>).</li>
+<li><strong>Confundir el modelo con la vista:</strong> el modelo no debe tener propiedades visuales (colores, tamaños...).</li>
+<li><strong>Olvidar <code>using System.Collections.ObjectModel;</code>:</strong> el código no compilará.</li>
+<li><strong>Reasignar el <code>ItemsSource</code> con una colección nueva:</strong> pierdes scroll, selección y rendimiento.</li>
+<li><strong>No notificar cambios en el modelo:</strong> si cambias una propiedad del modelo y no usas <code>INotifyPropertyChanged</code>, la UI no se actualizará.</li>
+<li><strong>Confundir <code>List&lt;T&gt;</code> con <code>ObservableCollection&lt;T&gt;</code>:</strong> solo la segunda notifica a la UI.</li>
+</ul>
+<hr>
+<h3 id="9-resumen">9. Resumen</h3>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/data-binding-en-net-maui/08-la-idea-en-una-frase.png" alt="🧠 La idea en una frase"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧠 La idea en una frase</p>
+<p>El código C# se encarga de los datos. El XAML se encarga de la presentación. El Binding es el puente entre ambos.</p>
+</div>
+
+
+<h4 id="puntos-clave">Puntos clave</h4>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sin Binding</strong></td>
+<td>El código C# crea los controles visuales a mano. La UI y los datos están acoplados.</td>
+</tr>
+<tr>
+<td><strong>Con Binding</strong></td>
+<td>El código C# solo pasa datos. El XAML se encarga de pintarlos automáticamente.</td>
+</tr>
+<tr>
+<td><strong><code>{Binding Propiedad}</code></strong></td>
+<td>Conecta una propiedad del control con una propiedad del modelo.</td>
+</tr>
+<tr>
+<td><strong><code>ItemsSource</code></strong></td>
+<td>La propiedad del ListView que recibe la colección de datos.</td>
+</tr>
+<tr>
+<td><strong><code>DataTemplate</code></strong></td>
+<td>Define cómo se verá cada fila de la lista.</td>
+</tr>
+<tr>
+<td><strong><code>ObservableCollection&lt;T&gt;</code></strong></td>
+<td>Notifica a la UI cuando la colección cambia (añadir, eliminar). Evita reasignar el <code>ItemsSource</code>.</td>
+</tr>
+<tr>
+<td><strong><code>INotifyPropertyChanged</code></strong></td>
+<td>Permite que los cambios en las <strong>propiedades</strong> del modelo se reflejen automáticamente en la UI.</td>
+</tr>
+<tr>
+<td><strong>Ventaja principal</strong></td>
+<td>Separación clara entre datos y vista, código más limpio y mantenible.</td>
+</tr>
+</tbody></table>
+<h4 id="las-reglas-de-oro">Las reglas de oro</h4>
+<ul>
+<li><p><strong>Datos separados de la vista:</strong> El modelo no debe saber nada de cómo se va a mostrar.</p>
+</li>
+<li><p><strong>Usa {Binding} en los DataTemplate:</strong> Sin binding, el ListView no sabe qué propiedades mostrar.</p>
+</li>
+<li><p><strong>ObservableCollection si cambia:</strong> Si la lista va a cambiar en tiempo real, usa ObservableCollection.</p>
+</li>
+<li><p><strong>INotifyPropertyChanged si muta:</strong> Si las propiedades del modelo cambian, impleméntalo.</p>
+</li>
+</ul>
+<p>Data Binding en .NET MAUI · Guía de Desarrollo de Interfaces (DAM)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291642/mod_resource/content/2/Data%20Binding%20en%20.NET%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216426">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Aclaración añadida — dos tipos de cambio</p>
+<p><code>ObservableCollection&lt;T&gt;</code> comunica cambios en los elementos que componen la colección. Que cambie una propiedad de un objeto ya incluido es otra notificación: puede necesitar <code>INotifyPropertyChanged</code>. El modo por defecto de un binding depende de su propiedad de destino; no se debe generalizar una única dirección a todos los controles. Se conservan las formulaciones docentes y sus ejemplos sin atribuirles una prueba de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Requiere comprender</strong> datos, plantilla y notificaciones: mostrar una colección y observar sus cambios son responsabilidades distintas.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Se aplica en la presentación de objetos mediante una plantilla. Consulta <a href="../Controles/DI%20-%20CollectionView.html#1-introducción-y-estructura-básica">CollectionView</a>.</li>
+<li>Requiere elegir la estructura de datos sin confundirla con el control visual. Consulta <a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#qué-colección-usar-según-el-caso">Colecciones y su presentación</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Controles/Data%20Binding%20en%20.NET%20MAUI.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

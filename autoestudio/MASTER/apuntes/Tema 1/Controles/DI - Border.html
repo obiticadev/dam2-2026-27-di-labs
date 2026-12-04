@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Border</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--border">DI — Border</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Border.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Border.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Border.html#1-introducción-y-concepto">1. Introducción y concepto</a></li>
+<li><a href="DI%20-%20Border.html#2-estructura-básica">2. Estructura básica</a></li>
+<li><a href="DI%20-%20Border.html#3-propiedades-principales">3. Propiedades principales</a></li>
+<li><a href="DI%20-%20Border.html#4-formas-disponibles">4. Formas disponibles</a></li>
+<li><a href="DI%20-%20Border.html#5-ejemplos-prácticos">5. Ejemplos prácticos</a></li>
+<li><a href="DI%20-%20Border.html#6-estilos-globales-para-border">6. Estilos globales para Border</a></li>
+<li><a href="DI%20-%20Border.html#7-casos-de-uso-comunes">7. Casos de uso comunes</a></li>
+<li><a href="DI%20-%20Border.html#8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Border.html#9-resumen">9. Resumen</a></li>
+<li><a href="DI%20-%20Border.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Border.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Border.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Border.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Crear tarjetas, bordes redondeados, sombras y campos enmarcados.</p>
+<ul>
+<li><a href="DI%20-%20Border.html#5-ejemplos-prácticos">5. Ejemplos prácticos</a></li>
+<li><a href="DI%20-%20Border.html#51-borde-básico-con-esquinas-redondeadas">5.1 Borde básico con esquinas redondeadas</a></li>
+<li><a href="DI%20-%20Border.html#52-diferentes-radios-por-esquina">5.2 Diferentes radios por esquina</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Border
+└── un layout hijo
+    ├── título
+    └── descripción
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Separar Stroke, Background, Padding y Shadow. Una apariencia de botón no añade por sí misma interacción de botón.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Dónde colocarías dos etiquetas dentro de una tarjeta con Border?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Dentro de un único layout que sea el hijo del Border. El layout contiene las dos etiquetas; el Border no recibe dos hijos directos.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-border-en-net-maui">🔲 Border en .NET MAUI</h3>
+<p>Apuntes completos: bordes, formas, sombras y buenas prácticas</p>
+<h3 id="1-introducción-y-concepto">1. Introducción y concepto</h3>
+<p><code>Border</code> es un control contenedor que dibuja un <strong>borde</strong>, un <strong>fondo</strong>, o <strong>ambos</strong> alrededor de otro control. Es el sucesor moderno de <code>Frame</code> (clase heredada de Xamarin.Forms que está en desuso).</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/01-representacion-visual-border-basico.png" alt="📱 Representación Visual — Border básico"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — Border básico</p>
+<p>Contenido de la tarjeta</p>
+</div>
+
+
+<h4 id="regla-fundamental">Regla fundamental</h4>
+<p><strong>📌 Importante:</strong> <code>Border</code> <strong>solo puede contener un único objeto hijo</strong>. Si necesitas bordes alrededor de múltiples elementos, debes envolverlos primero en un contenedor (como un <code>Grid</code> o <code>VerticalStackLayout</code>) y luego colocar ese contenedor dentro del <code>Border</code>.</p>
+<p><strong>💡 Diferencia clave con Frame:</strong> Aunque <code>Frame</code> sigue funcionando por compatibilidad, Microsoft recomienda usar <code>Border</code> en proyectos nuevos. <code>Border</code> es más eficiente, flexible y tiene mejor soporte para formas personalizadas.</p>
+<h5 id="-border-recomendado">✅ Border Recomendado</h5>
+<ul>
+<li>Control moderno y eficiente</li>
+<li>Soporta múltiples formas (RoundRectangle, Ellipse, Polygon)</li>
+<li>Mejor rendimiento</li>
+<li>Soporte completo para sombras</li>
+<li>Recomendado por Microsoft</li>
+</ul>
+<h5 id="-frame-obsoleto">❌ Frame Obsoleto</h5>
+<ul>
+<li>Control heredado de Xamarin.Forms</li>
+<li>Solo rectángulos redondeados</li>
+<li>Rendimiento inferior</li>
+<li>Soporte limitado de sombras</li>
+<li>En desuso</li>
+</ul>
+<hr>
+<h3 id="2-estructura-básica">2. Estructura básica</h3>
+<h4 id="xaml">XAML</h4>
+<pre><code class="language-xml">&lt;Border Stroke=&quot;#C49B33&quot;
+        StrokeShape=&quot;RoundRectangle 40,0,0,40&quot;
+        Background=&quot;#2B0B98&quot;
+        Padding=&quot;16,8&quot;&gt;
+    &lt;Label Text=&quot;.NET MAUI&quot;
+           TextColor=&quot;White&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/02-resultado-visual.png" alt="📱 Resultado Visual"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado Visual</p>
+<p>.NET MAUI</p>
+</div>
+
+
+<h4 id="código-c-equivalente">Código C# equivalente</h4>
+<pre><code class="language-csharp">using Microsoft.Maui.Controls.Shapes;
+
+Border border = new Border
+{
+    Stroke = Color.FromArgb(&quot;#C49B33&quot;),
+    Background = Color.FromArgb(&quot;#2B0B98&quot;),
+    StrokeThickness = 4,
+    Padding = new Thickness(16, 8),
+    HorizontalOptions = LayoutOptions.Center,
+    StrokeShape = new RoundRectangle
+    {
+        CornerRadius = new CornerRadius(40, 0, 0, 40)
+    },
+    Content = new Label
+    {
+        Text = &quot;.NET MAUI&quot;,
+        TextColor = Colors.White,
+        FontSize = 18,
+        FontAttributes = FontAttributes.Bold
+    }
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> La propiedad <code>Content</code> es la <code>ContentProperty</code> de <code>Border</code>, por lo que en XAML no necesitas escribir explícitamente <code>&lt;Border.Content&gt;</code>. El primer elemento hijo se asigna automáticamente como contenido.</p>
+<hr>
+<h3 id="3-propiedades-principales">3. Propiedades principales</h3>
+<h4 id="31-propiedades-de-apariencia-general">3.1 Propiedades de apariencia general</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Content</code></td>
+<td><code>IView</code></td>
+<td>El contenido a mostrar dentro del borde</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Background</code></td>
+<td><code>Brush</code></td>
+<td>Color/fondo del borde</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Padding</code></td>
+<td><code>Thickness</code></td>
+<td>Distancia entre el borde y su contenido</td>
+<td>-</td>
+</tr>
+</tbody></table>
+<h4 id="32-propiedades-del-trazo-stroke">3.2 Propiedades del trazo (Stroke)</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Stroke</code></td>
+<td><code>Brush</code></td>
+<td>Pincel usado para dibujar el borde</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>StrokeThickness</code></td>
+<td><code>double</code></td>
+<td>Ancho del borde</td>
+<td><code>1.0</code></td>
+</tr>
+<tr>
+<td><code>StrokeShape</code></td>
+<td><code>IShape</code></td>
+<td>Forma del borde</td>
+<td><code>Rectangle</code></td>
+</tr>
+<tr>
+<td><code>StrokeDashArray</code></td>
+<td><code>DoubleCollection</code></td>
+<td>Patrón de guiones y espacios</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>StrokeDashOffset</code></td>
+<td><code>double</code></td>
+<td>Distancia dentro del patrón donde inicia el guión</td>
+<td><code>0.0</code></td>
+</tr>
+<tr>
+<td><code>StrokeLineCap</code></td>
+<td><code>PenLineCap</code></td>
+<td>Forma al inicio y fin de la línea</td>
+<td><code>PenLineCap.Flat</code></td>
+</tr>
+<tr>
+<td><code>StrokeLineJoin</code></td>
+<td><code>PenLineJoin</code></td>
+<td>Tipo de unión en los vértices</td>
+<td><code>PenLineJoin.Miter</code></td>
+</tr>
+<tr>
+<td><code>StrokeMiterLimit</code></td>
+<td><code>double</code></td>
+<td>Límite de proporción del inglete</td>
+<td><code>10.0</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 StrokeShape</strong> tiene un <strong>TypeConverter</strong> que permite especificar la forma como string: <code>StrokeShape=&quot;RoundRectangle 40,0,0,40&quot;</code>.</p>
+<hr>
+<h3 id="4-formas-disponibles">4. Formas disponibles</h3>
+<p><code>Border</code> puede usar cualquier implementación de <code>IShape</code>. Las más comunes:</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/03-4-formas-disponibles.png" alt="4. Formas disponibles"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>▭</p>
+<p>Rectangle</p>
+<p>▢</p>
+<p>RoundRectangle</p>
+<p>○</p>
+<p>Ellipse</p>
+<p>◆</p>
+<p>Polygon</p>
+</div>
+
+
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Descripción</th>
+<th>Ejemplo de uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Rectangle</code></td>
+<td>Rectángulo (por defecto)</td>
+<td>Bordes estándar</td>
+</tr>
+<tr>
+<td><code>RoundRectangle</code></td>
+<td>Rectángulo con esquinas redondeadas</td>
+<td>Tarjetas, botones</td>
+</tr>
+<tr>
+<td><code>Ellipse</code></td>
+<td>Elipse/círculo</td>
+<td>Avatares, badges</td>
+</tr>
+<tr>
+<td><code>Polygon</code></td>
+<td>Polígono cerrado</td>
+<td>Formas personalizadas</td>
+</tr>
+</tbody></table>
+<p><strong>⚠️ Importante:</strong> Solo se soportan <strong>formas cerradas</strong> (<code>Rectangle</code>, <code>Polygon</code>, <code>RoundRectangle</code>, <code>Ellipse</code>). Formas abiertas como <code>Line</code> <strong>no están soportadas</strong>.</p>
+<hr>
+<h3 id="5-ejemplos-prácticos">5. Ejemplos prácticos</h3>
+<h4 id="51-borde-básico-con-esquinas-redondeadas">5.1 Borde básico con esquinas redondeadas</h4>
+<pre><code class="language-xml">&lt;Border Stroke=&quot;Gray&quot;
+        StrokeThickness=&quot;2&quot;
+        Background=&quot;White&quot;
+        Padding=&quot;20&quot;
+        HorizontalOptions=&quot;Center&quot;
+        VerticalOptions=&quot;Center&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;15&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;Label Text=&quot;Contenido de la tarjeta&quot;
+           TextColor=&quot;Black&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/04-5-1-borde-basico-con-esquinas-redondeadas.png" alt="5.1 Borde básico con esquinas redondeadas"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Contenido de la tarjeta</p>
+</div>
+
+
+<h4 id="52-diferentes-radios-por-esquina">5.2 Diferentes radios por esquina</h4>
+<pre><code class="language-xml">&lt;Border Stroke=&quot;#C49B33&quot;
+        StrokeThickness=&quot;4&quot;
+        Background=&quot;#2B0B98&quot;
+        Padding=&quot;16,8&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;40,0,0,40&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;Label Text=&quot;.NET MAUI&quot;
+           TextColor=&quot;White&quot;
+           FontSize=&quot;18&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/05-5-2-diferentes-radios-por-esquina.png" alt="5.2 Diferentes radios por esquina"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>.NET MAUI</p>
+</div>
+
+
+<h4 id="53-borde-circular-avatar">5.3 Borde circular (Avatar)</h4>
+<p>Para crear un borde circular, envuelve una <code>Image</code> en un <code>Border</code> con <code>CornerRadius</code> igual a la mitad del tamaño de la imagen:</p>
+<pre><code class="language-xml">&lt;Border Stroke=&quot;White&quot;
+        StrokeThickness=&quot;3&quot;
+        WidthRequest=&quot;100&quot;
+        HeightRequest=&quot;100&quot;
+        HorizontalOptions=&quot;Center&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;50&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;Image Source=&quot;person_01.png&quot;
+           Aspect=&quot;AspectFill&quot;
+           WidthRequest=&quot;100&quot;
+           HeightRequest=&quot;100&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/06-5-3-borde-circular-avatar.png" alt="5.3 Borde circular (Avatar)"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>👤</p>
+</div>
+
+
+<p><strong>📌 Nota:</strong> El contenido se recorta automáticamente según el radio de esquina especificado.</p>
+<h4 id="54-borde-con-sombra">5.4 Borde con sombra</h4>
+<p><code>Border</code> hereda la propiedad <code>Shadow</code> de <code>VisualElement</code>:</p>
+<pre><code class="language-xml">&lt;Border StrokeThickness=&quot;2&quot;
+        Stroke=&quot;Green&quot;
+        Background=&quot;AliceBlue&quot;
+        Padding=&quot;20&quot;&gt;
+    &lt;Border.Shadow&gt;
+        &lt;Shadow Brush=&quot;Black&quot;
+                Offset=&quot;20,20&quot;
+                Radius=&quot;40&quot;
+                Opacity=&quot;0.8&quot; /&gt;
+    &lt;/Border.Shadow&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;15&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;Label Text=&quot;Borde con sombra&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/07-5-4-borde-con-sombra.png" alt="5.4 Borde con sombra"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Borde con sombra</p>
+</div>
+
+
+<p><strong>⚠️ Error común:</strong> No intentes usar <code>Shadow</code> como si fuera <code>Thickness</code>. <code>Shadow</code> es un objeto con propiedades propias (<code>Brush</code>, <code>Offset</code>, <code>Radius</code>, <code>Opacity</code>).</p>
+<hr>
+<h3 id="6-estilos-globales-para-border">6. Estilos globales para Border</h3>
+<p>Puedes definir estilos reutilizables en <code>App.xaml</code> o en recursos de página.</p>
+<h4 id="61-estilo-con-strokeshape-método-recomendado">6.1 Estilo con StrokeShape (método recomendado)</h4>
+<pre><code class="language-xml">&lt;Style x:Key=&quot;MainBorderCornerStyle&quot;
+       TargetType=&quot;RoundRectangle&quot;&gt;
+    &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;12, 13, 14, 15&quot; /&gt;
+&lt;/Style&gt;
+
+&lt;Style x:Key=&quot;MainContentBorderStyle&quot;
+       TargetType=&quot;Border&quot;&gt;
+    &lt;Setter Property=&quot;StrokeShape&quot;
+            Value=&quot;{RoundRectangle Style={StaticResource MainBorderCornerStyle}}&quot; /&gt;
+    &lt;Setter Property=&quot;Stroke&quot; Value=&quot;Gray&quot; /&gt;
+    &lt;Setter Property=&quot;StrokeThickness&quot; Value=&quot;1&quot; /&gt;
+    &lt;Setter Property=&quot;Background&quot; Value=&quot;White&quot; /&gt;
+&lt;/Style&gt;
+</code></pre>
+<p><strong>💡 Nota:</strong> El método anterior con <code>{StaticResource}</code> directo <strong>no funciona</strong>. Debes usar la sintaxis <code>{RoundRectangle Style={StaticResource ...}}</code>.</p>
+<h4 id="62-estilo-con-typeconverter-sintaxis-simplificada">6.2 Estilo con TypeConverter (sintaxis simplificada)</h4>
+<p>También puedes usar la conversión de tipo directamente:</p>
+<pre><code class="language-xml">&lt;Style x:Key=&quot;MainContentBorderStyle&quot;
+       TargetType=&quot;Border&quot;&gt;
+    &lt;Setter Property=&quot;StrokeShape&quot;
+            Value=&quot;RoundRectangle 12, 13, 14, 15&quot; /&gt;
+    &lt;Setter Property=&quot;Stroke&quot; Value=&quot;Gray&quot; /&gt;
+    &lt;Setter Property=&quot;StrokeThickness&quot; Value=&quot;1&quot; /&gt;
+&lt;/Style&gt;
+</code></pre>
+<h4 id="63-uso-del-estilo">6.3 Uso del estilo</h4>
+<pre><code class="language-xml">&lt;Border Style=&quot;{StaticResource MainContentBorderStyle}&quot;
+        Padding=&quot;20&quot;&gt;
+    &lt;Label Text=&quot;Contenido con estilo global&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<hr>
+<h3 id="7-casos-de-uso-comunes">7. Casos de uso comunes</h3>
+<h4 id="71-tarjetas-cards">7.1 Tarjetas (Cards)</h4>
+<pre><code class="language-xml">&lt;Border Background=&quot;White&quot;
+        Stroke=&quot;#E0E0E0&quot;
+        StrokeThickness=&quot;1&quot;
+        Padding=&quot;16&quot;
+        Margin=&quot;10&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;12&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;VerticalStackLayout Spacing=&quot;8&quot;&gt;
+        &lt;Label Text=&quot;Título de la tarjeta&quot;
+               FontAttributes=&quot;Bold&quot;
+               FontSize=&quot;16&quot; /&gt;
+        &lt;Label Text=&quot;Descripción del contenido de la tarjeta.&quot;
+               TextColor=&quot;Gray&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/08-7-1-tarjetas-cards.png" alt="7.1 Tarjetas (Cards)"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Título de la tarjeta</p>
+<p>Descripción del contenido de la tarjeta.</p>
+</div>
+
+
+<h4 id="72-botón-personalizado-borde">7.2 Botón personalizado (Borde)</h4>
+<pre><code class="language-xml">&lt;Border Background=&quot;#512BD4&quot;
+        Stroke=&quot;Transparent&quot;
+        Padding=&quot;20,12&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;25&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;Label Text=&quot;Acción&quot;
+           TextColor=&quot;White&quot;
+           FontAttributes=&quot;Bold&quot;
+           HorizontalOptions=&quot;Center&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/09-7-2-boton-personalizado-borde.png" alt="7.2 Botón personalizado (Borde)"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Acción</p>
+</div>
+
+
+<h4 id="73-input-con-borde">7.3 Input con borde</h4>
+<pre><code class="language-xml">&lt;Border Stroke=&quot;#CCCCCC&quot;
+        StrokeThickness=&quot;1&quot;
+        Background=&quot;White&quot;
+        Padding=&quot;12&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;8&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;Entry Placeholder=&quot;Escribe aquí...&quot;
+           BackgroundColor=&quot;Transparent&quot; /&gt;
+&lt;/Border&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/border/10-7-3-input-con-borde.png" alt="7.3 Input con borde"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Escribe aquí...</p>
+</div>
+
+
+<hr>
+<h3 id="8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <code>Border</code> en lugar de <code>Frame</code>. <code>Frame</code> está obsoleto; <code>Border</code> es más eficiente.</li>
+<li>Usa <code>RoundRectangle</code> para esquinas redondeadas. Es la forma estándar para UI moderna.</li>
+<li>Define estilos globales para bordes repetitivos. Consistencia visual y mantenimiento centralizado.</li>
+<li>Usa <code>Padding</code> para separar el contenido del borde. Evita que el contenido toque el borde directamente.</li>
+<li>Especifica <code>StrokeShape</code> con TypeConverter cuando sea simple. Sintaxis más limpia: <code>StrokeShape=&quot;RoundRectangle 12&quot;</code>.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Intentar poner múltiples hijos directamente:</strong> Envuelve los elementos en un layout primero.</li>
+<li><strong>Usar <code>Shadow</code> como <code>Thickness</code>:</strong> Usa <code>&lt;Border.Shadow&gt;&lt;Shadow .../&gt;&lt;/Border.Shadow&gt;</code>.</li>
+<li><strong>Usar <code>Line</code> como <code>StrokeShape</code>:</strong> Solo formas cerradas están soportadas.</li>
+<li><strong>Olvidar que <code>Content</code> es la propiedad por defecto:</strong> No necesitas <code>&lt;Border.Content&gt;</code> en XAML.</li>
+<li><strong>Usar sintaxis incorrecta para estilos globales:</strong> Usa <code>{RoundRectangle Style={StaticResource ...}}</code>.</li>
+</ul>
+<hr>
+<h3 id="9-resumen">9. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Dibujar bordes y fondos alrededor de un único control</td>
+</tr>
+<tr>
+<td><strong>Hijo</strong></td>
+<td>Solo uno; usa layout para múltiples elementos</td>
+</tr>
+<tr>
+<td><strong>Formas</strong></td>
+<td><code>Rectangle</code>, <code>RoundRectangle</code>, <code>Ellipse</code>, <code>Polygon</code> (cerradas)</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Stroke</code>, <code>StrokeThickness</code>, <code>StrokeShape</code>, <code>Background</code>, <code>Padding</code></td>
+</tr>
+<tr>
+<td><strong>Sombra</strong></td>
+<td>Heredada de <code>VisualElement</code>; usa <code>&lt;Border.Shadow&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Estilos</strong></td>
+<td>Posibles en <code>App.xaml</code> con sintaxis especial para <code>StrokeShape</code></td>
+</tr>
+<tr>
+<td><strong>Reemplazo de</strong></td>
+<td><code>Frame</code> (obsoleto)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Siempre que necesites un contenedor con borde, fondo o forma personalizada, <code>Border</code> es tu control. Es la evolución moderna de <code>Frame</code> y la base para tarjetas, botones personalizados, avatares y cualquier elemento de UI que requiera un borde visual.</p>
+<p>Apuntes de Border en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291648/mod_resource/content/2/border.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216432">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Utiliza</strong> la separación entre estructura, apariencia e interacción para elegir el mecanismo que corresponde al objetivo.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/border?view=net-maui-9.0">Guía oficial de Border</a>. Referencia MAUI 9 enlazada por el curso; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Utiliza un layout hijo para reunir varios controles dentro de una sola tarjeta. Consulta <a href="../Layouts/DI%20-%20Grid.html#3-definición-de-filas-y-columnas">Grid</a>.</li>
+<li>Reutiliza su apariencia mediante estilos, sin copiar los valores en cada tarjeta. Consulta <a href="../Recursos%20y%20estilos/DI%20-%20Gesti%C3%B3n%20de%20estilos.html#5-anatomía-de-un-estilo-en-xaml">Gestión de estilos</a>.</li>
+<li>Se diferencia de un control accionable: dibujar un borde no proporciona eventos de botón. Consulta ImageButton.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Controles/Border.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

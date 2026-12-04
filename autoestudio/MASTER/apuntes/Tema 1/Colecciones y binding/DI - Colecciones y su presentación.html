@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Colecciones y su presentación</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--colecciones-y-su-presentación">DI — Colecciones y su presentación</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#1--colecciones-ordenadas-stack-queue">1. 📚 Colecciones ordenadas (Stack, Queue)</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#2--colecciones-indexadas-arraylist">2. 📋 Colecciones indexadas (ArrayList)</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#3--colecciones-de-clave-hashtable">3. 🗝️ Colecciones de clave (Hashtable)</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#4--colecciones-ordenadas-automáticamente">4. 🔀 Colecciones ordenadas automáticamente</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#-binding-en-maui-controles-de-colecciones">🔗 Binding en MAUI: controles de colecciones</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#-ejemplo-completo-collectionview">📱 Ejemplo completo: CollectionView</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#-ejemplo-completo-picker">📋 Ejemplo completo: Picker</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#-ejemplo-completo-listview">📃 Ejemplo completo: ListView</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#-comparativa-y-recomendaciones">📊 Comparativa y recomendaciones</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Elegir estructura de datos y representación visual como decisiones relacionadas pero distintas.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">LIFO → Stack; FIFO → Queue
+Índice → List
+Clave → Dictionary; clave ordenada → SortedDictionary
+Cambios observables en UI → ObservableCollection
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Conservar las colecciones no genéricas por su valor docente, diferenciándolas de las alternativas genéricas del propio material.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Una colección ordenada por clave garantiza que otra lista visual conserve ese mismo orden?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. Si mantienes dos colecciones, su actualización y orden deben coordinarse. El binding no convierte una estructura en otra.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-colecciones-en-c-y-su-binding-con-maui">📚 Colecciones en C# y su Binding con MAUI</h3>
+<p>Las categorías de System.Collections explicadas y cómo enlazarlas con controles MAUI</p>
+<p>📖 System.Collections 🔀 Colecciones ordenadas 🔗 Binding en MAUI 🎓 2º DAM</p>
+<p><strong>📌 ¿Qué son las colecciones?</strong> En C#, las <strong>colecciones</strong> son estructuras de datos que permiten almacenar, organizar y manipular grupos de objetos de forma más eficiente que un array tradicional. A diferencia de los arrays, la mayoría de las colecciones pueden <strong>crecer o reducirse dinámicamente</strong> en tiempo de ejecución.</p>
+<p>Las colecciones se organizan en distintos espacios de nombres según su antigüedad y características:</p>
+<table>
+<thead>
+<tr>
+<th>Espacio de nombres</th>
+<th>Cuándo se usa</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>System.Collections</strong></td>
+<td>Colecciones <em>no genéricas</em> (antiguas, guardan <code>object</code>)</td>
+<td>ArrayList, Hashtable, Stack, Queue</td>
+</tr>
+<tr>
+<td><strong>System.Collections.Generic</strong></td>
+<td>Colecciones <em>genéricas</em> (modernas, con tipo <code>&lt;T&gt;</code>)</td>
+<td>List&lt;T&gt;, Dictionary&lt;TKey,TValue&gt;, SortedDictionary&lt;TKey,TValue&gt;, SortedList&lt;TKey,TValue&gt;, SortedSet&lt;T&gt;</td>
+</tr>
+<tr>
+<td><strong>System.Collections.Concurrent</strong></td>
+<td>Colecciones seguras para múltiples hilos</td>
+<td>ConcurrentBag, ConcurrentDictionary</td>
+</tr>
+</tbody></table>
+<p>Las colecciones de <strong>System.Collections</strong> (no genéricas) son las más antiguas. Hoy se recomienda usar las genéricas de <strong>System.Collections.Generic</strong> porque son más rápidas y seguras de tipos. Aun así, conviene conocer las no genéricas para entender el origen y el porqué de las modernas.</p>
+<h3 id="1--colecciones-ordenadas-stack-queue">1. 📚 Colecciones ordenadas (Stack, Queue)</h3>
+<p>Colecciones ordenadas ICollection</p>
+<p>Las <strong>colecciones ordenadas</strong> solo implementan la interfaz <code>ICollection</code>. En ellas, el orden de recuperación de los elementos no depende de un índice ni de una clave, sino de <strong>cómo se insertaron</strong>.</p>
+<h5 id="características">Características</h5>
+<ul>
+<li>No se accede a los elementos por índice ni por clave.</li>
+<li>Se añaden y se extraen según reglas específicas.</li>
+<li>Los dos ejemplos clásicos son <code>Stack</code> y <code>Queue</code>.</li>
+</ul>
+<h4 id="11-stack-pila--lifo">1.1 Stack (Pila) — LIFO</h4>
+<p>Un <strong>Stack</strong> (pila) es una colección <strong>LIFO</strong> (<em>Last In, First Out</em>): el último elemento que entra es el primero que sale. Funciona como una pila de platos: el último que pones es el primero que coges.</p>
+<h5 id="métodos-principales">Métodos principales</h5>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Push(object)</code></td>
+<td>Añade un elemento en la parte superior de la pila.</td>
+</tr>
+<tr>
+<td><code>Pop()</code></td>
+<td>Extrae y devuelve el elemento superior.</td>
+</tr>
+<tr>
+<td><code>Peek()</code></td>
+<td>Devuelve el elemento superior sin extraerlo.</td>
+</tr>
+<tr>
+<td><code>Count</code></td>
+<td>Número de elementos.</td>
+</tr>
+<tr>
+<td><code>Contains(object)</code></td>
+<td>Comprueba si un elemento está en la pila.</td>
+</tr>
+</tbody></table>
+<h5 id="ejemplo-de-stack">Ejemplo de Stack</h5>
+<pre><code class="language-csharp">using System.Collections;
+
+Stack pila = new Stack();
+pila.Push(&quot;Primero&quot;);
+pila.Push(&quot;Segundo&quot;);
+pila.Push(&quot;Tercero&quot;);
+
+Console.WriteLine($&quot;Tope: {pila.Peek()}&quot;); // &quot;Tercero&quot;
+
+while (pila.Count &gt; 0)
+{
+    Console.WriteLine(pila.Pop()); // Tercero, Segundo, Primero
+}
+</code></pre>
+<h4 id="12-queue-cola--fifo">1.2 Queue (Cola) — FIFO</h4>
+<p>Una <strong>Queue</strong> (cola) es una colección <strong>FIFO</strong> (<em>First In, First Out</em>): el primer elemento que entra es el primero que sale. Como una cola del supermercado.</p>
+<h5 id="métodos-principales--12-queue-cola--fifo">Métodos principales — 1.2 Queue (Cola) — FIFO</h5>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Enqueue(object)</code></td>
+<td>Añade un elemento al final.</td>
+</tr>
+<tr>
+<td><code>Dequeue()</code></td>
+<td>Extrae y devuelve el primer elemento.</td>
+</tr>
+<tr>
+<td><code>Peek()</code></td>
+<td>Devuelve el primer elemento sin extraerlo.</td>
+</tr>
+<tr>
+<td><code>Count</code></td>
+<td>Número de elementos.</td>
+</tr>
+</tbody></table>
+<h5 id="ejemplo-de-queue">Ejemplo de Queue</h5>
+<pre><code class="language-csharp">using System.Collections;
+
+Queue cola = new Queue();
+cola.Enqueue(&quot;Cliente 1&quot;);
+cola.Enqueue(&quot;Cliente 2&quot;);
+cola.Enqueue(&quot;Cliente 3&quot;);
+
+Console.WriteLine($&quot;Siguiente: {cola.Peek()}&quot;); // &quot;Cliente 1&quot;
+
+while (cola.Count &gt; 0)
+{
+    Console.WriteLine(cola.Dequeue()); // Cliente 1, 2, 3
+}
+</code></pre>
+<p><strong>¿Cuándo usar Stack?</strong> Para historial, botón
+&quot;atrás&quot;, deshacer/rehacer.<br><strong>¿Cuándo usar Queue?</strong> Colas de tareas, mensajes, trabajos pendientes, impresión.</p>
+<h3 id="2--colecciones-indexadas-arraylist">2. 📋 Colecciones indexadas (ArrayList)</h3>
+<p>Colecciones indexadas IList</p>
+<p>Las <strong>colecciones indexadas</strong> implementan la interfaz <code>IList</code>. Permiten acceder a sus elementos <strong>por posición (índice numérico)</strong>, como en un array, pero además pueden <strong>crecer y decrecer dinámicamente</strong>.</p>
+<h4 id="21-arraylist">2.1 ArrayList</h4>
+<p>El más representativo de <code>System.Collections</code>. Puede almacenar cualquier tipo (<code>object</code>).</p>
+<h5 id="ejemplo-de-arraylist">Ejemplo de ArrayList</h5>
+<pre><code class="language-csharp">using System.Collections;
+
+ArrayList lista = new ArrayList();
+lista.Add(&quot;Manzana&quot;);
+lista.Add(42);
+lista.Add(true);
+
+Console.WriteLine(lista[0]);   // &quot;Manzana&quot;
+
+foreach (object item in lista)
+{
+    Console.WriteLine(item);
+}
+
+lista.Remove(42);
+lista.RemoveAt(0);
+lista.Insert(0, &quot;Nuevo&quot;);
+Console.WriteLine($&quot;Total: {lista.Count}&quot;);
+</code></pre>
+<h4 id="22-equivalente-moderno-listt">2.2 Equivalente moderno: <code>List&lt;T&gt;</code></h4>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+List&lt;string&gt; frutas = new List&lt;string&gt;
+{
+    &quot;Manzana&quot;, &quot;Plátano&quot;, &quot;Naranja&quot;
+};
+
+frutas.Add(&quot;Pera&quot;);
+frutas.Insert(1, &quot;Fresa&quot;);
+frutas.Remove(&quot;Plátano&quot;);
+frutas.Sort();
+</code></pre>
+<p><strong>Recomendación:</strong> usa siempre <code>List&lt;T&gt;</code> en lugar de <code>ArrayList</code>. Es más rápido, más claro y el compilador detecta errores.</p>
+<h3 id="3--colecciones-de-clave-hashtable">3. 🗝️ Colecciones de clave (Hashtable)</h3>
+<p>Colecciones de clave IDictionary</p>
+<p>Las <strong>colecciones de clave</strong> implementan la interfaz <code>IDictionary</code>. Almacenan los elementos como <strong>pares clave-valor</strong> y se accede a ellos mediante una <strong>clave única</strong>.</p>
+<h4 id="31-hashtable">3.1 Hashtable</h4>
+<pre><code class="language-csharp">using System.Collections;
+
+Hashtable agenda = new Hashtable();
+agenda.Add(&quot;Juan&quot;, &quot;666111222&quot;);
+agenda.Add(&quot;Ana&quot;,  &quot;666333444&quot;);
+agenda[&quot;Marta&quot;] = &quot;666777888&quot;;
+
+Console.WriteLine(agenda[&quot;Ana&quot;]);  // &quot;666333444&quot;
+
+foreach (DictionaryEntry entry in agenda)
+{
+    Console.WriteLine($&quot;{entry.Key}: {entry.Value}&quot;);
+}
+</code></pre>
+<h4 id="32-equivalente-moderno-dictionarytkey-tvalue">3.2 Equivalente moderno: <code>Dictionary&lt;TKey, TValue&gt;</code></h4>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+Dictionary&lt;string, string&gt; agenda = new Dictionary&lt;string, string&gt;
+{
+    { &quot;Juan&quot;, &quot;666111222&quot; },
+    { &quot;Ana&quot;,  &quot;666333444&quot; }
+};
+
+agenda[&quot;Marta&quot;] = &quot;666777888&quot;;
+
+if (agenda.TryGetValue(&quot;Pedro&quot;, out string tel))
+{
+    Console.WriteLine($&quot;Pedro: {tel}&quot;);
+}
+</code></pre>
+<p>En un <code>Dictionary&lt;TKey, TValue&gt;</code> los elementos <strong>NO están ordenados</strong>. El orden interno depende del hash de las claves. Si necesitas que se mantengan ordenados, usa <strong>SortedDictionary</strong> o <strong>SortedList</strong>, como veremos a continuación.</p>
+<h3 id="4--colecciones-ordenadas-automáticamente">4. 🔀 Colecciones ordenadas automáticamente</h3>
+<p>Colecciones ordenadas automáticamente Sorted*</p>
+<p>Estas colecciones <strong>mantienen sus elementos siempre ordenados por una clave</strong>. Cada vez que insertas o eliminas un elemento, la colección se reorganiza automáticamente. Son muy útiles cuando necesitas ordenar los datos sin tener que hacerlo a mano.</p>
+<p>Las principales son:</p>
+<ul>
+<li><code>SortedDictionary&lt;TKey, TValue&gt;</code>: pares clave-valor ordenados por clave (implementación con árbol).</li>
+<li><code>SortedList&lt;TKey, TValue&gt;</code>: pares clave-valor ordenados por clave (implementación con arrays).</li>
+<li><code>SortedSet&lt;T&gt;</code>: conjunto de elementos únicos ordenados.</li>
+</ul>
+<h4 id="41-sorteddictionarytkey-tvalue">4.1 <code>SortedDictionary&lt;TKey, TValue&gt;</code></h4>
+<p>Es como un <code>Dictionary</code> pero mantiene las claves ordenadas automáticamente. La ordenación se hace por la clave, siguiendo el comparador por defecto del tipo de la clave (alfabético para strings, numérico para int, etc.).</p>
+<h5 id="características--41-sorteddictionarytkey-tvalue">Características — 4.1 <code>SortedDictionary&lt;TKey, TValue&gt;</code></h5>
+<ul>
+<li>Las claves <strong>siempre están ordenadas</strong>.</li>
+<li>Búsqueda e inserción muy rápidas (O(log n)).</li>
+<li>No se puede acceder por índice (no tiene <code>this[int]</code>), solo por clave.</li>
+<li>Ideal cuando haces muchas inserciones y eliminaciones, y necesitas que esté ordenado constantemente.</li>
+</ul>
+<h5 id="métodos-principales--41-sorteddictionarytkey-tvalue">Métodos principales — 4.1 <code>SortedDictionary&lt;TKey, TValue&gt;</code></h5>
+<table>
+<thead>
+<tr>
+<th>Miembro</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Add(clave, valor)</code></td>
+<td>Añade un par. Falla si la clave ya existe.</td>
+</tr>
+<tr>
+<td><code>this[clave]</code></td>
+<td>Lee o asigna valor por clave.</td>
+</tr>
+<tr>
+<td><code>Remove(clave)</code></td>
+<td>Elimina el par con esa clave.</td>
+</tr>
+<tr>
+<td><code>ContainsKey(clave)</code></td>
+<td>Comprueba si existe una clave.</td>
+</tr>
+<tr>
+<td><code>TryGetValue(clave, out valor)</code></td>
+<td>Forma segura de obtener valor.</td>
+</tr>
+<tr>
+<td><code>Keys</code></td>
+<td>Colección de claves (ordenadas).</td>
+</tr>
+<tr>
+<td><code>Values</code></td>
+<td>Colección de valores (en el orden de sus claves).</td>
+</tr>
+<tr>
+<td><code>Count</code></td>
+<td>Número de pares.</td>
+</tr>
+</tbody></table>
+<h5 id="ejemplo-de-sorteddictionary">Ejemplo de SortedDictionary</h5>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+// Diccionario con claves ordenadas automáticamente
+SortedDictionary&lt;string, int&gt; puntuaciones = new SortedDictionary&lt;string, int&gt;
+{
+    { &quot;Carlos&quot;, 850 },
+    { &quot;Ana&quot;,    920 },
+    { &quot;Beatriz&quot;,760 },
+    { &quot;David&quot;,  880 }
+};
+
+// Al recorrerlo, se muestra ordenado por clave (alfabéticamente)
+foreach (KeyValuePair&lt;string, int&gt; par in puntuaciones)
+{
+    Console.WriteLine($&quot;{par.Key}: {par.Value}&quot;);
+}
+
+// Salida:
+// Ana: 920
+// Beatriz: 760
+// Carlos: 850
+// David: 880
+</code></pre>
+<h5 id="ejemplo-con-claves-numéricas">Ejemplo con claves numéricas</h5>
+<pre><code class="language-csharp">SortedDictionary&lt;int, string&gt; jugadores = new SortedDictionary&lt;int, string&gt;
+{
+    { 3, &quot;Carlos&quot; },
+    { 1, &quot;Ana&quot; },
+    { 2, &quot;Beatriz&quot; },
+    { 5, &quot;Elena&quot; },
+    { 4, &quot;David&quot; }
+};
+
+foreach (var par in jugadores)
+{
+    Console.WriteLine($&quot;#{par.Key}: {par.Value}&quot;);
+}
+
+// Salida ordenada por número:
+// #1: Ana
+// #2: Beatriz
+// #3: Carlos
+// #4: David
+// #5: Elena
+</code></pre>
+<p><strong>Ventaja clave:</strong> cada vez que añades o eliminas un elemento, la colección se mantiene ordenada. No necesitas llamar a <code>Sort()</code> nunca.</p>
+<h4 id="42-sortedlisttkey-tvalue">4.2 <code>SortedList&lt;TKey, TValue&gt;</code></h4>
+<p>Es muy parecido a <code>SortedDictionary</code>, pero internamente usa <strong>arrays</strong> en lugar de un árbol. Como consecuencia:</p>
+<ul>
+<li>Consume menos memoria.</li>
+<li>El acceso por índice es muy rápido (<code>lista[2]</code>).</li>
+<li>Insertar y eliminar elementos es más lento (hay que desplazar posiciones).</li>
+<li>Ideal cuando las inserciones son pocas y las lecturas muchas.</li>
+</ul>
+<h5 id="ejemplo-de-sortedlist">Ejemplo de SortedList</h5>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+SortedList&lt;int, string&gt; ranking = new SortedList&lt;int, string&gt;
+{
+    { 3, &quot;Carlos&quot; },
+    { 1, &quot;Ana&quot; },
+    { 4, &quot;David&quot; },
+    { 2, &quot;Beatriz&quot; }
+};
+
+// Recorrer ordenado por clave
+foreach (var par in ranking)
+{
+    Console.WriteLine($&quot;{par.Key}. {par.Value}&quot;);
+}
+
+// Acceso por índice (esto SortedDictionary no lo permite)
+string primero = ranking.Values[0];        // &quot;Ana&quot;
+KeyValuePair&lt;int, string&gt; par2 = ranking.ElementAt(1);
+</code></pre>
+<h5 id="diferencia-entre-sortedlist-y-sorteddictionary">Diferencia entre SortedList y SortedDictionary</h5>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>SortedList</th>
+<th>SortedDictionary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estructura interna</td>
+<td>Arrays ordenados</td>
+<td>Árbol rojo-negro</td>
+</tr>
+<tr>
+<td>Memoria</td>
+<td>Menos</td>
+<td>Más</td>
+</tr>
+<tr>
+<td>Acceso por índice</td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td>Inserción / borrado</td>
+<td>Más lento (O(n))</td>
+<td>Más rápido (O(log n))</td>
+</tr>
+<tr>
+<td>Ideal cuando…</td>
+<td>Se lee mucho y se escribe poco</td>
+<td>Se escribe y borra mucho</td>
+</tr>
+</tbody></table>
+<h4 id="43-sortedsett">4.3 <code>SortedSet&lt;T&gt;</code></h4>
+<p>Es un <strong>conjunto</strong> (no permite duplicados) que mantiene sus elementos <strong>siempre ordenados</strong>. Es la versión ordenada de <code>HashSet&lt;T&gt;</code>.</p>
+<h5 id="características--43-sortedsett">Características — 4.3 <code>SortedSet&lt;T&gt;</code></h5>
+<ul>
+<li>No admite duplicados.</li>
+<li>Los elementos están siempre ordenados.</li>
+<li>Operaciones de conjuntos: unión, intersección, diferencia.</li>
+<li>Ideal para mantener listas de valores únicos ordenados.</li>
+</ul>
+<h5 id="ejemplo-de-sortedset">Ejemplo de SortedSet</h5>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+SortedSet&lt;string&gt; etiquetas = new SortedSet&lt;string&gt;
+{
+    &quot;verde&quot;, &quot;azul&quot;, &quot;rojo&quot;, &quot;amarillo&quot;, &quot;azul&quot; // &quot;azul&quot; repetido
+};
+
+// Al recorrerlo, ya están ordenadas alfabéticamente y sin duplicados
+foreach (string color in etiquetas)
+{
+    Console.WriteLine(color);
+}
+
+// Salida:
+// amarillo
+// azul
+// rojo
+// verde
+
+// Añadir
+etiquetas.Add(&quot;naranja&quot;);   // Se coloca en su lugar
+etiquetas.Add(&quot;azul&quot;);       // No hace nada, ya existe
+
+// Operaciones de conjuntos
+SortedSet&lt;int&gt; a = new SortedSet&lt;int&gt; { 1, 2, 3, 4 };
+SortedSet&lt;int&gt; b = new SortedSet&lt;int&gt; { 3, 4, 5, 6 };
+
+a.IntersectWith(b);  // { 3, 4 }
+a.UnionWith(b);      // { 1, 2, 3, 4, 5, 6 }
+a.ExceptWith(b);     // { 1, 2 }
+</code></pre>
+<h5 id="comparativa-rápida">Comparativa rápida</h5>
+<table>
+<thead>
+<tr>
+<th>Colección</th>
+<th>Tipo</th>
+<th>Ordenada</th>
+<th>Permite duplicados</th>
+<th>Acceso por índice</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Dictionary&lt;K,V&gt;</code></td>
+<td>Clave-valor</td>
+<td>❌ No</td>
+<td>Claves no, valores sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><code>SortedDictionary&lt;K,V&gt;</code></td>
+<td>Clave-valor</td>
+<td>✅ Por clave</td>
+<td>Claves no, valores sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><code>SortedList&lt;K,V&gt;</code></td>
+<td>Clave-valor</td>
+<td>✅ Por clave</td>
+<td>Claves no, valores sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>HashSet&lt;T&gt;</code></td>
+<td>Conjunto</td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><code>SortedSet&lt;T&gt;</code></td>
+<td>Conjunto</td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><code>List&lt;T&gt;</code></td>
+<td>Lista</td>
+<td>❌ (se puede ordenar con Sort)</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+</tbody></table>
+<p><strong>⭐ Regla práctica:</strong></p>
+<ul>
+<li>¿Necesitas pares clave-valor <strong>siempre ordenados</strong> por clave? → <code>SortedDictionary</code> (muchas escrituras) o <code>SortedList</code> (muchas lecturas).</li>
+<li>¿Necesitas una <strong>lista de valores únicos ordenados</strong>? → <code>SortedSet&lt;T&gt;</code>.</li>
+<li>¿No te importa el orden? → <code>Dictionary</code> o <code>HashSet</code> (más rápidos).</li>
+</ul>
+<p>Las colecciones ordenadas (<code>SortedDictionary</code>, <code>SortedList</code>, <code>SortedSet</code>) <strong>son más lentas al insertar</strong> que las no ordenadas, porque tienen que mantener el orden en cada operación. Úsalas solo cuando el orden sea realmente necesario.</p>
+<h3 id="-binding-en-maui-controles-de-colecciones">🔗 Binding en MAUI: controles de colecciones</h3>
+<p>En MAUI, los controles que muestran listas de elementos (<code>CollectionView</code>, <code>ListView</code>, <code>Picker</code>) se enlazan a una colección mediante la propiedad <code>ItemsSource</code>.</p>
+<h4 id="qué-colecciones-se-pueden-enlazar">¿Qué colecciones se pueden enlazar?</h4>
+<table>
+<thead>
+<tr>
+<th>Colección</th>
+<th>¿Se puede enlazar?</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>string[]</code> (array)</td>
+<td>✅ Sí</td>
+<td>Solo lectura, no se actualiza automáticamente.</td>
+</tr>
+<tr>
+<td><code>List&lt;T&gt;</code></td>
+<td>✅ Sí</td>
+<td>Si añades elementos, la UI no se actualiza automáticamente.</td>
+</tr>
+<tr>
+<td><code>ObservableCollection&lt;T&gt;</code></td>
+<td>✅ Sí, recomendada</td>
+<td>La UI se actualiza automáticamente al añadir/eliminar.</td>
+</tr>
+<tr>
+<td><code>ArrayList</code></td>
+<td>✅ Sí</td>
+<td>Funciona, pero se recomienda usar colecciones genéricas.</td>
+</tr>
+<tr>
+<td><code>Hashtable</code></td>
+<td>⚠️ Sí, pero…</td>
+<td>No suele tener sentido enlazarlo directamente. Mejor convertirlo a lista.</td>
+</tr>
+<tr>
+<td><code>Dictionary&lt;K,V&gt;</code></td>
+<td>⚠️ Sí, pero…</td>
+<td>Se enlaza a <code>Values</code> o <code>Keys</code>, no al diccionario completo.</td>
+</tr>
+<tr>
+<td><code>SortedDictionary&lt;K,V&gt;</code></td>
+<td>⚠️ Sí, pero…</td>
+<td>Igual que Dictionary: se enlaza a sus <code>Keys</code> o <code>Values</code>. Útil para mostrarlos ya ordenados.</td>
+</tr>
+<tr>
+<td><code>SortedList&lt;K,V&gt;</code></td>
+<td>⚠️ Sí, pero…</td>
+<td>Igual que SortedDictionary: se enlaza a sus <code>Keys</code> o <code>Values</code>.</td>
+</tr>
+<tr>
+<td><code>SortedSet&lt;T&gt;</code></td>
+<td>✅ Sí</td>
+<td>Funciona directamente como fuente de datos, ya ordenada y sin duplicados.</td>
+</tr>
+<tr>
+<td><code>Stack</code> y <code>Queue</code></td>
+<td>⚠️ Sí, pero…</td>
+<td>Se pueden recorrer con foreach, pero no son listas en sentido estricto.</td>
+</tr>
+</tbody></table>
+<p><strong>⭐ Regla general:</strong> para enlazar con controles que muestran listas, usa:</p>
+<ul>
+<li><code>List&lt;T&gt;</code> para datos estáticos.</li>
+<li><code>ObservableCollection&lt;T&gt;</code> cuando necesites que la UI se actualice dinámicamente.</li>
+<li><code>SortedSet&lt;T&gt;</code> para mostrar valores únicos ordenados.</li>
+<li><code>SortedDictionary&lt;K,V&gt;.Values</code> o <code>.Keys</code> para mostrar diccionarios ordenados.</li>
+</ul>
+<h3 id="-ejemplo-completo-collectionview">📱 Ejemplo completo: CollectionView</h3>
+<p><code>CollectionView</code> es el control más recomendado para mostrar listas en MAUI.</p>
+<h4 id="modelo-de-datos">Modelo de datos</h4>
+<pre><code class="language-csharp">public class Contacto
+{
+    public string Nombre { get; set; }
+    public string Telefono { get; set; }
+    public string Foto { get; set; }
+}
+</code></pre>
+<h4 id="xaml-con-collectionview">XAML con CollectionView</h4>
+<pre><code class="language-xml">&lt;CollectionView x:Name=&quot;cvContactos&quot;
+                SelectionMode=&quot;Single&quot;
+                SelectionChanged=&quot;OnContactoSeleccionado&quot;&gt;
+
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;Grid Padding=&quot;10&quot; ColumnDefinitions=&quot;60,*&quot;&gt;
+                &lt;Image Source=&quot;{Binding Foto}&quot;
+                       Aspect=&quot;AspectFill&quot;
+                       HeightRequest=&quot;50&quot;
+                       WidthRequest=&quot;50&quot; /&gt;
+                &lt;VerticalStackLayout Grid.Column=&quot;1&quot; Spacing=&quot;4&quot;&gt;
+                    &lt;Label Text=&quot;{Binding Nombre}&quot;
+                           FontAttributes=&quot;Bold&quot;
+                           FontSize=&quot;16&quot; /&gt;
+                    &lt;Label Text=&quot;{Binding Telefono}&quot;
+                           TextColor=&quot;Gray&quot; /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/Grid&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+
+    &lt;CollectionView.EmptyView&gt;
+        &lt;Label Text=&quot;No hay contactos&quot;
+               HorizontalOptions=&quot;Center&quot;
+               VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;/CollectionView.EmptyView&gt;
+&lt;/CollectionView&gt;
+</code></pre>
+<h4 id="code-behind-con-listt">Code-behind con <code>List&lt;T&gt;</code></h4>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+public partial class ContactosPage : ContentPage
+{
+    public ContactosPage()
+    {
+        InitializeComponent();
+
+        List&lt;Contacto&gt; contactos = new List&lt;Contacto&gt;
+        {
+            new Contacto { Nombre = &quot;Juan&quot;,  Telefono = &quot;666111222&quot;, Foto = &quot;juan.png&quot; },
+            new Contacto { Nombre = &quot;Ana&quot;,   Telefono = &quot;666333444&quot;, Foto = &quot;ana.png&quot;  },
+            new Contacto { Nombre = &quot;Luis&quot;,  Telefono = &quot;666555666&quot;, Foto = &quot;luis.png&quot; },
+            new Contacto { Nombre = &quot;Marta&quot;, Telefono = &quot;666777888&quot;, Foto = &quot;marta.png&quot; }
+        };
+
+        cvContactos.ItemsSource = contactos;
+    }
+
+    private async void OnContactoSeleccionado(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.Count &gt; 0)
+        {
+            Contacto c = (Contacto)e.CurrentSelection[0];
+            await DisplayAlert(&quot;Contacto&quot;, $&quot;{c.Nombre}: {c.Telefono}&quot;, &quot;OK&quot;);
+        }
+    }
+}
+</code></pre>
+<h4 id="versión-con-observablecollectiont">Versión con <code>ObservableCollection&lt;T&gt;</code></h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+public partial class ContactosPage : ContentPage
+{
+    private ObservableCollection&lt;Contacto&gt; _contactos;
+
+    public ContactosPage()
+    {
+        InitializeComponent();
+
+        _contactos = new ObservableCollection&lt;Contacto&gt;
+        {
+            new Contacto { Nombre = &quot;Juan&quot;,  Telefono = &quot;666111222&quot; },
+            new Contacto { Nombre = &quot;Ana&quot;,   Telefono = &quot;666333444&quot; }
+        };
+
+        cvContactos.ItemsSource = _contactos;
+    }
+
+    private void OnAgregarClicked(object sender, EventArgs e)
+    {
+        // Al añadir a la colección, la UI se actualiza sola
+        _contactos.Add(new Contacto
+        {
+            Nombre = &quot;Nuevo&quot;,
+            Telefono = &quot;666999999&quot;
+        });
+    }
+}
+</code></pre>
+<p><strong>¿Por qué ObservableCollection?</strong> Porque notifica a la UI cada vez que la colección cambia. Con <code>List&lt;T&gt;</code> la UI no se entera de los cambios; con <code>ObservableCollection&lt;T&gt;</code> sí.</p>
+<h3 id="-ejemplo-completo-picker">📋 Ejemplo completo: Picker</h3>
+<p><code>Picker</code> es la lista desplegable que permite elegir <strong>una sola opción</strong> entre varias.</p>
+<h4 id="ejemplo-con-liststring">Ejemplo con <code>List&lt;string&gt;</code></h4>
+<h5 id="xaml">XAML</h5>
+<pre><code class="language-xml">&lt;Picker x:Name=&quot;pkCiudad&quot;
+        Title=&quot;Selecciona una ciudad&quot;
+        SelectedIndexChanged=&quot;OnCiudadSeleccionada&quot; /&gt;
+</code></pre>
+<h5 id="code-behind">Code-behind</h5>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+public partial class SeleccionPage : ContentPage
+{
+    public SeleccionPage()
+    {
+        InitializeComponent();
+
+        List&lt;string&gt; ciudades = new List&lt;string&gt;
+        {
+            &quot;Madrid&quot;, &quot;Barcelona&quot;, &quot;Valencia&quot;, &quot;Sevilla&quot;, &quot;Bilbao&quot;
+        };
+
+        pkCiudad.ItemsSource = ciudades;
+    }
+
+    private async void OnCiudadSeleccionada(object sender, EventArgs e)
+    {
+        string ciudad = (string)pkCiudad.SelectedItem;
+        await DisplayAlert(&quot;Selección&quot;, $&quot;Has elegido: {ciudad}&quot;, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<h4 id="ejemplo-con-listobjeto">Ejemplo con <code>List&lt;Objeto&gt;</code></h4>
+<h5 id="modelo">Modelo</h5>
+<pre><code class="language-csharp">public class Producto
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public decimal Precio { get; set; }
+}
+</code></pre>
+<h5 id="xaml--ejemplo-con-listobjeto">XAML — Ejemplo con <code>List&lt;Objeto&gt;</code></h5>
+<pre><code class="language-xml">&lt;Picker x:Name=&quot;pkProducto&quot;
+        Title=&quot;Elige un producto&quot;
+        ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+        SelectedIndexChanged=&quot;OnProductoSeleccionado&quot; /&gt;
+</code></pre>
+<h5 id="code-behind--ejemplo-con-listobjeto">Code-behind — Ejemplo con <code>List&lt;Objeto&gt;</code></h5>
+<pre><code class="language-csharp">List&lt;Producto&gt; productos = new List&lt;Producto&gt;
+{
+    new Producto { Id = 1, Nombre = &quot;Portátil&quot;,  Precio = 799.99m },
+    new Producto { Id = 2, Nombre = &quot;Ratón&quot;,     Precio = 29.99m  },
+    new Producto { Id = 3, Nombre = &quot;Teclado&quot;,   Precio = 59.99m  }
+};
+
+pkProducto.ItemsSource = productos;
+</code></pre>
+<h4 id="ejemplo-con-sorteddictionary-nuevo">Ejemplo con SortedDictionary (¡nuevo!)</h4>
+<p>Un uso muy típico de <code>SortedDictionary</code> es tener un listado de valores con clave única que quieres mostrar <strong>siempre ordenados</strong> en un Picker. Por ejemplo, un listado de países con su código.</p>
+<pre><code class="language-csharp">using System.Collections.Generic;
+using System.Linq;
+
+public partial class PaisPage : ContentPage
+{
+    public PaisPage()
+    {
+        InitializeComponent();
+
+        // SortedDictionary: siempre ordenado por la clave (código de país)
+        SortedDictionary&lt;string, string&gt; paises = new SortedDictionary&lt;string, string&gt;
+        {
+            { &quot;ES&quot;, &quot;España&quot; },
+            { &quot;FR&quot;, &quot;Francia&quot; },
+            { &quot;DE&quot;, &quot;Alemania&quot; },
+            { &quot;IT&quot;, &quot;Italia&quot; },
+            { &quot;PT&quot;, &quot;Portugal&quot; }
+        };
+
+        // Enlazamos los VALORES ya ordenados por clave
+        pkPais.ItemsSource = paises.Values.ToList();
+
+        // Si quisiéramos las claves:
+        // pkPais.ItemsSource = paises.Keys.ToList();
+    }
+
+    private async void OnPaisSeleccionado(object sender, EventArgs e)
+    {
+        string pais = (string)pkPais.SelectedItem;
+        await DisplayAlert(&quot;País&quot;, pais, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<p><strong>Truco:</strong> <code>SortedDictionary</code> es perfecto cuando quieres que una lista aparezca <strong>siempre ordenada</strong> sin tener que llamar a <code>Sort()</code> cada vez que añades o quitas un elemento.</p>
+<h3 id="-ejemplo-completo-listview">📃 Ejemplo completo: ListView</h3>
+<h5 id="xaml---ejemplo-completo-listview">XAML — 📃 Ejemplo completo: ListView</h5>
+<pre><code class="language-xml">&lt;ListView x:Name=&quot;lvFrutas&quot;
+          ItemSelected=&quot;OnFrutaSeleccionada&quot;&gt;
+
+    &lt;ListView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;TextCell Text=&quot;{Binding}&quot; /&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/ListView.ItemTemplate&gt;
+&lt;/ListView&gt;
+</code></pre>
+<h5 id="code-behind---ejemplo-completo-listview">Code-behind — 📃 Ejemplo completo: ListView</h5>
+<pre><code class="language-csharp">List&lt;string&gt; frutas = new List&lt;string&gt;
+{
+    &quot;Manzana&quot;, &quot;Plátano&quot;, &quot;Naranja&quot;, &quot;Pera&quot;, &quot;Uva&quot;
+};
+
+lvFrutas.ItemsSource = frutas;
+</code></pre>
+<h5 id="ejemplo-con-sortedset-nuevo">Ejemplo con SortedSet (¡nuevo!)</h5>
+<p>Si quieres mostrar una lista de elementos <strong>únicos y ordenados</strong>, un <code>SortedSet</code> es perfecto:</p>
+<pre><code class="language-csharp">using System.Collections.Generic;
+
+SortedSet&lt;string&gt; etiquetas = new SortedSet&lt;string&gt;
+{
+    &quot;verde&quot;, &quot;azul&quot;, &quot;rojo&quot;, &quot;amarillo&quot;, &quot;azul&quot; // repetido, se ignora
+};
+
+lvFrutas.ItemsSource = etiquetas.ToList();
+// Se muestran ordenadas alfabéticamente y sin duplicados
+</code></pre>
+<h3 id="-comparativa-y-recomendaciones">📊 Comparativa y recomendaciones</h3>
+<h4 id="colecciones-no-genéricas-vs-genéricas">Colecciones no genéricas vs genéricas</h4>
+<table>
+<thead>
+<tr>
+<th>No genérica (System.Collections)</th>
+<th>Genérica (System.Collections.Generic)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ArrayList</code></td>
+<td><code>List&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><code>Hashtable</code></td>
+<td><code>Dictionary&lt;TKey, TValue&gt;</code></td>
+</tr>
+<tr>
+<td><code>Stack</code></td>
+<td><code>Stack&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><code>Queue</code></td>
+<td><code>Queue&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Guarda <code>object</code> (boxing)</td>
+<td>Guarda el tipo indicado (sin boxing)</td>
+</tr>
+<tr>
+<td>Errores en ejecución</td>
+<td>Errores en compilación</td>
+</tr>
+<tr>
+<td>Más lenta</td>
+<td>Más rápida</td>
+</tr>
+<tr>
+<td>Menos segura</td>
+<td>Más segura</td>
+</tr>
+</tbody></table>
+<h4 id="qué-colección-usar-según-el-caso">¿Qué colección usar según el caso?</h4>
+<table>
+<thead>
+<tr>
+<th>Necesito…</th>
+<th>Colección recomendada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Una lista ordenada por inserción</td>
+<td><code>List&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Una lista que se actualice sola en la UI</td>
+<td><code>ObservableCollection&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Pares clave-valor sin ordenar</td>
+<td><code>Dictionary&lt;TKey, TValue&gt;</code></td>
+</tr>
+<tr>
+<td>Pares clave-valor <strong>siempre ordenados</strong> por clave (mucho escribir)</td>
+<td><code>SortedDictionary&lt;TKey, TValue&gt;</code></td>
+</tr>
+<tr>
+<td>Pares clave-valor <strong>siempre ordenados</strong> por clave (mucho leer y poco escribir)</td>
+<td><code>SortedList&lt;TKey, TValue&gt;</code></td>
+</tr>
+<tr>
+<td>Valores <strong>únicos y ordenados</strong></td>
+<td><code>SortedSet&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Valores únicos sin importar el orden</td>
+<td><code>HashSet&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Cola FIFO (primero en entrar, primero en salir)</td>
+<td><code>Queue&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>Pila LIFO (último en entrar, primero en salir)</td>
+<td><code>Stack&lt;T&gt;</code></td>
+</tr>
+</tbody></table>
+<h4 id="colecciones-más-usadas-en-maui">Colecciones más usadas en MAUI</h4>
+<table>
+<thead>
+<tr>
+<th>Colección</th>
+<th>Uso típico en MAUI</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>List&lt;T&gt;</code></td>
+<td>Datos estáticos: catálogos, listas que no cambian.</td>
+</tr>
+<tr>
+<td><code>ObservableCollection&lt;T&gt;</code></td>
+<td>Listas que crecen o cambian: carrito, tareas, mensajes.</td>
+</tr>
+<tr>
+<td><code>Dictionary&lt;TKey, TValue&gt;</code></td>
+<td>Configuraciones, datos con clave. Enlazar Keys o Values.</td>
+</tr>
+<tr>
+<td><code>SortedDictionary&lt;TKey, TValue&gt;</code></td>
+<td>Diccionarios que deben aparecer ordenados en la UI.</td>
+</tr>
+<tr>
+<td><code>SortedSet&lt;T&gt;</code></td>
+<td>Listas de etiquetas, categorías, filtros únicos y ordenados.</td>
+</tr>
+<tr>
+<td><code>Queue&lt;T&gt;</code></td>
+<td>Colas de tareas, historial de acciones.</td>
+</tr>
+<tr>
+<td><code>Stack&lt;T&gt;</code></td>
+<td>Navegación, deshacer/rehacer.</td>
+</tr>
+</tbody></table>
+<p><strong>⭐ Resumen final:</strong></p>
+<ul>
+<li><strong>Colecciones ordenadas (ICollection):</strong> Stack (LIFO) y Queue (FIFO).</li>
+<li><strong>Colecciones indexadas (IList):</strong> ArrayList. Acceso por índice.</li>
+<li><strong>Colecciones de clave (IDictionary):</strong> Hashtable. Acceso por clave.</li>
+<li><strong>Colecciones ordenadas automáticamente:</strong> SortedDictionary, SortedList y SortedSet. Mantienen el orden siempre.</li>
+<li>Hoy se recomiendan las versiones genéricas: <code>List&lt;T&gt;</code>, <code>Dictionary&lt;TKey,TValue&gt;</code>, <code>SortedDictionary&lt;TKey,TValue&gt;</code>, <code>SortedSet&lt;T&gt;</code>…</li>
+<li>Para MAUI, las más usadas son <code>List&lt;T&gt;</code> y <code>ObservableCollection&lt;T&gt;</code>.</li>
+<li>Se enlazan a <code>CollectionView</code>, <code>ListView</code> y <code>Picker</code> mediante <code>ItemsSource</code>.</li>
+</ul>
+<p><strong>Colecciones en C# y su Binding con MAUI</strong></p>
+<p>Módulo: Desarrollo de Interfaces · 2º DAM</p>
+<p>Incluye colecciones ordenadas automáticamente (SortedDictionary, SortedList, SortedSet)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/289382/mod_resource/content/4/Colecciones%20en%20C%23%20y%20su%20Binding%20en%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=214772">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Aclaración añadida — dos tipos de cambio</p>
+<p><code>ObservableCollection&lt;T&gt;</code> comunica cambios en los elementos que componen la colección. Que cambie una propiedad de un objeto ya incluido es otra notificación: puede necesitar <code>INotifyPropertyChanged</code>. El modo por defecto de un binding depende de su propiedad de destino; no se debe generalizar una única dirección a todos los controles. Se conservan las formulaciones docentes y sus ejemplos sin atribuirles una prueba de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Requiere comprender</strong> datos, plantilla y notificaciones: mostrar una colección y observar sus cambios son responsabilidades distintas.</p>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Colecciones en C# y uso en .NET MAUI/Colecciones en C# y su Binding en MAUI.md</code> (Obsidian no puede enlazar rutas que contienen <code>#</code>; ábrela desde el explorador de archivos). Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

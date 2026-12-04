@@ -1,0 +1,26 @@
+/* Simulacro D07: reutiliza persistencia.css de D06 (estilos sencillos, Shell, controles y datos); aquí solo lo nuevo. */
+.app-ventana #lista-alumnos { --item-spacing: 4px; max-width: 560px; max-height: 340px; }
+.app-ventana #lista-practicas { --item-spacing: 4px; max-height: 360px; max-width: 760px; }
+.app-ventana .m-foto-fila { align-items: center; flex-wrap: wrap; --spacing: 12px; }
+.app-ventana #tarjeta { max-width: 560px; }
+.app-ventana .m-ficha-cab { align-items: center; --spacing: 16px; margin-bottom: 8px; }
+.app-ventana .m-ficha-cab .m-subheadline { margin: 0; }
+.app-ventana .m-sin-foto { width: 96px; height: 96px; display: grid; place-items: center; background: var(--campo-hover); }
+/* Estilo explícito de la matrícula Premium (como la ficha VIP de D02). */
+.app-ventana .m-ficha.premium { background: var(--fondo-vip); border-color: var(--trazo-vip); }
+.app-ventana .m-ficha.premium .m-matricula { font-weight: 600; color: var(--trazo-vip); }
+/* Ampliación opcional (interruptor, B19): repaso de D03 y D02. SwipeView con RightItems LightSkyBlue / LightPink
+   sobre el lado derecho de la fila; estados Válido / Inválido del Entry con los fondos de éxito y error de WinUI. */
+.app-ventana #lista-alumnos .m-swipe { display: none; position: absolute; inset: 0 0 0 auto; border-radius: 0 2px 2px 0; overflow: hidden; }
+body.con-ampliaciones .app-ventana #lista-alumnos .m-item { touch-action: pan-y; }
+body.con-ampliaciones .app-ventana #lista-alumnos .m-item.abierta .m-swipe { display: flex; }
+.app-ventana .m-swipe button { min-width: 72px; padding: 0 16px; border: 0; font: inherit; color: #000; cursor: pointer; }
+.app-ventana .m-swipe button:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
+.app-ventana .m-swipe-editar { background: #87cefa; }
+.app-ventana .m-swipe-borrar { background: #ffb6c1; }
+.app-ventana #nombre[data-estado="valido"] { background: #dff6dd; }
+.app-ventana #nombre[data-estado="invalido"] { background: #fde7e9; }
+.app-ventana[data-tema="oscuro"] #nombre[data-estado="valido"] { background: #393d1b; }
+.app-ventana[data-tema="oscuro"] #nombre[data-estado="invalido"] { background: #442726; }
+/* La etiqueta «Ampliación: …» del marco ocupa su propia fila en la rejilla del formulario. */
+.app-ventana .m-formulario > .marco-amp { grid-column: 1 / -1; justify-self: start; }

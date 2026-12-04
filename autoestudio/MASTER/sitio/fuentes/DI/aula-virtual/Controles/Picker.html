@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎛️ Picker en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-picker-en-net-maui">🎛️ Picker en .NET MAUI</h1>
+<p>Guía completa: propiedades, binding básico, ItemsSource y buenas prácticas</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#propiedades">Propiedades principales</a></li>
+<li><a href="#itemsource">Poblar el Picker: ItemsSource y Items</a></li>
+<li><a href="#eventos">Eventos</a></li>
+<li><a href="#binding">Binding básico</a></li>
+<li><a href="#ejemplo">Ejemplo práctico completo</a></li>
+<li><a href="#comparativa">Picker vs otros controles de selección</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>El control <code>Picker</code> (selector) muestra una <strong>lista desplegable de opciones</strong> de la que el usuario puede elegir un único elemento. Es el control ideal cuando tienes <strong>muchas opciones</strong> y quieres ahorrar espacio en pantalla.</p>
+<p><img src="assets/picker/01-representacion-visual-picker.png" alt="📱 Representación Visual — Picker"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Picker</p>
+<p>Selecciona tu país:</p>
+<p>🇪🇸 España
+▼</p>
+<p>🇦🇷 Argentina</p>
+<p>🇨🇴 Colombia</p>
+<p>🇪🇸 España</p>
+<p>🇲🇽 México</p>
+<p>🇵🇪 Perú</p>
+<p>El Picker despliega una lista de opciones al pulsarlo</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> El <code>Picker</code> es la evolución &quot;moderna&quot; del <code>RadioButton</code> cuando hay demasiadas opciones. En lugar de mostrar todas las alternativas a la vez, las oculta hasta que el usuario pulsa sobre el campo.</p>
+<h3 id="cuándo-usar-picker">¿Cuándo usar Picker?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Picker?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Muchas opciones (más de 5-7)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Pocas opciones (2-5)</td>
+<td>⚠️ Considera <code>RadioButton</code></td>
+</tr>
+<tr>
+<td>El espacio en pantalla es limitado</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>El usuario debe elegir una sola opción</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Selección múltiple</td>
+<td>❌ No (usa <code>CheckBox</code> o <code>CollectionView</code>)</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="2-estructura-básica">2. Estructura básica</h2>
+<h3 id="xaml">XAML</h3>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot;&gt;
+
+    &lt;Label Text=&quot;Selecciona tu país:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Picker x:Name=&quot;PaisPicker&quot;
+            Title=&quot;Elige un país&quot;
+            SelectedIndexChanged=&quot;OnPaisSeleccionado&quot;&gt;
+
+        &lt;Picker.Items&gt;
+            &lt;x:String&gt;Argentina&lt;/x:String&gt;
+            &lt;x:String&gt;Colombia&lt;/x:String&gt;
+            &lt;x:String&gt;España&lt;/x:String&gt;
+            &lt;x:String&gt;México&lt;/x:String&gt;
+            &lt;x:String&gt;Perú&lt;/x:String&gt;
+        &lt;/Picker.Items&gt;
+
+    &lt;/Picker&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h3 id="código-c-equivalente">Código C# equivalente</h3>
+<pre><code class="language-csharp">var picker = new Picker
+{
+    Title = &quot;Elige un país&quot;,
+    ItemsSource = new List&lt;string&gt;
+    {
+        &quot;Argentina&quot;, &quot;Colombia&quot;, &quot;España&quot;, &quot;México&quot;, &quot;Perú&quot;
+    }
+};
+
+picker.SelectedIndexChanged += (sender, e) =&gt;
+{
+    var seleccionado = picker.SelectedItem as string;
+    // Procesar selección
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> La propiedad <code>Title</code> se muestra como <em>placeholder</em> cuando no hay ninguna opción seleccionada. Es especialmente visible en iOS y Windows.</p>
+<hr>
+<p><a id="propiedades"></a></p>
+<h2 id="3-propiedades-principales">3. Propiedades principales</h2>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ItemsSource</code></td>
+<td><code>IList</code></td>
+<td>Colección de datos a mostrar en el Picker</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>Items</code></td>
+<td><code>IList&lt;string&gt;</code></td>
+<td>Alternativa a <code>ItemsSource</code> para listas simples de strings</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>SelectedIndex</code></td>
+<td><code>int</code></td>
+<td>Índice del elemento seleccionado (-1 si no hay selección)</td>
+<td><code>-1</code></td>
+</tr>
+<tr>
+<td><code>SelectedItem</code></td>
+<td><code>object</code></td>
+<td>El objeto seleccionado (de <code>ItemsSource</code>)</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>Title</code></td>
+<td><code>string</code></td>
+<td>Texto del placeholder cuando no hay selección</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TitleColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto del <code>Title</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto del elemento seleccionado</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>FontSize</code></td>
+<td><code>double</code></td>
+<td>Tamaño de la fuente</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>FontAttributes</code></td>
+<td><code>FontAttributes</code></td>
+<td>Atributos de la fuente (Bold, Italic, None)</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>ItemDisplayBinding</code></td>
+<td><code>BindingBase</code></td>
+<td>Qué propiedad del objeto mostrar en el Picker</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Indica si el control está habilitado</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Diferencia clave:</strong> <code>SelectedIndex</code> es un entero que representa la posición; <code>SelectedItem</code> es el objeto completo. Usa uno u otro según lo que necesites.</p>
+<hr>
+<p><a id="itemsource"></a></p>
+<h2 id="4-poblar-el-picker-itemssource-y-items">4. Poblar el Picker: ItemsSource y Items</h2>
+<p>Existen <strong>dos formas</strong> de llenar un <code>Picker</code>:</p>
+<h3 id="41-items-para-listas-simples-de-strings">4.1 Items (para listas simples de strings)</h3>
+<pre><code class="language-xml">&lt;Picker Title=&quot;Elige un color&quot;&gt;
+    &lt;Picker.Items&gt;
+        &lt;x:String&gt;Rojo&lt;/x:String&gt;
+        &lt;x:String&gt;Verde&lt;/x:String&gt;
+        &lt;x:String&gt;Azul&lt;/x:String&gt;
+    &lt;/Picker.Items&gt;
+&lt;/Picker&gt;
+</code></pre>
+<p><strong>💡 Cuándo usar <code>Items</code>:</strong> Cuando los elementos son simplemente texto y no necesitas asociar un valor adicional (como un ID).</p>
+<h3 id="42-itemssource-para-objetos-complejos">4.2 ItemsSource (para objetos complejos)</h3>
+<p>Cuando tus elementos son objetos con múltiples propiedades, usa <code>ItemsSource</code> junto con <code>ItemDisplayBinding</code> para indicar qué propiedad mostrar.</p>
+<pre><code class="language-xml">&lt;Picker x:Name=&quot;PaisPicker&quot;
+        Title=&quot;Elige un país&quot;
+        ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+        SelectedIndexChanged=&quot;OnPaisSeleccionado&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">public class Pais
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public string CodigoISO { get; set; }
+}
+
+// En el constructor de la página
+public PaisesPage()
+{
+    InitializeComponent();
+
+    PaisPicker.ItemsSource = new List&lt;Pais&gt;
+    {
+        new Pais { Id = 1, Nombre = &quot;España&quot;, CodigoISO = &quot;ES&quot; },
+        new Pais { Id = 2, Nombre = &quot;México&quot;, CodigoISO = &quot;MX&quot; },
+        new Pais { Id = 3, Nombre = &quot;Argentina&quot;, CodigoISO = &quot;AR&quot; }
+    };
+}
+</code></pre>
+<p><strong>📌 <code>ItemDisplayBinding</code>:</strong> Es la propiedad que indica al Picker <strong>qué propiedad del objeto mostrar</strong> como texto. Sin ella, el Picker mostraría el resultado de <code>ToString()</code> (algo como <code>&quot;MiApp.Pais&quot;</code>).</p>
+<p><img src="assets/picker/02-picker-con-objetos-complejos.png" alt="📱 Picker con objetos complejos"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Picker con objetos complejos</p>
+<p>Selecciona tu país:</p>
+<p>España
+▼</p>
+<p>México</p>
+<p>Argentina</p>
+<p>España</p>
+<p>Internamente, cada opción es un objeto <code>Pais</code> con <code>Id</code>, <code>Nombre</code> y <code>CodigoISO</code>.</p>
+</details>
+
+<hr>
+<p><a id="eventos"></a></p>
+<h2 id="5-eventos">5. Eventos</h2>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SelectedIndexChanged</code></td>
+<td>Se dispara cuando cambia el índice seleccionado</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-de-uso-del-evento">Ejemplo de uso del evento</h3>
+<pre><code class="language-xml">&lt;Picker x:Name=&quot;PaisPicker&quot;
+        Title=&quot;Elige un país&quot;
+        SelectedIndexChanged=&quot;OnPaisSeleccionado&quot;&gt;
+    &lt;Picker.Items&gt;
+        &lt;x:String&gt;Argentina&lt;/x:String&gt;
+        &lt;x:String&gt;Colombia&lt;/x:String&gt;
+        &lt;x:String&gt;España&lt;/x:String&gt;
+    &lt;/Picker.Items&gt;
+&lt;/Picker&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnPaisSeleccionado(object sender, EventArgs e)
+{
+    var picker = (Picker)sender;
+
+    if (picker.SelectedIndex == -1)
+    {
+        // No hay selección
+        return;
+    }
+
+    string pais = picker.SelectedItem as string;
+    int indice = picker.SelectedIndex;
+
+    DisplayAlert(&quot;Seleccionado&quot;,
+        $&quot;País: {pais}\nÍndice: {indice}&quot;,
+        &quot;OK&quot;);
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> El evento <code>SelectedIndexChanged</code> es útil cuando necesitas reaccionar inmediatamente al cambio. Si usas binding con <code>SelectedItem</code>, la propiedad de la página se actualiza automáticamente.</p>
+<hr>
+<p><a id="binding"></a></p>
+<h2 id="6-binding-básico">6. Binding básico</h2>
+<p>El binding permite <strong>conectar el Picker con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer la selección.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong> (el code-behind). No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h3 id="binding-con-selecteditem">Binding con SelectedItem</h3>
+<pre><code class="language-xml">&lt;Picker Title=&quot;Elige un país&quot;
+        ItemsSource=&quot;{Binding Paises}&quot;
+        ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+        SelectedItem=&quot;{Binding PaisSeleccionado}&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class PaisesPage : ContentPage
+{
+    // Propiedad normal donde se guarda el objeto seleccionado
+    public Pais PaisSeleccionado { get; set; }
+
+    // Propiedad normal con la lista de países
+    public List&lt;Pais&gt; Paises { get; set; }
+
+    public PaisesPage()
+    {
+        InitializeComponent();
+
+        Paises = new List&lt;Pais&gt;
+        {
+            new Pais { Id = 1, Nombre = &quot;España&quot;, CodigoISO = &quot;ES&quot; },
+            new Pais { Id = 2, Nombre = &quot;México&quot;, CodigoISO = &quot;MX&quot; },
+            new Pais { Id = 3, Nombre = &quot;Argentina&quot;, CodigoISO = &quot;AR&quot; }
+        };
+
+        BindingContext = this;
+    }
+}
+</code></pre>
+<h3 id="binding-con-selectedindex">Binding con SelectedIndex</h3>
+<pre><code class="language-xml">&lt;Picker Title=&quot;Elige un país&quot;
+        ItemsSource=&quot;{Binding Paises}&quot;
+        ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+        SelectedIndex=&quot;{Binding PaisIndiceSeleccionado}&quot; /&gt;
+</code></pre>
+<h3 id="ejemplo-picker-de-países-con-información-adicional">Ejemplo: Picker de países con información adicional</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;🌍 Selecciona tu país:&quot;
+           FontSize=&quot;16&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Picker Title=&quot;Elige un país&quot;
+            ItemsSource=&quot;{Binding Paises}&quot;
+            ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+            SelectedItem=&quot;{Binding PaisSeleccionado}&quot; /&gt;
+
+    &lt;!-- Panel de información --&gt;
+    &lt;Border Stroke=&quot;#512BD4&quot;
+            StrokeThickness=&quot;2&quot;
+            BackgroundColor=&quot;#E8E0FF&quot;
+            Padding=&quot;15&quot;&gt;
+        &lt;Border.StrokeShape&gt;
+            &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+        &lt;/Border.StrokeShape&gt;
+
+        &lt;VerticalStackLayout Spacing=&quot;8&quot;&gt;
+            &lt;Label Text=&quot;Información del país:&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;Label x:Name=&quot;InfoPaisLabel&quot;
+                   Text=&quot;Selecciona un país para ver información&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+    &lt;/Border&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class PaisesPage : ContentPage
+{
+    public Pais PaisSeleccionado { get; set; }
+    public List&lt;Pais&gt; Paises { get; set; }
+
+    public PaisesPage()
+    {
+        InitializeComponent();
+
+        Paises = new List&lt;Pais&gt;
+        {
+            new Pais { Id = 1, Nombre = &quot;España&quot;, CodigoISO = &quot;ES&quot;, Habitantes = &quot;47.4M&quot; },
+            new Pais { Id = 2, Nombre = &quot;México&quot;, CodigoISO = &quot;MX&quot;, Habitantes = &quot;128.9M&quot; },
+            new Pais { Id = 3, Nombre = &quot;Argentina&quot;, CodigoISO = &quot;AR&quot;, Habitantes = &quot;45.8M&quot; }
+        };
+
+        BindingContext = this;
+    }
+
+    // Evento para actualizar la información cuando cambia la selección
+    private void OnPaisSeleccionado(object sender, EventArgs e)
+    {
+        var picker = (Picker)sender;
+        var pais = picker.SelectedItem as Pais;
+
+        if (pais != null)
+        {
+            InfoPaisLabel.Text =
+                $&quot;Código ISO: {pais.CodigoISO}\n&quot; +
+                $&quot;Habitantes: {pais.Habitantes}&quot;;
+        }
+    }
+}
+</code></pre>
+<pre><code class="language-xml">&lt;!-- En el XAML, añadir el evento al Picker --&gt;
+&lt;Picker Title=&quot;Elige un país&quot;
+        ItemsSource=&quot;{Binding Paises}&quot;
+        ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+        SelectedItem=&quot;{Binding PaisSeleccionado}&quot;
+        SelectedIndexChanged=&quot;OnPaisSeleccionado&quot; /&gt;
+</code></pre>
+<p><strong>⚠️ Importante:</strong> Si usas <code>SelectedItem=&quot;{Binding PaisSeleccionado}&quot;</code>, el objeto debe ser <strong>el mismo</strong> que está en la colección <code>ItemsSource</code>. Si usas <code>SelectedIndex</code>, es un entero que apunta a la posición en la lista.</p>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="7-ejemplo-práctico-completo">7. Ejemplo práctico completo</h2>
+<p>Vamos a crear una pantalla con un <strong>Picker de países</strong> que muestra información adicional cuando se selecciona un elemento.</p>
+<p><img src="assets/picker/03-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado visual del ejemplo</p>
+<p>🌍 Selecciona tu país:</p>
+<p>🇪🇸 España
+▼</p>
+<p><strong>Información del país:</strong>  </p>
+<p>Código ISO: <strong>ES</strong><br>Habitantes: <strong>47.4M</strong><br>Moneda: <strong>Euro (€)</strong></p>
+</details>
+
+<h3 id="modelo">Modelo</h3>
+<pre><code class="language-csharp">public class Pais
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public string CodigoISO { get; set; }
+    public string Habitantes { get; set; }
+    public string Moneda { get; set; }
+}
+</code></pre>
+<h3 id="xaml-completo">XAML completo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PickerPage&quot;
+             Title=&quot;Selecciona País&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;20&quot;&gt;
+
+            &lt;Label Text=&quot;🌍 Selecciona tu país:&quot;
+                   FontSize=&quot;18&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Picker --&gt;
+            &lt;Picker x:Name=&quot;PaisPicker&quot;
+                    Title=&quot;Elige un país&quot;
+                    ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+                    SelectedIndexChanged=&quot;OnPaisSeleccionado&quot; /&gt;
+
+            &lt;!-- Panel de información --&gt;
+            &lt;Border Stroke=&quot;#512BD4&quot;
+                    StrokeThickness=&quot;2&quot;
+                    BackgroundColor=&quot;#E8E0FF&quot;
+                    Padding=&quot;15&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;VerticalStackLayout Spacing=&quot;8&quot;&gt;
+                    &lt;Label Text=&quot;Información del país:&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+
+                    &lt;Label x:Name=&quot;InfoCodigoISO&quot;
+                           Text=&quot;Código ISO: -&quot; /&gt;
+                    &lt;Label x:Name=&quot;InfoHabitantes&quot;
+                           Text=&quot;Habitantes: -&quot; /&gt;
+                    &lt;Label x:Name=&quot;InfoMoneda&quot;
+                           Text=&quot;Moneda: -&quot; /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/Border&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="code-behind-completo">Code-Behind completo</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class PickerPage : ContentPage
+{
+    public PickerPage()
+    {
+        InitializeComponent();
+
+        // Asignar la lista de países al Picker
+        PaisPicker.ItemsSource = new List&lt;Pais&gt;
+        {
+            new Pais { Id = 1, Nombre = &quot;Argentina&quot;, CodigoISO = &quot;AR&quot;,
+                       Habitantes = &quot;45.8M&quot;, Moneda = &quot;Peso ($)&quot; },
+            new Pais { Id = 2, Nombre = &quot;Colombia&quot;, CodigoISO = &quot;CO&quot;,
+                       Habitantes = &quot;51.5M&quot;, Moneda = &quot;Peso ($)&quot; },
+            new Pais { Id = 3, Nombre = &quot;España&quot;, CodigoISO = &quot;ES&quot;,
+                       Habitantes = &quot;47.4M&quot;, Moneda = &quot;Euro (€)&quot; },
+            new Pais { Id = 4, Nombre = &quot;México&quot;, CodigoISO = &quot;MX&quot;,
+                       Habitantes = &quot;128.9M&quot;, Moneda = &quot;Peso ($)&quot; },
+            new Pais { Id = 5, Nombre = &quot;Perú&quot;, CodigoISO = &quot;PE&quot;,
+                       Habitantes = &quot;33.7M&quot;, Moneda = &quot;Sol (S/)&quot; }
+        };
+    }
+
+    private void OnPaisSeleccionado(object sender, EventArgs e)
+    {
+        var picker = (Picker)sender;
+        var pais = picker.SelectedItem as Pais;
+
+        if (pais != null)
+        {
+            // Actualizar los Labels con la información del país
+            InfoCodigoISO.Text = $&quot;Código ISO: {pais.CodigoISO}&quot;;
+            InfoHabitantes.Text = $&quot;Habitantes: {pais.Habitantes}&quot;;
+            InfoMoneda.Text = $&quot;Moneda: {pais.Moneda}&quot;;
+        }
+        else
+        {
+            // No hay selección
+            InfoCodigoISO.Text = &quot;Código ISO: -&quot;;
+            InfoHabitantes.Text = &quot;Habitantes: -&quot;;
+            InfoMoneda.Text = &quot;Moneda: -&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong> Usamos <code>ItemDisplayBinding=&quot;{Binding Nombre}&quot;</code> para indicar al Picker qué propiedad mostrar. La lista de países se asigna directamente al <code>ItemsSource</code> desde el code-behind, y el evento <code>SelectedIndexChanged</code> se encarga de actualizar los Labels.</p>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="8-picker-vs-otros-controles-de-selección">8. Picker vs otros controles de selección</h2>
+<h4 id="-picker">🎛️ Picker</h4>
+<ul>
+<li>Muchas opciones (5+)</li>
+<li>Ahorra espacio</li>
+<li>Selección única</li>
+<li>Desplegable nativo</li>
+<li>Requiere pulsar para ver opciones</li>
+</ul>
+<h4 id="-radiobutton">🔘 RadioButton</h4>
+<ul>
+<li>Pocas opciones (2-5)</li>
+<li>Todas visibles a la vez</li>
+<li>Selección única</li>
+<li>Ocupa más espacio</li>
+<li>No escalable con muchas opciones</li>
+</ul>
+<h4 id="-checkbox">☑️ CheckBox</h4>
+<ul>
+<li>Selección múltiple</li>
+<li>Independientes entre sí</li>
+<li>No es para selección única</li>
+<li>No tiene desplegable</li>
+</ul>
+<h4 id="-collectionview">📋 CollectionView</h4>
+<ul>
+<li>Muchas opciones</li>
+<li>Personalización total</li>
+<li>Selección simple y múltiple</li>
+<li>Ocupa más espacio</li>
+<li>Más código</li>
+</ul>
+<h3 id="tabla-comparativa-detallada">Tabla comparativa detallada</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Picker</th>
+<th>RadioButton</th>
+<th>CheckBox</th>
+<th>CollectionView</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tipo de selección</strong></td>
+<td>Única</td>
+<td>Única</td>
+<td>Múltiple</td>
+<td>Simple/Múltiple</td>
+</tr>
+<tr>
+<td><strong>Nº óptimo de opciones</strong></td>
+<td>5+</td>
+<td>2-5</td>
+<td>2-10</td>
+<td>10+</td>
+</tr>
+<tr>
+<td><strong>Espacio en pantalla</strong></td>
+<td>Mínimo</td>
+<td>Medio</td>
+<td>Medio</td>
+<td>Grande</td>
+</tr>
+<tr>
+<td><strong>ItemsSource</strong></td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>ItemDisplayBinding</strong></td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Personalización visual</strong></td>
+<td>Baja</td>
+<td>Media</td>
+<td>Baja</td>
+<td>Alta</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿Pocas opciones (2-5)? → <code>RadioButton</code></li>
+<li>¿Muchas opciones (5+)? → <code>Picker</code></li>
+<li>¿Selección múltiple? → <code>CheckBox</code></li>
+<li>¿Necesitas personalización visual alta? → <code>CollectionView</code></li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="9-buenas-prácticas-y-errores-comunes">9. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <code>ItemDisplayBinding</code> cuando trabajes con objetos complejos.</li>
+<li>Usa <code>Title</code> para mostrar un placeholder antes de la selección.</li>
+<li>Usa <code>SelectedItem</code> en lugar de <code>SelectedIndex</code> cuando trabajes con objetos.</li>
+<li>Asigna la colección al <code>ItemsSource</code> desde el code-behind o mediante binding.</li>
+<li>Ordena las opciones alfabéticamente o por relevancia para mejorar la usabilidad.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+<li>Usa <code>ObservableCollection&lt;T&gt;</code> si la lista puede cambiar en tiempo de ejecución.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>No usar <code>ItemDisplayBinding</code> con objetos:</strong> El Picker mostrará <code>&quot;MiApp.Pais&quot;</code> en lugar del nombre.</li>
+<li><strong>Usar <code>SelectedIndex</code> cuando cambia el orden de la lista:</strong> El índice ya no apuntará al elemento correcto. Usa <code>SelectedItem</code>.</li>
+<li><strong>Asignar un objeto nuevo a <code>SelectedItem</code> que no esté en <code>ItemsSource</code>:</strong> El Picker no lo mostrará correctamente.</li>
+<li><strong>Olvidar el <code>BindingContext = this</code>:</strong> Si usas <code>{Binding ...}</code> pero no asignas el contexto, el binding no funcionará.</li>
+<li><strong>Asumir que el binding actualiza la UI automáticamente:</strong> Con propiedades normales, el binding <code>OneWay</code> no notifica cambios. Para actualizaciones en tiempo real necesitarías <code>INotifyPropertyChanged</code> (que veremos más adelante).</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;Picker Title=&quot;Elige un país&quot;
+        ItemDisplayBinding=&quot;{Binding Nombre}&quot;
+        SemanticProperties.Description=&quot;Selecciona tu país de residencia&quot; /&gt;
+</code></pre>
+<h3 id="picker-con-datos-desde-una-api">Picker con datos desde una API</h3>
+<pre><code class="language-csharp">public async Task CargarPaisesAsync()
+{
+    using var httpClient = new HttpClient();
+    var response = await httpClient.GetStringAsync(
+        &quot;https://api.ejemplo.com/paises&quot;);
+
+    var paises = JsonSerializer.Deserialize&lt;List&lt;Pais&gt;&gt;(response);
+
+    // Asignar la lista al Picker
+    PaisPicker.ItemsSource = paises;
+}
+</code></pre>
+<p><strong>⚠️ Nota:</strong> Si usas <code>ObservableCollection&lt;Pais&gt;</code> en lugar de <code>List&lt;Pais&gt;</code>, los cambios en la colección se reflejarán automáticamente en el Picker sin necesidad de reasignar <code>ItemsSource</code>.</p>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="10-resumen">10. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Seleccionar una única opción de una lista desplegable</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Excluyente: el usuario elige una sola opción</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>ItemsSource</code>, <code>SelectedItem</code>, <code>SelectedIndex</code>, <code>Title</code>, <code>ItemDisplayBinding</code></td>
+</tr>
+<tr>
+<td><strong>Evento principal</strong></td>
+<td><code>SelectedIndexChanged</code></td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>SelectedItem=&quot;{Binding Propiedad}&quot;</code> con <code>BindingContext = this</code></td>
+</tr>
+<tr>
+<td><strong>Para objetos complejos</strong></td>
+<td>Usa <code>ItemDisplayBinding</code> para indicar qué propiedad mostrar</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Muchas opciones (5+), espacio limitado, selección única</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>RadioButton</code> (pocas opciones), <code>CollectionView</code> (más personalización)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>Picker</code> cuando tengas <strong>muchas opciones</strong> y necesites ahorrar espacio. Recuerda siempre usar <code>ItemDisplayBinding</code> cuando trabajes con objetos, y asigna la lista al <code>ItemsSource</code> desde el code-behind (o mediante binding con <code>BindingContext = this</code>).</p>
+<p>Guía de Picker en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291666/mod_resource/content/1/picker.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216450">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

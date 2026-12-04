@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actividad 5 — Aplicación «Mi Diario de Bienestar»</title>
+<link rel="stylesheet" href="../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="actividad-5--aplicación-mi-diario-de-bienestar">Actividad 5 — Aplicación «Mi Diario de Bienestar»</h1>
+<p>Tarea del aula de Desarrollo de Interfaces (id 220915). Adjunto publicado el 5 de noviembre de 2026: enunciado PDF (8 páginas). Material de apoyo del aula: «Manual completo - Aplicación Mi Diario de Bienestar» y «Controles y directivas».</p>
+<h2 id="enunciado-resumen-fiel-del-pdf">Enunciado (resumen fiel del PDF)</h2>
+<p>Aplicación .NET MAUI para registrar a diario sentimientos, actividad física y nivel de energía. Navegación con menú lateral (<code>Flyout</code>) entre cuatro páginas:</p>
+<ol>
+<li><strong>InicioPage</strong>: saludo con el nombre del usuario del sistema (<code>Environment.UserName</code>, sin pedirlo), mensaje motivacional e instrucciones; controles sugeridos <code>Frame</code>, <code>Image</code> y <code>Label</code>.</li>
+<li><strong>RegistroPage</strong>: <code>DatePicker</code> (hoy por defecto), <code>Editor</code> («¿Cómo te sientes hoy?»), <code>Slider</code> de actividad 0–10 con <code>ProgressBar</code> que se actualiza en tiempo real, <code>Stepper</code> de energía 1–5 y botón «Guardar Registro». Persistencia recomendada: JSON + <code>Preferences</code>.</li>
+<li><strong>EstadisticasPage</strong>: dos <code>DatePicker</code> (Desde/Hasta, última semana por defecto), botón «Calcular Estadísticas», dos <code>Label</code> con los promedios (<code>Where</code> y <code>Average</code> de LINQ) y dos <code>ProgressBar</code> (roja: actividad/10; azul: energía/5), dentro de un <code>Frame</code>. Sin registros: «Sin datos» y barras a 0.</li>
+<li><strong>RegistrosPage</strong>: <code>CollectionView</code> (o <code>ListView</code>) con todos los registros, del más reciente al más antiguo, y un botón por registro que pide confirmación con <code>DisplayAlert</code> antes de borrar.</li>
+</ol>
+<p>Notas técnicas: <code>FlyoutItem</code> en <code>AppShell.xaml</code>; clase <code>RegistroDiario</code> con <code>Fecha</code>, <code>Nota</code>, <code>NivelActividad</code> y <code>NivelEnergia</code>; <code>System.Text.Json</code> con <code>Preferences.Set</code>/<code>Get</code>.</p>
+<h2 id="contenido-de-esta-carpeta">Contenido de esta carpeta</h2>
+<table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mi-solucion/</code></td>
+<td>Solución propia (<code>Ej5_Diario_de_Bienestar</code>): menú Flyout, Inicio, Registro Diario, Estadísticas y Registros guardados con JSON + <code>Preferences</code></td>
+</tr>
+<tr>
+<td><code>solucion-profesor/</code></td>
+<td>Solución del profesor (<code>DiarioBienestar</code>), copiada sin modificar desde el aula (2026-11-30)</td>
+</tr>
+</tbody></table>
+<p>Enunciado con facsímil, manual, lectura de la solución y aclaraciones: nota «DI — Actividad 5 — Mi Diario de Bienestar» de la bóveda.</p>
+</main>
+</body>
+</html>

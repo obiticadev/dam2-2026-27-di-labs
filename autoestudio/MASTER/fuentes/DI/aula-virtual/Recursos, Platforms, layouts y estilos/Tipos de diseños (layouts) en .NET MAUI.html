@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📐 Tipos de Layouts en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-tipos-de-layouts-en-net-maui">📐 Tipos de Layouts en .NET MAUI</h1>
+<p>Guía completa: StackLayout, Grid, AbsoluteLayout, FlexLayout, ContentView y más</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#stacklayout">StackLayout</a></li>
+<li><a href="#grid">Grid</a></li>
+<li><a href="#absolutelayout">AbsoluteLayout</a></li>
+<li><a href="#flexlayout">FlexLayout</a></li>
+<li><a href="#contentview">ContentView</a></li>
+<li><a href="#vertical-horizontal">VerticalStackLayout y HorizontalStackLayout</a></li>
+<li><a href="#resumen">Resumen y buenas prácticas</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>Los <strong>layouts</strong> (diseños) son contenedores que organizan los elementos visuales (controles) dentro de una página en .NET MAUI. Elegir el layout adecuado es clave para crear interfaces de usuario atractivas, funcionales y adaptables a diferentes tamaños de pantalla.</p>
+<p>.NET MAUI ofrece varios tipos de layouts, cada uno con sus propias características y casos de uso:</p>
+<p>📚</p>
+<p>StackLayout</p>
+<p>Apila elementos vertical u horizontalmente</p>
+<p>🔲</p>
+<p>Grid</p>
+<p>Organiza en filas y columnas</p>
+<p>📍</p>
+<p>AbsoluteLayout</p>
+<p>Posicionamiento por coordenadas</p>
+<p>🔄</p>
+<p>FlexLayout</p>
+<p>Flujo flexible y adaptable</p>
+<p>📦</p>
+<p>ContentView</p>
+<p>Contenedor reutilizable</p>
+<p>⬆️⬅️</p>
+<p>Stack Específicos</p>
+<p>Vertical y Horizontal</p>
+<p><strong>💡 Consejo:</strong> Los layouts se pueden <strong>anidar</strong> unos dentro de otros para crear diseños complejos. Por ejemplo, un <code>Grid</code> puede contener varios <code>StackLayout</code> en diferentes celdas.</p>
+<hr>
+<p><a id="stacklayout"></a></p>
+<h2 id="2-stacklayout-básico">2. StackLayout Básico</h2>
+<h3 id="qué-es">¿Qué es?</h3>
+<p><code>StackLayout</code> organiza los elementos visuales en una pila <strong>vertical</strong> u <strong>horizontal</strong>. Es el layout más sencillo y se utiliza cuando se necesita apilar controles uno sobre otro (vertical) o uno al lado del otro (horizontal).</p>
+<p><img src="assets/tipos-de-disenos-layouts-en-net-maui/01-representacion-visual-stacklayout.png" alt="📱 Representación Visual — StackLayout"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — StackLayout</p>
+<p>Label 1</p>
+<p>Label 2</p>
+<p>Click Me</p>
+<p>Vertical (por defecto)</p>
+<p>Label 1</p>
+<p>Label 2</p>
+<p>Click Me</p>
+<p>Horizontal</p>
+</details>
+
+<h3 id="ejemplo">Ejemplo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot;&gt;
+        &lt;Label Text=&quot;Label 1&quot; /&gt;
+        &lt;Label Text=&quot;Label 2&quot; /&gt;
+        &lt;Button Text=&quot;Click Me&quot; /&gt;
+    &lt;/StackLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="propiedades-principales">Propiedades principales</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Orientation</code></td>
+<td><code>Vertical</code> (por defecto) u <code>Horizontal</code>.</td>
+</tr>
+<tr>
+<td><code>Spacing</code></td>
+<td>Espacio entre elementos hijos.</td>
+</tr>
+<tr>
+<td><code>Padding</code></td>
+<td>Espacio interno alrededor del contenido.</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Uso adecuado:</strong></p>
+<ul>
+<li>Ideal para listas cortas de elementos.</li>
+<li>Simplifica la organización de elementos en una dirección (vertical u horizontal).</li>
+<li>No es eficiente para listas largas (usa <code>CollectionView</code> en su lugar).</li>
+</ul>
+<hr>
+<p><a id="grid"></a></p>
+<h2 id="3-grid-avanzado">3. Grid Avanzado</h2>
+<h3 id="qué-es-1">¿Qué es?</h3>
+<p><code>Grid</code> organiza los elementos en <strong>filas y columnas</strong>. Es útil cuando se necesita una disposición más compleja de elementos, como una cuadrícula o un formulario.</p>
+<p><img src="assets/tipos-de-disenos-layouts-en-net-maui/02-representacion-visual-grid.png" alt="📱 Representación Visual — Grid"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Grid</p>
+<p>Top Left</p>
+<p>Top Right</p>
+<p>BoxView (spanning both cols)</p>
+<p>Bottom Left</p>
+<p>Bottom Right</p>
+</details>
+
+<h3 id="ejemplo-1">Ejemplo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;Grid RowDefinitions=&quot;Auto, *, Auto&quot;
+          ColumnDefinitions=&quot;*, *&quot;&gt;
+
+        &lt;Label Text=&quot;Top Left&quot;
+               Grid.Row=&quot;0&quot; Grid.Column=&quot;0&quot; /&gt;
+        &lt;Label Text=&quot;Top Right&quot;
+               Grid.Row=&quot;0&quot; Grid.Column=&quot;1&quot; /&gt;
+
+        &lt;BoxView Color=&quot;LightBlue&quot;
+                 Grid.Row=&quot;1&quot; Grid.ColumnSpan=&quot;2&quot; /&gt;
+
+        &lt;Button Text=&quot;Bottom Left&quot;
+                Grid.Row=&quot;2&quot; Grid.Column=&quot;0&quot; /&gt;
+        &lt;Button Text=&quot;Bottom Right&quot;
+                Grid.Row=&quot;2&quot; Grid.Column=&quot;1&quot; /&gt;
+    &lt;/Grid&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="definiciones-de-filas-y-columnas">Definiciones de filas y columnas</h4>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Auto</code></td>
+<td>Se ajusta al tamaño del contenido.</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>Ocupa el espacio restante (proporcional).</td>
+</tr>
+<tr>
+<td><code>2*</code></td>
+<td>Ocupa el doble de espacio que <code>*</code>.</td>
+</tr>
+<tr>
+<td><code>100</code></td>
+<td>Tamaño fijo en píxeles.</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Uso adecuado:</strong></p>
+<ul>
+<li>Útil para diseños complejos con varias filas y columnas.</li>
+<li>Ideal para formularios, tableros de control o cualquier diseño donde los elementos deben alinearse en una cuadrícula.</li>
+<li>Es el layout más versátil y potente de MAUI.</li>
+</ul>
+<hr>
+<p><a id="absolutelayout"></a></p>
+<h2 id="4-absolutelayout-avanzado">4. AbsoluteLayout Avanzado</h2>
+<h3 id="qué-es-2">¿Qué es?</h3>
+<p><code>AbsoluteLayout</code> te permite posicionar los elementos con <strong>coordenadas absolutas o relativas</strong>, lo que ofrece gran flexibilidad en el diseño. Es útil cuando necesitas un control total sobre la posición y el tamaño de los elementos.</p>
+<p><img src="assets/tipos-de-disenos-layouts-en-net-maui/03-representacion-visual-absolutelayout.png" alt="📱 Representación Visual — AbsoluteLayout"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — AbsoluteLayout</p>
+<p>Top Left</p>
+<p>Centered</p>
+</details>
+
+<h3 id="ejemplo-2">Ejemplo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;AbsoluteLayout&gt;
+        &lt;Label Text=&quot;Top Left&quot;
+               AbsoluteLayout.LayoutBounds=&quot;0, 0, AutoSize, AutoSize&quot;
+               AbsoluteLayout.LayoutFlags=&quot;PositionProportional&quot; /&gt;
+
+        &lt;Button Text=&quot;Centered&quot;
+                AbsoluteLayout.LayoutBounds=&quot;0.5, 0.5, AutoSize, AutoSize&quot;
+                AbsoluteLayout.LayoutFlags=&quot;PositionProportional&quot; /&gt;
+    &lt;/AbsoluteLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="layoutbounds-y-layoutflags">LayoutBounds y LayoutFlags</h4>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LayoutBounds</code></td>
+<td>Define <code>x, y, width, height</code> del elemento.</td>
+</tr>
+<tr>
+<td><code>PositionProportional</code></td>
+<td>Las coordenadas son proporcionales (0 a 1).</td>
+</tr>
+<tr>
+<td><code>SizeProportional</code></td>
+<td>El tamaño es proporcional al contenedor.</td>
+</tr>
+<tr>
+<td><code>All</code></td>
+<td>Combina posición y tamaño proporcionales.</td>
+</tr>
+</tbody></table>
+<p><strong>⚠️ Nota:</strong> <code>AbsoluteLayout</code> es potente pero puede ser difícil de mantener en diseños complejos o adaptables. Úsalo con moderación.</p>
+<p><strong>💡 Uso adecuado:</strong></p>
+<ul>
+<li>Útil cuando se necesita un control total sobre la posición y tamaño de los elementos.</li>
+<li>Ideal para superposiciones (overlays) o elementos flotantes.</li>
+<li>No recomendado para diseños que deban adaptarse a múltiples tamaños de pantalla.</li>
+</ul>
+<hr>
+<p><a id="flexlayout"></a></p>
+<h2 id="5-flexlayout-avanzado">5. FlexLayout Avanzado</h2>
+<h3 id="qué-es-3">¿Qué es?</h3>
+<p><code>FlexLayout</code> es similar al <code>StackLayout</code>, pero mucho más flexible. Permite organizar los elementos en filas o columnas y <strong>ajustar automáticamente el flujo</strong> de los elementos cuando se redimensiona el contenedor. Está inspirado en CSS Flexbox.</p>
+<p><img src="assets/tipos-de-disenos-layouts-en-net-maui/04-representacion-visual-flexlayout.png" alt="📱 Representación Visual — FlexLayout"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — FlexLayout</p>
+<p>Label 1</p>
+<p>Label 2</p>
+<p>Label 3</p>
+<p>Click Me</p>
+<p>Los elementos se distribuyen y ajustan según el espacio disponible</p>
+</details>
+
+<h3 id="ejemplo-3">Ejemplo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;FlexLayout Direction=&quot;Row&quot;
+                JustifyContent=&quot;SpaceAround&quot;
+                AlignItems=&quot;Center&quot;&gt;
+        &lt;Label Text=&quot;Label 1&quot; /&gt;
+        &lt;Label Text=&quot;Label 2&quot; /&gt;
+        &lt;Label Text=&quot;Label 3&quot; /&gt;
+        &lt;Button Text=&quot;Click Me&quot; /&gt;
+    &lt;/FlexLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="propiedades-principales-1">Propiedades principales</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Valores</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Direction</code></td>
+<td><code>Row</code>, <code>Column</code></td>
+<td>Dirección del flujo.</td>
+</tr>
+<tr>
+<td><code>JustifyContent</code></td>
+<td><code>Start</code>, <code>Center</code>, <code>End</code>, <code>SpaceAround</code>, <code>SpaceBetween</code>, <code>SpaceEvenly</code></td>
+<td>Alineación en el eje principal.</td>
+</tr>
+<tr>
+<td><code>AlignItems</code></td>
+<td><code>Start</code>, <code>Center</code>, <code>End</code>, <code>Stretch</code></td>
+<td>Alineación en el eje transversal.</td>
+</tr>
+<tr>
+<td><code>Wrap</code></td>
+<td><code>NoWrap</code>, <code>Wrap</code>, <code>Reverse</code></td>
+<td>Si los elementos se envuelven al no caber.</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Uso adecuado:</strong></p>
+<ul>
+<li>Ideal para diseños que deben adaptarse a diferentes tamaños de pantalla o dispositivos.</li>
+<li>Útil cuando se necesita controlar la alineación y el espaciado de los elementos de manera flexible.</li>
+<li>Perfecto para galerías de imágenes o botones que deben fluir.</li>
+</ul>
+<hr>
+<p><a id="contentview"></a></p>
+<h2 id="6-contentview-básico">6. ContentView Básico</h2>
+<h3 id="qué-es-4">¿Qué es?</h3>
+<p><code>ContentView</code> es un contenedor simple que se utiliza principalmente como un <strong>contenedor de diseño reutilizable</strong>. Puede contener un único elemento y se usa a menudo para crear componentes personalizados que se repiten en diferentes partes de la aplicación.</p>
+<p><img src="assets/tipos-de-disenos-layouts-en-net-maui/05-representacion-visual-contentview.png" alt="📱 Representación Visual — ContentView"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — ContentView</p>
+<p>This is a custom view</p>
+<p>Un ContentView encapsula un diseño reutilizable</p>
+</details>
+
+<h3 id="ejemplo-4">Ejemplo</h3>
+<h4 id="customviewxaml">CustomView.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentView xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.CustomView&quot;&gt;
+
+    &lt;Frame BorderColor=&quot;LightGray&quot; Padding=&quot;10&quot;&gt;
+        &lt;Label Text=&quot;This is a custom view&quot; /&gt;
+    &lt;/Frame&gt;
+
+&lt;/ContentView&gt;
+</code></pre>
+<h4 id="uso-en-otra-página">Uso en otra página</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             xmlns:local=&quot;clr-namespace:MyApp&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;StackLayout&gt;
+        &lt;local:CustomView /&gt;
+    &lt;/StackLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<p><strong>💡 Uso adecuado:</strong></p>
+<ul>
+<li>Ideal para crear vistas personalizadas y reutilizables.</li>
+<li>Se usa cuando quieres encapsular un diseño que se repetirá en diferentes partes de la aplicación.</li>
+<li>Puedes añadir propiedades bindables para hacerlo aún más flexible.</li>
+</ul>
+<hr>
+<p><a id="vertical-horizontal"></a></p>
+<h2 id="7-verticalstacklayout-y-horizontalstacklayout-básico">7. VerticalStackLayout y HorizontalStackLayout Básico</h2>
+<h3 id="qué-son">¿Qué son?</h3>
+<p>Estos layouts son versiones <strong>más específicas y eficientes</strong> de <code>StackLayout</code>. Están optimizados para organizar elementos en una sola dirección (vertical u horizontal), lo que los hace más rápidos y directos.</p>
+<p><img src="assets/tipos-de-disenos-layouts-en-net-maui/06-representacion-visual-stacks-especificos.png" alt="📱 Representación Visual — Stacks Específicos"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Stacks Específicos</p>
+<p>Label 1</p>
+<p>Label 2</p>
+<p>Click Me</p>
+<p>VerticalStackLayout</p>
+<p>Label 1</p>
+<p>Label 2</p>
+<p>Click Me</p>
+<p>HorizontalStackLayout</p>
+</details>
+
+<h3 id="ejemplo-de-verticalstacklayout">Ejemplo de VerticalStackLayout</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot;&gt;
+        &lt;Label Text=&quot;Label 1&quot; /&gt;
+        &lt;Label Text=&quot;Label 2&quot; /&gt;
+        &lt;Button Text=&quot;Click Me&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="ejemplo-de-horizontalstacklayout">Ejemplo de HorizontalStackLayout</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MyApp.MainPage&quot;&gt;
+
+    &lt;HorizontalStackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot;&gt;
+        &lt;Label Text=&quot;Label 1&quot; /&gt;
+        &lt;Label Text=&quot;Label 2&quot; /&gt;
+        &lt;Button Text=&quot;Click Me&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<p><strong>💡 Uso adecuado:</strong></p>
+<ul>
+<li><strong>VerticalStackLayout:</strong> Se usa para apilar elementos verticalmente.</li>
+<li><strong>HorizontalStackLayout:</strong> Se usa para alinear elementos horizontalmente.</li>
+<li>Son más eficientes que <code>StackLayout</code> con orientación fija.</li>
+<li><strong>Recomendación:</strong> Prefiere estos sobre <code>StackLayout</code> cuando la orientación sea fija.</li>
+</ul>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="8-resumen-y-buenas-prácticas">8. Resumen y buenas prácticas</h2>
+<h3 id="tabla-comparativa-de-layouts">Tabla comparativa de layouts</h3>
+<table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>Dirección</th>
+<th>Complejidad</th>
+<th>Mejor para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>StackLayout</strong></td>
+<td>Vertical u horizontal</td>
+<td>Baja</td>
+<td>Listas simples de elementos</td>
+</tr>
+<tr>
+<td><strong>Grid</strong></td>
+<td>Filas y columnas</td>
+<td>Alta</td>
+<td>Formularios, tableros, diseños complejos</td>
+</tr>
+<tr>
+<td><strong>AbsoluteLayout</strong></td>
+<td>Coordenadas</td>
+<td>Media</td>
+<td>Superposiciones, control total</td>
+</tr>
+<tr>
+<td><strong>FlexLayout</strong></td>
+<td>Flujo flexible</td>
+<td>Media-Alta</td>
+<td>Diseños adaptables, galerías</td>
+</tr>
+<tr>
+<td><strong>ContentView</strong></td>
+<td>Contenedor único</td>
+<td>Baja</td>
+<td>Componentes reutilizables</td>
+</tr>
+<tr>
+<td><strong>VerticalStackLayout</strong></td>
+<td>Vertical</td>
+<td>Muy baja</td>
+<td>Apilar elementos verticalmente</td>
+</tr>
+<tr>
+<td><strong>HorizontalStackLayout</strong></td>
+<td>Horizontal</td>
+<td>Muy baja</td>
+<td>Alinear elementos horizontalmente</td>
+</tr>
+</tbody></table>
+<h3 id="buenas-prácticas">Buenas prácticas</h3>
+<p><strong>💡 Recomendaciones:</strong></p>
+<ul>
+<li><strong>Usa <code>Grid</code> como layout principal</strong> de tus páginas: es el más flexible y eficiente.</li>
+<li><strong>Evita anidar demasiados layouts:</strong> cada nivel añade coste de renderizado.</li>
+<li><strong>Prefiere <code>VerticalStackLayout</code> y <code>HorizontalStackLayout</code></strong> sobre <code>StackLayout</code> cuando la orientación sea fija.</li>
+<li><strong>No uses <code>StackLayout</code> para listas largas:</strong> usa <code>CollectionView</code> o <code>ListView</code>.</li>
+<li><strong>Usa <code>ContentView</code></strong> para encapsular componentes que se repiten.</li>
+<li><strong>Considera <code>FlexLayout</code></strong> cuando necesites que los elementos fluyan y se adapten.</li>
+<li><strong>Usa <code>AbsoluteLayout</code> con moderación</strong>: es potente pero difícil de mantener.</li>
+</ul>
+<h3 id="combinación-de-layouts">Combinación de layouts</h3>
+<p>Los layouts se pueden <strong>anidar</strong> para crear diseños complejos. Por ejemplo:</p>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, *&quot;&gt;
+    &lt;!-- Fila superior: barra de navegación --&gt;
+    &lt;HorizontalStackLayout Grid.Row=&quot;0&quot; Spacing=&quot;10&quot;&gt;
+        &lt;Label Text=&quot;Título&quot; /&gt;
+        &lt;Button Text=&quot;Atrás&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+    &lt;!-- Fila central: contenido --&gt;
+    &lt;FlexLayout Grid.Row=&quot;1&quot; Direction=&quot;Row&quot; Wrap=&quot;Wrap&quot;&gt;
+        &lt;Label Text=&quot;Elemento 1&quot; /&gt;
+        &lt;Label Text=&quot;Elemento 2&quot; /&gt;
+        &lt;Label Text=&quot;Elemento 3&quot; /&gt;
+    &lt;/FlexLayout&gt;
+&lt;/Grid&gt;
+</code></pre>
+<p><strong>⚠️ Nota sobre AppShell y App.xaml.cs:</strong> Para utilizar cualquier tipo de layout en una página, <strong>no se necesita realizar configuraciones especiales</strong> en <code>AppShell.xaml</code> o <code>App.xaml.cs</code>, salvo en los casos donde defines una estructura de navegación específica.</p>
+<h4 id="appxamlcs-básico">App.xaml.cs básico</h4>
+<pre><code class="language-csharp">namespace MyApp
+{
+    public partial class App : Application
+    {
+        public App()
+        {
+            InitializeComponent();
+            MainPage = new MainPage(); // Configura MainPage que usa cualquier layout
+        }
+    }
+}
+</code></pre>
+<p><code>AppShell</code> solo es necesario cuando se está creando una navegación más compleja que puede incluir varios tipos de páginas (<code>ContentPage</code>, <code>TabbedPage</code>, <code>FlyoutPage</code>, etc.), y <strong>no está directamente relacionado con la elección del layout</strong> dentro de una página específica.</p>
+<p>Guía de Tipos de Layouts en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/286466/mod_resource/content/3/Tipos%20de%20Layouts%20en%20.NET%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=212616">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

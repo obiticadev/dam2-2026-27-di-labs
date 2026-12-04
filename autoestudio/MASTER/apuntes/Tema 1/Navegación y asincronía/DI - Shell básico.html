@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Shell básico</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--shell-básico">DI — Shell básico</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Navegación y asincronía</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#2-shell-vs-navigationpage">2. Shell vs NavigationPage</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#3-estructura-de-archivos">3. Estructura de archivos</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#4-appshellxaml-y-appshellxamlcs">4. AppShell.xaml y AppShell.xaml.cs</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#5-appxamlcs--configuración">5. App.xaml.cs — Configuración</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#6-páginas-y-rutas">6. Páginas y rutas</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#7-navegación-con-gotoasync">7. Navegación con GoToAsync</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#8-paso-de-parámetros">8. Paso de parámetros</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#9-ejemplo-práctico-completo">9. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Definir la raíz en <code>AppShell.xaml</code>, registrar rutas y navegar con <code>GoToAsync</code>, incluido el paso de datos.</p>
+<ul>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#2-shell-vs-navigationpage">2. Shell vs NavigationPage</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#4-appshellxaml-y-appshellxamlcs">4. AppShell.xaml y AppShell.xaml.cs</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#7-navegación-con-gotoasync">7. Navegación con GoToAsync</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#8-paso-de-parámetros">8. Paso de parámetros</a></li>
+<li><a href="DI%20-%20Shell%20b%C3%A1sico.html#9-ejemplo-práctico-completo">9. Ejemplo práctico completo</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Traducir lo que ya sabes de NavigationPage (instancias y pila) a Shell (rutas de texto).</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">AppShell.xaml     → &lt;ShellContent Route=&quot;MainPage&quot;&gt;        raíz, sin registrar
+AppShell.xaml.cs  → Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetallePage))
+GoToAsync(&quot;detalle&quot;)          pila: [MainPage, Detalle]       ≈ PushAsync
+GoToAsync(&quot;..&quot;)               pila: [MainPage]                ≈ PopAsync
+GoToAsync(&quot;//MainPage&quot;)       pila: [MainPage]                ≈ PopToRootAsync
+GoToAsync(&quot;detalle&quot;, dict)    → ApplyQueryAttributes(dict) / [QueryProperty]
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>La ruta relativa (<code>detalle</code>) apila; la absoluta (<code>//MainPage</code>) parte de la jerarquía visual y limpia la pila. Las páginas de <code>AppShell.xaml</code> no se registran; las de destino, sí.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>La pila es [Productos, Detalle, Editar]. ¿Qué queda tras <code>GoToAsync(&quot;..&quot;)</code> y qué tras <code>GoToAsync(&quot;//ProductosPage&quot;)</code>?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>..</code> retira solo Editar: [Productos, Detalle]. La ruta absoluta vuelve a la raíz de esa sección: [Productos]. Equivalen a <code>PopAsync</code> y <code>PopToRootAsync</code> de la tabla del apartado 2.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-shell-básico-en-net-maui">🐚 Shell Básico en .NET MAUI</h3>
+<p>El estándar moderno: navegación por rutas, AppShell.xaml y GoToAsync</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p><code>Shell</code> es el <strong>contenedor de navegación moderno y recomendado</strong> de .NET MAUI. Unifica en un único archivo (<code>AppShell.xaml</code>) todo lo que antes requería combinar <code>NavigationPage</code>, <code>TabbedPage</code> y <code>FlyoutPage</code>:</p>
+<ul>
+<li><strong>Navegación jerárquica</strong> (equivalente a <code>NavigationPage</code>).</li>
+<li><strong>Pestañas</strong> (equivalente a <code>TabbedPage</code>).</li>
+<li><strong>Menú lateral / flyout</strong> (equivalente a <code>FlyoutPage</code>).</li>
+<li><strong>Rutas con URI</strong> (<code>GoToAsync(&quot;ruta&quot;)</code>) y deep linking.</li>
+</ul>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-basico/01-representacion-visual-shell.png" alt="🐚 Representación Visual — Shell"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🐚 Representación Visual — Shell</p>
+<p>←
+Detalle</p>
+<p>📄 Página de Detalle</p>
+<p>Has llegado aquí mediante<br><code>GoToAsync(&quot;detalle&quot;)</code></p>
+<ul>
+<li>Volver</li>
+</ul>
+<p>Shell proporciona la barra de navegación automáticamente, igual que NavigationPage</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> Si has entendido <code>NavigationPage</code>, ya tienes el 80% de <code>Shell</code>. La diferencia principal es que, en lugar de <code>new DetallePage()</code> y <code>PushAsync</code>, se usan <strong>rutas de texto</strong> (<code>&quot;detalle&quot;</code>) registradas en <code>AppShell.xaml.cs</code>.</p>
+<h4 id="cuándo-usar-shell">¿Cuándo usar Shell?</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Shell?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proyecto nuevo en .NET MAUI</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>App con tabs (pestañas)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>App con flyout (menú lateral)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>App con deep linking</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>App sencilla de una sola sección</td>
+<td>⚠️ Considera <code>NavigationPage</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="2-shell-vs-navigationpage">2. Shell vs NavigationPage</h3>
+<p>Si ya entiendes <code>NavigationPage</code>, la forma más rápida de entender <code>Shell</code> es viendo la equivalencia entre sus APIs.</p>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>NavigationPage</th>
+<th>Shell</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Configuración inicial</strong></td>
+<td><code>new NavigationPage(new MainPage())</code></td>
+<td><code>new AppShell()</code> con <code>AppShell.xaml</code></td>
+</tr>
+<tr>
+<td><strong>Abrir página (instancia)</strong></td>
+<td><code>PushAsync(new DetallePage())</code></td>
+<td>No aplica (Shell usa rutas)</td>
+</tr>
+<tr>
+<td><strong>Abrir página (ruta)</strong></td>
+<td>No aplica</td>
+<td><code>GoToAsync(&quot;detalle&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver atrás</strong></td>
+<td><code>PopAsync()</code></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver a la raíz</strong></td>
+<td><code>PopToRootAsync()</code></td>
+<td><code>GoToAsync(&quot;//ruta&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Pasar parámetros</strong></td>
+<td>Por constructor</td>
+<td>Por URI con <code>?param=valor</code></td>
+</tr>
+<tr>
+<td><strong>Tabs</strong></td>
+<td>No nativo</td>
+<td>✅ <code>&lt;TabBar&gt;</code> en AppShell.xaml</td>
+</tr>
+<tr>
+<td><strong>Flyout</strong></td>
+<td>No nativo</td>
+<td>✅ <code>&lt;FlyoutItem&gt;</code> en AppShell.xaml</td>
+</tr>
+<tr>
+<td><strong>Deep linking</strong></td>
+<td>No nativo</td>
+<td>✅ <code>Routing.RegisterRoute</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Observación clave:</strong> Shell no crea instancias de páginas con <code>new DetallePage()</code>. En su lugar, se registra un <strong>nombre de ruta</strong> (<code>&quot;detalle&quot;</code>) asociado al tipo (<code>typeof(DetallePage)</code>), y Shell crea la instancia automáticamente cuando navegas a esa ruta.</p>
+<hr>
+<h3 id="3-estructura-de-archivos">3. Estructura de archivos</h3>
+<p>Para usar Shell, se añaden dos archivos nuevos al proyecto: <code>AppShell.xaml</code> y <code>AppShell.xaml.cs</code>.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-basico/02-3-estructura-de-archivos.png" alt="3. Estructura de archivos"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>MiApp/<br>├── App.xaml<br>├── App.xaml.cs   ← Configura AppShell como MainPage<br>├── AppShell.xaml   ← Aquí se define la estructura visual<br>├── AppShell.xaml.cs   ← Aquí se registran las rutas<br>├── MainPage.xaml   ← Página raíz<br>├── MainPage.xaml.cs<br>├── DetallePage.xaml   ← Página a la que se navega<br>└── DetallePage.xaml.cs</p>
+</div>
+
+
+<p><strong>📌 Nota:</strong> Cuando creas un proyecto .NET MAUI desde plantilla, <strong>ya viene con AppShell</strong>. Solo necesitas modificar <code>AppShell.xaml</code> y registrar las rutas.</p>
+<hr>
+<h3 id="4-appshellxaml-y-appshellxamlcs">4. AppShell.xaml y AppShell.xaml.cs</h3>
+<h4 id="appshellxaml--estructura-visual">AppShell.xaml — Estructura visual</h4>
+<p>Aquí se define la jerarquía de páginas. El elemento más básico es <code>&lt;ShellContent&gt;</code>, que asocia un nombre (ruta) con una página.</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:local=&quot;clr-namespace:MiApp&quot;
+       x:Class=&quot;MiApp.AppShell&quot;
+       Shell.FlyoutBehavior=&quot;Disabled&quot;&gt;
+
+    &lt;!-- Página raíz --&gt;
+    &lt;ShellContent Title=&quot;Inicio&quot;
+                  ContentTemplate=&quot;{DataTemplate local:MainPage}&quot;
+                  Route=&quot;MainPage&quot; /&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<h4 id="appshellxamlcs--registro-de-rutas">AppShell.xaml.cs — Registro de rutas</h4>
+<p>Aquí se registran las rutas a las que se puede navegar. Las páginas raíz (las que están en el <code>AppShell.xaml</code>) no necesitan registro, pero las páginas a las que navegas desde ellas sí.</p>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar rutas para navegación
+        Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetallePage));
+        Routing.RegisterRoute(&quot;perfil&quot;, typeof(PerfilPage));
+    }
+}
+</code></pre>
+<p><strong>📌 Regla clave:</strong></p>
+<ul>
+<li>Páginas definidas en <code>AppShell.xaml</code> (con <code>ShellContent</code>): <strong>no</strong> necesitan registro.</li>
+<li>Páginas a las que navegas desde otras (con <code>GoToAsync</code>): <strong>sí</strong> necesitan <code>RegisterRoute</code>.</li>
+</ul>
+<hr>
+<h3 id="5-appxamlcs--configuración">5. App.xaml.cs — Configuración</h3>
+<p>En <code>App.xaml.cs</code> se establece <code>AppShell</code> como la página raíz de la aplicación. Es la única línea que cambia respecto a <code>NavigationPage</code>.</p>
+<h4 id="net-8-y-anteriores">.NET 8 y anteriores</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class App : Application
+{
+    public App()
+    {
+        InitializeComponent();
+
+        MainPage = new AppShell();
+    }
+}
+</code></pre>
+<h4 id="net-9-recomendado">.NET 9+ (recomendado)</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class App : Application
+{
+    public App()
+    {
+        InitializeComponent();
+    }
+
+    protected override Window CreateWindow(IActivationState activationState)
+    {
+        return new Window(new AppShell());
+    }
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> En versiones recientes de .NET MAUI, <code>CreateWindow</code> es la forma recomendada. Es compatible con múltiples ventanas (Windows, Mac Catalyst) y evita el warning de <code>MainPage</code> obsoleta.</p>
+<hr>
+<h3 id="6-páginas-y-rutas">6. Páginas y rutas</h3>
+<p>Las páginas en Shell son <code>ContentPage</code> normales. La única diferencia es cómo se navega a ellas (por ruta, no por instancia).</p>
+<h4 id="mainpagexaml--página-raíz">MainPage.xaml — Página raíz</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.MainPage&quot;
+             Title=&quot;Inicio&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;🏠 Página Principal&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Button Text=&quot;Ir a Detalle&quot;
+                Clicked=&quot;OnIrADetalleClicked&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="mainpagexamlcs">MainPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class MainPage : ContentPage
+{
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnIrADetalleClicked(object sender, EventArgs e)
+    {
+        // Navegar usando la ruta registrada
+        await Shell.Current.GoToAsync(&quot;detalle&quot;);
+    }
+}
+</code></pre>
+<h4 id="detallepagexaml">DetallePage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetallePage&quot;
+             Title=&quot;Detalle&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;📄 Página de Detalle&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Button Text=&quot;← Volver&quot;
+                Clicked=&quot;OnVolverClicked&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="detallepagexamlcs">DetallePage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetallePage : ContentPage
+{
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        // Volver atrás
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+}
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-basico/03-flujo-basico-con-shell.png" alt="📱 Flujo básico con Shell"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Flujo básico con Shell</p>
+<p>Inicio</p>
+<p>🏠 Página Principal</p>
+<ul>
+<li>Ir a Detalle</li>
+</ul>
+<ol>
+<li>MainPage</li>
+</ol>
+<p>→</p>
+<p>←
+Detalle</p>
+<p>📄 Página de Detalle</p>
+<ul>
+<li>← Volver</li>
+</ul>
+<ol start="2">
+<li>DetallePage</li>
+</ol>
+</div>
+
+
+<hr>
+<h3 id="7-navegación-con-gotoasync">7. Navegación con GoToAsync</h3>
+<p>Toda la navegación en Shell se hace con <code>Shell.Current.GoToAsync(ruta)</code>. La ruta puede ser de varios tipos:</p>
+<table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Efecto</th>
+<th>Equivalente en NavigationPage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;detalle&quot;</code></td>
+<td>Navega a la ruta <code>detalle</code> (push)</td>
+<td><code>PushAsync(new DetallePage())</code></td>
+</tr>
+<tr>
+<td><code>&quot;..&quot;</code></td>
+<td>Vuelve a la página anterior (pop)</td>
+<td><code>PopAsync()</code></td>
+</tr>
+<tr>
+<td><code>&quot;../..&quot;</code></td>
+<td>Vuelve dos páginas atrás</td>
+<td>Dos <code>PopAsync()</code></td>
+</tr>
+<tr>
+<td><code>&quot;//MainPage&quot;</code></td>
+<td>Va a la raíz (limpia la pila)</td>
+<td><code>PopToRootAsync()</code></td>
+</tr>
+<tr>
+<td><code>&quot;//MainPage/detalle&quot;</code></td>
+<td>Va a la raíz y luego a detalle (ruta absoluta)</td>
+<td>Combinación</td>
+</tr>
+<tr>
+<td><code>&quot;detalle?productoId=5&quot;</code></td>
+<td>Navega pasando parámetros</td>
+<td>Constructor parametrizado</td>
+</tr>
+</tbody></table>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-basico/04-tipos-de-rutas.png" alt="🔀 Tipos de rutas"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🔀 Tipos de rutas</p>
+<p>GoToAsync(&quot;detalle&quot;)</p>
+<p>↓</p>
+<p>GoToAsync(&quot;..&quot;)</p>
+<p>↓</p>
+<p>GoToAsync(&quot;//MainPage&quot;)</p>
+<p>↓</p>
+<p>GoToAsync(&quot;detalle?productoId=5&quot;)</p>
+</div>
+
+
+<p><strong>📌 Nota sobre <code>//</code>:</strong> En Shell, una ruta que empieza por <code>//</code> es una <strong>ruta absoluta</strong>. Limpia la pila de navegación y va directamente a la página indicada. Es el equivalente a <code>PopToRootAsync()</code>.</p>
+<h4 id="ejemplo-diferentes-formas-de-navegar">Ejemplo: diferentes formas de navegar</h4>
+<pre><code class="language-csharp">// Navegar a una página (push)
+await Shell.Current.GoToAsync(&quot;detalle&quot;);
+
+// Volver atrás
+await Shell.Current.GoToAsync(&quot;..&quot;);
+
+// Volver a la raíz
+await Shell.Current.GoToAsync(&quot;//MainPage&quot;);
+
+// Navegar pasando parámetros
+await Shell.Current.GoToAsync($&quot;detalle?productoId={producto.Id}&quot;);
+
+// Navegar sin animación
+await Shell.Current.GoToAsync(&quot;detalle&quot;, animate: false);
+</code></pre>
+<h4 id="navegación-anidada-subrutas">Navegación anidada (subrutas)</h4>
+<p>Puedes navegar a páginas dentro de otras páginas usando el prefijo de la ruta padre:</p>
+<pre><code class="language-csharp">// Si &quot;detalle&quot; está registrada y tiene una subruta &quot;editar&quot;
+await Shell.Current.GoToAsync(&quot;detalle/editar&quot;);
+</code></pre>
+<p><strong>💡 Consejo:</strong> Registra las subrutas también en <code>Routing.RegisterRoute</code>. Por ejemplo:</p>
+<pre><code class="language-csharp">Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetallePage));
+Routing.RegisterRoute(&quot;detalle/editar&quot;, typeof(EditarPage));
+</code></pre>
+<hr>
+<h3 id="8-paso-de-parámetros">8. Paso de parámetros</h3>
+<p>Shell pasa parámetros por <strong>query string en la URI</strong> (<code>?param=valor</code>). La página destino los recibe mediante la interfaz <code>IQueryAttributable</code>.</p>
+<h4 id="forma-1-iqueryattributable-recomendada-para-valores-simples">Forma 1: IQueryAttributable (recomendada para valores simples)</h4>
+<h5 id="navegar-con-parámetros-mainpagexamlcs">Navegar con parámetros (MainPage.xaml.cs)</h5>
+<pre><code class="language-csharp">private async void OnVerProductoClicked(object sender, EventArgs e)
+{
+    // Navegar pasando parámetros por query string
+    await Shell.Current.GoToAsync($&quot;detalle?productoId=42&amp;nombre=Laptop&quot;);
+}
+</code></pre>
+<h5 id="recibir-parámetros-detallepagexamlcs">Recibir parámetros (DetallePage.xaml.cs)</h5>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetallePage : ContentPage, IQueryAttributable
+{
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    // Shell llama a este método automáticamente cuando navega con query params
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        // Leer los parámetros
+        string productoId = query[&quot;productoId&quot;]?.ToString() ?? &quot;&quot;;
+        string nombre = query[&quot;nombre&quot;]?.ToString() ?? &quot;&quot;;
+
+        // Actualizar la UI
+        ProductoIdLabel.Text = $&quot;ID: {productoId}&quot;;
+        NombreLabel.Text = nombre;
+    }
+}
+</code></pre>
+<p><strong>📌 Nota importante:</strong> Los parámetros llegan como <code>object</code>. Debes hacer las conversiones necesarias (<code>ToString()</code>, <code>Convert.ToInt32()</code>, etc.).</p>
+<h4 id="forma-2-pasar-objetos-complejos">Forma 2: Pasar objetos complejos</h4>
+<p>Shell también puede pasar <strong>objetos completos</strong> (no solo strings) usando un <code>Dictionary&lt;string, object&gt;</code>.</p>
+<h5 id="navegar-con-objeto-mainpagexamlcs">Navegar con objeto (MainPage.xaml.cs)</h5>
+<pre><code class="language-csharp">private async void OnVerProductoClicked(object sender, EventArgs e)
+{
+    var producto = new Producto
+    {
+        Id = 42,
+        Nombre = &quot;Laptop Pro 15&quot;,
+        Precio = 1299.99m
+    };
+
+    // Pasar el objeto por query
+    await Shell.Current.GoToAsync(&quot;detalle&quot;, new Dictionary&lt;string, object&gt;
+    {
+        { &quot;Producto&quot;, producto }
+    });
+}
+</code></pre>
+<h5 id="recibir-el-objeto-detallepagexamlcs">Recibir el objeto (DetallePage.xaml.cs)</h5>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetallePage : ContentPage, IQueryAttributable
+{
+    private Producto _producto;
+
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        if (query.ContainsKey(&quot;Producto&quot;))
+        {
+            _producto = query[&quot;Producto&quot;] as Producto;
+
+            if (_producto != null)
+            {
+                NombreLabel.Text = _producto.Nombre;
+                PrecioLabel.Text = $&quot;{_producto.Precio:C}&quot;;
+            }
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> Para pasar objetos complejos, usa <code>Dictionary&lt;string, object&gt;</code> y accede a ellos en <code>ApplyQueryAttributes</code>. Los objetos se pasan por referencia, así que puedes modificarlos y ver los cambios reflejados.</p>
+<h4 id="forma-3-usar-queryproperty-atributo">Forma 3: Usar [QueryProperty] (atributo)</h4>
+<p>Otra opción es usar el atributo <code>[QueryProperty]</code> en la clase de la página para que Shell asigne automáticamente los parámetros a propiedades.</p>
+<pre><code class="language-csharp">[QueryProperty(nameof(ProductoId), &quot;productoId&quot;)]
+[QueryProperty(nameof(Nombre), &quot;nombre&quot;)]
+public partial class DetallePage : ContentPage
+{
+    public string ProductoId { get; set; }
+    public string Nombre { get; set; }
+
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Los valores ya están asignados
+        ProductoIdLabel.Text = $&quot;ID: {ProductoId}&quot;;
+        NombreLabel.Text = Nombre;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Ventaja</th>
+<th>Desventaja</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>IQueryAttributable</code></td>
+<td>Método explícito, fácil de depurar</td>
+<td>Más código</td>
+</tr>
+<tr>
+<td><code>[QueryProperty]</code></td>
+<td>Más declarativo, menos código</td>
+<td>Requiere propiedades públicas; menos control</td>
+</tr>
+<tr>
+<td><code>Dictionary&lt;string, object&gt;</code></td>
+<td>Puede pasar objetos complejos</td>
+<td>Más verboso</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Recomendación:</strong> Para valores simples (un id, un nombre), usa <code>[QueryProperty]</code>. Para objetos complejos, usa <code>Dictionary&lt;string, object&gt;</code> con <code>IQueryAttributable</code>.</p>
+<hr>
+<h3 id="9-ejemplo-práctico-completo">9. Ejemplo práctico completo</h3>
+<p>Vamos a crear una app de <strong>lista de productos → detalle</strong> usando Shell. El ejemplo incluye la lista, la navegación con parámetros, y el detalle.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-basico/05-flujo-del-ejemplo-con-shell.png" alt="📱 Flujo del ejemplo con Shell"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Flujo del ejemplo con Shell</p>
+<p>Productos</p>
+<p>📱 Laptop Pro</p>
+<p>🎧 Auriculares</p>
+<p>⌚ Smartwatch</p>
+<ol>
+<li>Lista</li>
+</ol>
+<p>→</p>
+<p>←
+Laptop Pro</p>
+<p>📱 Laptop Pro</p>
+<p>1.299,99€</p>
+<p>Portátil de alto rendimiento...</p>
+<ol start="2">
+<li>Detalle</li>
+</ol>
+</div>
+
+
+<h4 id="modelo--producto">Modelo — Producto</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public class Producto
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public decimal Precio { get; set; }
+    public string Descripcion { get; set; }
+    public string Emoji { get; set; }
+}
+</code></pre>
+<h4 id="appshellxaml">AppShell.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:local=&quot;clr-namespace:MiApp&quot;
+       x:Class=&quot;MiApp.AppShell&quot;
+       Shell.FlyoutBehavior=&quot;Disabled&quot;
+       Title=&quot;MiApp&quot;&gt;
+
+    &lt;ShellContent Title=&quot;Productos&quot;
+                  ContentTemplate=&quot;{DataTemplate local:ProductosPage}&quot;
+                  Route=&quot;ProductosPage&quot; /&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<h4 id="appshellxamlcs">AppShell.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar la ruta de la página de detalle
+        Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetalleProductoPage));
+    }
+}
+</code></pre>
+<h4 id="appxamlcs">App.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class App : Application
+{
+    public App()
+    {
+        InitializeComponent();
+    }
+
+    protected override Window CreateWindow(IActivationState activationState)
+    {
+        return new Window(new AppShell());
+    }
+}
+</code></pre>
+<h4 id="productospagexaml--lista">ProductosPage.xaml — Lista</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ProductosPage&quot;
+             Title=&quot;Productos&quot;&gt;
+
+    &lt;CollectionView x:Name=&quot;ProductosCollectionView&quot;
+                    SelectionMode=&quot;None&quot;&gt;
+
+        &lt;CollectionView.ItemTemplate&gt;
+            &lt;DataTemplate&gt;
+                &lt;Border Stroke=&quot;LightGray&quot;
+                        Padding=&quot;15&quot;
+                        Margin=&quot;10,5&quot;&gt;
+                    &lt;Border.StrokeShape&gt;
+                        &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                    &lt;/Border.StrokeShape&gt;
+
+                    &lt;Grid ColumnDefinitions=&quot;Auto, *, Auto&quot;&gt;
+
+                        &lt;Label Grid.Column=&quot;0&quot;
+                               Text=&quot;{Binding Emoji}&quot;
+                               FontSize=&quot;32&quot;
+                               VerticalOptions=&quot;Center&quot;
+                               Margin=&quot;0,0,15,0&quot; /&gt;
+
+                        &lt;VerticalStackLayout Grid.Column=&quot;1&quot;
+                                             VerticalOptions=&quot;Center&quot;&gt;
+                            &lt;Label Text=&quot;{Binding Nombre}&quot;
+                                   FontAttributes=&quot;Bold&quot;
+                                   FontSize=&quot;16&quot; /&gt;
+                            &lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot;
+                                   TextColor=&quot;#28A745&quot;
+                                   FontSize=&quot;14&quot; /&gt;
+                        &lt;/VerticalStackLayout&gt;
+
+                        &lt;Button Grid.Column=&quot;2&quot;
+                                Text=&quot;Ver&quot;
+                                VerticalOptions=&quot;Center&quot;
+                                Clicked=&quot;OnVerProductoClicked&quot; /&gt;
+                    &lt;/Grid&gt;
+                &lt;/Border&gt;
+            &lt;/DataTemplate&gt;
+        &lt;/CollectionView.ItemTemplate&gt;
+
+    &lt;/CollectionView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="productospagexamlcs">ProductosPage.xaml.cs</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class ProductosPage : ContentPage
+{
+    public ObservableCollection&lt;Producto&gt; Productos { get; set; }
+
+    public ProductosPage()
+    {
+        InitializeComponent();
+
+        Productos = new ObservableCollection&lt;Producto&gt;
+        {
+            new Producto
+            {
+                Id = 1, Emoji = &quot;📱&quot;, Nombre = &quot;Laptop Pro 15&quot;,
+                Precio = 1299.99m,
+                Descripcion = &quot;Portátil de alto rendimiento con 16GB RAM y 512GB SSD.&quot;
+            },
+            new Producto
+            {
+                Id = 2, Emoji = &quot;🎧&quot;, Nombre = &quot;Auriculares Noise Cancel&quot;,
+                Precio = 249.99m,
+                Descripcion = &quot;Cancelación activa de ruido y 30h de batería.&quot;
+            },
+            new Producto
+            {
+                Id = 3, Emoji = &quot;⌚&quot;, Nombre = &quot;Smartwatch Ultra&quot;,
+                Precio = 399.99m,
+                Descripcion = &quot;Pantalla AMOLED, GPS y monitor de salud 24/7.&quot;
+            }
+        };
+
+        ProductosCollectionView.ItemsSource = Productos;
+    }
+
+    private async void OnVerProductoClicked(object sender, EventArgs e)
+    {
+        // Obtener el producto desde el BindingContext del botón
+        var boton = (Button)sender;
+        var producto = boton.BindingContext as Producto;
+
+        if (producto == null) return;
+
+        // Navegar a detalle pasando el producto por query
+        await Shell.Current.GoToAsync(&quot;detalle&quot;, new Dictionary&lt;string, object&gt;
+        {
+            { &quot;Producto&quot;, producto }
+        });
+    }
+}
+</code></pre>
+<h4 id="detalleproductopagexaml">DetalleProductoPage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetalleProductoPage&quot;
+             Title=&quot;Detalle&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;20&quot;&gt;
+
+            &lt;Label x:Name=&quot;EmojiLabel&quot;
+                   FontSize=&quot;80&quot;
+                   HorizontalOptions=&quot;Center&quot; /&gt;
+
+            &lt;Label x:Name=&quot;NombreLabel&quot;
+                   FontSize=&quot;26&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+            &lt;Label x:Name=&quot;PrecioLabel&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   TextColor=&quot;#28A745&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+            &lt;BoxView HeightRequest=&quot;1&quot; Color=&quot;LightGray&quot; /&gt;
+
+            &lt;Label Text=&quot;Descripción&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   FontSize=&quot;16&quot; /&gt;
+
+            &lt;Label x:Name=&quot;DescripcionLabel&quot;
+                   FontSize=&quot;14&quot;
+                   TextColor=&quot;Gray&quot; /&gt;
+
+            &lt;Button Text=&quot;← Volver&quot;
+                    Clicked=&quot;OnVolverClicked&quot;
+                    Margin=&quot;0,20,0,0&quot;
+                    BackgroundColor=&quot;#F0F0F0&quot;
+                    TextColor=&quot;#512BD4&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="detalleproductopagexamlcs">DetalleProductoPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetalleProductoPage : ContentPage, IQueryAttributable
+{
+    public DetalleProductoPage()
+    {
+        InitializeComponent();
+    }
+
+    // Shell llama a este método cuando se navega con parámetros
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        if (query.ContainsKey(&quot;Producto&quot;))
+        {
+            var producto = query[&quot;Producto&quot;] as Producto;
+
+            if (producto != null)
+            {
+                EmojiLabel.Text = producto.Emoji;
+                NombreLabel.Text = producto.Nombre;
+                PrecioLabel.Text = $&quot;{producto.Precio:C}&quot;;
+                DescripcionLabel.Text = producto.Descripcion;
+
+                // Actualizar el título de la barra
+                Title = producto.Nombre;
+            }
+        }
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        // Volver atrás
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><code>AppShell.xaml</code> define la página raíz (<code>ProductosPage</code>).</li>
+<li><code>AppShell.xaml.cs</code> registra la ruta <code>&quot;detalle&quot;</code> para <code>DetalleProductoPage</code>.</li>
+<li>La navegación se hace con <code>Shell.Current.GoToAsync(&quot;detalle&quot;, diccionario)</code> pasando el producto.</li>
+<li><code>DetalleProductoPage</code> implementa <code>IQueryAttributable</code> para recibir el producto.</li>
+<li>El botón &quot;Volver&quot; usa <code>GoToAsync(&quot;..&quot;)</code>.</li>
+<li>La barra de navegación y el botón &quot;atrás&quot; son automáticos.</li>
+</ul>
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Registra todas las rutas en <code>AppShell.xaml.cs</code> con <code>Routing.RegisterRoute</code>.</li>
+<li>Usa nombres de ruta en minúscula y sin espacios (<code>&quot;detalle&quot;</code>, <code>&quot;perfil&quot;</code>).</li>
+<li>Usa <code>[QueryProperty]</code> para parámetros simples, y <code>Dictionary&lt;string, object&gt;</code> para objetos.</li>
+<li>Implementa <code>IQueryAttributable</code> cuando necesites control total sobre los parámetros.</li>
+<li>Usa <code>GoToAsync(&quot;//ruta&quot;)</code> para volver a la raíz limpiando la pila.</li>
+<li>Usa <code>Shell.FlyoutBehavior=&quot;Disabled&quot;</code> si no quieres menú lateral.</li>
+<li>Mantén <code>AppShell.xaml</code> simple: solo las páginas raíz y la estructura visual.</li>
+<li>Registra las rutas anidadas también (<code>&quot;detalle/editar&quot;</code>).</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Olvidar registrar la ruta:</strong> <code>GoToAsync(&quot;detalle&quot;)</code> lanzará una excepción si no está registrada.</li>
+<li><strong>Registrar la página raíz:</strong> Las páginas en <code>AppShell.xaml</code> <strong>no</strong> necesitan registro. Si las registras, puede haber conflictos.</li>
+<li><strong>Confundir <code>//</code> con <code>/</code>:</strong> <code>//detalle</code> es absoluta (limpia pila). <code>detalle</code> es relativa (push).</li>
+<li><strong>Asumir que los parámetros son strings:</strong> Siempre llegan como <code>object</code>. Convierte según necesites.</li>
+<li><strong>No implementar <code>IQueryAttributable</code>:</strong> Si no lo implementas ni usas <code>[QueryProperty]</code>, los parámetros se ignoran.</li>
+<li><strong>Usar <code>PushAsync</code> dentro de Shell:</strong> No funciona bien. Usa siempre <code>GoToAsync</code>.</li>
+<li><strong>No limpiar la pila al cerrar sesión:</strong> Usa <code>GoToAsync(&quot;//MainPage&quot;)</code> para limpiar.</li>
+</ul>
+<h4 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h4>
+<pre><code class="language-xml">&lt;Button Text=&quot;Ver detalle&quot;
+        Clicked=&quot;OnVerProductoClicked&quot;
+        SemanticProperties.Description=&quot;Ver el detalle del producto&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-navegación-limpia-limpiar-la-pila">Ejemplo: navegación limpia (limpiar la pila)</h4>
+<p>Cuando el usuario completa un flujo (por ejemplo, una compra), normalmente quieres limpiar la pila de navegación:</p>
+<pre><code class="language-csharp">private async void OnFinalizarCompraClicked(object sender, EventArgs e)
+{
+    // Ir a la página de agradecimiento limpiando toda la pila
+    await Shell.Current.GoToAsync(&quot;//AgradecimientoPage&quot;);
+}
+</code></pre>
+<p><strong>📌 Diferencia clave:</strong></p>
+<ul>
+<li><code>GoToAsync(&quot;agradecimiento&quot;)</code> → <strong>push</strong>, mantiene la pila anterior.</li>
+<li><code>GoToAsync(&quot;//agradecimiento&quot;)</code> → <strong>ruta absoluta</strong>, limpia la pila.</li>
+</ul>
+<h4 id="ejemplo-navegación-desde-dentro-de-una-página-con-subrutas">Ejemplo: navegación desde dentro de una página con subrutas</h4>
+<pre><code class="language-csharp">// En AppShell.xaml.cs
+Routing.RegisterRoute(&quot;perfil&quot;, typeof(PerfilPage));
+Routing.RegisterRoute(&quot;perfil/editar&quot;, typeof(EditarPerfilPage));
+
+// Navegar a la subruta
+await Shell.Current.GoToAsync(&quot;perfil/editar&quot;);
+</code></pre>
+<h4 id="ejemplo-pasar-parámetros-con-queryproperty">Ejemplo: pasar parámetros con [QueryProperty]</h4>
+<pre><code class="language-csharp">[QueryProperty(nameof(ProductoId), &quot;productoId&quot;)]
+[QueryProperty(nameof(Nombre), &quot;nombre&quot;)]
+public partial class DetallePage : ContentPage
+{
+    public int ProductoId { get; set; }
+    public string Nombre { get; set; }
+
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Los valores ya están asignados por Shell
+        ProductoIdLabel.Text = $&quot;ID: {ProductoId}&quot;;
+        NombreLabel.Text = Nombre;
+    }
+}
+</code></pre>
+<pre><code class="language-csharp">// Navegar
+await Shell.Current.GoToAsync($&quot;detalle?productoId=42&amp;nombre=Laptop&quot;);
+</code></pre>
+<p><strong>💡 Consejo:</strong> <code>[QueryProperty]</code> asigna los valores <strong>después del constructor</strong> pero <strong>antes de</strong> <code>OnAppearing</code>. Por eso los valores están disponibles en <code>OnAppearing</code>, pero no en el constructor.</p>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Contenedor de navegación moderno que unifica tabs, flyout y jerarquía</td>
+</tr>
+<tr>
+<td><strong>Configuración inicial</strong></td>
+<td><code>MainPage = new AppShell()</code> o <code>new Window(new AppShell())</code></td>
+</tr>
+<tr>
+<td><strong>Estructura visual</strong></td>
+<td>Definida en <code>AppShell.xaml</code> con <code>ShellContent</code>, <code>TabBar</code>, <code>FlyoutItem</code></td>
+</tr>
+<tr>
+<td><strong>Registro de rutas</strong></td>
+<td><code>Routing.RegisterRoute(&quot;nombre&quot;, typeof(Pagina))</code> en <code>AppShell.xaml.cs</code></td>
+</tr>
+<tr>
+<td><strong>Navegar (push)</strong></td>
+<td><code>await Shell.Current.GoToAsync(&quot;detalle&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver atrás</strong></td>
+<td><code>await Shell.Current.GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver a la raíz</strong></td>
+<td><code>await Shell.Current.GoToAsync(&quot;//MainPage&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Pasar parámetros simples</strong></td>
+<td><code>GoToAsync(&quot;detalle?id=5&quot;)</code> + <code>[QueryProperty]</code></td>
+</tr>
+<tr>
+<td><strong>Pasar objetos complejos</strong></td>
+<td><code>GoToAsync(&quot;detalle&quot;, new Dictionary&lt;string,object&gt;{...})</code> + <code>IQueryAttributable</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Proyectos nuevos, apps con tabs, flyout o deep linking</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>NavigationPage</code> (apps muy simples), <code>Modal</code> (formularios)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>Shell</code> para cualquier proyecto nuevo en .NET MAUI. Define las páginas raíz en <code>AppShell.xaml</code>, registra las rutas de navegación en <code>AppShell.xaml.cs</code>, y navega siempre con <code>Shell.Current.GoToAsync(ruta)</code>. Para pasar parámetros, usa <code>[QueryProperty]</code> (simples) o <code>Dictionary&lt;string, object&gt;</code> + <code>IQueryAttributable</code> (complejos). Si has entendido <code>NavigationPage</code>, ya tienes el 80% de <code>Shell</code>: solo cambia la forma de navegar (rutas en lugar de instancias).</p>
+<p>Guía de Shell Básico en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292182/mod_resource/content/2/Shell%20B%C3%A1sico.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216840">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — rutas absolutas y rutas registradas</p>
+<p>Una ruta absoluta (<code>//…</code>) debe corresponder a la jerarquía visual (<code>ShellContent</code> con <code>Route</code>). Las rutas globales registradas con <code>Routing.RegisterRoute</code> se navegan como relativas; la documentación oficial indica que no se admite navegar a ellas de forma absoluta. Por eso <code>//AgradecimientoPage</code> exige que esa página sea un <code>ShellContent</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `query["productoId"]`</p>
+<p>El indexador lanza <code>KeyNotFoundException</code> si la clave no llega. Si la página puede abrirse sin ese parámetro, usa <code>ContainsKey</code> (como en la forma 2) o <code>TryGetValue</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — configuración por versión</p>
+<p>El material muestra <code>MainPage = new AppShell()</code> (.NET 8) y <code>CreateWindow</code> (.NET 9+). Ambos son correctos en su versión; no los mezcles en el mismo <code>App</code>.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/?view=net-maui-9.0">Introducción a Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0">Navegación en Shell</a>. Referencias de .NET MAUI 9 / C#; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> <a href="DI%20-%20NavigationPage.html#4-métodos-de-navegación">los métodos de NavigationPage</a>: la tabla del apartado 2 traduce cada uno a una ruta.</li>
+<li><strong>Se amplía en</strong> <a href="DI%20-%20Shell%20con%20Tabs.html">Shell con Tabs</a>, donde cada pestaña mantiene su propia pila.</li>
+<li><strong>Utiliza</strong> el casting de un botón en el ejemplo: <code>(Button)sender</code> y su <code>BindingContext</code> identifican el producto pulsado.</li>
+<li><strong>Se compara en</strong> <a href="DI%20-%20NavigationPage.html#9-navigationpage-vs-shell-vs-modal">NavigationPage vs Shell vs Modal</a>.</li>
+<li><strong>Se demuestra en</strong> el caso 10.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/Shell%20b%C3%A1sico.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

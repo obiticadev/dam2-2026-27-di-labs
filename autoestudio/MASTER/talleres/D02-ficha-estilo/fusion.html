@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 2 · Fusión: alta y ficha</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="ficha.css">
+</head>
+<body data-dia="2" data-tipo="fusion">
+<div class="app-ventana" data-titulo="Club Deportivo · Alta y ficha">
+  <section class="pantalla" data-pantalla="alta" data-nombre="Alta de socios">
+    <div class="m-barra"><span class="m-barra-titulo">Alta de socios</span></div>
+    <div class="m-pagina">
+      <h1 class="m-headline">Nuevo socio</h1>
+      <p class="m-label">Introduce el nombre y la edad para inscribir a un socio en el club.</p>
+      <div class="m-grid" style="grid-template-columns: auto minmax(0, 1fr); --row-spacing: 12px; --col-spacing: 16px; align-items: center; max-width: 560px;">
+        <label class="m-label" for="nombre">Nombre</label>
+        <input class="m-entry" id="nombre" placeholder="Nombre y apellidos" maxlength="40" aria-describedby="caracteres error">
+        <p class="m-label" id="caracteres" style="grid-column: 2;">0 / 40 caracteres</p>
+        <label class="m-label" for="edad">Edad</label>
+        <input class="m-entry" id="edad" placeholder="Entre 16 y 99 años" inputmode="numeric" aria-describedby="error">
+        <p class="m-error" id="error" role="alert" style="grid-column: 1 / -1;" hidden></p>
+      </div>
+      <div class="m-fila m-acciones">
+        <button class="m-button" type="button" id="guardar">Dar de alta</button>
+        <button class="m-button" type="button" id="limpiar">Limpiar</button>
+        <button class="m-button" type="button" id="abrir-ficha" data-ir="ficha">Ver ficha</button>
+      </div>
+      <div class="m-pila" style="--spacing: 12px;" aria-live="polite" aria-atomic="true">
+        <p class="m-label" id="total">Altas de esta sesión: 0</p>
+        <p class="m-label" id="sin-altas">Todavía no has dado de alta a ningún socio.</p>
+        <div id="resumen" hidden>
+          <div class="m-pila" style="--spacing: 6px;">
+            <h2 class="m-subheadline" style="text-align: left;">Último socio dado de alta</h2>
+            <p class="m-label">Nombre: <span id="resumen-nombre"></span></p>
+            <p class="m-label">Edad: <span id="resumen-edad"></span></p>
+          </div>
+        </div>
+      </div>
+      <p class="m-label">La ficha abre el último socio confirmado, nunca el borrador. Datos ficticios, solo en memoria.</p>
+    </div>
+  </section>
+  <section class="pantalla" data-pantalla="ficha" data-nombre="Ficha normal / VIP">
+    <div class="m-barra"><span class="m-barra-titulo">Ficha de socio</span></div>
+    <div class="m-pagina">
+      <h1 class="m-headline">Carné del club</h1>
+      <div class="m-fila"><button class="m-button" type="button" id="volver-alta" data-ir="alta">Volver al alta</button></div>
+      <div id="sin-ficha"><p class="m-label">Da de alta a un socio para abrir su ficha.</p></div>
+      <div class="m-pila" id="con-ficha" style="--spacing: 20px;" hidden>
+        <div class="m-border m-ficha" id="tarjeta" aria-live="polite">
+          <div class="m-pila" style="--spacing: 12px;">
+            <h2 class="m-subheadline" id="ficha-nombre"></h2>
+            <p class="m-label" id="ficha-edad"></p>
+            <p class="m-label" id="ficha-tipo"></p>
+            <p class="m-label" id="ficha-ventaja"></p>
+          </div>
+        </div>
+        <div class="m-fila m-acciones">
+          <button class="m-button" type="button" id="vip" aria-pressed="false">Activar VIP</button>
+          <button class="m-button" type="button" id="bloquear" aria-pressed="false">Bloquear edición</button>
+        </div>
+        <div class="m-pila" style="--spacing: 8px;">
+          <label class="m-label" for="nombre-carne" data-solo-temario>Nombre del carné</label>
+          <label class="m-label" for="nombre-carne" data-ampliacion="VisualStateManager.GoToState" data-ancla="#5-ampliación-profesional">Nombre del carné</label>
+          <input class="m-entry" id="nombre-carne" maxlength="40" aria-describedby="error-ficha">
+          <p class="m-error" id="error-ficha" role="alert" hidden></p>
+          <div class="m-fila"><button class="m-button" type="button" id="aplicar">Aplicar nombre</button></div>
+        </div>
+      </div>
+      <div class="m-pila" style="--spacing: 12px;">
+        <div class="m-fila m-acciones">
+          <p class="m-label m-muestra" id="recurso-estatico">Color fijo al abrir</p>
+          <p class="m-label m-muestra" id="recurso-dinamico">Color actual del club</p>
+          <button class="m-button" type="button" id="color">Cambiar color del club</button>
+        </div>
+        <p class="m-label">El color fijo conserva el valor inicial; el actual cambia sin reconstruir la ficha.</p>
+      </div>
+      <div class="m-fila m-acciones">
+        <button class="m-button" type="button" id="tema">Simular Windows oscuro</button>
+        <p class="m-label" id="tema-actual">Tema del sistema simulado: claro.</p>
+      </div>
+      <p class="m-label">El botón de simulación sustituye aquí al ajuste de tema de Windows. Datos ficticios en memoria.</p>
+    </div>
+  </section>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia2.js"></script>
+</body>
+</html>

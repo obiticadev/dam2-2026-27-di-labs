@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Gestión de estilos</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--gestión-de-estilos">DI — Gestión de estilos</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#1-introducción-a-la-gestión-de-estilos">1. Introducción a la gestión de estilos</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#2-arquitectura-de-appxaml-y-diccionariorecursos">2. Arquitectura de App.xaml y DiccionarioRecursos</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#3-recursos-de-color-y-soporte-multi-tema">3. Recursos de color y soporte multi-tema</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#4-appthemebinding-temaclaro--temaoscuro">4. AppThemeBinding (TemaClaro / TemaOscuro)</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#5-anatomía-de-un-estilo-en-xaml">5. Anatomía de un estilo en XAML</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#6-estilos-implícitos-vs-explícitos">6. Estilos implícitos vs explícitos</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#7-recursoestatico-vs-recursodinamico">7. RecursoEstatico vs RecursoDinamico</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#8-características-avanzadas-basadoen-y-diccionarioscombinados">8. Características avanzadas: BasadoEn y DiccionariosCombinados</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#9-caso-de-estudio-práctico-ecotask-app">9. Caso de estudio práctico: &#39;EcoTask&#39; App</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Gesti%C3%B3n%20de%20estilos.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Centralizar decisiones visuales y distinguir recurso, estilo y aplicación.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">ResourceDictionary → colores y estilos
+Style.TargetType → a qué controles
+Setter → qué propiedad y valor
+Clave o estilo implícito → cómo se aplica
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>En el código se usan StaticResource, DynamicResource, BasedOn y MergedDictionaries; los nombres traducidos de la explicación no son identificadores XAML nuevos.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Definir un color en App.xaml hace que todos los botones lo utilicen?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No por sí solo. Debe consumirse directamente o mediante un estilo aplicable. Definición y uso son etapas distintas.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-gestión-de-estilos-en-net-maui">🎨 Gestión de Estilos en .NET MAUI</h3>
+<p>Diccionario de recursos, AppThemeBinding, estilos implícitos y explícitos, herencia y diccionarios combinados</p>
+<h3 id="1-introducción-a-la-gestión-de-estilos">1. Introducción a la gestión de estilos</h3>
+<p>En el desarrollo de aplicaciones multiplataforma con <strong>.NET MAUI</strong>, el diseño de la interfaz no se limita a colocar controles (botones, etiquetas, campos de texto) en la pantalla. Implica también <strong>gestionar su aspecto visual de forma centralizada, homogénea y eficiente</strong>.</p>
+<p>La utilización de estilos e infraestructuras de recursos globales permite:</p>
+<ul>
+<li><p><strong>Evitar duplicidad:</strong> Un cambio en un estilo afecta a todos los controles que lo usan.</p>
+</li>
+<li><p><strong>Consistencia visual:</strong> La marca y los colores son idénticos en Android, iOS, Windows y macOS.</p>
+</li>
+<li><p><strong>Mantenimiento radical:</strong> Cambiar la paleta o tipografía corporativa es cuestión de minutos.</p>
+</li>
+<li><p><strong>Multi-tema:</strong> Soporte nativo de modo claro y oscuro sin duplicar vistas.</p>
+</li>
+</ul>
+<p><strong>📌 Idea clave:</strong> La <strong>separación entre estructura y estética</strong> es un principio fundamental del desarrollo limpio. La estructura (qué controles hay) vive en las páginas XAML. La estética (cómo se ven) vive en el diccionario de recursos global.</p>
+<p><strong>📖 Sobre los nombres en esta guía:</strong> Hemos traducido todos los nombres de clases, propiedades, recursos y estilos al <strong>español</strong> para que sea más fácil distinguir qué es código y qué es un nombre personalizado. Recuerda que en un proyecto real puedes usar los nombres que quieras, pero debe haber coherencia.</p>
+<hr>
+<h3 id="2-arquitectura-de-appxaml-y-diccionariorecursos">2. Arquitectura de App.xaml y DiccionarioRecursos</h3>
+<p>El archivo <code>App.xaml</code> es el <strong>punto de entrada declarativo</strong> de una aplicación .NET MAUI. Es el contenedor global donde se configuran:</p>
+<ul>
+<li>El ciclo de vida de la aplicación.</li>
+<li>La página inicial.</li>
+<li>Los <strong>recursos compartidos</strong> a nivel de toda la app.</li>
+</ul>
+<p>Dentro de este archivo encontramos la etiqueta <code>&lt;Application.Resources&gt;</code>, que contiene un <code>ResourceDictionary</code> (en español: <strong>DiccionarioRecursos</strong>).</p>
+<h4 id="el-componente-diccionariorecursos">El componente DiccionarioRecursos</h4>
+<p>Un <strong>DiccionarioRecursos</strong> es un <strong>almacén de tipo clave-valor</strong> donde se guardan todos los elementos visuales reutilizables. Cada elemento debe ser identificable mediante el atributo <code>x:Key</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Tipo de dato</th>
+<th>Ejemplo</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Color</code></td>
+<td><code>#512BD4</code></td>
+<td>Gama cromática corporativa</td>
+</tr>
+<tr>
+<td><code>Thickness</code> (Grosor)</td>
+<td><code>20, 10, 20, 10</code></td>
+<td>Relleno / Margen reutilizable</td>
+</tr>
+<tr>
+<td><code>Double</code> (Decimal)</td>
+<td><code>16</code></td>
+<td>Tamaño de fuente estándar</td>
+</tr>
+<tr>
+<td><code>Style</code> (Estilo)</td>
+<td><code>EstiloBotonBase</code></td>
+<td>Estilos completos de controles</td>
+</tr>
+<tr>
+<td><code>ValueConverter</code> (Conversor)</td>
+<td><code>ConversorBooleanoAColor</code></td>
+<td>Conversores de datos en binding</td>
+</tr>
+</tbody></table>
+<h4 id="estructura-típica-de-appxaml">Estructura típica de App.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.App&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+
+            &lt;!-- Aquí van los colores, estilos, tamaños... --&gt;
+            &lt;Color x:Key=&quot;ColorPrimario&quot;&gt;#512BD4&lt;/Color&gt;
+            &lt;Color x:Key=&quot;ColorSecundario&quot;&gt;#2B0B98&lt;/Color&gt;
+
+            &lt;Style x:Key=&quot;EstiloTitulo&quot; TargetType=&quot;Label&quot;&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;24&quot; /&gt;
+                &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot; /&gt;
+            &lt;/Style&gt;
+
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Piensa en el <strong>DiccionarioRecursos</strong> como el <strong>CSS de tu app</strong>. Todo lo que se repite (colores, tamaños, estilos de botón) vive aquí, no en las páginas.</p>
+<hr>
+<h3 id="3-recursos-de-color-y-soporte-multi-tema">3. Recursos de color y soporte multi-tema</h3>
+<p>Una de las demandas críticas en el desarrollo actual es la <strong>compatibilidad con el modo claro y oscuro</strong> del sistema operativo. .NET MAUI lo resuelve con recursos tipados y la extensión <code>AppThemeBinding</code>.</p>
+<h4 id="definición-de-colores-con-códigos-hexadecimales">Definición de colores con códigos hexadecimales</h4>
+<p>Los colores se definen con la etiqueta <code>&lt;Color&gt;</code> y se identifican con <code>x:Key</code>. Se usa el estándar hexadecimal web:</p>
+<ul>
+<li><code>#RRGGBB</code> — Rojo, Verde, Azul (opaco). Ejemplo: <code>#FF0000</code> = rojo puro.</li>
+<li><code>#AARRGGBB</code> — Alfa (transparencia), Rojo, Verde, Azul. Ejemplo: <code>#80FF0000</code> = rojo 50% transparente.</li>
+</ul>
+<h4 id="ejemplo-paleta-corporativa-con-variantes-clarooscuro">Ejemplo: paleta corporativa con variantes Claro/Oscuro</h4>
+<pre><code class="language-xml">&lt;ResourceDictionary&gt;
+
+    &lt;!-- ====== PALETA MODO CLARO ====== --&gt;
+    &lt;Color x:Key=&quot;VerdeMarcaClaro&quot;&gt;#10B981&lt;/Color&gt;
+    &lt;Color x:Key=&quot;TextoPrincipalClaro&quot;&gt;#1F2937&lt;/Color&gt;
+    &lt;Color x:Key=&quot;FondoClaro&quot;&gt;#F8FAFC&lt;/Color&gt;
+    &lt;Color x:Key=&quot;AlertaClaro&quot;&gt;#EF4444&lt;/Color&gt;
+
+    &lt;!-- ====== PALETA MODO OSCURO ====== --&gt;
+    &lt;Color x:Key=&quot;VerdeMarcaOscuro&quot;&gt;#059669&lt;/Color&gt;
+    &lt;Color x:Key=&quot;TextoPrincipalOscuro&quot;&gt;#F8FAFC&lt;/Color&gt;
+    &lt;Color x:Key=&quot;FondoOscuro&quot;&gt;#111827&lt;/Color&gt;
+    &lt;Color x:Key=&quot;AlertaOscuro&quot;&gt;#F87171&lt;/Color&gt;
+
+&lt;/ResourceDictionary&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/assets/gestion-de-estilos-en-net-maui/01-paleta-corporativa-con-variantes-por-tema.png" alt="🎨 Paleta corporativa con variantes por tema"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎨 Paleta corporativa con variantes por tema</p>
+<p>VerdeMarca Claro</p>
+<p>#10B981</p>
+<p>TextoPrincipal Claro</p>
+<p>#1F2937</p>
+<p>Fondo Claro</p>
+<p>#F8FAFC</p>
+<p>Alerta Claro</p>
+<p>#EF4444</p>
+<p>VerdeMarca Oscuro</p>
+<p>#059669</p>
+<p>TextoPrincipal Oscuro</p>
+<p>#F8FAFC</p>
+<p>Fondo Oscuro</p>
+<p>#111827</p>
+<p>Alerta Oscuro</p>
+<p>#F87171</p>
+</div>
+
+
+<p><strong>📌 Nota:</strong> En la paleta original aparecía <code>#F9FAB</code> como color. Ese valor es <strong>inválido</strong> (le faltan dígitos). Lo hemos corregido a <code>#F8FAFC</code> (slate claro, un color válido de la paleta Tailwind).</p>
+<hr>
+<h3 id="4-appthemebinding-temaclaro--temaoscuro">4. AppThemeBinding (TemaClaro / TemaOscuro)</h3>
+<p><code>AppThemeBinding</code> es una <strong>extensión de marcado</strong> que permite asignar dinámicamente un valor a una propiedad visual según si el sistema operativo está en <strong>modo claro</strong> (<code>Light</code>) o <strong>oscuro</strong> (<code>Dark</code>). El cambio es instantáneo, sin reiniciar la vista.</p>
+<h4 id="sintaxis">Sintaxis</h4>
+<pre><code class="language-xml">Value=&quot;{AppThemeBinding Light={StaticResource ColorClaro},
+                        Dark={StaticResource ColorOscuro}}&quot;
+</code></pre>
+<h4 id="ejemplo-aplicado-a-un-label">Ejemplo aplicado a un Label</h4>
+<pre><code class="language-xml">&lt;Label Text=&quot;Hola&quot;
+       TextColor=&quot;{AppThemeBinding Light={StaticResource TextoPrincipalClaro},
+                                   Dark={StaticResource TextoPrincipalOscuro}}&quot; /&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/assets/gestion-de-estilos-en-net-maui/02-modo-claro-vs-modo-oscuro.png" alt="🌓 Modo claro vs Modo oscuro"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🌓 Modo claro vs Modo oscuro</p>
+<p>☀️ Modo Claro</p>
+<p>Fondo claro (#F8FAFC)</p>
+<p>Texto oscuro (#1F2937)</p>
+<p>Botón verde (#10B981)</p>
+<p>🌙 Modo Oscuro</p>
+<p>Fondo oscuro (#111827)</p>
+<p>Texto claro (#F8FAFC)</p>
+<p>Botón verde (#059669)</p>
+<p><code>AppThemeBinding</code> aplica los colores automáticamente según el tema del sistema.</p>
+</div>
+
+
+<p><strong>💡 Consejo:</strong> Para probar los dos temas en el simulador, cambia el modo claro/oscuro en el sistema operativo del dispositivo o emulador. La app reaccionará automáticamente.</p>
+<hr>
+<h3 id="5-anatomía-de-un-estilo-en-xaml">5. Anatomía de un estilo en XAML</h3>
+<p>Un <strong>estilo</strong> es un objeto que agrupa un conjunto de asignaciones de propiedades. Se declara con la etiqueta <code>&lt;Style&gt;</code>.</p>
+<h4 id="componentes-de-un-estilo">Componentes de un estilo</h4>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Descripción</th>
+<th>Obligatorio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TargetType</code> (TipoObjetivo)</td>
+<td>Tipo de control al que se aplica (Label, Button, Entry...)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>x:Key</code> (Clave)</td>
+<td>Identificador único del estilo (si es explícito)</td>
+<td>⚠️ Solo si es explícito</td>
+</tr>
+<tr>
+<td><code>&lt;Setter&gt;</code> (Establecedor)</td>
+<td>Cada asignación individual de una propiedad</td>
+<td>✅ Sí (al menos uno)</td>
+</tr>
+<tr>
+<td><code>BasedOn</code> (BasadoEn)</td>
+<td>Hereda de otro estilo</td>
+<td>❌ Opcional</td>
+</tr>
+</tbody></table>
+<h4 id="componentes-de-un-setter-establecedor">Componentes de un Setter (Establecedor)</h4>
+<p><strong>Property (Propiedad)</strong></p>
+<p>Nombre exacto de la propiedad vinculable (<code>BindableProperty</code>) del control. Ejemplos: <code>TextColor</code>, <code>FontSize</code>, <code>CornerRadius</code>, <code>Padding</code>, <code>CharacterSpacing</code>.</p>
+<p><strong>Value (Valor)</strong></p>
+<p>Valor que tomará la propiedad. Puede ser un literal, un <code>StaticResource</code> (RecursoEstatico), un <code>AppThemeBinding</code> o un binding.</p>
+<h4 id="ejemplo-completo">Ejemplo completo</h4>
+<pre><code class="language-xml">&lt;Style x:Key=&quot;EstiloTitulo&quot;
+       TargetType=&quot;Label&quot;&gt;
+
+    &lt;!-- Setter 1: tamaño de fuente --&gt;
+    &lt;Setter Property=&quot;FontSize&quot; Value=&quot;24&quot; /&gt;
+
+    &lt;!-- Setter 2: negrita --&gt;
+    &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot; /&gt;
+
+    &lt;!-- Setter 3: color adaptativo --&gt;
+    &lt;Setter Property=&quot;TextColor&quot;
+            Value=&quot;{AppThemeBinding Light={StaticResource TextoClaro},
+                                    Dark={StaticResource TextoOscuro}}&quot; /&gt;
+
+    &lt;!-- Setter 4: alineación --&gt;
+    &lt;Setter Property=&quot;HorizontalTextAlignment&quot; Value=&quot;Center&quot; /&gt;
+
+&lt;/Style&gt;
+</code></pre>
+<p><strong>📌 Nota:</strong> Un estilo con <code>TargetType=&quot;Label&quot;</code> <strong>solo se puede aplicar a controles Label</strong>. No se puede aplicar a un Button ni a un Entry. Cada TipoObjetivo tiene su propio conjunto de propiedades válidas.</p>
+<hr>
+<h3 id="6-estilos-implícitos-vs-explícitos">6. Estilos implícitos vs explícitos</h3>
+<p>A nivel arquitectónico, los estilos se clasifican según su <strong>alcance</strong> y <strong>modo de invocación</strong>:</p>
+<h4 id="estilos-implícitos-automáticos">Estilos implícitos (automáticos)</h4>
+<p>Un estilo es <strong>implícito</strong> cuando <strong>carece de <code>x:Key</code></strong> y solo tiene <code>TargetType</code>. .NET MAUI lo aplica <strong>automáticamente a todos los controles</strong> de ese tipo en toda la app.</p>
+<pre><code class="language-xml">&lt;!-- Estilo implícito: se aplica a TODOS los Labels --&gt;
+&lt;Style TargetType=&quot;Label&quot;&gt;
+    &lt;Setter Property=&quot;TextColor&quot;
+            Value=&quot;{AppThemeBinding Light={StaticResource TextoPrincipalClaro},
+                                    Dark={StaticResource TextoPrincipalOscuro}}&quot; /&gt;
+    &lt;Setter Property=&quot;FontSize&quot; Value=&quot;15&quot; /&gt;
+    &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot; /&gt;
+&lt;/Style&gt;
+</code></pre>
+<p><strong>📌 Idea clave:</strong> Los estilos implícitos actúan como el <strong>CSS base</strong> de la aplicación. Son perfectos para:</p>
+<ul>
+<li>La tipografía por defecto (fuente, tamaño, color de texto).</li>
+<li>Los colores base de las etiquetas.</li>
+<li>El estilo por defecto de los Entry.</li>
+</ul>
+<h4 id="estilos-explícitos-invocados-bajo-demanda">Estilos explícitos (invocados bajo demanda)</h4>
+<p>Un estilo es <strong>explícito</strong> cuando tiene un <code>x:Key</code>. <strong>No se aplica por defecto</strong>: hay que invocarlo en el control con <code>Style=&quot;{StaticResource MiEstilo}&quot;</code>.</p>
+<pre><code class="language-xml">&lt;!-- Estilo explícito: solo se aplica si lo invocas --&gt;
+&lt;Style x:Key=&quot;EstiloBotonPrimario&quot;
+       TargetType=&quot;Button&quot;&gt;
+    &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#512BD4&quot; /&gt;
+    &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+    &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;10&quot; /&gt;
+&lt;/Style&gt;
+
+&lt;!-- Uso explícito en un control --&gt;
+&lt;Button Text=&quot;Aceptar&quot;
+        Style=&quot;{StaticResource EstiloBotonPrimario}&quot; /&gt;
+</code></pre>
+<h4 id="comparativa">Comparativa</h4>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Implícito</th>
+<th>Explícito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>x:Key</strong></td>
+<td>❌ No tiene</td>
+<td>✅ Sí tiene</td>
+</tr>
+<tr>
+<td><strong>Se aplica automáticamente</strong></td>
+<td>✅ Sí, a todos los controles del tipo</td>
+<td>❌ No, solo si lo invocas</td>
+</tr>
+<tr>
+<td><strong>Uso</strong></td>
+<td>Base visual homogénea</td>
+<td>Variaciones semánticas (primario, peligro...)</td>
+</tr>
+<tr>
+<td><strong>Ejemplo típico</strong></td>
+<td>Tipografía de todos los Labels</td>
+<td>Botón de &quot;Eliminar&quot; en rojo</td>
+</tr>
+<tr>
+<td><strong>Invocación</strong></td>
+<td>Ninguna (automática)</td>
+<td><code>Style=&quot;{StaticResource X}&quot;</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla práctica:</strong> Usa <strong>implícitos</strong> para homogeneizar la base visual (todos los Labels del mismo estilo). Usa <strong>explícitos</strong> para variaciones semánticas (botón primario, secundario, peligro...).</p>
+<hr>
+<h3 id="7-recursoestatico-vs-recursodinamico">7. RecursoEstatico vs RecursoDinamico</h3>
+<p>Cuando asignamos valores desde el diccionario, disponemos de <strong>dos aproximaciones</strong> con comportamientos muy diferentes:</p>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>StaticResource (Estático)</th>
+<th>DynamicResource (Dinámico)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Momento de evaluación</strong></td>
+<td>Tiempo de carga inicial</td>
+<td>Tiempo de ejecución (runtime)</td>
+</tr>
+<tr>
+<td><strong>Impacto en rendimiento</strong></td>
+<td>Óptimo y ligero</td>
+<td>Ligero sobrecoste</td>
+</tr>
+<tr>
+<td><strong>Detecta cambios</strong></td>
+<td>❌ No (valor fijo)</td>
+<td>✅ Sí (escucha activa)</td>
+</tr>
+<tr>
+<td><strong>Uso típico</strong></td>
+<td>Colores, estilos, valores estáticos</td>
+<td>Temas dinámicos, valores que cambian en runtime</td>
+</tr>
+<tr>
+<td><strong>Sintaxis</strong></td>
+<td><code>{StaticResource X}</code></td>
+<td><code>{DynamicResource X}</code></td>
+</tr>
+</tbody></table>
+<h5 id="-recursoestatico">📌 RecursoEstatico</h5>
+<ul>
+<li>Se resuelve una vez al cargar</li>
+<li>Más rápido</li>
+<li>Valor inmutable tras la carga</li>
+<li>No reacciona a cambios del diccionario</li>
+</ul>
+<h5 id="-recursodinamico">🔄 RecursoDinamico</h5>
+<ul>
+<li>Se resuelve en tiempo de ejecución</li>
+<li>Detecta cambios del diccionario</li>
+<li>Ideal para temas que cambian</li>
+<li>Ligero sobrecoste</li>
+</ul>
+<h4 id="ejemplo-comparativo">Ejemplo comparativo</h4>
+<pre><code class="language-xml">&lt;!-- RecursoEstatico: valor fijo, resuelto al cargar --&gt;
+&lt;Label Text=&quot;Hola&quot;
+       TextColor=&quot;{StaticResource ColorPrimario}&quot; /&gt;
+
+&lt;!-- RecursoDinamico: escucha cambios en runtime --&gt;
+&lt;Label Text=&quot;Hola&quot;
+       TextColor=&quot;{DynamicResource ColorPrimario}&quot; /&gt;
+</code></pre>
+<p><strong>📌 Nota importante sobre AppThemeBinding:</strong> <code>AppThemeBinding</code> <strong>combina lo mejor de ambos</strong>: usa referencias estáticas (<code>StaticResource</code>) internamente, pero se actualiza automáticamente cuando cambia el tema del sistema. Es la solución recomendada para multi-tema.</p>
+<hr>
+<h3 id="8-características-avanzadas-basadoen-y-diccionarioscombinados">8. Características avanzadas: BasadoEn y DiccionariosCombinados</h3>
+<p>Para construir layouts profesionales, hay dos técnicas complementarias esenciales:</p>
+<h4 id="herencia-de-estilos-con-basedon-basadoen">Herencia de estilos con BasedOn (BasadoEn)</h4>
+<p>Al igual que en la POO, XAML permite <strong>heredar estilos</strong> con <code>BasedOn</code>. Un estilo hereda todos los setters del estilo base y puede añadir o sobrescribir los que necesite.</p>
+<pre><code class="language-xml">&lt;!-- ====== ESTILO BASE ====== --&gt;
+&lt;Style x:Key=&quot;EstiloBotonBase&quot; TargetType=&quot;Button&quot;&gt;
+    &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;12&quot; /&gt;
+    &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot; /&gt;
+    &lt;Setter Property=&quot;Padding&quot; Value=&quot;14,8&quot; /&gt;
+    &lt;Setter Property=&quot;FontSize&quot; Value=&quot;16&quot; /&gt;
+&lt;/Style&gt;
+
+&lt;!-- ====== ESTILO ESPECIALIZADO: hereda del base ====== --&gt;
+&lt;Style x:Key=&quot;EstiloBotonExito&quot;
+       TargetType=&quot;Button&quot;
+       BasedOn=&quot;{StaticResource EstiloBotonBase}&quot;&gt;
+
+    &lt;!-- Añade lo específico --&gt;
+    &lt;Setter Property=&quot;BackgroundColor&quot;
+            Value=&quot;{AppThemeBinding Light={StaticResource VerdeMarcaClaro},
+                                    Dark={StaticResource VerdeMarcaOscuro}}&quot; /&gt;
+    &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+&lt;/Style&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/assets/gestion-de-estilos-en-net-maui/03-herencia-de-estilos-base-especializaciones.png" alt="🎨 Herencia de estilos: base + especializaciones"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎨 Herencia de estilos: base + especializaciones</p>
+<h5>EstiloBotonBase</h5>
+<ul>
+<li>Botón Base</li>
+</ul>
+<p>CornerRadius 12, Bold, Padding 14,8</p>
+<h5>EstiloBotonExito</h5>
+<ul>
+<li>Botón Éxito</li>
+</ul>
+<p>Hereda base + fondo verde + texto blanco</p>
+<h5>EstiloBotonPeligro</h5>
+<ul>
+<li>Botón Peligro</li>
+</ul>
+<p>Hereda base + fondo rojo + texto blanco</p>
+</div>
+
+
+<h4 id="diccionarios-combinados-mergeddictionaries">Diccionarios combinados (MergedDictionaries)</h4>
+<p>A medida que el proyecto crece, tener todo en <code>App.xaml</code> es inmanejable. La solución es <strong>segmentar los recursos</strong> en archivos independientes y unificarlos con <code>MergedDictionaries</code> (DiccionariosCombinados).</p>
+<h5 id="estructura-de-archivos">Estructura de archivos</h5>
+<p><img src="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/assets/gestion-de-estilos-en-net-maui/04-estructura-de-archivos.png" alt="Estructura de archivos"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>MiApp/<br>├── App.xaml   ← Aquí se unifican los diccionarios<br>├── Resources/<br>├── Estilos/<br>├── Colores.xaml   ← Solo colores<br>├── Tipografia.xaml   ← Tipografías<br>├── EstilosBoton.xaml<br>└── EstilosEntrada.xaml</p>
+</div>
+
+
+<h5 id="appxaml-unificando-los-diccionarios">App.xaml unificando los diccionarios</h5>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.App&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+
+            &lt;ResourceDictionary.MergedDictionaries&gt;
+                &lt;ResourceDictionary Source=&quot;Resources/Estilos/Colores.xaml&quot; /&gt;
+                &lt;ResourceDictionary Source=&quot;Resources/Estilos/Tipografia.xaml&quot; /&gt;
+                &lt;ResourceDictionary Source=&quot;Resources/Estilos/EstilosBoton.xaml&quot; /&gt;
+                &lt;ResourceDictionary Source=&quot;Resources/Estilos/EstilosEntrada.xaml&quot; /&gt;
+            &lt;/ResourceDictionary.MergedDictionaries&gt;
+
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Al segmentar los recursos:</p>
+<ul>
+<li><strong>Colores.xaml</strong> — Solo la paleta de colores (Claro + Oscuro).</li>
+<li><strong>Tipografia.xaml</strong> — Estilos de texto (títulos, subtítulos, cuerpos).</li>
+<li><strong>EstilosBoton.xaml</strong> — Todos los estilos de botones.</li>
+<li><strong>EstilosEntrada.xaml</strong> — Todos los estilos de campos de entrada.</li>
+<li>Y así con cada grupo de controles.</li>
+</ul>
+<hr>
+<h3 id="9-caso-de-estudio-práctico-ecotask-app">9. Caso de estudio práctico: &#39;EcoTask&#39; App</h3>
+<p>Vamos a construir un <code>App.xaml</code> completo con buenas prácticas: paleta de colores, estilos implícitos, estilos explícitos, herencia con <code>BasedOn</code> y <code>AppThemeBinding</code> para modo claro/oscuro.</p>
+<h4 id="appxaml-completo">App.xaml completo</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Application x:Class=&quot;EcoTaskSystem.App&quot;
+             xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+
+            &lt;!-- ============================================== --&gt;
+            &lt;!-- PALETA CROMÁTICA GLOBAL DE LA COMPAÑÍA           --&gt;
+            &lt;!-- ============================================== --&gt;
+
+            &lt;!-- Modo claro --&gt;
+            &lt;Color x:Key=&quot;VerdeEcoClaro&quot;&gt;#0284C7&lt;/Color&gt;
+            &lt;Color x:Key=&quot;TextoEcoOscuro&quot;&gt;#0F172A&lt;/Color&gt;
+            &lt;Color x:Key=&quot;SuperficieEcoClara&quot;&gt;#FFFFFF&lt;/Color&gt;
+            &lt;Color x:Key=&quot;PeligroEcoRojo&quot;&gt;#E11D48&lt;/Color&gt;
+
+            &lt;!-- Modo oscuro --&gt;
+            &lt;Color x:Key=&quot;VerdeEcoOscuro&quot;&gt;#38BDF8&lt;/Color&gt;
+            &lt;Color x:Key=&quot;TextoEcoClaro&quot;&gt;#F8FAFC&lt;/Color&gt;
+            &lt;Color x:Key=&quot;SuperficieEcoOscura&quot;&gt;#1E293B&lt;/Color&gt;
+            &lt;Color x:Key=&quot;PeligroEcoNaranja&quot;&gt;#FB7185&lt;/Color&gt;
+
+            &lt;!-- ============================================== --&gt;
+            &lt;!-- ESTILOS IMPLÍCITOS (AUTOMÁTICOS)                 --&gt;
+            &lt;!-- ============================================== --&gt;
+
+            &lt;!-- Todos los Labels --&gt;
+            &lt;Style TargetType=&quot;Label&quot;&gt;
+                &lt;Setter Property=&quot;TextColor&quot;
+                        Value=&quot;{AppThemeBinding Light={StaticResource TextoEcoOscuro},
+                                                Dark={StaticResource TextoEcoClaro}}&quot; /&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;15&quot; /&gt;
+                &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot; /&gt;
+            &lt;/Style&gt;
+
+            &lt;!-- Todos los Entry --&gt;
+            &lt;Style TargetType=&quot;Entry&quot;&gt;
+                &lt;Setter Property=&quot;TextColor&quot;
+                        Value=&quot;{AppThemeBinding Light={StaticResource TextoEcoOscuro},
+                                                Dark={StaticResource TextoEcoClaro}}&quot; /&gt;
+                &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;#94A3B8&quot; /&gt;
+                &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Italic&quot; /&gt;
+            &lt;/Style&gt;
+
+            &lt;!-- ============================================== --&gt;
+            &lt;!-- ESTILOS EXPLÍCITOS CON HERENCIA                   --&gt;
+            &lt;!-- ============================================== --&gt;
+
+            &lt;!-- Estilo base para botones --&gt;
+            &lt;Style x:Key=&quot;BotonEstructural&quot; TargetType=&quot;Button&quot;&gt;
+                &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;10&quot; /&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;16&quot; /&gt;
+                &lt;Setter Property=&quot;CharacterSpacing&quot; Value=&quot;0.5&quot; /&gt;
+                &lt;Setter Property=&quot;Padding&quot; Value=&quot;12,8&quot; /&gt;
+            &lt;/Style&gt;
+
+            &lt;!-- Botón primario: hereda del base --&gt;
+            &lt;Style x:Key=&quot;BotonAccionPrimaria&quot;
+                   TargetType=&quot;Button&quot;
+                   BasedOn=&quot;{StaticResource BotonEstructural}&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot;
+                        Value=&quot;{AppThemeBinding Light={StaticResource VerdeEcoClaro},
+                                                Dark={StaticResource VerdeEcoOscuro}}&quot; /&gt;
+                &lt;Setter Property=&quot;TextColor&quot;
+                        Value=&quot;{AppThemeBinding Light={StaticResource SuperficieEcoClara},
+                                                Dark={StaticResource SuperficieEcoOscura}}&quot; /&gt;
+            &lt;/Style&gt;
+
+            &lt;!-- Botón crítico: hereda del base --&gt;
+            &lt;Style x:Key=&quot;BotonAccionCritica&quot;
+                   TargetType=&quot;Button&quot;
+                   BasedOn=&quot;{StaticResource BotonEstructural}&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot;
+                        Value=&quot;{AppThemeBinding Light={StaticResource PeligroEcoRojo},
+                                                Dark={StaticResource PeligroEcoNaranja}}&quot; /&gt;
+                &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+            &lt;/Style&gt;
+
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<h4 id="cómo-se-usa-en-las-páginas">Cómo se usa en las páginas</h4>
+<pre><code class="language-xml">&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;EcoTaskSystem.PaginaPrincipal&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Label: usa el estilo implícito automáticamente --&gt;
+        &lt;Label Text=&quot;Bienvenido a EcoTask&quot; /&gt;
+
+        &lt;!-- Entry: usa el estilo implícito automáticamente --&gt;
+        &lt;Entry Placeholder=&quot;Nombre de la tarea&quot; /&gt;
+
+        &lt;!-- Botón primario: invoca el estilo explícito --&gt;
+        &lt;Button Text=&quot;Añadir tarea&quot;
+                Style=&quot;{StaticResource BotonAccionPrimaria}&quot; /&gt;
+
+        &lt;!-- Botón crítico: invoca el estilo explícito --&gt;
+        &lt;Button Text=&quot;Eliminar todas&quot;
+                Style=&quot;{StaticResource BotonAccionCritica}&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/assets/gestion-de-estilos-en-net-maui/05-resultado-visual-del-caso-ecotask.png" alt="📱 Resultado visual del caso 'EcoTask'"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado visual del caso &#39;EcoTask&#39;</p>
+<h5>Label implícito</h5>
+<p>Bienvenido a EcoTask</p>
+<h5>Entry implícito</h5>
+<p><code>Nombre de la tarea</code></p>
+<h5>BotonAccionPrimaria</h5>
+<ul>
+<li>Añadir tarea</li>
+</ul>
+<h5>BotonAccionCritica</h5>
+<ul>
+<li>Eliminar todas</li>
+</ul>
+</div>
+
+
+<h4 id="comparativa-antes-y-después-de-aplicar-estilos">Comparativa: antes y después de aplicar estilos</h4>
+<p><img src="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/assets/gestion-de-estilos-en-net-maui/06-comparativa-antes-y-despues-de-aplicar-estilos.png" alt="Comparativa: antes y después de aplicar estilos"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<h6>❌ Sin gestión de estilos</h6>
+<ul>
+<li>Cada botón tiene sus colores hardcodeados</li>
+<li>Cambiar la marca = buscar y reemplazar en 50 archivos</li>
+<li>Inconsistencia visual entre páginas</li>
+<li>Modo oscuro: hay que duplicar todo</li>
+<li>Código XAML inflado y repetitivo</li>
+</ul>
+<h6>✅ Con gestión de estilos</h6>
+<ul>
+<li>Un solo punto de verdad para cada estilo</li>
+<li>Cambiar la marca = editar 1 archivo</li>
+<li>Consistencia automática en toda la app</li>
+<li>Modo oscuro con AppThemeBinding</li>
+<li>XAML limpio, semántico y mantenible</li>
+</ul>
+</div>
+
+
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Centraliza los colores en <code>Colores.xaml</code>, no en cada página.</li>
+<li>Usa <code>AppThemeBinding</code> para todos los colores que cambian con el tema.</li>
+<li>Usa <strong>estilos implícitos</strong> para la base visual (tipografía, colores base).</li>
+<li>Usa <strong>estilos explícitos con BasedOn</strong> para variaciones semánticas (primario, peligro...).</li>
+<li>Segmenta los recursos en varios <code>ResourceDictionary</code> y únelos con <code>MergedDictionaries</code>.</li>
+<li>Prefiere <code>StaticResource</code> para valores fijos; usa <code>DynamicResource</code> solo si necesitas cambios en runtime.</li>
+<li>Documenta cada sección del diccionario con comentarios.</li>
+<li>Usa nombres consistentes: <code>BotonBase</code>, <code>BotonPrimario</code>, <code>BotonPeligro</code>...</li>
+<li>Verifica el modo oscuro desde el primer día, no al final.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Hardcodear colores en las páginas:</strong> rompe la consistencia. Usa recursos.</li>
+<li><strong>Olvidar el <code>x:Key</code> en un estilo explícito:</strong> se convierte en implícito y se aplica a todos.</li>
+<li><strong>Definir un estilo con <code>TargetType</code> equivocado:</strong> no se aplicará al control deseado.</li>
+<li><strong>Confundir <code>StaticResource</code> con <code>DynamicResource</code>:</strong> el primero no detecta cambios.</li>
+<li><strong>No usar <code>BasedOn</code>:</strong> duplicas setters entre estilos.</li>
+<li><strong>Tener todo en un solo <code>App.xaml</code> gigante:</strong> usa <code>MergedDictionaries</code>.</li>
+<li><strong>Olvidar las variantes Oscuras:</strong> el modo oscuro mostrará colores inadecuados.</li>
+<li><strong>Usar colores hexadecimales inválidos</strong> (ej. <code>#F9FAB</code>): la app fallará al cargar el recurso.</li>
+<li><strong>Modificar <code>App.xaml</code> sin reconstruir:</strong> algunos cambios requieren un rebuild completo.</li>
+</ul>
+<h4 id="checklist-antes-de-dar-una-pantalla-por-terminada">Checklist antes de dar una pantalla por terminada</h4>
+<ul>
+<li>¿Los colores usados están todos como recursos en <code>Colores.xaml</code>?</li>
+<li>¿Todos los colores de texto usan <code>AppThemeBinding</code>?</li>
+<li>¿Los botones usan estilos explícitos con <code>BasedOn</code>?</li>
+<li>¿Se ve bien en modo claro Y en modo oscuro?</li>
+<li>¿Hay duplicidad de setters que se podría resolver con herencia?</li>
+<li>¿El archivo XAML tiene una cantidad razonable de estilos inline?</li>
+</ul>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ubicación de recursos</strong></td>
+<td><code>App.xaml</code> → <code>&lt;Application.Resources&gt;</code> → <code>ResourceDictionary</code></td>
+</tr>
+<tr>
+<td><strong>Identificador de recurso</strong></td>
+<td><code>x:Key=&quot;NombreRecurso&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Colores</strong></td>
+<td><code>&lt;Color x:Key=&quot;...&quot;&gt;#RRGGBB&lt;/Color&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Estilo</strong></td>
+<td><code>&lt;Style TargetType=&quot;...&quot;&gt;</code> con <code>Setter</code></td>
+</tr>
+<tr>
+<td><strong>Estilo implícito</strong></td>
+<td>Sin <code>x:Key</code> → se aplica a todos los controles del tipo</td>
+</tr>
+<tr>
+<td><strong>Estilo explícito</strong></td>
+<td>Con <code>x:Key</code> → se invoca con <code>Style=&quot;{StaticResource X}&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Herencia</strong></td>
+<td><code>BasedOn=&quot;{StaticResource EstiloBase}&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Multi-tema</strong></td>
+<td><code>{AppThemeBinding Light=..., Dark=...}</code></td>
+</tr>
+<tr>
+<td><strong>StaticResource</strong></td>
+<td>Resolución en carga, rápido, no detecta cambios</td>
+</tr>
+<tr>
+<td><strong>DynamicResource</strong></td>
+<td>Resolución en runtime, ligero sobrecoste, detecta cambios</td>
+</tr>
+<tr>
+<td><strong>Diccionarios combinados</strong></td>
+<td><code>&lt;ResourceDictionary.MergedDictionaries&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Buenas prácticas</strong></td>
+<td>Centralizar colores, usar implícitos para base, explícitos con BasedOn para variaciones, segmentar diccionarios</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> La gestión de estilos no es opcional en apps profesionales. Centraliza los colores en <code>Colores.xaml</code>, usa <code>AppThemeBinding</code> para modo claro/oscuro, aplica <strong>estilos implícitos</strong> para homogeneizar la base visual y <strong>estilos explícitos con BasedOn</strong> para variaciones semánticas. Segmenta los recursos con <code>MergedDictionaries</code> para que <code>App.xaml</code> no se convierta en un monstruo inmantenible.</p>
+<p>Guía de Gestión de Estilos en .NET MAUI · Desarrollo de Interfaces (DAM)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292200/mod_resource/content/1/Gesti%C3%B3n%20de%20Estilos%20en%20.NET%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216850">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Utiliza</strong> la separación entre estructura, apariencia e interacción para elegir el mecanismo que corresponde al objetivo.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Se aplica al consumir recursos y estilos desde una página. Consulta <a href="DI%20-%20Aplicar%20recursos%20en%20una%20p%C3%A1gina.html#7-comparativa-de-las-3-formas">Aplicar recursos en una página</a>.</li>
+<li>Se demuestra en la reutilización de la apariencia de un control concreto. Consulta <a href="../Controles/DI%20-%20Border.html#6-estilos-globales-para-border">Border</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Recursos%2C%20Platforms%2C%20layouts%20y%20estilos/Gesti%C3%B3n%20de%20Estilos%20en%20.NET%20MAUI.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

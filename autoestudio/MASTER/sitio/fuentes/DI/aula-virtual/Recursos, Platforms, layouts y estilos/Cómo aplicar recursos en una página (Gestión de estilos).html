@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎨 Cómo aplicar recursos en una página</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-cómo-aplicar-recursos-en-una-página">🎨 Cómo aplicar recursos en una página</h1>
+<p>Del App.xaml a los controles: las 3 formas de usar colores y estilos globales</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción: el problema a resolver</a></li>
+<li><a href="#concepto">Cómo funcionan los recursos globales</a></li>
+<li><a href="#paso1">Paso 1: Definir los recursos en App.xaml</a></li>
+<li><a href="#forma1">Forma 1: Aplicar un color directamente</a></li>
+<li><a href="#forma2">Forma 2: Aplicar con AppThemeBinding</a></li>
+<li><a href="#forma3">Forma 3: Definir y usar estilos (recomendada)</a></li>
+<li><a href="#comparativa">Comparativa de las 3 formas</a></li>
+<li><a href="#ejemplo">Ejemplo completo paso a paso</a></li>
+<li><a href="#errores">Errores comunes al aplicar recursos</a></li>
+<li><a href="#resumen">Resumen final</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción-el-problema-a-resolver">1. Introducción: el problema a resolver</h2>
+<p>Cuando defines colores y estilos en <code>App.xaml</code>, estos quedan <strong>disponibles globalmente</strong> para toda la aplicación. Pero surge una pregunta muy común:</p>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/01-la-pregunta.png" alt="❓ La pregunta"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>❓ La pregunta</p>
+<p>&quot;Si tengo los colores definidos en <code>App.xaml</code>, ¿cómo los aplico en una página nueva?&quot;</p>
+</details>
+
+<p>La respuesta corta es: <strong>usando <code>{StaticResource NombreDelRecurso}</code> en las propiedades de los controles</strong>. Pero hay <strong>tres formas diferentes</strong> de hacerlo, cada una con sus ventajas. Vamos a verlas todas.</p>
+<p><strong>📌 Idea clave:</strong> Los recursos definidos en <code>App.xaml</code> son como <strong>constantes globales</strong> de la app. Cualquier página puede leerlas, pero <strong>no se aplican solas</strong>: hay que asignarlas explícitamente con <code>{StaticResource ...}</code> en cada propiedad.</p>
+<hr>
+<p><a id="concepto"></a></p>
+<h2 id="2-cómo-funcionan-los-recursos-globales">2. Cómo funcionan los recursos globales</h2>
+<p>Antes de ver las formas de aplicarlos, conviene entender <strong>cómo viajan los recursos</strong> desde donde se definen hasta donde se usan.</p>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/02-flujo-de-los-recursos-globales.png" alt="🔄 Flujo de los recursos globales"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>🔄 Flujo de los recursos globales</p>
+<p>App.xaml</p>
+<p>↓ define colores y estilos globales</p>
+<p>DiccionarioRecursos</p>
+<p>↓ disponibles para todas las páginas</p>
+<p>PerfilPage.xaml</p>
+<p>↓ los aplica con {StaticResource}</p>
+<p>Controles (Label, Button, Entry...)</p>
+</details>
+
+<h3 id="reglas-básicas-del-alcance">Reglas básicas del alcance</h3>
+<table>
+<thead>
+<tr>
+<th>Ámbito</th>
+<th>Dónde se define</th>
+<th>Quién puede usarlo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Global</strong></td>
+<td><code>App.xaml</code> → <code>&lt;Application.Resources&gt;</code></td>
+<td>Todas las páginas de la app</td>
+</tr>
+<tr>
+<td><strong>De página</strong></td>
+<td><code>&lt;ContentPage.Resources&gt;</code></td>
+<td>Solo los controles de esa página</td>
+</tr>
+<tr>
+<td><strong>De control</strong></td>
+<td><code>&lt;Control.Resources&gt;</code></td>
+<td>Solo el control y sus hijos</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Consejo:</strong> Para colores y estilos que se usan en varias páginas, <strong>defínelos siempre en <code>App.xaml</code></strong>. Los recursos de página son para casos muy específicos.</p>
+<hr>
+<p><a id="paso1"></a></p>
+<h2 id="3-paso-1-definir-los-recursos-en-appxaml">3. Paso 1: Definir los recursos en App.xaml</h2>
+<p>Empezamos con la definición de la paleta de colores. Este paso ya lo conoces:</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.App&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+
+            &lt;!-- ====== PALETA MODO CLARO ====== --&gt;
+            &lt;Color x:Key=&quot;VerdeMarcaClaro&quot;&gt;#10B981&lt;/Color&gt;
+            &lt;Color x:Key=&quot;TextoPrincipalClaro&quot;&gt;#1F2937&lt;/Color&gt;
+            &lt;Color x:Key=&quot;FondoClaro&quot;&gt;#F8FAFC&lt;/Color&gt;
+            &lt;Color x:Key=&quot;AlertaClaro&quot;&gt;#EF4444&lt;/Color&gt;
+
+            &lt;!-- ====== PALETA MODO OSCURO ====== --&gt;
+            &lt;Color x:Key=&quot;VerdeMarcaOscuro&quot;&gt;#059669&lt;/Color&gt;
+            &lt;Color x:Key=&quot;TextoPrincipalOscuro&quot;&gt;#F8FAFC&lt;/Color&gt;
+            &lt;Color x:Key=&quot;FondoOscuro&quot;&gt;#111827&lt;/Color&gt;
+            &lt;Color x:Key=&quot;AlertaOscuro&quot;&gt;#F87171&lt;/Color&gt;
+
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<p><strong>📌 Importante:</strong> En este punto los colores están <strong>registrados con un nombre</strong> (<code>VerdeMarcaClaro</code>, <code>TextoPrincipalClaro</code>, etc.), pero <strong>no están asignados a nada</strong> todavía. Son como constantes esperando ser usadas.</p>
+<hr>
+<p><a id="forma1"></a></p>
+<h2 id="4-forma-1-aplicar-un-color-directamente-simple">4. Forma 1: Aplicar un color directamente Simple</h2>
+<p>La forma más directa: en cada propiedad del control, indicas qué recurso usar con <code>{StaticResource NombreDelRecurso}</code>.</p>
+<h3 id="xaml-de-la-página">XAML de la página</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PaginaPerfil&quot;
+             Title=&quot;Perfil&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Label con color del recurso --&gt;
+        &lt;Label Text=&quot;Mi perfil&quot;
+               TextColor=&quot;{StaticResource TextoPrincipalClaro}&quot;
+               FontSize=&quot;24&quot; /&gt;
+
+        &lt;!-- Botón con colores del recurso --&gt;
+        &lt;Button Text=&quot;Guardar&quot;
+                BackgroundColor=&quot;{StaticResource VerdeMarcaClaro}&quot;
+                TextColor=&quot;White&quot; /&gt;
+
+        &lt;!-- Alerta --&gt;
+        &lt;Label Text=&quot;⚠️ Atención&quot;
+               TextColor=&quot;{StaticResource AlertaClaro}&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/03-resultado-visual.png" alt="📱 Resultado visual"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado visual</p>
+<p>←
+Perfil</p>
+<p>Mi perfil</p>
+<ul>
+<li>Guardar</li>
+</ul>
+<p>⚠️ Atención</p>
+</details>
+
+<h4 id="-ventajas">✅ Ventajas</h4>
+<ul>
+<li>Muy directo y explícito</li>
+<li>Control total por control</li>
+<li>Fácil de entender</li>
+</ul>
+<h4 id="-inconvenientes">❌ Inconvenientes</h4>
+<ul>
+<li>Si tienes 50 Labels, repites el recurso 50 veces</li>
+<li>No soporta modo oscuro automático</li>
+<li>Si cambia el nombre del recurso, hay que buscar y reemplazar en todas las páginas</li>
+</ul>
+<p><strong>📌 Nota:</strong> Esta forma <strong>NO adapta al modo oscuro</strong> automáticamente. El color es fijo: siempre <code>TextoPrincipalClaro</code>, aunque el sistema esté en modo oscuro. Para que cambie, usa la Forma 2.</p>
+<hr>
+<p><a id="forma2"></a></p>
+<h2 id="5-forma-2-aplicar-con-appthemebinding-multi-tema">5. Forma 2: Aplicar con AppThemeBinding Multi-tema</h2>
+<p>Si quieres que el color cambie automáticamente entre modo claro y oscuro, usas <code>AppThemeBinding</code>:</p>
+<h3 id="xaml-de-la-página-1">XAML de la página</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PaginaPerfil&quot;
+             Title=&quot;Perfil&quot;
+             BackgroundColor=&quot;{AppThemeBinding Light={StaticResource FondoClaro},
+                                               Dark={StaticResource FondoOscuro}}&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Label que adapta el color al tema --&gt;
+        &lt;Label Text=&quot;Mi perfil&quot;
+               FontSize=&quot;24&quot;
+               TextColor=&quot;{AppThemeBinding Light={StaticResource TextoPrincipalClaro},
+                                           Dark={StaticResource TextoPrincipalOscuro}}&quot; /&gt;
+
+        &lt;!-- Botón que adapta el fondo al tema --&gt;
+        &lt;Button Text=&quot;Guardar&quot;
+                TextColor=&quot;White&quot;
+                BackgroundColor=&quot;{AppThemeBinding Light={StaticResource VerdeMarcaClaro},
+                                                  Dark={StaticResource VerdeMarcaOscuro}}&quot; /&gt;
+
+        &lt;!-- Alerta que adapta el color al tema --&gt;
+        &lt;Label Text=&quot;⚠️ Atención&quot;
+               TextColor=&quot;{AppThemeBinding Light={StaticResource AlertaClaro},
+                                           Dark={StaticResource AlertaOscuro}}&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/04-modo-claro-vs-modo-oscuro.png" alt="🌓 Modo claro vs Modo oscuro"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>🌓 Modo claro vs Modo oscuro</p>
+<h4 id="-modo-claro">☀️ Modo Claro</h4>
+<p>Mi perfil</p>
+<ul>
+<li>Guardar</li>
+</ul>
+<p>⚠️ Atención</p>
+<h4 id="-modo-oscuro">🌙 Modo Oscuro</h4>
+<p>Mi perfil</p>
+<ul>
+<li>Guardar</li>
+</ul>
+<p>⚠️ Atención</p>
+</details>
+
+<h4 id="-ventajas-1">✅ Ventajas</h4>
+<ul>
+<li>Soporte automático de modo claro/oscuro</li>
+<li>Sin código adicional: la plataforma lo gestiona</li>
+<li>Accesibilidad: cumple estándares modernos</li>
+</ul>
+<h4 id="-inconvenientes-1">❌ Inconvenientes</h4>
+<ul>
+<li>Sintaxis larga repetida en cada control</li>
+<li>Si tienes 50 Labels, escribes la misma línea 50 veces</li>
+<li>Fácil de olvidar en algún control</li>
+</ul>
+<p><strong>💡 Consejo:</strong> Usa esta forma cuando tengas <strong>pocos controles</strong> en la página o cuando el color sea específico de un control concreto. Para muchos controles, es mejor la Forma 3.</p>
+<hr>
+<p><a id="forma3"></a></p>
+<h2 id="6-forma-3-definir-y-usar-estilos-recomendada">6. Forma 3: Definir y usar estilos Recomendada</h2>
+<p>En lugar de asignar colores control por control, defines <strong>estilos reutilizables</strong> en <code>App.xaml</code> que ya encapsulan el color y el modo oscuro. Luego en las páginas solo aplicas el estilo con una línea.</p>
+<h3 id="61-añadir-estilos-en-appxaml">6.1 Añadir estilos en App.xaml</h3>
+<pre><code class="language-xml">&lt;Application.Resources&gt;
+    &lt;ResourceDictionary&gt;
+
+        &lt;!-- ====== PALETA (igual que antes) ====== --&gt;
+        &lt;Color x:Key=&quot;VerdeMarcaClaro&quot;&gt;#10B981&lt;/Color&gt;
+        &lt;Color x:Key=&quot;VerdeMarcaOscuro&quot;&gt;#059669&lt;/Color&gt;
+        &lt;Color x:Key=&quot;TextoPrincipalClaro&quot;&gt;#1F2937&lt;/Color&gt;
+        &lt;Color x:Key=&quot;TextoPrincipalOscuro&quot;&gt;#F8FAFC&lt;/Color&gt;
+        &lt;Color x:Key=&quot;FondoClaro&quot;&gt;#F8FAFC&lt;/Color&gt;
+        &lt;Color x:Key=&quot;FondoOscuro&quot;&gt;#111827&lt;/Color&gt;
+        &lt;Color x:Key=&quot;AlertaClaro&quot;&gt;#EF4444&lt;/Color&gt;
+        &lt;Color x:Key=&quot;AlertaOscuro&quot;&gt;#F87171&lt;/Color&gt;
+
+        &lt;!-- ====== ESTILOS IMPLÍCITOS ====== --&gt;
+        &lt;!-- Se aplican a TODOS los Labels automáticamente --&gt;
+        &lt;Style TargetType=&quot;Label&quot;&gt;
+            &lt;Setter Property=&quot;TextColor&quot;
+                    Value=&quot;{AppThemeBinding Light={StaticResource TextoPrincipalClaro},
+                                            Dark={StaticResource TextoPrincipalOscuro}}&quot; /&gt;
+            &lt;Setter Property=&quot;FontSize&quot; Value=&quot;15&quot; /&gt;
+        &lt;/Style&gt;
+
+        &lt;!-- ====== ESTILOS EXPLÍCITOS ====== --&gt;
+        &lt;!-- Solo se aplican si los invocas con Style=&quot;{StaticResource ...}&quot; --&gt;
+        &lt;Style x:Key=&quot;EstiloBotonPrimario&quot; TargetType=&quot;Button&quot;&gt;
+            &lt;Setter Property=&quot;BackgroundColor&quot;
+                    Value=&quot;{AppThemeBinding Light={StaticResource VerdeMarcaClaro},
+                                            Dark={StaticResource VerdeMarcaOscuro}}&quot; /&gt;
+            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+            &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;10&quot; /&gt;
+            &lt;Setter Property=&quot;Padding&quot; Value=&quot;12,8&quot; /&gt;
+        &lt;/Style&gt;
+
+        &lt;Style x:Key=&quot;EstiloAlerta&quot; TargetType=&quot;Label&quot;&gt;
+            &lt;Setter Property=&quot;TextColor&quot;
+                    Value=&quot;{AppThemeBinding Light={StaticResource AlertaClaro},
+                                            Dark={StaticResource AlertaOscuro}}&quot; /&gt;
+            &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot; /&gt;
+            &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Italic&quot; /&gt;
+        &lt;/Style&gt;
+
+    &lt;/ResourceDictionary&gt;
+&lt;/Application.Resources&gt;
+</code></pre>
+<h3 id="62-usarlos-en-la-página">6.2 Usarlos en la página</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PaginaPerfil&quot;
+             Title=&quot;Perfil&quot;
+             BackgroundColor=&quot;{AppThemeBinding Light={StaticResource FondoClaro},
+                                               Dark={StaticResource FondoOscuro}}&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Este Label usa el ESTILO IMPLÍCITO automáticamente.
+             NO hay que escribir nada especial. --&gt;
+        &lt;Label Text=&quot;Mi perfil&quot;
+               FontSize=&quot;24&quot; /&gt;
+
+        &lt;Label Text=&quot;Aquí puedes editar tus datos personales&quot; /&gt;
+
+        &lt;!-- Este Button usa el ESTILO EXPLÍCITO porque lo invocas. --&gt;
+        &lt;Button Text=&quot;Guardar&quot;
+                Style=&quot;{StaticResource EstiloBotonPrimario}&quot; /&gt;
+
+        &lt;!-- Este Label usa otro ESTILO EXPLÍCITO. --&gt;
+        &lt;Label Text=&quot;⚠️ Los cambios no se pueden deshacer&quot;
+               Style=&quot;{StaticResource EstiloAlerta}&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/05-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado visual del ejemplo</p>
+<p>←
+Perfil</p>
+<p>Mi perfil
+Aquí puedes editar tus datos personales</p>
+<ul>
+<li>Guardar</li>
+</ul>
+<p>⚠️ Los cambios no se pueden deshacer</p>
+</details>
+
+<h4 id="-ventajas-2">✅ Ventajas</h4>
+<ul>
+<li>Sintaxis corta: una línea por control</li>
+<li>Soporte automático de modo claro/oscuro</li>
+<li>Los Labels usan el estilo base sin escribir nada</li>
+<li>Cambiar un color = editar 1 archivo</li>
+<li>Semántica clara: &quot;EstiloBotonPrimario&quot;</li>
+</ul>
+<h4 id="-inconvenientes-2">❌ Inconvenientes</h4>
+<ul>
+<li>Requiere definir los estilos primero</li>
+<li>Un poco más de configuración inicial</li>
+</ul>
+<p><strong>💡 Esta es la forma recomendada.</strong> Se usa en el 90% de los proyectos reales. El esfuerzo de definir los estilos se amortiza rápidamente.</p>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="7-comparativa-de-las-3-formas">7. Comparativa de las 3 formas</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Forma 1: Color directo</th>
+<th>Forma 2: AppThemeBinding</th>
+<th>Forma 3: Estilos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sintaxis</strong></td>
+<td><code>{StaticResource X}</code></td>
+<td><code>{AppThemeBinding Light=..., Dark=...}</code></td>
+<td><code>Style=&quot;{StaticResource X}&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Modo oscuro</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Repetición por control</strong></td>
+<td>Alta</td>
+<td>Muy alta</td>
+<td>Baja</td>
+</tr>
+<tr>
+<td><strong>Mantenimiento</strong></td>
+<td>Difícil</td>
+<td>Difícil</td>
+<td>Fácil</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Casos muy específicos</td>
+<td>Controles aislados con color específico</td>
+<td>La mayoría de casos</td>
+</tr>
+</tbody></table>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/06-comparativa-visual-como-se-escribe-cada-forma.png" alt="📊 Comparativa visual: cómo se escribe cada forma"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📊 Comparativa visual: cómo se escribe cada forma</p>
+<h4 id="forma-1">Forma 1</h4>
+<p><code>TextColor=&quot;{StaticResource TextoPrincipalClaro}&quot;</code></p>
+<p>Corta pero sin modo oscuro</p>
+<h4 id="forma-2">Forma 2</h4>
+<p><code>TextColor=&quot;{AppThemeBinding Light={StaticResource X}, Dark={StaticResource Y}}&quot;</code></p>
+<p>Modo oscuro pero muy larga</p>
+<h4 id="forma-3">Forma 3</h4>
+<p><code>Style=&quot;{StaticResource EstiloBotonPrimario}&quot;</code></p>
+<p>Corta + modo oscuro + mantenible</p>
+</details>
+
+<p><strong>💡 Recomendación:</strong> Usa siempre que puedas la <strong>Forma 3 (estilos)</strong>. Reserva las formas 1 y 2 para casos muy puntuales donde el color sea específico de un control concreto.</p>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="8-ejemplo-completo-paso-a-paso">8. Ejemplo completo paso a paso</h2>
+<p>Vamos a construir desde cero un ejemplo completo que usa las tres formas donde tenga sentido.</p>
+<ol>
+<li><h4 id="definir-los-recursos-en-appxaml">Definir los recursos en App.xaml</h4>
+<p>Colores y estilos. Es la base de todo.</p>
+<pre><code class="language-xml">&lt;Application.Resources&gt;
+    &lt;ResourceDictionary&gt;
+
+        &lt;!-- Paleta --&gt;
+        &lt;Color x:Key=&quot;VerdeMarcaClaro&quot;&gt;#10B981&lt;/Color&gt;
+        &lt;Color x:Key=&quot;VerdeMarcaOscuro&quot;&gt;#059669&lt;/Color&gt;
+        &lt;Color x:Key=&quot;TextoPrincipalClaro&quot;&gt;#1F2937&lt;/Color&gt;
+        &lt;Color x:Key=&quot;TextoPrincipalOscuro&quot;&gt;#F8FAFC&lt;/Color&gt;
+        &lt;Color x:Key=&quot;FondoClaro&quot;&gt;#F8FAFC&lt;/Color&gt;
+        &lt;Color x:Key=&quot;FondoOscuro&quot;&gt;#111827&lt;/Color&gt;
+
+        &lt;!-- Estilo implícito para Labels --&gt;
+        &lt;Style TargetType=&quot;Label&quot;&gt;
+            &lt;Setter Property=&quot;TextColor&quot;
+                    Value=&quot;{AppThemeBinding Light={StaticResource TextoPrincipalClaro},
+                                            Dark={StaticResource TextoPrincipalOscuro}}&quot; /&gt;
+            &lt;Setter Property=&quot;FontSize&quot; Value=&quot;15&quot; /&gt;
+        &lt;/Style&gt;
+
+        &lt;!-- Estilo explícito para Botón primario --&gt;
+        &lt;Style x:Key=&quot;EstiloBotonPrimario&quot; TargetType=&quot;Button&quot;&gt;
+            &lt;Setter Property=&quot;BackgroundColor&quot;
+                    Value=&quot;{AppThemeBinding Light={StaticResource VerdeMarcaClaro},
+                                            Dark={StaticResource VerdeMarcaOscuro}}&quot; /&gt;
+            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot; /&gt;
+            &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;10&quot; /&gt;
+        &lt;/Style&gt;
+
+    &lt;/ResourceDictionary&gt;
+&lt;/Application.Resources&gt;
+</code></pre>
+</li>
+<li><h4 id="crear-la-página-xaml">Crear la página XAML</h4>
+<p>Aquí aplicamos los estilos y algún color puntual.</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PaginaPerfil&quot;
+             Title=&quot;Perfil&quot;
+             BackgroundColor=&quot;{AppThemeBinding Light={StaticResource FondoClaro},
+                                               Dark={StaticResource FondoOscuro}}&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Labels: usan el estilo IMPLÍCITO automáticamente --&gt;
+        &lt;Label Text=&quot;Mi perfil&quot; FontSize=&quot;24&quot; FontAttributes=&quot;Bold&quot; /&gt;
+        &lt;Label Text=&quot;Aquí puedes editar tus datos&quot; /&gt;
+
+        &lt;!-- Botón: usa el estilo EXPLÍCITO --&gt;
+        &lt;Button Text=&quot;Guardar&quot;
+                Style=&quot;{StaticResource EstiloBotonPrimario}&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+</li>
+<li><h4 id="verificar-el-resultado">Verificar el resultado</h4>
+<p>Prueba en modo claro y oscuro. Los Labels, el fondo y el botón deben adaptarse automáticamente.</p>
+</li>
+</ol>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/07-resultado-final.png" alt="📱 Resultado final"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado final</p>
+<p>←
+Perfil</p>
+<p>Mi perfil
+Aquí puedes editar tus datos</p>
+<ul>
+<li>Guardar</li>
+</ul>
+<p>☀️ Modo claro</p>
+<p>←
+Perfil</p>
+<p>Mi perfil
+Aquí puedes editar tus datos</p>
+<ul>
+<li>Guardar</li>
+</ul>
+<p>🌙 Modo oscuro</p>
+</details>
+
+<hr>
+<p><a id="errores"></a></p>
+<h2 id="9-errores-comunes-al-aplicar-recursos">9. Errores comunes al aplicar recursos</h2>
+<p><strong>❌ Errores frecuentes y cómo solucionarlos:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Síntoma</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>x:Key</code> mal escrito</td>
+<td>El recurso no se encuentra. La app muestra el valor por defecto.</td>
+<td>El nombre debe coincidir <strong>exactamente</strong> (mayúsculas incluidas).</td>
+</tr>
+<tr>
+<td>Usar <code>{StaticResource}</code> con un color que cambia con el tema</td>
+<td>En modo oscuro sigue mostrando el color claro.</td>
+<td>Usa <code>{AppThemeBinding}</code> en su lugar.</td>
+</tr>
+<tr>
+<td>Estilo aplicado a un tipo equivocado</td>
+<td>El estilo no se aplica. No hay error, simplemente no funciona.</td>
+<td>El <code>TargetType</code> del estilo debe coincidir con el tipo del control.</td>
+</tr>
+<tr>
+<td>Estilo explícito sin <code>x:Key</code></td>
+<td>El estilo se aplica a TODOS los controles del tipo.</td>
+<td>Añade <code>x:Key=&quot;NombreDelEstilo&quot;</code> para convertirlo en explícito.</td>
+</tr>
+<tr>
+<td>Recursos definidos en una página</td>
+<td>Otras páginas no los ven.</td>
+<td>Muévelos a <code>App.xaml</code> para que sean globales.</td>
+</tr>
+<tr>
+<td>Cambiar <code>App.xaml</code> sin reconstruir</td>
+<td>Los cambios no se ven.</td>
+<td>Algunos cambios requieren <strong>rebuild completo</strong> (no solo hot reload).</td>
+</tr>
+</tbody></table>
+<h3 id="checklist-antes-de-dar-una-página-por-terminada">Checklist antes de dar una página por terminada</h3>
+<ul>
+<li>¿Todos los colores usados provienen de recursos de <code>App.xaml</code>?</li>
+<li>¿Los colores que deben cambiar con el tema usan <code>AppThemeBinding</code>?</li>
+<li>¿Los botones usan estilos explícitos con nombres semánticos?</li>
+<li>¿He probado la página en modo claro Y oscuro?</li>
+<li>¿Hay algún color hardcodeado que debería ser un recurso?</li>
+<li>¿La página tiene estilos inline que podrían moverse a <code>App.xaml</code>?</li>
+</ul>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="10-resumen-final">10. Resumen final</h2>
+<p><img src="assets/como-aplicar-recursos-en-una-pagina-gestion-de-estilos/08-la-idea-en-una-frase.png" alt="🧠 La idea en una frase"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>🧠 La idea en una frase</p>
+<p>Los recursos definidos en <code>App.xaml</code> son como <strong>constantes globales</strong> de la app. Cualquier página puede leerlas, pero <strong>no se aplican solas</strong>: hay que asignarlas explícitamente con <code>{StaticResource ...}</code> en cada propiedad.</p>
+</details>
+
+<h3 id="las-3-formas-en-una-tabla">Las 3 formas en una tabla</h3>
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Sintaxis</th>
+<th>Modo oscuro</th>
+<th>Recomendada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Color directo</strong></td>
+<td><code>TextColor=&quot;{StaticResource X}&quot;</code></td>
+<td>❌ No</td>
+<td>⚠️ Casos puntuales</td>
+</tr>
+<tr>
+<td><strong>2. AppThemeBinding</strong></td>
+<td><code>{AppThemeBinding Light=..., Dark=...}</code></td>
+<td>✅ Sí</td>
+<td>⚠️ Controles aislados</td>
+</tr>
+<tr>
+<td><strong>3. Estilos</strong></td>
+<td><code>Style=&quot;{StaticResource X}&quot;</code></td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+</tbody></table>
+<h3 id="las-reglas-de-oro">Las reglas de oro</h3>
+<p>📍</p>
+<h4 id="define-en-appxaml">Define en App.xaml</h4>
+<p>Colores y estilos globales van en <code>App.xaml</code>. Todo lo demás es local.</p>
+<p>🎯</p>
+<h4 id="usa-estilos-siempre-que-puedas">Usa estilos siempre que puedas</h4>
+<p>Es la forma más limpia y mantenible. Una línea por control.</p>
+<p>🌓</p>
+<h4 id="appthemebinding-para-multi-tema">AppThemeBinding para multi-tema</h4>
+<p>Si un color debe cambiar con el tema, envuélvelo en <code>AppThemeBinding</code>.</p>
+<p>🔍</p>
+<h4 id="prueba-en-ambos-temas">Prueba en ambos temas</h4>
+<p>Verifica que la página se ve bien en modo claro Y oscuro.</p>
+<p><strong>💡 Conclusión:</strong> Aplicar recursos en una página es sencillo una vez entiendes las 3 formas. Para el 90% de los casos, define estilos en <code>App.xaml</code> y aplícalos con <code>Style=&quot;{StaticResource ...}&quot;</code>. Reserva <code>{StaticResource X}</code> directo para colores puntuales y <code>{AppThemeBinding}</code> para casos donde necesites control explícito del tema.</p>
+<p>Cómo aplicar recursos en una página · Guía de .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292201/mod_resource/content/1/C%C3%B3mo%20aplicar%20recursos%20en%20una%20p%C3%A1gina.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216851">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

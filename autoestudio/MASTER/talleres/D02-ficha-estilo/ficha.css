@@ -1,0 +1,65 @@
+/* Solo la app D02: valores reproducibles con recursos y setters de XAML. */
+.app-ventana [hidden] { display: none !important; }
+.app-ventana {
+  --club: #512bd4;
+  --superficie: #fff;
+  --fondo-vip: #fff4cf;
+  --trazo-vip: #8a6500;
+  --campo-normal: #fff;
+  --campo-hover: #f3f3f3;
+  --campo-foco: #eaf2ff;
+  --campo-disabled: #e5e5e5;
+}
+.app-ventana[data-tema="oscuro"] {
+  --texto: #fff;
+  --midnight: #fff;
+  --superficie: #212121;
+  --fondo-vip: #3b310f;
+  --trazo-vip: #e2c265;
+  --campo-normal: #212121;
+  --campo-hover: #2c2c2c;
+  --campo-foco: #26354d;
+  --campo-disabled: #393939;
+  --acento-win: #99caff;
+  background: #141414;
+  color-scheme: dark;
+}
+.app-ventana .m-acciones { flex-wrap: wrap; --spacing: 12px; }
+.app-ventana .m-pagina { padding-top: 12px; }
+.app-ventana #con-ficha { max-width: 560px; }
+.app-ventana .m-ficha {
+  border: 2px solid var(--club);
+  border-radius: 12px;
+  background: var(--superficie);
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.app-ventana .m-ficha .m-subheadline { text-align: left; }
+.app-ventana .m-ficha.vip { background: var(--fondo-vip); border-color: var(--trazo-vip); }
+.app-ventana .m-muestra { background: #512bd4; color: #fff; padding: 8px 12px; }
+.app-ventana #recurso-dinamico { background: var(--club); }
+.app-ventana .m-entry { background: var(--campo-normal); color: var(--texto); }
+.app-ventana .m-entry:hover { background: var(--campo-hover); }
+.app-ventana .m-entry:focus { background: var(--campo-foco); }
+.app-ventana .m-entry:disabled { background: var(--campo-disabled); color: #595959; border-bottom-color: #999; }
+.app-ventana[data-tema="oscuro"] .m-entry:disabled { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry::placeholder { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry { border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-entry:focus { border-bottom-color: var(--acento-win); }
+.app-ventana[data-tema="oscuro"] .m-button { background: #ac99ea; color: #242424; }
+.app-ventana[data-tema="oscuro"] .m-button:hover { background: #bdaaf5; }
+.app-ventana[data-tema="oscuro"] .m-button:active { background: #9b87d4; }
+.app-ventana[data-tema="oscuro"] .m-button:disabled { background: #393939; color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-error { color: #ffb4b4; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana,
+.app-ventana[data-tema="oscuro"] .m-alerta-botones { background: #202020; }
+.app-ventana[data-tema="oscuro"] .m-alerta { background: #2b2b2b; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button { background: #393939; color: #fff; border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button:hover { background: #484848; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::before,
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::after { border-color: #fff; }
+/* Ampliación (interruptor): estados propios Válido / Inválido del Entry, colores de fondo de éxito y error de WinUI. */
+.app-ventana #nombre-carne[data-estado="valido"]:not(:disabled) { background: #dff6dd; }
+.app-ventana #nombre-carne[data-estado="invalido"]:not(:disabled) { background: #fde7e9; }
+.app-ventana[data-tema="oscuro"] #nombre-carne[data-estado="valido"]:not(:disabled) { background: #393d1b; }
+.app-ventana[data-tema="oscuro"] #nombre-carne[data-estado="invalido"]:not(:disabled) { background: #442726; }

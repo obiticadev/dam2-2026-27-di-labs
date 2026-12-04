@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Shell Routing avanzado</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--shell-routing-avanzado">DI — Shell Routing avanzado</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Navegación y asincronía</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#2-repaso-rutas-relativas-vs-absolutas">2. Repaso: rutas relativas vs absolutas</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#3-rutas-anidadas-jerarquía-de-páginas">3. Rutas anidadas (jerarquía de páginas)</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#4-rutas-absolutas-compuestas">4. Rutas absolutas compuestas</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#5-control-del-botón-atrás">5. Control del botón atrás</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#6-deep-linking">6. Deep linking</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#7-paso-de-objetos-complejos-sin-duplicar">7. Paso de objetos complejos sin duplicar</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#8-métodos-avanzados-de-navegación">8. Métodos avanzados de navegación</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#9-ejemplo-práctico-completo">9. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Diseñar una jerarquía de rutas (<code>producto/detalle/comentarios</code>), limpiar la pila con <code>//</code>, controlar el botón atrás y pasar solo un identificador que la página destino resuelve con un servicio.</p>
+<ul>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#2-repaso-rutas-relativas-vs-absolutas">2. Repaso: rutas relativas vs absolutas</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#3-rutas-anidadas-jerarquía-de-páginas">3. Rutas anidadas (jerarquía de páginas)</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#4-rutas-absolutas-compuestas">4. Rutas absolutas compuestas</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#5-control-del-botón-atrás">5. Control del botón atrás</a></li>
+<li><a href="DI%20-%20Shell%20Routing%20avanzado.html#7-paso-de-objetos-complejos-sin-duplicar">7. Paso de objetos complejos sin duplicar</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Predecir la pila resultante de cada tipo de ruta antes de escribir <code>GoToAsync</code>.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Pila inicial (pestaña Tienda):  [TiendaPage]
+GoToAsync(&quot;producto?id=1&quot;)              → [TiendaPage, Producto]
+GoToAsync(&quot;producto/comentarios&quot;)       → [TiendaPage, Producto, Comentarios]   (ruta anidada registrada)
+GoToAsync(&quot;..&quot;)                         → [TiendaPage, Producto]
+GoToAsync(&quot;../..&quot;)                      → [TiendaPage]
+GoToAsync(&quot;//TiendaPage&quot;)               → [TiendaPage]            (absoluta: sustituye la pila)
+GoToAsync(&quot;//TiendaPage/producto?id=3&quot;) → [TiendaPage, Producto]  (absoluta + push)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Pasar…</th>
+<th>Cuándo</th>
+<th>Cómo lo recibe el destino</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Solo el ID (<code>?productoId=1</code>)</td>
+<td>El objeto se puede recuperar de un servicio</td>
+<td><code>[QueryProperty]</code> o <code>IQueryAttributable</code> + servicio</td>
+</tr>
+<tr>
+<td>El objeto en un diccionario</td>
+<td>Objeto temporal o sin ID</td>
+<td><code>query[&quot;Producto&quot;]</code></td>
+</tr>
+</tbody></table>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Relativa añade a la pila; absoluta la sustituye. Una ruta absoluta debe empezar por un elemento declarado en <code>AppShell.xaml</code> (<code>ShellContent</code> con <code>Route</code>), no por una ruta registrada con <code>Routing.RegisterRoute</code>.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Tras pagar, quieres que el botón atrás no lleve de nuevo al pago. ¿Qué ruta usas y qué condición debe cumplir su primer segmento?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Una ruta absoluta, por ejemplo <code>//TiendaPage</code> o <code>//TiendaPage/gracias</code>: sustituye la pila. Su primer segmento debe ser un elemento de la jerarquía visual del Shell; si <code>gracias</code> es una página registrada, va detrás como segmento relativo.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-shell-routing-avanzado-en-net-maui">🛣️ Shell Routing Avanzado en .NET MAUI</h3>
+<p>Rutas anidadas, deep linking, paso de parámetros complejos y control total</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>En las guías anteriores de <code>Shell</code> vimos lo básico: definir páginas, navegar con <code>GoToAsync(&quot;ruta&quot;)</code> y pasar parámetros simples. En esta guía veremos <strong>las técnicas avanzadas</strong> que necesitarás en apps reales:</p>
+<ul>
+<li><p><strong>🪆 Rutas anidadas:</strong> Navegar a páginas dentro de páginas, creando jerarquías profundas.</p>
+</li>
+<li><p><strong>🎯 Rutas absolutas:</strong> Controlar la pila completa con rutas tipo <code>//tab/detalle</code>.</p>
+</li>
+<li><p><strong>🔗 Deep linking:</strong> Abrir la app directamente en una página concreta desde un enlace.</p>
+</li>
+<li><p><strong>📦 Objetos complejos:</strong> Pasar objetos sin duplicarlos, con control total de la memoria.</p>
+</li>
+</ul>
+<hr>
+<h3 id="2-repaso-rutas-relativas-vs-absolutas">2. Repaso: rutas relativas vs absolutas</h3>
+<p>Antes de entrar en materia, repasemos la diferencia fundamental entre los dos tipos de rutas:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Ejemplo</th>
+<th>Comportamiento</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Relativa</strong></td>
+<td><code>&quot;detalle&quot;</code></td>
+<td><strong>Push</strong> sobre la pila actual. Puedes volver con <code>&quot;..&quot;</code>.</td>
+</tr>
+<tr>
+<td><strong>Absoluta</strong></td>
+<td><code>&quot;//InicioPage&quot;</code></td>
+<td><strong>Reemplaza</strong> la pila actual. Va a la raíz indicada y limpia.</td>
+</tr>
+<tr>
+<td><strong>Volver atrás</strong></td>
+<td><code>&quot;..&quot;</code></td>
+<td>Pop de la pila actual.</td>
+</tr>
+<tr>
+<td><strong>Volver dos atrás</strong></td>
+<td><code>&quot;../..&quot;</code></td>
+<td>Dos pops consecutivos.</td>
+</tr>
+<tr>
+<td><strong>Absoluta + anidada</strong></td>
+<td><code>&quot;//InicioPage/detalle&quot;</code></td>
+<td>Va a la raíz y luego hace push en la cadena.</td>
+</tr>
+</tbody></table>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-routing-avanzado/01-ruta-relativa-vs-absoluta.png" alt="🔀 Ruta relativa vs absoluta"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🔀 Ruta relativa vs absoluta</p>
+<p>Relativa: &quot;detalle&quot;</p>
+<p>InicioPage</p>
+<p>↓ push</p>
+<p>DetallePage</p>
+<p>Se puede volver con &quot;..&quot;</p>
+<p>Absoluta: &quot;//InicioPage&quot;</p>
+<p>InicioPage</p>
+<p>Pila limpia, sin botón atrás</p>
+</div>
+
+
+<p><strong>📌 Regla clave:</strong> Las rutas relativas <strong>añaden</strong> a la pila. Las rutas absolutas <strong>reemplazan</strong> la pila. Es la diferencia fundamental que hay que interiorizar.</p>
+<hr>
+<h3 id="3-rutas-anidadas-jerarquía-de-páginas">3. Rutas anidadas (jerarquía de páginas)</h3>
+<p>Una <strong>ruta anidada</strong> permite navegar a una página dentro de otra usando el prefijo de la ruta padre. Es como una carpeta dentro de otra carpeta.</p>
+<h4 id="ejemplo-producto--detalle--comentarios">Ejemplo: producto → detalle → comentarios</h4>
+<h5 id="registro-de-rutas-appshellxamlcs">Registro de rutas (AppShell.xaml.cs)</h5>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Rutas anidadas
+        Routing.RegisterRoute(&quot;producto&quot;, typeof(ProductoPage));
+        Routing.RegisterRoute(&quot;producto/detalle&quot;, typeof(DetalleProductoPage));
+        Routing.RegisterRoute(&quot;producto/detalle/comentarios&quot;, typeof(ComentariosPage));
+        Routing.RegisterRoute(&quot;producto/detalle/comentarios/editar&quot;, typeof(EditarComentarioPage));
+    }
+}
+</code></pre>
+<h5 id="navegación-encadenada">Navegación encadenada</h5>
+<pre><code class="language-csharp">// 1. Ir a producto
+await Shell.Current.GoToAsync(&quot;producto&quot;);
+
+// 2. Desde producto, ir al detalle
+await Shell.Current.GoToAsync(&quot;producto/detalle&quot;);
+
+// 3. Desde detalle, ir a los comentarios
+await Shell.Current.GoToAsync(&quot;producto/detalle/comentarios&quot;);
+
+// 4. Desde comentarios, ir a editar
+await Shell.Current.GoToAsync(&quot;producto/detalle/comentarios/editar&quot;);
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-routing-avanzado/02-jerarquia-de-rutas-anidadas.png" alt="🪆 Jerarquía de rutas anidadas"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🪆 Jerarquía de rutas anidadas</p>
+<p>producto</p>
+<p>↓</p>
+<p>producto/detalle</p>
+<p>↓</p>
+<p>producto/detalle/comentarios</p>
+<p>↓</p>
+<p>producto/detalle/comentarios/editar</p>
+<p>Cada nivel se apila sobre el anterior. Puedes volver con <code>&quot;..&quot;</code> o <code>&quot;../..&quot;</code>.</p>
+</div>
+
+
+<p><strong>💡 Ventaja:</strong> Las rutas anidadas permiten que la URL refleje la jerarquía real de la app. Es útil para deep linking y para entender el contexto.</p>
+<h4 id="volver-atrás-en-una-ruta-anidada">Volver atrás en una ruta anidada</h4>
+<pre><code class="language-csharp">// Desde &quot;producto/detalle/comentarios/editar&quot;:
+await Shell.Current.GoToAsync(&quot;..&quot;);         // → producto/detalle/comentarios
+await Shell.Current.GoToAsync(&quot;../..&quot;);      // → producto/detalle
+await Shell.Current.GoToAsync(&quot;../../..&quot;);   // → producto
+</code></pre>
+<p><strong>📌 Nota:</strong> El número de <code>&quot;..&quot;</code> determina cuántos niveles subes. Es exactamente igual que las rutas de un sistema de archivos.</p>
+<h4 id="navegación-directa-a-un-nivel-anidado">Navegación directa a un nivel anidado</h4>
+<p>Puedes ir directamente a un nivel profundo sin pasar por los intermedios:</p>
+<pre><code class="language-csharp">// Va directamente a los comentarios, apilando producto → detalle → comentarios
+await Shell.Current.GoToAsync(&quot;producto/detalle/comentarios&quot;);
+</code></pre>
+<p><strong>📌 Comportamiento:</strong> Cuando navegas a una ruta anidada, Shell <strong>apila automáticamente</strong> todas las páginas intermedias. Al volver con <code>&quot;..&quot;</code>, se van desapilando una a una.</p>
+<hr>
+<h3 id="4-rutas-absolutas-compuestas">4. Rutas absolutas compuestas</h3>
+<p>Las rutas absolutas permiten <strong>controlar la pila completa</strong> desde la raíz. Son muy útiles cuando quieres cambiar de contexto y limpiar el historial.</p>
+<h4 id="sintaxis">Sintaxis</h4>
+<table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;//InicioPage&quot;</code></td>
+<td>Va a la raíz <code>InicioPage</code>, limpia la pila.</td>
+</tr>
+<tr>
+<td><code>&quot;//InicioPage/detalle&quot;</code></td>
+<td>Va a la raíz <code>InicioPage</code> y hace push a <code>detalle</code>.</td>
+</tr>
+<tr>
+<td><code>&quot;//PerfilPage/config&quot;</code></td>
+<td>Va a la raíz <code>PerfilPage</code> y hace push a <code>config</code>.</td>
+</tr>
+<tr>
+<td><code>&quot;//PerfilPage/config?id=5&quot;</code></td>
+<td>Igual, pero pasando parámetros.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-ir-a-un-detalle-desde-cualquier-parte-de-la-app">Ejemplo: ir a un detalle desde cualquier parte de la app</h4>
+<pre><code class="language-csharp">// Ir a la raíz &quot;Perfil&quot; y abrir la página &quot;config&quot; en un solo paso
+await Shell.Current.GoToAsync(&quot;//PerfilPage/config&quot;);
+
+// Al volver con &quot;..&quot;, se vuelve a PerfilPage, no a la página anterior
+await Shell.Current.GoToAsync(&quot;..&quot;);
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-routing-avanzado/03-ruta-absoluta-compuesta.png" alt="🎯 Ruta absoluta compuesta"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎯 Ruta absoluta compuesta</p>
+<p>Antes</p>
+<p>DashboardPage</p>
+<p>UsuariosPage</p>
+<p>→</p>
+<p>Después de //PerfilPage/config</p>
+<p>PerfilPage (raíz)</p>
+<p>config (push)</p>
+<p>La pila anterior se descarta por completo. Solo queda PerfilPage → config.</p>
+</div>
+
+
+<p><strong>💡 Caso de uso típico:</strong> &quot;Comprar producto&quot; desde cualquier parte de la app → ir a <code>//CarritoPage/checkout</code>. La pila anterior se limpia porque el usuario ya no volverá a ella.</p>
+<hr>
+<h3 id="5-control-del-botón-atrás">5. Control del botón atrás</h3>
+<p>Shell proporciona formas de controlar el comportamiento del botón atrás:</p>
+<h4 id="51-ocultar-el-botón-atrás">5.1 Ocultar el botón atrás</h4>
+<pre><code class="language-xml">&lt;ContentPage ...
+             Shell.BackButtonBehavior=&quot;{BackButtonBehavior IsVisible=False}&quot;&gt;
+    &lt;!-- No aparecerá el botón atrás --&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="52-deshabilitar-el-botón-atrás">5.2 Deshabilitar el botón atrás</h4>
+<pre><code class="language-xml">&lt;ContentPage ...
+             Shell.BackButtonBehavior=&quot;{BackButtonBehavior IsEnabled=False}&quot;&gt;
+    &lt;!-- El botón atrás estará deshabilitado --&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="53-ejecutar-una-acción-con-el-botón-atrás">5.3 Ejecutar una acción con el botón atrás</h4>
+<pre><code class="language-xml">&lt;ContentPage ...&gt;
+
+    &lt;Shell.BackButtonBehavior&gt;
+        &lt;BackButtonBehavior Command=&quot;{Binding CustomBackCommand}&quot;
+                            TextOverride=&quot;Cancelar&quot;
+                            IconOverride=&quot;cancel.png&quot; /&gt;
+    &lt;/Shell.BackButtonBehavior&gt;
+
+    &lt;!-- Contenido --&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<p>Como trabajamos en code-behind puro, usamos el evento <code>Clicked</code> del botón o sobreescribimos <code>OnBackButtonPressed</code>:</p>
+<pre><code class="language-csharp">protected override bool OnBackButtonPressed()
+{
+    // Preguntar al usuario antes de volver
+    bool confirmar = DisplayAlert(
+        &quot;Descartar cambios&quot;,
+        &quot;¿Seguro que quieres salir sin guardar?&quot;,
+        &quot;Sí&quot;, &quot;No&quot;).Result;
+
+    // Devolver true para bloquear el atrás
+    // Devolver false para permitir el atrás
+    return !confirmar;
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> <code>OnBackButtonPressed</code> se dispara tanto con el botón atrás físico (Android) como con el gesto (iOS). Devolver <code>true</code> bloquea la acción; <code>false</code> la permite.</p>
+<hr>
+<h3 id="6-deep-linking">6. Deep linking</h3>
+<p>El <strong>deep linking</strong> permite que la app se abra directamente en una página concreta desde un enlace externo (por ejemplo, <code>miapp://producto/42</code>). Shell lo soporta de forma nativa.</p>
+<h4 id="cómo-funciona">¿Cómo funciona?</h4>
+<ul>
+<li>Se registra un <strong>esquema de URI</strong> en las plataformas nativas.</li>
+<li>Cuando el sistema operativo recibe un enlace con ese esquema, abre la app.</li>
+<li>Shell <strong>traduce la URL</strong> a una ruta de navegación.</li>
+</ul>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-routing-avanzado/04-flujo-del-deep-linking.png" alt="🔗 Flujo del deep linking"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🔗 Flujo del deep linking</p>
+<p>Usuario pulsa miapp://producto/42</p>
+<p>↓</p>
+<p>SO abre la app</p>
+<p>↓</p>
+<p>Shell traduce la URL</p>
+<p>↓</p>
+<p>GoToAsync(&quot;producto?id=42&quot;)</p>
+<p>↓</p>
+<p>App muestra el detalle del producto 42</p>
+</div>
+
+
+<h4 id="registrar-el-esquema-android">Registrar el esquema (Android)</h4>
+<p>En <code>Platforms/Android/MainActivity.cs</code>:</p>
+<pre><code class="language-csharp">[Activity(Theme = &quot;@style/Maui.SplashTheme&quot;,
+          MainLauncher = true,
+          LaunchMode = LaunchMode.SingleTop,
+          ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation)]
+[IntentFilter(new[] { Intent.ActionView },
+              Categories = new[] { Intent.CategoryDefault, Intent.CategoryBrowsable },
+              DataScheme = &quot;miapp&quot;)]
+public class MainActivity : MauiAppCompatActivity
+{
+}
+</code></pre>
+<h4 id="registrar-el-esquema-ios">Registrar el esquema (iOS)</h4>
+<p>En <code>Platforms/iOS/Info.plist</code>:</p>
+<pre><code class="language-xml">&lt;key&gt;CFBundleURLTypes&lt;/key&gt;
+&lt;array&gt;
+    &lt;dict&gt;
+        &lt;key&gt;CFBundleURLName&lt;/key&gt;
+        &lt;string&gt;com.miempresa.miapp&lt;/string&gt;
+        &lt;key&gt;CFBundleURLSchemes&lt;/key&gt;
+        &lt;array&gt;
+            &lt;string&gt;miapp&lt;/string&gt;
+        &lt;/array&gt;
+    &lt;/dict&gt;
+&lt;/array&gt;
+</code></pre>
+<h4 id="traducir-la-url-a-una-ruta-de-shell">Traducir la URL a una ruta de Shell</h4>
+<p>En <code>AppShell.xaml.cs</code>, sobreescribe <code>OnAppLinkRequestReceived</code>:</p>
+<pre><code class="language-csharp">protected override async void OnAppLinkRequestReceived(Uri uri)
+{
+    base.OnAppLinkRequestReceived(uri);
+
+    // Ejemplo: miapp://producto/42
+    string host = uri.Host;         // &quot;producto&quot;
+    string path = uri.AbsolutePath; // &quot;/42&quot;
+
+    if (host == &quot;producto&quot; &amp;&amp; !string.IsNullOrEmpty(path))
+    {
+        // Extraer el ID
+        string id = path.TrimStart(&#39;/&#39;);
+
+        // Navegar a la ruta correspondiente
+        await Shell.Current.GoToAsync($&quot;detalle?id={id}&quot;);
+    }
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> El deep linking es muy útil para:</p>
+<ul>
+<li>Enlaces desde emails (<code>miapp://pedido/1234</code>).</li>
+<li>Enlaces desde notificaciones push.</li>
+<li>Enlaces compartidos en redes sociales.</li>
+<li>Enlaces desde el navegador web.</li>
+</ul>
+<hr>
+<h3 id="7-paso-de-objetos-complejos-sin-duplicar">7. Paso de objetos complejos sin duplicar</h3>
+<p>Cuando pasas objetos grandes por la URI, Shell puede crear <strong>duplicados</strong> en memoria. Vamos a ver cómo evitarlo.</p>
+<h4 id="problema-pasar-objetos-por-uri-puede-duplicar">Problema: pasar objetos por URI puede duplicar</h4>
+<pre><code class="language-csharp">// Pasar un objeto grande por URI
+var producto = new Producto { /* muchos datos */ };
+await Shell.Current.GoToAsync(&quot;detalle&quot;, new Dictionary&lt;string, object&gt;
+{
+    { &quot;Producto&quot;, producto }
+});
+
+// En DetallePage
+public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+{
+    // El objeto llega por referencia... ¿o por copia?
+    var producto = query[&quot;Producto&quot;] as Producto;
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> Shell pasa los objetos del diccionario <strong>por referencia</strong>. Pero la entrada del diccionario se <strong>elimina después de la navegación</strong>, para liberar memoria. Si el objeto tiene un ID, puedes recuperarlo en lugar de pasar el objeto completo.</p>
+<h4 id="solución-pasar-solo-el-id-y-recuperar-el-objeto">Solución: pasar solo el ID y recuperar el objeto</h4>
+<pre><code class="language-csharp">// Al navegar, pasar solo el ID
+await Shell.Current.GoToAsync($&quot;detalle?productoId={producto.Id}&quot;);
+
+// En DetallePage
+[QueryProperty(nameof(ProductoId), &quot;productoId&quot;)]
+public partial class DetallePage : ContentPage
+{
+    public int ProductoId { get; set; }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Recuperar el producto completo desde un servicio
+        var producto = ProductoService.ObtenerPorId(ProductoId);
+
+        if (producto != null)
+        {
+            // Actualizar la UI
+            NombreLabel.Text = producto.Nombre;
+            PrecioLabel.Text = $&quot;{producto.Precio:C}&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Ventaja:</strong> Pasando solo el ID, la URI es más corta, la memoria no se duplica y la página destino es autónoma (puede recuperar los datos desde cualquier fuente: caché, base de datos, API...).</p>
+<h4 id="cuándo-pasar-el-objeto-completo">Cuándo pasar el objeto completo</h4>
+<p>Solo debes pasar el objeto completo cuando:</p>
+<ul>
+<li>El objeto <strong>no tiene un ID único</strong> o no se puede recuperar.</li>
+<li>El objeto es <strong>muy pequeño</strong> (ej. un filtro de búsqueda).</li>
+<li>El objeto es <strong>temporal y no persiste</strong> en ninguna fuente.</li>
+</ul>
+<h4 id="paso-de-múltiples-parámetros">Paso de múltiples parámetros</h4>
+<pre><code class="language-csharp">// Navegar con múltiples parámetros
+await Shell.Current.GoToAsync(&quot;detalle&quot; +
+    &quot;?productoId=42&quot; +
+    &quot;&amp;categoria=electronica&quot; +
+    &quot;&amp;desde=home&quot;);
+
+// En DetallePage
+[QueryProperty(nameof(ProductoId), &quot;productoId&quot;)]
+[QueryProperty(nameof(Categoria), &quot;categoria&quot;)]
+[QueryProperty(nameof(Desde), &quot;desde&quot;)]
+public partial class DetallePage : ContentPage
+{
+    public int ProductoId { get; set; }
+    public string Categoria { get; set; }
+    public string Desde { get; set; }
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> Los parámetros de la query siempre llegan como <code>string</code> desde la URI. Shell hace la conversión automática al tipo de la propiedad (int, double, etc.) siempre que sea posible.</p>
+<hr>
+<h3 id="8-métodos-avanzados-de-navegación">8. Métodos avanzados de navegación</h3>
+<p>Shell ofrece varios métodos adicionales para controlar la navegación:</p>
+<h4 id="81-gotoasync-con-animación-controlada">8.1 GoToAsync con animación controlada</h4>
+<pre><code class="language-csharp">// Sin animación
+await Shell.Current.GoToAsync(&quot;detalle&quot;, animate: false);
+
+// Con animación (por defecto)
+await Shell.Current.GoToAsync(&quot;detalle&quot;, animate: true);
+</code></pre>
+<h4 id="82-backbuttonbehavior-desde-código">8.2 BackButtonBehavior desde código</h4>
+<pre><code class="language-csharp">// Ocultar el botón atrás
+Shell.SetBackButtonBehavior(this, new BackButtonBehavior
+{
+    IsVisible = false
+});
+
+// Deshabilitar el botón atrás
+Shell.SetBackButtonBehavior(this, new BackButtonBehavior
+{
+    IsEnabled = false
+});
+
+// Cambiar el texto del botón atrás
+Shell.SetBackButtonBehavior(this, new BackButtonBehavior
+{
+    TextOverride = &quot;Cancelar&quot;
+});
+</code></pre>
+<h4 id="83-currentitem-currentpage-currentstate">8.3 CurrentItem, CurrentPage, CurrentState</h4>
+<pre><code class="language-csharp">// Página actual
+var paginaActual = Shell.Current.CurrentPage;
+
+// Estado de la navegación (location)
+var estado = Shell.Current.CurrentState;
+string location = estado.Location.OriginalString; // &quot;//InicioPage/detalle&quot;
+
+// Elemento actual (la pestaña o FlyoutItem activo)
+var itemActual = Shell.Current.CurrentItem;
+</code></pre>
+<h4 id="84-navegación-desde-el-binding">8.4 Navegación desde el binding</h4>
+<pre><code class="language-xml">&lt;Button Text=&quot;Ir a detalle&quot;
+        Command=&quot;{Binding NavigateCommand}&quot;
+        CommandParameter=&quot;detalle&quot; /&gt;
+</code></pre>
+<p><strong>📌 Nota:</strong> El ejemplo anterior usa <code>Command</code>, que es MVVM. Como trabajamos en code-behind puro, usamos <code>Clicked</code> + <code>GoToAsync</code>. Mencionamos el caso MVVM solo para que sepas que existe.</p>
+<h4 id="85-navegación-con-confirmación">8.5 Navegación con confirmación</h4>
+<pre><code class="language-csharp">private async void OnComprarClicked(object sender, EventArgs e)
+{
+    bool confirmar = await DisplayAlert(
+        &quot;Confirmar compra&quot;,
+        &quot;¿Quieres finalizar la compra?&quot;,
+        &quot;Sí&quot;, &quot;Cancelar&quot;);
+
+    if (!confirmar) return;
+
+    // Ir al checkout limpiando la pila
+    await Shell.Current.GoToAsync(&quot;//CarritoPage/checkout&quot;);
+}
+</code></pre>
+<hr>
+<h3 id="9-ejemplo-práctico-completo">9. Ejemplo práctico completo</h3>
+<p>Vamos a crear una <strong>app de tienda online</strong> con rutas anidadas, paso de parámetros complejos y deep linking.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-routing-avanzado/05-flujo-del-ejemplo.png" alt="📱 Flujo del ejemplo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Flujo del ejemplo</p>
+<p>Tienda</p>
+<p>📱 Producto 1</p>
+<p>🎧 Producto 2</p>
+<p>⌚ Producto 3</p>
+<ol>
+<li>Tienda</li>
+</ol>
+<p>→</p>
+<p>←
+Producto</p>
+<p>📱 Laptop Pro</p>
+<p>1.299€</p>
+<ul>
+<li>Ver comentarios</li>
+</ul>
+<ol start="2">
+<li>Detalle</li>
+</ol>
+<p>→</p>
+<p>←
+Comentarios</p>
+<p>⭐⭐⭐⭐⭐ Excelente</p>
+<p>⭐⭐⭐⭐ Muy bueno</p>
+<ol start="3">
+<li>Comentarios</li>
+</ol>
+</div>
+
+
+<h4 id="modelos">Modelos</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public class Producto
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public decimal Precio { get; set; }
+    public string Descripcion { get; set; }
+    public string Emoji { get; set; }
+}
+
+public class Comentario
+{
+    public int Id { get; set; }
+    public int ProductoId { get; set; }
+    public string Autor { get; set; }
+    public string Texto { get; set; }
+    public int Estrellas { get; set; }
+}
+</code></pre>
+<h4 id="servicio-de-datos-simulado">Servicio de datos (simulado)</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public static class ProductoService
+{
+    private static readonly List&lt;Producto&gt; _productos = new()
+    {
+        new Producto { Id = 1, Emoji = &quot;📱&quot;, Nombre = &quot;Laptop Pro 15&quot;,
+                       Precio = 1299.99m, Descripcion = &quot;Portátil de alto rendimiento.&quot; },
+        new Producto { Id = 2, Emoji = &quot;🎧&quot;, Nombre = &quot;Auriculares Noise Cancel&quot;,
+                       Precio = 249.99m, Descripcion = &quot;Cancelación activa de ruido.&quot; },
+        new Producto { Id = 3, Emoji = &quot;⌚&quot;, Nombre = &quot;Smartwatch Ultra&quot;,
+                       Precio = 399.99m, Descripcion = &quot;Pantalla AMOLED y GPS.&quot; }
+    };
+
+    public static List&lt;Producto&gt; ObtenerTodos() =&gt; _productos;
+
+    public static Producto ObtenerPorId(int id) =&gt;
+        _productos.FirstOrDefault(p =&gt; p.Id == id);
+}
+
+public static class ComentarioService
+{
+    private static readonly List&lt;Comentario&gt; _comentarios = new()
+    {
+        new Comentario { Id = 1, ProductoId = 1, Autor = &quot;Ana&quot;, Texto = &quot;Excelente calidad&quot;, Estrellas = 5 },
+        new Comentario { Id = 2, ProductoId = 1, Autor = &quot;Juan&quot;, Texto = &quot;Muy contento con la compra&quot;, Estrellas = 4 },
+        new Comentario { Id = 3, ProductoId = 2, Autor = &quot;María&quot;, Texto = &quot;Buen sonido&quot;, Estrellas = 5 }
+    };
+
+    public static List&lt;Comentario&gt; ObtenerPorProducto(int productoId) =&gt;
+        _comentarios.Where(c =&gt; c.ProductoId == productoId).ToList();
+}
+</code></pre>
+<h4 id="appshellxamlcs--registro-de-rutas-anidadas">AppShell.xaml.cs — Registro de rutas anidadas</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar rutas anidadas
+        Routing.RegisterRoute(&quot;tienda/producto&quot;, typeof(DetalleProductoPage));
+        Routing.RegisterRoute(&quot;tienda/producto/comentarios&quot;, typeof(ComentariosPage));
+    }
+
+    // Deep linking
+    protected override async void OnAppLinkRequestReceived(Uri uri)
+    {
+        base.OnAppLinkRequestReceived(uri);
+
+        // Ejemplo: miapp://producto/42
+        if (uri.Host == &quot;producto&quot; &amp;&amp; !string.IsNullOrEmpty(uri.AbsolutePath))
+        {
+            string id = uri.AbsolutePath.TrimStart(&#39;/&#39;);
+            await Shell.Current.GoToAsync($&quot;tienda/producto?productoId={id}&quot;);
+        }
+    }
+}
+</code></pre>
+<h4 id="tiendapagexaml--página-raíz">TiendaPage.xaml — Página raíz</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.TiendaPage&quot;
+             Title=&quot;Tienda&quot;&gt;
+
+    &lt;CollectionView x:Name=&quot;ProductosCollectionView&quot;
+                    SelectionMode=&quot;Single&quot;
+                    SelectionChanged=&quot;OnProductoSeleccionado&quot;&gt;
+
+        &lt;CollectionView.ItemTemplate&gt;
+            &lt;DataTemplate&gt;
+                &lt;Border Stroke=&quot;LightGray&quot;
+                        Padding=&quot;15&quot;
+                        Margin=&quot;10,5&quot;&gt;
+                    &lt;Border.StrokeShape&gt;
+                        &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                    &lt;/Border.StrokeShape&gt;
+
+                    &lt;Grid ColumnDefinitions=&quot;Auto, *, Auto&quot;&gt;
+                        &lt;Label Grid.Column=&quot;0&quot;
+                               Text=&quot;{Binding Emoji}&quot;
+                               FontSize=&quot;32&quot;
+                               VerticalOptions=&quot;Center&quot;
+                               Margin=&quot;0,0,15,0&quot; /&gt;
+
+                        &lt;VerticalStackLayout Grid.Column=&quot;1&quot;
+                                             VerticalOptions=&quot;Center&quot;&gt;
+                            &lt;Label Text=&quot;{Binding Nombre}&quot;
+                                   FontAttributes=&quot;Bold&quot;
+                                   FontSize=&quot;16&quot; /&gt;
+                            &lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot;
+                                   TextColor=&quot;#28A745&quot;
+                                   FontSize=&quot;14&quot; /&gt;
+                        &lt;/VerticalStackLayout&gt;
+
+                        &lt;Label Grid.Column=&quot;2&quot;
+                               Text=&quot;›&quot;
+                               FontSize=&quot;24&quot;
+                               TextColor=&quot;#CCCCCC&quot;
+                               VerticalOptions=&quot;Center&quot; /&gt;
+                    &lt;/Grid&gt;
+                &lt;/Border&gt;
+            &lt;/DataTemplate&gt;
+        &lt;/CollectionView.ItemTemplate&gt;
+
+    &lt;/CollectionView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="tiendapagexamlcs">TiendaPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class TiendaPage : ContentPage
+{
+    public TiendaPage()
+    {
+        InitializeComponent();
+        ProductosCollectionView.ItemsSource = ProductoService.ObtenerTodos();
+    }
+
+    private async void OnProductoSeleccionado(object sender, SelectionChangedEventArgs e)
+    {
+        var producto = e.CurrentSelection.FirstOrDefault() as Producto;
+
+        if (producto == null) return;
+
+        ProductosCollectionView.SelectedItem = null;
+
+        // Navegar con el ID (no el objeto completo)
+        await Shell.Current.GoToAsync($&quot;tienda/producto?productoId={producto.Id}&quot;);
+    }
+}
+</code></pre>
+<h4 id="detalleproductopagexaml">DetalleProductoPage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetalleProductoPage&quot;
+             Title=&quot;Detalle&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;20&quot;&gt;
+
+            &lt;Label x:Name=&quot;EmojiLabel&quot;
+                   FontSize=&quot;80&quot;
+                   HorizontalOptions=&quot;Center&quot; /&gt;
+
+            &lt;Label x:Name=&quot;NombreLabel&quot;
+                   FontSize=&quot;26&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+            &lt;Label x:Name=&quot;PrecioLabel&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   TextColor=&quot;#28A745&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+            &lt;BoxView HeightRequest=&quot;1&quot; Color=&quot;LightGray&quot; /&gt;
+
+            &lt;Label Text=&quot;Descripción&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;Label x:Name=&quot;DescripcionLabel&quot;
+                   FontSize=&quot;14&quot;
+                   TextColor=&quot;Gray&quot; /&gt;
+
+            &lt;Button Text=&quot;💬 Ver comentarios&quot;
+                    Clicked=&quot;OnVerComentariosClicked&quot;
+                    Margin=&quot;0,20,0,0&quot;
+                    BackgroundColor=&quot;#512BD4&quot; /&gt;
+
+            &lt;Button Text=&quot;← Volver a la tienda&quot;
+                    Clicked=&quot;OnVolverClicked&quot;
+                    BackgroundColor=&quot;#F0F0F0&quot;
+                    TextColor=&quot;#512BD4&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="detalleproductopagexamlcs">DetalleProductoPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+[QueryProperty(nameof(ProductoId), &quot;productoId&quot;)]
+public partial class DetalleProductoPage : ContentPage
+{
+    public int ProductoId { get; set; }
+
+    private Producto _producto;
+
+    public DetalleProductoPage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Recuperar el producto desde el servicio (sin duplicar)
+        _producto = ProductoService.ObtenerPorId(ProductoId);
+
+        if (_producto != null)
+        {
+            EmojiLabel.Text = _producto.Emoji;
+            NombreLabel.Text = _producto.Nombre;
+            PrecioLabel.Text = $&quot;{_producto.Precio:C}&quot;;
+            DescripcionLabel.Text = _producto.Descripcion;
+            Title = _producto.Nombre;
+        }
+    }
+
+    private async void OnVerComentariosClicked(object sender, EventArgs e)
+    {
+        // Navegar a la ruta anidada pasando el ID del producto
+        await Shell.Current.GoToAsync($&quot;tienda/producto/comentarios?productoId={ProductoId}&quot;);
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        // Volver a la tienda (limpia la pila)
+        await Shell.Current.GoToAsync(&quot;//TiendaPage&quot;);
+    }
+}
+</code></pre>
+<h4 id="comentariospagexaml">ComentariosPage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ComentariosPage&quot;
+             Title=&quot;Comentarios&quot;&gt;
+
+    &lt;Grid RowDefinitions=&quot;Auto, *&quot;&gt;
+
+        &lt;!-- Encabezado --&gt;
+        &lt;Label Grid.Row=&quot;0&quot;
+               x:Name=&quot;EncabezadoLabel&quot;
+               Padding=&quot;20&quot;
+               FontSize=&quot;16&quot;
+               FontAttributes=&quot;Bold&quot;
+               BackgroundColor=&quot;#E8E0FF&quot; /&gt;
+
+        &lt;!-- Lista de comentarios --&gt;
+        &lt;CollectionView Grid.Row=&quot;1&quot;
+                        x:Name=&quot;ComentariosCollectionView&quot;&gt;
+
+            &lt;CollectionView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Border Stroke=&quot;LightGray&quot;
+                            Padding=&quot;15&quot;
+                            Margin=&quot;10,5&quot;&gt;
+                        &lt;Border.StrokeShape&gt;
+                            &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                        &lt;/Border.StrokeShape&gt;
+
+                        &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                            &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                                &lt;Label Text=&quot;{Binding Autor}&quot;
+                                       FontAttributes=&quot;Bold&quot; /&gt;
+                                &lt;Label x:Name=&quot;EstrellasLabel&quot;
+                                       Text=&quot;{Binding Estrellas, StringFormat=&#39;{0} ⭐&#39;}&quot;
+                                       TextColor=&quot;#FFC107&quot; /&gt;
+                            &lt;/HorizontalStackLayout&gt;
+
+                            &lt;Label Text=&quot;{Binding Texto}&quot;
+                                   FontSize=&quot;14&quot;
+                                   TextColor=&quot;Gray&quot; /&gt;
+                        &lt;/VerticalStackLayout&gt;
+                    &lt;/Border&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/CollectionView.ItemTemplate&gt;
+
+            &lt;CollectionView.EmptyView&gt;
+                &lt;Label Text=&quot;No hay comentarios todavía&quot;
+                       HorizontalOptions=&quot;Center&quot;
+                       VerticalOptions=&quot;Center&quot;
+                       TextColor=&quot;Gray&quot; /&gt;
+            &lt;/CollectionView.EmptyView&gt;
+
+        &lt;/CollectionView&gt;
+
+    &lt;/Grid&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="comentariospagexamlcs">ComentariosPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+[QueryProperty(nameof(ProductoId), &quot;productoId&quot;)]
+public partial class ComentariosPage : ContentPage
+{
+    public int ProductoId { get; set; }
+
+    public ComentariosPage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        // Recuperar el producto para mostrar el nombre
+        var producto = ProductoService.ObtenerPorId(ProductoId);
+
+        if (producto != null)
+        {
+            EncabezadoLabel.Text = $&quot;💬 Comentarios de {producto.Nombre}&quot;;
+            Title = $&quot;Comentarios · {producto.Nombre}&quot;;
+        }
+
+        // Cargar los comentarios
+        var comentarios = ComentarioService.ObtenerPorProducto(ProductoId);
+        ComentariosCollectionView.ItemsSource = comentarios;
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><strong>Rutas anidadas</strong>: <code>tienda/producto</code> y <code>tienda/producto/comentarios</code>.</li>
+<li><strong>Paso de parámetros por ID</strong>: se pasa <code>?productoId=1</code>, no el objeto completo.</li>
+<li><strong>Recuperación desde servicio</strong>: la página destino obtiene el objeto desde <code>ProductoService</code>.</li>
+<li><strong>Sin duplicar memoria</strong>: el objeto vive en un único sitio (el servicio).</li>
+<li><strong>Volver a la tienda</strong>: con <code>//TiendaPage</code> limpia la pila y no permite volver al detalle.</li>
+<li><strong>Deep linking</strong>: <code>OnAppLinkRequestReceived</code> traduce <code>miapp://producto/42</code> a una ruta de navegación.</li>
+</ul>
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <strong>rutas anidadas</strong> cuando la jerarquía sea clara (producto → detalle → comentarios).</li>
+<li>Usa <strong>rutas absolutas</strong> (<code>//</code>) cuando quieras limpiar la pila (finalizar compra, logout).</li>
+<li>Pasa <strong>solo IDs</strong> por la URI. Recupera los objetos completos desde un servicio.</li>
+<li>Registra todas las rutas en <code>AppShell.xaml.cs</code> de forma ordenada.</li>
+<li>Usa <code>[QueryProperty]</code> para parámetros simples, <code>IQueryAttributable</code> para lógica más compleja.</li>
+<li>Implementa <code>OnAppLinkRequestReceived</code> si necesitas deep linking.</li>
+<li>Documenta la jerarquía de rutas en un comentario al inicio de <code>AppShell.xaml.cs</code>.</li>
+<li>Usa nombres de ruta consistentes (<code>producto/detalle/comentarios</code>).</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Confundir <code>/</code> con <code>//</code>:</strong> <code>detalle</code> es push, <code>//detalle</code> es absoluta (limpia la pila).</li>
+<li><strong>Olvidar registrar las rutas anidadas:</strong> <code>GoToAsync(&quot;producto/detalle&quot;)</code> fallará si no está registrada.</li>
+<li><strong>Pasar objetos grandes por URI:</strong> Duplica la memoria y hace la URL ilegible. Pasa solo el ID.</li>
+<li><strong>Usar <code>..</code> más veces de las necesarias:</strong> Puede hacer pop más allá de la raíz. Verifica la pila antes.</li>
+<li><strong>No manejar el botón atrás:</strong> El usuario puede volver a páginas de las que ya no debería.</li>
+<li><strong>Ignorar el deep linking:</strong> Si tu app se puede abrir desde enlaces externos, no lo olvides.</li>
+<li><strong>Asumir que los parámetros son del tipo correcto:</strong> Vienen como <code>string</code>. Shell hace conversión automática, pero verifica.</li>
+</ul>
+<h4 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h4>
+<pre><code class="language-xml">&lt;Button Text=&quot;Ver comentarios&quot;
+        Clicked=&quot;OnVerComentariosClicked&quot;
+        SemanticProperties.Description=&quot;Ver los comentarios del producto actual&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-verificar-la-pila-antes-de-hacer-pop">Ejemplo: verificar la pila antes de hacer pop</h4>
+<pre><code class="language-csharp">private async void OnVolverClicked(object sender, EventArgs e)
+{
+    // Verificar que podemos volver
+    var estado = Shell.Current.CurrentState;
+
+    if (estado.Location.OriginalString != &quot;//TiendaPage&quot;)
+    {
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+}
+</code></pre>
+<h4 id="ejemplo-documentar-la-jerarquía-de-rutas">Ejemplo: documentar la jerarquía de rutas</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // ==========================================
+        // JERARQUÍA DE RUTAS
+        // ==========================================
+        // //TiendaPage
+        //     └── tienda/producto
+        //             └── tienda/producto/comentarios
+        // //CarritoPage
+        //     └── carrito/checkout
+        //             └── carrito/checkout/pago
+        // ==========================================
+
+        // Rutas de la sección Tienda
+        Routing.RegisterRoute(&quot;tienda/producto&quot;, typeof(DetalleProductoPage));
+        Routing.RegisterRoute(&quot;tienda/producto/comentarios&quot;, typeof(ComentariosPage));
+
+        // Rutas de la sección Carrito
+        Routing.RegisterRoute(&quot;carrito/checkout&quot;, typeof(CheckoutPage));
+        Routing.RegisterRoute(&quot;carrito/checkout/pago&quot;, typeof(PagoPage));
+    }
+}
+</code></pre>
+<p><strong>📌 Patrón avanzado:</strong> Combinar rutas anidadas + IDs + servicios es la arquitectura más limpia para apps medianas/grandes. La app no depende de objetos en memoria, sino de datos recuperables.</p>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ruta relativa</strong></td>
+<td><code>GoToAsync(&quot;detalle&quot;)</code> — push en la pila actual</td>
+</tr>
+<tr>
+<td><strong>Ruta absoluta</strong></td>
+<td><code>GoToAsync(&quot;//InicioPage&quot;)</code> — limpia la pila</td>
+</tr>
+<tr>
+<td><strong>Volver atrás</strong></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver N atrás</strong></td>
+<td><code>GoToAsync(&quot;../..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Ruta anidada</strong></td>
+<td><code>GoToAsync(&quot;producto/detalle/comentarios&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Ruta absoluta compuesta</strong></td>
+<td><code>GoToAsync(&quot;//InicioPage/detalle&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Pasar parámetros</strong></td>
+<td>Por query string <code>?id=5</code>, con <code>[QueryProperty]</code> o <code>IQueryAttributable</code></td>
+</tr>
+<tr>
+<td><strong>Pasar objetos complejos</strong></td>
+<td>Pasar solo el ID y recuperar el objeto desde un servicio</td>
+</tr>
+<tr>
+<td><strong>Deep linking</strong></td>
+<td><code>OnAppLinkRequestReceived</code> + registro del esquema en cada plataforma</td>
+</tr>
+<tr>
+<td><strong>Control del botón atrás</strong></td>
+<td><code>OnBackButtonPressed</code>, <code>BackButtonBehavior</code></td>
+</tr>
+<tr>
+<td><strong>Métodos avanzados</strong></td>
+<td><code>CurrentPage</code>, <code>CurrentState</code>, <code>CurrentItem</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <strong>rutas relativas</strong> para navegación natural (push/pop) y <strong>rutas absolutas</strong> para cambios de contexto (limpiar pila). Usa <strong>rutas anidadas</strong> para reflejar jerarquías. Pasa <strong>solo IDs</strong> por URI y recupera los objetos desde un servicio (evita duplicar memoria). Implementa <strong>deep linking</strong> si tu app se puede abrir desde enlaces externos. Documenta la <strong>jerarquía de rutas</strong> para que sea mantenible.</p>
+<p>Guía de Shell Routing Avanzado en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292186/mod_resource/content/1/Shell%20Routing%20avanzado%20.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216844">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `DisplayAlert(...).Result` en `OnBackButtonPressed`</p>
+<p>Bloquear con <code>.Result</code> una operación asíncrona en el hilo de la interfaz puede producir un interbloqueo: el diálogo necesita ese mismo hilo para completarse. El patrón seguro es devolver <code>true</code> (cancelar) y lanzar la confirmación de forma asíncrona, o usar <code>BackButtonBehavior</code> con un comando.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Qué botón atrás intercepta `OnBackButtonPressed`</p>
+<p>La nota 5.3 afirma que responde al botón físico de Android y al gesto de iOS. La API documenta el método como respuesta «al botón atrás», sin precisar el de la barra del Shell; para la flecha de la barra de navegación Learn describe <code>Shell.BackButtonBehavior</code> (<code>Command</code>, <code>IsEnabled</code>, <code>IsVisible</code>). Trátalos como mecanismos distintos; no comprobado en dispositivo.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `OnAppLinkRequestReceived` es de `Application`</p>
+<p>Learn lo documenta como <code>Application.OnAppLinkRequestReceived(Uri)</code>: no existe en <code>Shell</code>, así que el <code>override</code> dentro de <code>AppShell.xaml.cs</code> no compila. Se sobrescribe en <code>App.xaml.cs</code> y desde ahí se llama a <code>Shell.Current.GoToAsync(...)</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Apartado 7: objetos «duplicados» y entrada «eliminada»</p>
+<p>Los objetos del diccionario no viajan por la URI ni se copian: se pasa la referencia. Según Learn, los datos pasados con <code>IDictionary&lt;string, object&gt;</code> se conservan mientras la página esté en la pila; los de <code>ShellNavigationQueryParameters</code> son de un solo uso y se borran tras navegar. Pasar solo el ID sigue siendo buena práctica, pero por otras razones (URI legible, destino autónomo, deep linking).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Rutas incoherentes en el ejemplo</p>
+<p>Se navega a <code>//CarritoPage/checkout</code>, pero el registro del apartado 10 es <code>carrito/checkout</code>; además <code>CarritoPage</code> tendría que ser un elemento del Shell para usarla como raíz absoluta.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Apilado automático de páginas intermedias</p>
+<p>La afirmación de que navegar a una ruta anidada apila todas las páginas intermedias no figura en la documentación consultada: no comprobado.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0">Navegación en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout?view=net-maui-9.0">Flyout en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs?view=net-maui-9.0">Pestañas en Shell</a>. Referencias de .NET MAUI 9; contrasta la versión de tu proyecto. · <a href="https://learn.microsoft.com/dotnet/api/microsoft.maui.controls.application.onapplinkrequestreceived">Application.OnAppLinkRequestReceived</a>.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> <a href="DI%20-%20Shell%20b%C3%A1sico.html#8-paso-de-parámetros">el paso de parámetros de Shell básico</a>.</li>
+<li><strong>Se justifica en</strong> Cuándo usar Shell Routing avanzado, que pone cada técnica en un escenario real.</li>
+<li><strong>Se resume en</strong> <a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#9-cheatsheet-de-código">el cheatsheet del resumen de navegación</a>.</li>
+<li><strong>Utiliza</strong> la asincronía de <a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#5-el-uso-de-async-void"><code>async void</code> en manejadores</a>, clave para entender por qué <code>.Result</code> bloquea.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Navegación entre páginas/Shell Routing avanzado.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

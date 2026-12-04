@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — RA1 CE f — Asociación de eventos</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--ra1-ce-f--asociación-de-eventos">DI — RA1 CE f — Asociación de eventos</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Guía interactiva RA1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#genera-interfaces-gráficas-de-usuario-mediante-editores-visuales">Genera Interfaces Gráficas de Usuario mediante Editores Visuales</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#1-introducción-a-la-programación-dirigida-por-eventos">1. Introducción a la Programación Dirigida por Eventos</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#2-formas-de-asociar-eventos-en-visual-studio">2. Formas de Asociar Eventos en Visual Studio</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#3-catálogo-de-eventos-fundamentales-por-control">3. Catálogo de Eventos Fundamentales por Control</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#4-edición-del-código-generado-eventos-async-y-mvvm">4. Edición del Código Generado, Eventos async y MVVM</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#simulador-interactivo-de-eventos-en-net-maui">Simulador Interactivo de Eventos en .NET MAUI</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Conectar eventos de forma declarativa o por código, reutilizar un manejador con <code>sender</code>, elegir el evento adecuado (<code>TextChanged</code>, <code>Completed</code>, <code>Toggled</code>, <code>SelectedIndexChanged</code>, <code>TapGestureRecognizer</code>) y escribir manejadores <code>async void</code>.</p>
+<ul>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#2-formas-de-asociar-eventos-en-visual-studio">2. Formas de Asociar Eventos en Visual Studio</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#3-catálogo-de-eventos-fundamentales-por-control">3. Catálogo de Eventos Fundamentales por Control</a></li>
+<li><a href="DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html#4-edición-del-código-generado-eventos-async-y-mvvm">4. Edición del Código Generado, Eventos async y MVVM</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Seguir el ciclo de vida de una suscripción a un evento.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Constructor:      InitializeComponent()          ← los controles existen a partir de aquí
+OnAppearing:      Boton.Clicked += OnClicked      ← suscribir cada vez que la página se muestra
+OnDisappearing:   Boton.Clicked -= OnClicked      ← anular al salir
+Volver a la página → OnAppearing vuelve a suscribir → el botón responde
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>En XAML (<code>Clicked=&quot;OnClicked&quot;</code>) la conexión la hace <code>InitializeComponent</code>; con <code>+=</code> la haces tú y eres responsable de su simetría con <code>-=</code>.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Suscribes con <code>+=</code> en el constructor y anulas con <code>-=</code> en <code>OnDisappearing</code>. Sales de la página y vuelves. ¿Responde el botón?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. El constructor no se vuelve a ejecutar al volver a una página existente, así que la suscripción anulada no se restablece. Hay que suscribir en <code>OnAppearing</code> (simétrico con <code>OnDisappearing</code>).</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="criterio-de-evaluación-f-asociación-de-eventos-en-net-maui">Criterio de Evaluación f) Asociación de Eventos en .NET MAUI</h3>
+<p>← Volver al Índice RA1</p>
+<p>1. Modelo Eventos 2. Asociación XAML/C# 3. Controles y Gestos 4. Async y MVVM Simulador</p>
+<ul>
+<li><p>A / A+</p>
+</li>
+<li><p>Contraste</p>
+</li>
+<li><p>Imprimir / PDF</p>
+</li>
+</ul>
+<p>✓ Fragmento de código copiado al portapapeles</p>
+<p>TEMA 1 · Resultado de Aprendizaje 1 (RA1) Criterio de Evaluación f) Eventos · EventHandler · sender / EventArgs · Command</p>
+<h3 id="genera-interfaces-gráficas-de-usuario-mediante-editores-visuales">Genera Interfaces Gráficas de Usuario mediante Editores Visuales</h3>
+<p>Criterio de Evaluación f) Se han asociado eventos a los componentes del interfaz y se ha editado el código generado por el editor.</p>
+<p>Conecta la interfaz declarativa en <strong>XAML</strong> con la lógica reactiva en <strong>C#</strong>: aprende cómo Visual Studio genera los manejadores de eventos (Clicked, TextChanged, Toggled, SelectedIndexChanged), cómo reutilizarlos con sender, añadir gestos (TapGestureRecognizer) y editar de forma segura el código generado.</p>
+<p>Paradigma Reactivo</p>
+<p>Programación dirigida por eventos: el usuario actúa sobre un control y dispara un método suscriptor en <code>MainPage.xaml.cs</code>.</p>
+<p>Suscripción XAML y C#</p>
+<p>Generación asistida desde XAML, suscripción dinámica con <code>+=</code>, limpieza con <code>-=</code> y reutilización con <code>sender</code>.</p>
+<p>Edición, Async y MVVM</p>
+<p>Refactorización segura (<code>F2</code>), eventos <code>async void</code> protegidos y diferencia frente a <code>Command</code>.</p>
+<h3 id="1-introducción-a-la-programación-dirigida-por-eventos">1. Introducción a la Programación Dirigida por Eventos</h3>
+<p>Cómo responden las interfaces gráficas de .NET MAUI a las acciones del usuario</p>
+<p>A diferencia de los programas de consola tradicionales, donde las instrucciones se ejecutan de forma secuencial de arriba abajo, una interfaz gráfica de usuario funciona bajo el paradigma de la <strong>programación dirigida por eventos</strong> (<em>Event-Driven Programming</em>). La aplicación permanece a la espera de que ocurra una acción —un clic, una pulsación de tecla, el cambio de un interruptor o el toque sobre una imagen— y ejecuta entonces el código asociado.</p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Función en .NET MAUI</th>
+<th>Ejemplo concreto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Emisor (<em>Publisher</em>)</strong></td>
+<td>Control visual que detecta la interacción y lanza la notificación.</td>
+<td><code>&lt;Button x:Name=&quot;GuardarBtn&quot; ... /&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Evento (<em>Event</em>)</strong></td>
+<td>Notificación nombrada que expone el control cuando cambia algo.</td>
+<td><code>Clicked</code>, <code>TextChanged</code>, <code>Toggled</code></td>
+</tr>
+<tr>
+<td><strong>Manejador (<em>Event Handler</em>)</strong></td>
+<td>Método en C# (<em>code-behind</em>) que responde cuando se dispara el evento.</td>
+<td><code>private void OnGuardarClicked(object sender, EventArgs e)</code></td>
+</tr>
+<tr>
+<td><strong>Parámetro <code>sender</code></strong></td>
+<td>Referencia al objeto o control exacto que originó el evento.</td>
+<td>Permite identificar qué botón pulsó el usuario.</td>
+</tr>
+<tr>
+<td><strong>Parámetro <code>EventArgs</code></strong></td>
+<td>Objeto que transporta información adicional sobre lo ocurrido.</td>
+<td><code>e.NewTextValue</code> en <code>TextChangedEventArgs</code>.</td>
+</tr>
+</tbody></table>
+<p>SVG 1 · Flujo Completo de un Evento en .NET MAUI: Usuario → XAML → C# → Interfaz Ciclo reactivo de interacción</p>
+<ol>
+<li><p>Acción del Usuario
+• Pulsa un botón • Escribe en un Entry • Cambia un Switch Entrada física / táctil</p>
+</li>
+<li><p>Control XAML
+&lt;Button x:Name=&quot;Btn1&quot; Clicked=&quot;OnBtnClicked&quot;/&gt; El emisor dispara el evento Conecta Vista con Code-Behind</p>
+</li>
+<li><p>Manejador C#
+void OnBtnClicked( object sender, EventArgs e) Ejecuta la lógica de negocio MainPage.xaml.cs</p>
+</li>
+<li><p>Respuesta UI
+Actualiza Label, cambia colores, navega o valida Feedback visual La aplicación permanece en espera activa hasta que el usuario interactúa con algún componente</p>
+</li>
+</ol>
+<p>Comentario didáctico ampliado · El puente entre la interfaz y el comportamiento</p>
+<p>Este criterio (<strong>RA1f</strong>) completa la construcción funcional de la pantalla: hasta ahora diseñaste la estructura (<code>RA1b</code>), configuraste sus propiedades (<code>RA1c</code>), analizaste el código (<code>RA1d</code>) y personalizaste vistas y lógica (<code>RA1e</code>). Ahora haces que <strong>los controles reaccionen al usuario</strong>.</p>
+<p><strong>Analogía del timbre de una casa:</strong> colocar un <code>&lt;Button&gt;</code> en XAML es instalar el pulsador en la fachada. Escribir el método en C# es instalar la campana en el interior. <strong>Asociar el evento</strong> (<code>Clicked=&quot;...&quot;</code>) es tender el cable que une el pulsador con la campana: sin ese cable, por mucho que pulses el botón, no sonará nada.</p>
+<h3 id="2-formas-de-asociar-eventos-en-visual-studio">2. Formas de Asociar Eventos en Visual Studio</h3>
+<p>Generación asistida desde XAML, suscripción dinámica en C# (+=) y reutilización con sender</p>
+<h4 id="21-asociación-declarativa-en-xaml-y-generación-automática">2.1 Asociación Declarativa en XAML y Generación Automática</h4>
+<p>La forma más habitual y rápida de asociar un evento es directamente en la etiqueta XAML del control. Al escribir el nombre del evento (por ejemplo, <code>Clicked=</code>), IntelliSense muestra la opción <strong><code>&lt;Nuevo controlador de eventos&gt;</code></strong> (<em>New Event Handler</em>). Al seleccionarla, Visual Studio:</p>
+<ol>
+<li>Asigna automáticamente un nombre convencional al atributo en el archivo <code>.xaml</code>.</li>
+<li>Genera el esqueleto del método con la firma exacta en el archivo <code>.xaml.cs</code> asociado.</li>
+</ol>
+<p>MainPage.xaml — Suscripción declarativa</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Button x:Name=&quot;ConfirmarBtn&quot;
+        Text=&quot;Confirmar operación&quot;
+        Clicked=&quot;OnConfirmarBtnClicked&quot; /&gt;
+</code></pre>
+<p>MainPage.xaml.cs — Código generado y editado</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">private void OnConfirmarBtnClicked(object sender, EventArgs e)
+{
+    // Código editado por el desarrollador tras la generación automática
+    ConfirmarBtn.Text = &quot;¡Operación confirmada!&quot;;
+    ConfirmarBtn.BackgroundColor = Colors.SeaGreen;
+}
+</code></pre>
+<h4 id="22-asociación-por-código-en-c--y-desuscripción--">2.2 Asociación por Código en C# (<code>+=</code> y Desuscripción <code>-=</code>)</h4>
+<p>También puedes suscribir y desuscribir eventos desde C# mediante los operadores <code>+=</code> y <code>-=</code>. Esto es imprescindible cuando creas controles dinámicamente en tiempo de ejecución o cuando necesitas activar y desactivar respuestas según el estado de la pantalla.</p>
+<p>MainPage.xaml.cs — Suscripción y limpieza en ciclo de vida</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">public MainPage()
+{
+    InitializeComponent();
+
+    // Suscripción mediante operador += (siempre después de InitializeComponent)
+    ConfirmarBtn.Clicked += OnConfirmarBtnClicked;
+}
+
+protected override void OnDisappearing()
+{
+    base.OnDisappearing();
+
+    // Buena práctica: liberar suscripciones dinámicas al salir de la página
+    ConfirmarBtn.Clicked -= OnConfirmarBtnClicked;
+}
+</code></pre>
+<h4 id="23-reutilización-de-un-mismo-manejador-con-sender">2.3 Reutilización de un Mismo Manejador con <code>sender</code></h4>
+<p>Si tienes varios botones similares (por ejemplo, una paleta de colores o un teclado numérico), no necesitas escribir diez métodos distintos. Puedes asociar todos al mismo manejador y distinguir cuál fue pulsado inspeccionando el parámetro <strong><code>sender</code></strong>:</p>
+<p>XAML + C# — Varios controles compartiendo un manejador</p>
+<ul>
+<li>Copiar código</li>
+</ul>
+<pre><code class="language-pre">&lt;!-- En MainPage.xaml --&gt;
+&lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+    &lt;Button Text=&quot;Azul&quot;  BackgroundColor=&quot;#1A5490&quot; Clicked=&quot;OnTemaColorClicked&quot; /&gt;
+    &lt;Button Text=&quot;Verde&quot; BackgroundColor=&quot;#0F766E&quot; Clicked=&quot;OnTemaColorClicked&quot; /&gt;
+    &lt;Button Text=&quot;Morado&quot; BackgroundColor=&quot;#512BD4&quot; Clicked=&quot;OnTemaColorClicked&quot; /&gt;
+&lt;/HorizontalStackLayout&gt;
+
+// En MainPage.xaml.cs
+private void OnTemaColorClicked(object sender, EventArgs e)
+{
+    // Pattern matching seguro en C#: comprueba que sender es un Button
+    if (sender is Button botonPulsado)
+    {
+        CabeceraFrame.BackgroundColor = botonPulsado.BackgroundColor;
+        EstadoLabel.Text = $&quot;Tema seleccionado: {botonPulsado.Text}&quot;;
+    }
+}
+</code></pre>
+<p>SVG 2 · Suscripción en XAML vs C# (+=) y Reutilización con sender Patrón M:1 con sender is Button</p>
+<p>Dos Formas de Suscribir un Evento</p>
+<p>A) Declarativa en XAML (controles estáticos): &lt;Button Clicked=&quot;OnConfirmarBtnClicked&quot; /&gt;</p>
+<p>B) Imperativa en C# (controles dinámicos): btn.Clicked += OnConfirmarBtnClicked; btn.Clicked -= OnConfirmarBtnClicked; // limpieza</p>
+<p>Reutilización M:1 mediante sender</p>
+<p>Btn Azul</p>
+<p>Btn Verde</p>
+<p>Btn Morado</p>
+<p>OnTemaColorClicked if (sender is Button btn) Lee btn.Text y btn.BackgroundColor</p>
+<p>Comentario didáctico ampliado · Nomenclatura, orden de inicialización y casting seguro</p>
+<ul>
+<li><strong>Convención de nombres:</strong> nombra los manejadores siguiendo el patrón <code>On&lt;NombreControl&gt;&lt;Evento&gt;</code> (por ejemplo, <code>OnGuardarBtnClicked</code> o <code>OnNombreEntryTextChanged</code>). Así identificas de un vistazo qué control y qué acción ejecuta cada método.</li>
+<li><strong>Siempre después de <code>InitializeComponent()</code>:</strong> si intentas hacer <code>ConfirmarBtn.Clicked += ...</code> antes de <code>InitializeComponent()</code>, el control aún será <code>null</code> y lanzará una <code>NullReferenceException</code>.</li>
+<li><strong>Usa <code>sender is Button btn</code>:</strong> evita el casting directo <code>(Button)sender</code> porque lanzaría <code>InvalidCastException</code> si en el futuro asocias ese mismo manejador a un control de otro tipo.</li>
+</ul>
+<h3 id="3-catálogo-de-eventos-fundamentales-por-control">3. Catálogo de Eventos Fundamentales por Control</h3>
+<p>Clicked, TextChanged, Completed, Toggled, SelectedIndexChanged y TapGestureRecognizer</p>
+<p>Cada familia de controles en .NET MAUI expone eventos específicos adaptados a la interacción que ofrece al usuario, junto con subclases especializadas de <code>EventArgs</code> que aportan los datos del cambio:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Evento principal</th>
+<th>Tipo de EventArgs</th>
+<th>Cuándo se dispara</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Button</code> / <code>ImageButton</code></td>
+<td><code>Clicked</code></td>
+<td><code>EventArgs</code></td>
+<td>Al pulsar y soltar el botón.</td>
+</tr>
+<tr>
+<td><code>Entry</code> / <code>Editor</code></td>
+<td><code>TextChanged</code></td>
+<td><code>TextChangedEventArgs</code></td>
+<td>Cada vez que cambia el texto (<code>OldTextValue</code>, <code>NewTextValue</code>).</td>
+</tr>
+<tr>
+<td><code>Entry</code></td>
+<td><code>Completed</code></td>
+<td><code>EventArgs</code></td>
+<td>Cuando el usuario pulsa <code>Enter</code> / <code>Listo</code> en el teclado.</td>
+</tr>
+<tr>
+<td><code>Switch</code></td>
+<td><code>Toggled</code></td>
+<td><code>ToggledEventArgs</code></td>
+<td>Al cambiar entre encendido y apagado (<code>e.Value</code>).</td>
+</tr>
+<tr>
+<td><code>CheckBox</code></td>
+<td><code>CheckedChanged</code></td>
+<td><code>CheckedChangedEventArgs</code></td>
+<td>Al marcar o desmarcar la casilla (<code>e.Value</code>).</td>
+</tr>
+<tr>
+<td><code>Slider</code> / <code>Stepper</code></td>
+<td><code>ValueChanged</code></td>
+<td><code>ValueChangedEventArgs</code></td>
+<td>Al variar el valor numérico (<code>OldValue</code>, <code>NewValue</code>).</td>
+</tr>
+<tr>
+<td><code>Picker</code></td>
+<td><code>SelectedIndexChanged</code></td>
+<td><code>EventArgs</code></td>
+<td>Al seleccionar un elemento distinto de la lista desplegable.</td>
+</tr>
+<tr>
+<td><code>Label</code> / <code>Frame</code> / <code>Image</code></td>
+<td><code>TapGestureRecognizer.Tapped</code></td>
+<td><code>TappedEventArgs</code></td>
+<td>Al tocar un control visual que no posee evento <code>Clicked</code> nativo.</td>
+</tr>
+</tbody></table>
+<h4 id="31-eventos-de-entrada-de-texto-textchanged-y-completed">3.1 Eventos de Entrada de Texto (<code>TextChanged</code> y <code>Completed</code>)</h4>
+<p>Con <code>TextChanged</code> puedes ofrecer retroalimentación inmediata mientras el usuario escribe (por ejemplo, un contador de caracteres restantes o habilitar el botón de envío solo cuando hay texto válido):</p>
+<p>XAML + C# — Validación en vivo con TextChangedEventArgs</p>
+<ul>
+<li>Copiar código</li>
+</ul>
+<pre><code class="language-pre">&lt;!-- MainPage.xaml --&gt;
+&lt;Entry x:Name=&quot;UsuarioEntry&quot;
+       Placeholder=&quot;Nombre de usuario (mín. 4 caracteres)&quot;
+       MaxLength=&quot;20&quot;
+       TextChanged=&quot;OnUsuarioTextChanged&quot;
+       Completed=&quot;OnUsuarioCompleted&quot; /&gt;
+&lt;Label x:Name=&quot;ContadorCharsLabel&quot; Text=&quot;0 / 20 caracteres&quot; /&gt;
+
+// MainPage.xaml.cs
+private void OnUsuarioTextChanged(object sender, TextChangedEventArgs e)
+{
+    string nuevoTexto = e.NewTextValue ?? string.Empty;
+    ContadorCharsLabel.Text = $&quot;{nuevoTexto.Length} / 20 caracteres&quot;;
+    GuardarBtn.IsEnabled = nuevoTexto.Trim().Length &gt;= 4;
+}
+
+private void OnUsuarioCompleted(object sender, EventArgs e)
+{
+    if (GuardarBtn.IsEnabled)
+        OnConfirmarBtnClicked(GuardarBtn, e);
+}
+</code></pre>
+<h4 id="32-eventos-de-estado-y-selección-toggled-y-selectedindexchanged">3.2 Eventos de Estado y Selección (<code>Toggled</code> y <code>SelectedIndexChanged</code>)</h4>
+<p>XAML + C# — Switch (Toggled) y Picker (SelectedIndexChanged)</p>
+<ul>
+<li>Copiar código</li>
+</ul>
+<pre><code class="language-pre">&lt;!-- MainPage.xaml --&gt;
+&lt;Switch x:Name=&quot;NotificacionesSwitch&quot; Toggled=&quot;OnNotificacionesToggled&quot; /&gt;
+&lt;Picker x:Name=&quot;RolPicker&quot; Title=&quot;Selecciona tu perfil&quot; SelectedIndexChanged=&quot;OnRolChanged&quot;&gt;
+    &lt;Picker.Items&gt;
+        &lt;x:String&gt;Alumno&lt;/x:String&gt;
+        &lt;x:String&gt;Docente&lt;/x:String&gt;
+        &lt;x:String&gt;Administrador&lt;/x:String&gt;
+    &lt;/Picker.Items&gt;
+&lt;/Picker&gt;
+
+// MainPage.xaml.cs
+private void OnNotificacionesToggled(object sender, ToggledEventArgs e)
+{
+    EstadoLabel.Text = e.Value ? &quot;Notificaciones activadas&quot; : &quot;Notificaciones desactivadas&quot;;
+}
+
+private void OnRolChanged(object sender, EventArgs e)
+{
+    if (RolPicker.SelectedIndex != -1)
+    {
+        string rol = RolPicker.SelectedItem.ToString();
+        EstadoLabel.Text = $&quot;Perfil activo: {rol}&quot;;
+    }
+}
+</code></pre>
+<h4 id="33-añadir-interacción-a-controles-sin-clicked-tapgesturerecognizer">3.3 Añadir Interacción a Controles sin <code>Clicked</code> (<code>TapGestureRecognizer</code>)</h4>
+<p>Controles como <code>Frame</code>, <code>Image</code> o <code>Label</code> no tienen evento <code>Clicked</code>. Para que respondan a un toque o clic, se añade un <strong>reconocedor de gestos</strong> dentro de su colección <code>GestureRecognizers</code>:</p>
+<p>XAML + C# — Tarjeta pulsable con TapGestureRecognizer</p>
+<ul>
+<li>Copiar código</li>
+</ul>
+<pre><code class="language-pre">&lt;Frame CornerRadius=&quot;12&quot; BackgroundColor=&quot;{StaticResource Primary}&quot; Padding=&quot;16&quot;&gt;
+    &lt;Frame.GestureRecognizers&gt;
+        &lt;TapGestureRecognizer NumberOfTapsRequired=&quot;1&quot; Tapped=&quot;OnTarjetaTapped&quot; /&gt;
+    &lt;/Frame.GestureRecognizers&gt;
+    &lt;Label Text=&quot;Pulsa esta tarjeta para ver detalles&quot; TextColor=&quot;White&quot; /&gt;
+&lt;/Frame&gt;
+
+// MainPage.xaml.cs
+private void OnTarjetaTapped(object sender, TappedEventArgs e)
+{
+    EstadoLabel.Text = &quot;Tarjeta pulsada mediante TapGestureRecognizer&quot;;
+}
+</code></pre>
+<p>SVG 3 · Datos Transportados en EventArgs y Reconocedores de Gestos TextChangedEventArgs · ToggledEventArgs · TapGestureRecognizer</p>
+<p>TextChangedEventArgs e.OldTextValue → &quot;Hol&quot; e.NewTextValue → &quot;Hola&quot;</p>
+<p>Ideal para contador de caracteres, filtros de búsqueda y validación live Entry / Editor</p>
+<p>ToggledEventArgs e.Value → true / false</p>
+<p>Permite activar/desactivar secciones, opciones de configuración o modos sin necesidad de botón extra Switch (y CheckedChanged)</p>
+<p>TapGestureRecognizer Tapped=&quot;OnTarjetaTapped&quot; NumberOfTapsRequired=&quot;1&quot;</p>
+<p>Dota de interacción táctil a Frame, Image, Label o contenedores Grid TappedEventArgs</p>
+<p>Comentario didáctico ampliado · Cuidado con modificar Entry.Text dentro de TextChanged</p>
+<p>Si dentro de <code>OnUsuarioTextChanged</code> asignas un valor nuevo a <code>UsuarioEntry.Text</code>, ese cambio volverá a disparar <code>TextChanged</code> de forma recursiva. Si alguna vez necesitas normalizar el texto mientras se escribe (por ejemplo, pasarlo a mayúsculas), comprueba antes <code>if (UsuarioEntry.Text != upper)</code> para detener la recursión.</p>
+<h3 id="4-edición-del-código-generado-eventos-async-y-mvvm">4. Edición del Código Generado, Eventos <code>async</code> y MVVM</h3>
+<p>Refactorización segura entre XAML y C#, manejadores asíncronos y comparación con Command</p>
+<h4 id="41-edición-segura-del-código-generado-por-el-editor">4.1 Edición Segura del Código Generado por el Editor</h4>
+<p>Cuando Visual Studio genera un manejador de eventos, crea un <strong>vínculo por nombre exacto</strong> entre el atributo del archivo <code>.xaml</code> y el método del archivo <code>.xaml.cs</code>. Editar ese código correctamente requiere respetar tres reglas:</p>
+<ul>
+<li><strong>No rompas la firma:</strong> el método debe mantener los parámetros exactos esperados por el delegado (<code>object sender, EventArgs e</code> o su subclase correspondiente).</li>
+<li><strong>Refactoriza con <code>F2</code>:</strong> si renombras el método directamente en C# sin actualizar el XAML (o borras el método dejando el atributo en XAML), el compilador lanzará un error <code>XFC0002: EventHandler &quot;...&quot; not found</code>. Coloca el cursor sobre el nombre del método y pulsa <code>F2</code> para renombrar ambos archivos simultáneamente.</li>
+<li><strong>Limpia el XAML al eliminar un evento:</strong> si decides quitar un evento, borra tanto el atributo en <code>.xaml</code> como el método en <code>.xaml.cs</code>.</li>
+</ul>
+<h4 id="42-manejadores-de-eventos-asíncronos-async-void">4.2 Manejadores de Eventos Asíncronos (<code>async void</code>)</h4>
+<p>Muchas acciones habituales en .NET MAUI —como mostrar un diálogo de confirmación (<code>DisplayAlert</code>), pedir un dato (<code>DisplayPromptAsync</code>) o navegar con Shell (<code>Shell.Current.GoToAsync</code>)— son <strong>operaciones asíncronas</strong>. Los manejadores de eventos son el único caso válido en C# donde se utiliza <code>async void</code>:</p>
+<p>MainPage.xaml.cs — Manejador async void protegido con try/catch</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">private async void OnEliminarClicked(object sender, EventArgs e)
+{
+    try
+    {
+        bool confirmado = await DisplayAlert(
+            &quot;Confirmar borrado&quot;,
+            &quot;¿Deseas eliminar el registro seleccionado?&quot;,
+            &quot;Sí, eliminar&quot;,
+            &quot;Cancelar&quot;);
+
+        if (confirmado)
+        {
+            EstadoLabel.Text = &quot;Registro eliminado correctamente.&quot;;
+            EstadoLabel.TextColor = Colors.DarkGreen;
+        }
+    }
+    catch (Exception ex)
+    {
+        await DisplayAlert(&quot;Error&quot;, ex.Message, &quot;Cerrar&quot;);
+    }
+}
+</code></pre>
+<h4 id="43-eventos-clicked-frente-a-comandos-command-en-mvvm">4.3 Eventos (<code>Clicked</code>) frente a Comandos (<code>Command</code> en MVVM)</h4>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Eventos tradicionales (<code>Clicked</code>)</th>
+<th>Comandos (<code>Command</code> / MVVM)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dónde reside la lógica</strong></td>
+<td>En el <em>code-behind</em> (<code>MainPage.xaml.cs</code>).</td>
+<td>En el <em>ViewModel</em> (<code>MainViewModel.cs</code>).</td>
+</tr>
+<tr>
+<td><strong>Acoplamiento</strong></td>
+<td>Acoplado directamente a los controles de la vista.</td>
+<td>Desacoplado de la interfaz (facilita pruebas unitarias).</td>
+</tr>
+<tr>
+<td><strong>Paso de parámetros</strong></td>
+<td>A través de <code>sender</code> o campos de la página.</td>
+<td>Mediante la propiedad <code>CommandParameter=&quot;{Binding ...}&quot;</code>.</td>
+</tr>
+<tr>
+<td><strong>Cuándo elegirlo</strong></td>
+<td>Lógica puramente visual, animaciones o prototipos rápidos.</td>
+<td>Aplicaciones medianas/grandes con arquitectura MVVM.</td>
+</tr>
+</tbody></table>
+<p>SVG 4 · Eventos en Code-Behind vs Comandos MVVM y Seguridad async void Arquitectura de interacción en .NET MAUI</p>
+<p>Enfoque 1: Eventos (Code-Behind) Clicked=&quot;OnGuardarClicked&quot; ↓ ejecuta en MainPage.xaml.cs Ideal para lógica de vista, foco, animaciones y prototipos rápidos</p>
+<p>Enfoque 2: Command (MVVM) Command=&quot;{Binding GuardarCmd}&quot; ↓ enlaza con MainViewModel.cs Separa interfaz y lógica de negocio; permite CanExecute automático</p>
+<p>Regla en async void async void OnClick(...) { try { await ... } catch } Un método async void sin try/catch puede cerrar toda la aplicación si ocurre una excepción</p>
+<p>Comentario didáctico ampliado · ¿Por qué envolver siempre async void en try/catch?</p>
+<p>A diferencia de <code>async Task</code>, un método <code>async void</code> no devuelve ningún objeto tarea sobre el que pueda capturarse una excepción externa. Si dentro de un evento <code>async void</code> falla una llamada a red, un acceso a fichero o un diálogo sin bloque <code>try/catch</code>, la excepción queda sin controlar y provoca el cierre inesperado de la aplicación.</p>
+<h5 id="44-preguntas-de-repaso-para-el-alumno">4.4 Preguntas de Repaso para el Alumno</h5>
+<ol>
+<li>¿Qué dos parámetros recibe por defecto un manejador <code>Clicked</code> generado por Visual Studio y para qué sirve cada uno?</li>
+<li>¿Qué error se produce si cambias el nombre del método en <code>MainPage.xaml.cs</code> sin actualizar <code>MainPage.xaml</code>, y cómo se evita?</li>
+<li>¿Cómo conseguirías que un control <code>&lt;Frame&gt;</code> o <code>&lt;Image&gt;</code> ejecute un método al ser pulsado?</li>
+</ol>
+<p>Respuestas rápidas (comentario didáctico)</p>
+<ol>
+<li><code>object sender</code> (referencia al control que disparó el evento) y <code>EventArgs e</code> (datos adicionales del evento).</li>
+<li>El compilador lanza un error <code>XFC0002</code> al no encontrar el manejador declarado en XAML; se evita usando la refactorización de renombrado (<code>F2</code>) de Visual Studio.</li>
+<li>Añadiendo un <code>&lt;TapGestureRecognizer Tapped=&quot;...&quot; /&gt;</code> dentro de su propiedad <code>GestureRecognizers</code>.</li>
+</ol>
+<h3 id="simulador-interactivo-de-eventos-en-net-maui">Simulador Interactivo de Eventos en .NET MAUI</h3>
+<p>Interactúa con los controles XAML y observa en tiempo real los eventos disparados y sus EventArgs</p>
+<p>RA1f · Práctica en vivo</p>
+<p>MainPage.xaml Eventos activos</p>
+<p>Tarjeta Interactiva (&lt;Frame&gt;)</p>
+<p>Pulsa aquí · TapGestureRecognizer.Tapped (0 toques)</p>
+<p>Entry (TextChanged + Completed al pulsar Enter)</p>
+<p><code>Escribe aquí para disparar TextChanged...</code></p>
+<p>0 / 30 caracteres · Botón Enviar: deshabilitado (mín. 3)</p>
+<p>Switch · Modo notificaciones (Toggled)</p>
+<p>Picker · Perfil de usuario (SelectedIndexChanged)</p>
+<p>-- Selecciona un perfil -- Alumno (2º DAM) Docente Administrador</p>
+<p>Botones compartiendo OnTemaColorClicked(sender, e)</p>
+<ul>
+<li><p>Morado</p>
+</li>
+<li><p>Azul</p>
+</li>
+<li><p>Verde</p>
+</li>
+<li><p>Enviar</p>
+</li>
+</ul>
+<p>Registro de Ejecución en C# (Event Log)</p>
+<ul>
+<li>Limpiar log</li>
+</ul>
+<p>[Inicio] InitializeComponent() completado. Esperando interacción del usuario...</p>
+<p><strong>Último manejador ejecutado:</strong></p>
+<p>Ninguno todavía — interactúa con cualquier control de la izquierda.</p>
+<p>TEMA 1: RA1 — Genera interfaces gráficas de usuario mediante editores visuales · Criterio de Evaluación f)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/300008/mod_resource/content/2/ra1_criterio_de_evaluaci_n_f_asociaci_n_de_eventos_en_net_maui.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223508">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Suscripción en el constructor y anulación en `OnDisappearing`</p>
+<p>El apartado 2.2 hace exactamente eso: al volver a la página el botón deja de responder. Lo correcto es suscribir en <code>OnAppearing</code> y anular en <code>OnDisappearing</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `Frame`</p>
+<p>El ejemplo del gesto usa <code>&lt;Frame&gt;</code>, obsoleto en .NET MAUI 9 según Learn; con <code>Border</code> el <code>TapGestureRecognizer</code> funciona igual.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Bloques que mezclan XAML y C#</p>
+<p>Varios ejemplos incluyen marcado y código en un mismo bloque.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Simuladores y laboratorios</p>
+<p>Los simuladores, laboratorios y controles de accesibilidad del original eran interactivos (JavaScript). Se conservan sus textos, instrucciones y datos; los estados que producían al pulsar no se reconstruyen.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/get-started/first-app?view=net-maui-9.0">Crear una app .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/?view=net-maui-9.0">XAML en .NET MAUI</a>. Referencias de .NET MAUI 9; el material usa Visual Studio 2022 con .NET 8/9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Equivale al criterio</strong> de RA1f (documento PDF), que conserva el documento PDF del mismo criterio con otra redacción: estúdialos juntos, no son temas distintos.</li>
+<li><strong>Se amplía en</strong> un controlador para varios controles y el casting de <code>sender</code>.</li>
+<li><strong>Se profundiza en</strong> <a href="../../RA2/DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html">eventos y controladores (RA2)</a>.</li>
+<li><strong>Se repasa con</strong> el cuestionario autoevaluable del RA1.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/1. Confección de interfaces de usuario/RA1 CE f - Asociación de eventos en .NET MAUI.md</code>. Antes del primer encabezado, la conversión conserva restos de la interfaz del original que no forman parte del intervalo docente: «RA1f» · «Desarrollo de Interfaces · .NET MAUI». Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

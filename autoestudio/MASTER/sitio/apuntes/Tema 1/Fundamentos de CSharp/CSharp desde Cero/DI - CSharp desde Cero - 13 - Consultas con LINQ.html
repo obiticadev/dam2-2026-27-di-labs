@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — C# desde Cero 13 — Consultas con LINQ</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--c-desde-cero-13--consultas-con-linq">DI — C# desde Cero 13 — Consultas con LINQ</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Fundamentos de C# · C# desde Cero</p>
+<p>← 12 — Programación Asíncrona · 14 — Expresiones Lambda →</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-qué-es-linq-y-qué-problema-resuelve">🤔 ¿Qué es LINQ y qué problema resuelve?</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-las-dos-sintaxis-de-linq">🔀 Las dos sintaxis de LINQ</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-operadores-esenciales-de-filtrado-y-ordenación">🛠️ Operadores Esenciales de Filtrado y Ordenación</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-la-regla-de-oro-ejecución-diferida-deferred-execution">⏳ La Regla de Oro: Ejecución Diferida (Deferred Execution)</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-código-práctico-filtro-de-calificaciones-de-alumnos-avanzado">💻 Código Práctico: Filtro de Calificaciones de Alumnos Avanzado</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Sustituir bucles de filtrado por consultas <code>Where</code>/<code>OrderBy</code>/<code>Select</code> y saber cuándo se ejecutan.</p>
+<ul>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-las-dos-sintaxis-de-linq">🔀 Las dos sintaxis de LINQ</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-operadores-esenciales-de-filtrado-y-ordenación">🛠️ Operadores Esenciales de Filtrado y Ordenación</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-la-regla-de-oro-ejecución-diferida-deferred-execution">⏳ La Regla de Oro: Ejecución Diferida (Deferred Execution)</a></li>
+<li><a href="DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html#-código-práctico-filtro-de-calificaciones-de-alumnos-avanzado">💻 Código Práctico: Filtro de Calificaciones de Alumnos Avanzado</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Leer una cadena <code>Where → OrderBy → ToList</code> como una tubería y saber en qué momento se ejecuta.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">aula (5 estudiantes)
+ ─Where(Sistemas &amp;&amp; Nota &gt;= 8.5)─▶ Carlos 8.5, María 9.2
+ ─OrderByDescending(Nota)────────▶ María 9.2, Carlos 8.5
+ ─ToList()───────────────────────▶ List&lt;Estudiante&gt;
+                                   ← se ejecuta AQUÍ
+Average(Nota) = 40.9 / 5 = 8.18   (agregación inmediata)
+Select(Nombre) → Carlos, Ana, Pedro, María, Luis
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p><code>Where</code>, <code>OrderBy</code> y <code>Select</code> devuelven una consulta (ejecución diferida). <code>ToList</code>, <code>ToArray</code>, <code>Count</code>, <code>Average</code>, <code>First</code>… la ejecutan inmediatamente. Una consulta diferida se vuelve a ejecutar en cada recorrido.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Defines <code>var caros = lista.Where(p =&gt; p &gt; 10);</code>, después haces <code>lista.Add(50);</code> y recorres <code>caros</code>. ¿Aparece 50? ¿Y si hubieras escrito <code>.ToList()</code> al definirla?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Sin <code>ToList</code>, sí: la consulta se evalúa al recorrerla y ve la lista actual. Con <code>ToList()</code>, no: la lista resultante se creó antes del <code>Add</code>. Ver el caso 16.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-linq-language-integrated-query">🔍 LINQ (Language Integrated Query)</h3>
+<p>Consultas Inteligentes: Manipulación, filtrado y transformación avanzada de datos en C#</p>
+<h3 id="-qué-es-linq-y-qué-problema-resuelve">🤔 ¿Qué es LINQ y qué problema resuelve?</h3>
+<p>Hasta ahora, si tenías una lista con mil productos y querías extraer únicamente aquellos que costaran más de $50 ordenados alfabéticamente, estabas obligado a escribir bucles <code>foreach</code> manuales, condicionales <code>if</code> de filtrado anidados y crear listas vacías intermedias para ir guardando los resultados temporales. Este enfoque requiere muchas líneas de código redundante y aumenta el riesgo de cometer errores lógicos [04b_bucles_for_foreach.html, 05b_listas_dinamicas].</p>
+<p><strong>LINQ</strong> es una herramienta integrada directamente en el lenguaje C# que te permite <strong>realizar consultas complejas declarativas sobre cualquier colección de objetos</strong>. En lugar de escribir el proceso paso a paso (<em>cómo</em> hacerlo), simplemente le describes a C# los requisitos de los datos que necesitas (<em>qué</em> quieres obtener), reduciendo bloques de 15 líneas de código a una sola expresión elegante [04b_bucles_for_foreach.html].</p>
+<p><strong>⚙️ Requisito obligatorio:</strong> Para activar los métodos de extensión lógicos de LINQ sobre tus arreglos y listas, debes importar la directiva estándar <code>using System.Linq;</code> en la cabecera de tus ficheros de código.</p>
+<h3 id="-las-dos-sintaxis-de-linq">🔀 Las dos sintaxis de LINQ</h3>
+<p>C# te permite escribir consultas LINQ utilizando dos estilos visuales completamente distintos. Ambos compilan exactamente igual y tienen el mismo rendimiento, pero los desarrolladores suelen preferir uno u otro según el caso:</p>
+<h4 id="1-sintaxis-de-consulta-query-syntax">1. Sintaxis de Consulta (Query Syntax)</h4>
+<p>Utiliza palabras clave muy similares al lenguaje SQL de bases de datos (<code>from</code>, <code>where</code>, <code>orderby</code>, <code>select</code>). Es muy limpia para consultas que involucran operaciones complejas o uniones de colecciones.</p>
+<pre><code class="language-csharp">// Lista original filtrada mediante sintaxis SQL
+var resultado = from p in listaProductos
+                where p.Precio &gt; 50
+                orderby p.Nombre
+                select p;
+</code></pre>
+<h4 id="2-sintaxis-de-método--expresiones-lambda-method-syntax">2. Sintaxis de Método / Expresiones Lambda (Method Syntax)</h4>
+<p>Utiliza llamadas a métodos encadenados y <strong>Expresiones Lambda</strong> (denotadas con el operador flecha <code>=&gt;</code>, que se lee como <em>&quot;tal que&quot;</em>). Es la sintaxis más utilizada en la industria moderna por su compatibilidad y rapidez de escritura.</p>
+<pre><code class="language-csharp">// El mismo filtrado exacto usando métodos de extensión
+var resultado = listaProductos.Where(p =&gt; p.Precio &gt; 50).OrderBy(p =&gt; p.Nombre);
+</code></pre>
+<h3 id="-operadores-esenciales-de-filtrado-y-ordenación">🛠️ Operadores Esenciales de Filtrado y Ordenación</h3>
+<p>Los métodos más potentes que utilizarás en el día a día para cribar colecciones son los siguientes:</p>
+<ul>
+<li><strong><code>Where()</code>:</strong> Filtra los elementos basándose en una condición booleana (como un <code>if</code> gigante).</li>
+<li><strong><code>OrderBy()</code> y <code>OrderByDescending()</code>:</strong> Clasifica los elementos de forma ascendente o descendente basándose en la propiedad que le indiques [06b_colecciones_ordenadas].</li>
+<li><strong><code>Select()</code>:</strong> Transforma o &quot;proyecta&quot; los datos. Te permite extraer solo una propiedad del objeto (por ejemplo, tomar una lista de objetos <code>Usuario</code> y convertirla en una lista simple de <code>string</code> que contenga solo sus correos).</li>
+</ul>
+<h3 id="-la-regla-de-oro-ejecución-diferida-deferred-execution">⏳ La Regla de Oro: Ejecución Diferida (Deferred Execution)</h3>
+<p>Un concepto técnico crucial que debes entender sobre LINQ es que <strong>las consultas no se ejecutan en el momento en que las escribes</strong>. La variable que guarda la consulta simplemente almacena las &quot;instrucciones de búsqueda&quot;, no los resultados físicos.</p>
+<p>La consulta se dispara en la memoria RAM únicamente cuando intentas leer o iterar los datos (por ejemplo, al iniciar un bucle <code>foreach</code>) o cuando fuerzas la conversión de la consulta a una colección física real utilizando métodos de cierre de consulta:</p>
+<ul>
+<li><strong><code>.ToList()</code>:</strong> Ejecuta la consulta de inmediato y empaqueta el resultado dentro de una <code>List&lt;T&gt;</code> nueva.</li>
+<li><strong><code>.ToArray()</code>:</strong> Ejecuta la consulta de inmediato y devuelve un Arreglo estático tradicional.</li>
+</ul>
+<p><strong>⚠️ Impacto en el Rendimiento:</strong> Gracias a la ejecución diferida, puedes definir una consulta LINQ al inicio de tu programa, agregar nuevos elementos a tu lista original más abajo, y cuando ejecutes el <code>foreach</code> al final, LINQ incluirá los nuevos datos automáticamente sin necesidad de volver a escribir la consulta.</p>
+<h3 id="-código-práctico-filtro-de-calificaciones-de-alumnos-avanzado">💻 Código Práctico: Filtro de Calificaciones de Alumnos Avanzado</h3>
+<p>El siguiente programa crea un registro de estudiantes (usando objetos de clase), aplica la sintaxis de métodos lambda de LINQ para extraer, filtrar y ordenar de forma automatizada las notas excelentes, y utiliza operaciones de agregación rápidas como el cálculo del promedio aritmético general:</p>
+<pre><code class="language-csharp">using System;
+using System.IO;
+using System.Linq; // REQUISITO OBLIGATORIO PARA USAR LINQ
+using System.Collections.Generic;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine(&quot;--- ANALIZADOR DE DATOS ACADÉMICOS (LINQ) ---&quot;);
+
+        // 1. Inicializamos un listado de estudiantes con datos de prueba complejos
+        List&lt;Estudiante&gt; aula = new List&lt;Estudiante&gt;
+        {
+            new Estudiante(&quot;Carlos&quot;, 8.5, &quot;Sistemas&quot;),
+            new Estudiante(&quot;Ana&quot;, 9.8, &quot;Medicina&quot;),
+            new Estudiante(&quot;Pedro&quot;, 6.0, &quot;Sistemas&quot;),
+            new Estudiante(&quot;María&quot;, 9.2, &quot;Sistemas&quot;),
+            new Estudiante(&quot;Luis&quot;, 7.4, &quot;Derecho&quot;)
+        };
+
+        // 2. RETO A: Calcular estadísticas rápidas utilizando métodos de agregación directos de LINQ
+        double promedioGeneral = aula.Average(e =&gt; e.Nota);
+        Console.WriteLine($&quot;\nEstadística: Nota promedio global del aula: {Math.Round(promedioGeneral, 2)}&quot;);
+
+        // 3. RETO B: Filtrar alumnos de &#39;Sistemas&#39; con nota &gt;= 8.5 ordenados de mayor a menor
+        // Usamos la sintaxis de métodos encadenados por su legibilidad y estandarización
+        List&lt;Estudiante&gt; cuadroHonorSistemas = aula
+            .Where(e =&gt; e.Carrera == &quot;Sistemas&quot; &amp;&amp; e.Nota &gt;= 8.5) // Filtro condicional (if)
+            .OrderByDescending(e =&gt; e.Nota)                      // Clasificación descendente
+            .ToList();                                            // Ejecución inmediata y conversión
+
+        // 4. Imprimimos el cuadro de honor reconstruido por LINQ
+        Console.WriteLine(&quot;\n🏆 CUADRO DE HONOR - FACULTAD DE SISTEMAS:&quot;);
+        Console.WriteLine(&quot;--------------------------------------------------&quot;);
+        foreach (Estudiante alumno in cuadroHonorSistemas)
+        {
+            Console.WriteLine($&quot; - Alumno: {alumno.Nombre} | Calificación: {alumno.Nota}&quot;);
+        }
+        Console.WriteLine(&quot;--------------------------------------------------&quot;);
+
+        // 5. RETO C: Extracción o Proyección selectiva (.Select)
+        // Convertimos toda nuestra lista de objetos Estudiante en una lista simple de strings (Solo Nombres)
+        List&lt;string&gt; listaDeNombres = aula.Select(e =&gt; e.Nombre).ToList();
+        Console.WriteLine(&quot;\nLista cruda de nombres inscritos: &quot; + string.Join(&quot;, &quot;, listaDeNombres));
+    }
+}
+
+// Clase modelo de datos para el aula
+class Estudiante
+{
+    public string Nombre { get; set; }
+    public double Nota { get; set; }
+    public string Carrera { get; set; }
+
+    public Estudiante(string nombre, double nota, string carrera)
+    {
+        Nombre = nombre;
+        Nota = nota;
+        Carrera = carrera;
+    }
+}
+</code></pre>
+<p>Capítulo 13: LINQ (Language Integrated Query) en C# — Consultas declarativas y manipulación avanzada de flujos de datos.</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/293620/mod_resource/content/4/13_linq_consultas.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=218036">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-success"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Compilado y ejecutado con el SDK de .NET 10.0.403 (aplicación de consola, sin using implícitos, cultura invariante). Promedio 8.18; cuadro de honor María 9.2 y Carlos 8.5. Las salidas citadas en la guía coinciden con la ejecución. El programa queda registrado como ejemplo comprobable: <code>verificar_boveda.py --ejemplos</code> lo vuelve a compilar y compara su salida. Evidencia: <code>Sistema/DI-fase2-evidencia/csharp-resultados.json</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — citas entre corchetes</p>
+<p>«[04b_bucles_for_foreach.html, 05b_listas_dinamicas]» y similares son restos del proceso que generó el HTML; no son referencias del texto.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — «ambas compilan exactamente igual»</p>
+<p>La sintaxis de consulta se traduce a llamadas de métodos; no todos los operadores tienen palabra clave (<code>Count</code>, <code>ToList</code>, <code>Average</code>…), por eso a menudo se combinan.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — modificar mientras se recorre</p>
+<p>La ejecución diferida permite ver elementos añadidos <strong>antes</strong> del recorrido. Añadir a una <code>List&lt;T&gt;</code> <strong>durante</strong> un <code>foreach</code> sobre la consulta lanza <code>InvalidOperationException</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `using System.IO`</p>
+<p>El programa la importa sin usarla; sobra.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — asteriscos escapados del original</p>
+<p>El HTML del aula mostraba algunas expresiones entre <code>\*\*…\*\*</code> literales. Aquí se presentan en negrita, sin cambiar ninguna palabra; el cambio está declarado en el manifiesto como edición de presentación.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/csharp/linq/">LINQ</a> · <a href="https://learn.microsoft.com/es-es/dotnet/standard/linq/deferred-execution-example">Ejecución diferida</a>. Documentación actual de C#/.NET; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> cap. 14 — Expresiones Lambda: cada criterio es una lambda.</li>
+<li><strong>Se aplica en</strong> <a href="../../Controles/DI%20-%20SearchBar.html#6-filtrado-de-datos-en-tiempo-real">el filtrado en tiempo real de SearchBar</a>.</li>
+<li><strong>Se diferencia de</strong> cap. 06b — Colecciones Ordenadas: ordenar bajo demanda frente a mantener la colección siempre ordenada.</li>
+<li><strong>Se demuestra en</strong> el caso 16.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/C#/C# desde Cero - 13 - Consultas con LINQ.md</code> (Obsidian no puede enlazar rutas que contienen <code>#</code>; ábrela desde el explorador de archivos). Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

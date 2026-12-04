@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 2 · Ficha con estilo</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="ficha.css">
+</head>
+<body data-dia="2" data-tipo="modulo">
+<div class="app-ventana" data-titulo="Club Deportivo">
+  <section class="pantalla" data-pantalla="ficha" data-nombre="Ficha normal / VIP">
+    <div class="m-barra"><span class="m-barra-titulo">Ficha de socio</span></div>
+    <div class="m-pagina">
+      <h1 class="m-headline">Carné del club</h1>
+      <div id="sin-ficha" hidden><p class="m-label">Da de alta a un socio para abrir su ficha.</p></div>
+      <div class="m-pila" id="con-ficha" style="--spacing: 20px;">
+        <div class="m-border m-ficha" id="tarjeta" aria-live="polite">
+          <div class="m-pila" style="--spacing: 12px;">
+            <h2 class="m-subheadline" id="ficha-nombre">Ana Ruiz</h2>
+            <p class="m-label" id="ficha-edad">28 años</p>
+            <p class="m-label" id="ficha-tipo">Socio normal</p>
+            <p class="m-label" id="ficha-ventaja">Acceso a la sala de entrenamiento.</p>
+          </div>
+        </div>
+        <div class="m-fila m-acciones">
+          <button class="m-button" type="button" id="vip" aria-pressed="false">Activar VIP</button>
+          <button class="m-button" type="button" id="bloquear" aria-pressed="false">Bloquear edición</button>
+        </div>
+        <div class="m-pila" style="--spacing: 8px;">
+          <label class="m-label" for="nombre-carne" data-solo-temario>Nombre del carné</label>
+          <label class="m-label" for="nombre-carne" data-ampliacion="VisualStateManager.GoToState" data-ancla="#5-ampliación-profesional">Nombre del carné</label>
+          <input class="m-entry" id="nombre-carne" value="Ana Ruiz" maxlength="40" aria-describedby="error-ficha">
+          <p class="m-error" id="error-ficha" role="alert" hidden></p>
+          <div class="m-fila"><button class="m-button" type="button" id="aplicar">Aplicar nombre</button></div>
+        </div>
+      </div>
+      <div class="m-pila" style="--spacing: 12px;">
+        <div class="m-fila m-acciones">
+          <p class="m-label m-muestra" id="recurso-estatico">Color fijo al abrir</p>
+          <p class="m-label m-muestra" id="recurso-dinamico">Color actual del club</p>
+          <button class="m-button" type="button" id="color">Cambiar color del club</button>
+        </div>
+        <p class="m-label">El color fijo conserva el valor inicial; el actual cambia sin reconstruir la ficha.</p>
+      </div>
+      <div class="m-fila m-acciones">
+        <button class="m-button" type="button" id="tema">Simular Windows oscuro</button>
+        <p class="m-label" id="tema-actual">Tema del sistema simulado: claro.</p>
+      </div>
+      <p class="m-label">El botón de simulación sustituye aquí al ajuste de tema de Windows. Datos ficticios en memoria.</p>
+    </div>
+  </section>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia2.js"></script>
+</body>
+</html>

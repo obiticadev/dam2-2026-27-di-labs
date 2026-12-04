@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — NavigationPage</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--navigationpage">DI — NavigationPage</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20NavigationPage.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20NavigationPage.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20NavigationPage.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20NavigationPage.html#2-el-concepto-de-pila">2. El concepto de pila</a></li>
+<li><a href="DI%20-%20NavigationPage.html#3-configuración-inicial">3. Configuración inicial</a></li>
+<li><a href="DI%20-%20NavigationPage.html#4-métodos-de-navegación">4. Métodos de navegación</a></li>
+<li><a href="DI%20-%20NavigationPage.html#5-navegación-sin-parámetros">5. Navegación sin parámetros</a></li>
+<li><a href="DI%20-%20NavigationPage.html#6-navegación-con-parámetros">6. Navegación con parámetros</a></li>
+<li><a href="DI%20-%20NavigationPage.html#7-personalización-de-la-barra-de-navegación">7. Personalización de la barra de navegación</a></li>
+<li><a href="DI%20-%20NavigationPage.html#8-ejemplo-práctico-completo">8. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20NavigationPage.html#9-navigationpage-vs-shell-vs-modal">9. NavigationPage vs Shell vs Modal</a></li>
+<li><a href="DI%20-%20NavigationPage.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20NavigationPage.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20NavigationPage.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20NavigationPage.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20NavigationPage.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20NavigationPage.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Avanzar y volver por una pila de páginas y pasar datos.</p>
+<ul>
+<li><a href="DI%20-%20NavigationPage.html#71-título-de-la-página">7.1 Título de la página</a></li>
+<li><a href="DI%20-%20NavigationPage.html#72-color-de-la-barra-y-del-texto">7.2 Color de la barra y del texto</a></li>
+<li><a href="DI%20-%20NavigationPage.html#73-ocultar-la-barra-de-navegación">7.3 Ocultar la barra de navegación</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">[Inicio] → Push(Detalle) → [Inicio, Detalle]
+[Inicio, Detalle] → Pop → [Inicio]
+Datos de ida ≠ resultado de vuelta
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>No mezclar sin criterio NavigationPage, navegación Shell y modalidad. Los ejemplos deben leerse con su configuración inicial.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Si añades dos páginas y después vuelves una vez, ¿regresas necesariamente al inicio?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. Pop retira la página superior; queda la anterior. PopToRoot tiene otro objetivo. Consulta los métodos y la pila del ejemplo.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-navigationpage-en-net-maui">🧭 NavigationPage en .NET MAUI</h3>
+<p>Navegación jerárquica con pila: push, pop y paso de parámetros</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p><code>NavigationPage</code> es el control de navegación <strong>clásico</strong> de .NET MAUI. Gestiona una <strong>pila de páginas</strong>: cada vez que navegas hacia adelante, se apila una nueva página encima; cuando retrocedes, se desapila y vuelves a la anterior.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/01-representacion-visual-navigationpage.png" alt="📱 Representación Visual — NavigationPage"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — NavigationPage</p>
+<p>←
+Página 2</p>
+<p>Contenido de la Página 2</p>
+<p>Has llegado aquí desde la Página 1 mediante un PushAsync.</p>
+<ul>
+<li>Volver atrás</li>
+</ul>
+<p>La barra superior muestra el título y el botón &quot;atrás&quot; automáticamente</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El <code>NavigationPage</code> proporciona <strong>gratis</strong> una barra de navegación con:</p>
+<ul>
+<li>El <strong>título</strong> de la página actual.</li>
+<li>Un <strong>botón &quot;atrás&quot;</strong> automático cuando hay páginas en la pila.</li>
+<li>Animaciones nativas de transición entre páginas.</li>
+<li>Soporte del gesto &quot;swipe back&quot; en iOS.</li>
+</ul>
+<h4 id="cuándo-usar-navigationpage">¿Cuándo usar NavigationPage?</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar NavigationPage?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flujo lineal: listado → detalle</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Formularios paso a paso (wizard)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Navegación con historial (poder volver atrás)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>App nueva en .NET MAUI</td>
+<td>⚠️ Considera <code>Shell</code></td>
+</tr>
+<tr>
+<td>Navegación con tabs o flyout</td>
+<td>❌ No (usa <code>Shell</code>)</td>
+</tr>
+<tr>
+<td>Pantalla de login / modal</td>
+<td>❌ No (usa navegación modal)</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="2-el-concepto-de-pila">2. El concepto de pila</h3>
+<p>El <code>NavigationPage</code> funciona como una <strong>pila de platos</strong>. El plato que está arriba es el que se ve; los de abajo están esperando a que los saques de nuevo.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/02-la-pila-de-navegacion.png" alt="📚 La pila de navegación"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📚 La pila de navegación</p>
+<p>Página 3 (arriba, visible)</p>
+<p>↑</p>
+<p>Página 2</p>
+<p>↑</p>
+<p>Página 1 (raíz)</p>
+<p>La pila tiene 3 páginas. Al hacer <code>PopAsync()</code>, la Página 3 se elimina y vuelve a verse la Página 2.</p>
+</div>
+
+
+<h4 id="operaciones-sobre-la-pila">Operaciones sobre la pila</h4>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>Efecto</th>
+<th>Método</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Push</strong></td>
+<td>Añade una página arriba de la pila</td>
+<td><code>PushAsync(page)</code></td>
+</tr>
+<tr>
+<td><strong>Pop</strong></td>
+<td>Quita la página de arriba y vuelve a la anterior</td>
+<td><code>PopAsync()</code></td>
+</tr>
+<tr>
+<td><strong>PopToRoot</strong></td>
+<td>Quita todas las páginas hasta dejar solo la raíz</td>
+<td><code>PopToRootAsync()</code></td>
+</tr>
+<tr>
+<td><strong>InsertBefore</strong></td>
+<td>Inserta una página debajo de la actual</td>
+<td><code>InsertPageBefore()</code></td>
+</tr>
+<tr>
+<td><strong>RemovePage</strong></td>
+<td>Elimina una página concreta de la pila</td>
+<td><code>RemovePage()</code></td>
+</tr>
+</tbody></table>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/03-operaciones-sobre-la-pila.png" alt="Operaciones sobre la pila"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>PushAsync(Pagina2)</p>
+<p>↓</p>
+<p>Pila: [Pagina1, Pagina2]</p>
+<p>↓</p>
+<p>PushAsync(Pagina3)</p>
+<p>↓</p>
+<p>Pila: [Pagina1, Pagina2, Pagina3]</p>
+<p>↓</p>
+<p>PopAsync()</p>
+<p>↓</p>
+<p>Pila: [Pagina1, Pagina2]</p>
+</div>
+
+
+<hr>
+<h3 id="3-configuración-inicial">3. Configuración inicial</h3>
+<p>Para usar <code>NavigationPage</code>, debes envolver tu página inicial en una instancia de <code>NavigationPage</code>. Es la primera cosa que se configura al arrancar la app.</p>
+<h4 id="appxamlcs--envolver-la-mainpage">App.xaml.cs — Envolver la MainPage</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class App : Application
+{
+    public App()
+    {
+        InitializeComponent();
+
+        // Envolver la página inicial en un NavigationPage
+        MainPage = new NavigationPage(new MainPage());
+    }
+}
+</code></pre>
+<p><strong>📌 Nota sobre .NET 9+:</strong> En versiones recientes de .NET MAUI se recomienda usar <code>CreateWindow</code> en lugar de <code>MainPage</code>. La versión equivalente sería:</p>
+<pre><code class="language-csharp">protected override Window CreateWindow(IActivationState activationState)
+{
+    return new Window(new NavigationPage(new MainPage()));
+}
+</code></pre>
+<h4 id="estructura-de-archivos-típica">Estructura de archivos típica</h4>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/04-estructura-de-archivos-tipica.png" alt="Estructura de archivos típica"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>MiApp/<br>  ├── App.xaml<br>  ├── App.xaml.cs  ← Aquí se envuelve la MainPage<br>  ├── MainPage.xaml  ← Página raíz (raíz de la pila)<br>  ├── MainPage.xaml.cs<br>  ├── DetallePage.xaml  ← Página que se apila encima<br>  └── DetallePage.xaml.cs</p>
+</div>
+
+
+<p><strong>💡 Consejo:</strong> Aunque uses <code>NavigationPage</code> como contenedor raíz, cada página individual sigue siendo un <code>ContentPage</code> normal. No cambia nada en su definición XAML.</p>
+<hr>
+<h3 id="4-métodos-de-navegación">4. Métodos de navegación</h3>
+<p>Todos los métodos de navegación se llaman desde la propiedad <code>Navigation</code> de cualquier <code>ContentPage</code> que esté dentro del <code>NavigationPage</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+<th>Async</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Navigation.PushAsync(page)</code></td>
+<td>Añade una página a la pila</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PushAsync(page, animated)</code></td>
+<td>Igual pero con/sin animación</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PopAsync()</code></td>
+<td>Quita la página actual y vuelve a la anterior</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PopToRootAsync()</code></td>
+<td>Vuelve a la página raíz, eliminando todas las intermedias</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PopToRootAsync(animated)</code></td>
+<td>Igual pero con/sin animación</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.NavigationStack</code></td>
+<td>Colección con todas las páginas de la pila</td>
+<td>❌ No (propiedad)</td>
+</tr>
+<tr>
+<td><code>Navigation.InsertPageBefore(page, before)</code></td>
+<td>Inserta una página antes de otra</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><code>Navigation.RemovePage(page)</code></td>
+<td>Elimina una página concreta de la pila</td>
+<td>❌ No</td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota:</strong> La propiedad <code>Navigation</code> está disponible en cualquier <code>ContentPage</code> que esté dentro de un <code>NavigationPage</code>. Si la página no está dentro de un <code>NavigationPage</code>, <code>Navigation.PushAsync</code> lanzará una excepción.</p>
+<hr>
+<h3 id="5-navegación-sin-parámetros">5. Navegación sin parámetros</h3>
+<p>El caso más sencillo: navegar de una página a otra sin pasar datos.</p>
+<h4 id="mainpagexaml-página-raíz">MainPage.xaml (página raíz)</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.MainPage&quot;
+             Title=&quot;Página Principal&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;🏠 Página Principal&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Button Text=&quot;Ir a Detalle&quot;
+                Clicked=&quot;OnIrADetalleClicked&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="mainpagexamlcs">MainPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class MainPage : ContentPage
+{
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnIrADetalleClicked(object sender, EventArgs e)
+    {
+        // Navegar a la página de detalle
+        await Navigation.PushAsync(new DetallePage());
+    }
+}
+</code></pre>
+<h4 id="detallepagexaml">DetallePage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetallePage&quot;
+             Title=&quot;Detalle&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;📄 Página de Detalle&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Button Text=&quot;← Volver&quot;
+                Clicked=&quot;OnVolverClicked&quot; /&gt;
+
+        &lt;Button Text=&quot;🏠 Volver a la raíz&quot;
+                Clicked=&quot;OnVolverARaizClicked&quot;
+                BackgroundColor=&quot;#E8E0FF&quot;
+                TextColor=&quot;#512BD4&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="detallepagexamlcs">DetallePage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetallePage : ContentPage
+{
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        // Volver a la página anterior (Pop)
+        await Navigation.PopAsync();
+    }
+
+    private async void OnVolverARaizClicked(object sender, EventArgs e)
+    {
+        // Volver a la raíz (elimina todas las intermedias)
+        await Navigation.PopToRootAsync();
+    }
+}
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/05-flujo-sin-parametros.png" alt="📱 Flujo sin parámetros"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Flujo sin parámetros</p>
+<p>Página Principal</p>
+<p>🏠 Página Principal</p>
+<ul>
+<li>Ir a Detalle</li>
+</ul>
+<ol>
+<li>Página raíz</li>
+</ol>
+<p>→</p>
+<p>←
+Detalle</p>
+<p>📄 Página de Detalle</p>
+<ul>
+<li>← Volver</li>
+</ul>
+<ol start="2">
+<li>Push a Detalle</li>
+</ol>
+</div>
+
+
+<hr>
+<h3 id="6-navegación-con-parámetros">6. Navegación con parámetros</h3>
+<p>Cuando necesitas <strong>pasar datos</strong> de una página a otra (un ID, un objeto completo, etc.), tienes varias formas de hacerlo. Vamos a ver las <strong>dos más comunes</strong> en code-behind puro.</p>
+<h4 id="forma-1-constructor-parametrizado-la-más-limpia">Forma 1: Constructor parametrizado (la más limpia)</h4>
+<p>La página destino recibe los parámetros en su <strong>constructor</strong>. Es la forma más directa y tipada.</p>
+<h5 id="modelo">Modelo</h5>
+<pre><code class="language-csharp">public class Producto
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public decimal Precio { get; set; }
+    public string Descripcion { get; set; }
+}
+</code></pre>
+<h5 id="mainpagexamlcs--pasar-el-objeto">MainPage.xaml.cs — Pasar el objeto</h5>
+<pre><code class="language-csharp">private async void OnProductoSeleccionadoClicked(object sender, EventArgs e)
+{
+    // Crear el producto (o recuperarlo de tu lista)
+    var producto = new Producto
+    {
+        Id = 1,
+        Nombre = &quot;Laptop Pro 15&quot;,
+        Precio = 1299.99m,
+        Descripcion = &quot;Portátil de alto rendimiento con 16GB de RAM y 512GB SSD.&quot;
+    };
+
+    // Navegar pasando el objeto por el constructor
+    await Navigation.PushAsync(new DetalleProductoPage(producto));
+}
+</code></pre>
+<h5 id="detalleproductopagexaml">DetalleProductoPage.xaml</h5>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetalleProductoPage&quot;
+             Title=&quot;Detalle del producto&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+            &lt;Label x:Name=&quot;NombreLabel&quot;
+                   FontSize=&quot;24&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;Label x:Name=&quot;PrecioLabel&quot;
+                   FontSize=&quot;20&quot;
+                   TextColor=&quot;#28A745&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;BoxView HeightRequest=&quot;1&quot; Color=&quot;LightGray&quot; /&gt;
+
+            &lt;Label x:Name=&quot;DescripcionLabel&quot;
+                   FontSize=&quot;14&quot;
+                   TextColor=&quot;Gray&quot; /&gt;
+
+            &lt;Button Text=&quot;← Volver&quot;
+                    Clicked=&quot;OnVolverClicked&quot;
+                    Margin=&quot;0,20,0,0&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h5 id="detalleproductopagexamlcs--recibir-por-constructor">DetalleProductoPage.xaml.cs — Recibir por constructor</h5>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetalleProductoPage : ContentPage
+{
+    private readonly Producto _producto;
+
+    // El constructor recibe el objeto
+    public DetalleProductoPage(Producto producto)
+    {
+        InitializeComponent();
+
+        _producto = producto;
+
+        // Rellenar la UI con los datos del producto
+        NombreLabel.Text = producto.Nombre;
+        PrecioLabel.Text = $&quot;{producto.Precio:C}&quot;;
+        DescripcionLabel.Text = producto.Descripcion;
+
+        // Personalizar el título de la barra
+        Title = producto.Nombre;
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopAsync();
+    }
+}
+</code></pre>
+<p><strong>💡 Ventaja:</strong> El constructor parametrizado es <strong>tipado</strong> (el compilador comprueba que pasas el tipo correcto) y <strong>explícito</strong> (queda claro qué necesita la página para funcionar).</p>
+<h4 id="forma-2-propiedad-pública--asignación-después">Forma 2: Propiedad pública + asignación después</h4>
+<p>Otra opción es crear la página sin parámetros y luego asignar los datos a una propiedad pública antes de navegar.</p>
+<pre><code class="language-csharp">private async void OnProductoSeleccionadoClicked(object sender, EventArgs e)
+{
+    var producto = new Producto
+    {
+        Id = 1,
+        Nombre = &quot;Laptop Pro 15&quot;,
+        Precio = 1299.99m
+    };
+
+    // Crear la página y asignar el producto
+    var detallePage = new DetalleProductoPage();
+    detallePage.Producto = producto;
+
+    await Navigation.PushAsync(detallePage);
+}
+</code></pre>
+<pre><code class="language-csharp">public partial class DetalleProductoPage : ContentPage
+{
+    // Propiedad pública donde se asigna el producto
+    public Producto Producto { get; set; }
+
+    public DetalleProductoPage()
+    {
+        InitializeComponent();
+    }
+
+    // OnAppearing se ejecuta cuando la página aparece en pantalla
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (Producto != null)
+        {
+            NombreLabel.Text = Producto.Nombre;
+            PrecioLabel.Text = $&quot;{Producto.Precio:C}&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>⚠️ Nota:</strong> Si usas esta forma, los datos no están garantizados en el constructor (todavía son <code>null</code>). Debes usar el evento <code>OnAppearing</code> para leerlos con seguridad. La <strong>Forma 1 (constructor)</strong> es más limpia y recomendada.</p>
+<h4 id="forma-3-recuperar-la-página-anterior-desde-la-pila">Forma 3: Recuperar la página anterior desde la pila</h4>
+<p>Si necesitas leer datos de la página que te llamó, puedes acceder a ella desde <code>Navigation.NavigationStack</code>:</p>
+<pre><code class="language-csharp">// En DetalleProductoPage.xaml.cs
+protected override void OnAppearing()
+{
+    base.OnAppearing();
+
+    // La pila de navegación tiene todas las páginas
+    // La última es la actual (DetalleProductoPage)
+    // La penúltima es la anterior (MainPage)
+    int total = Navigation.NavigationStack.Count;
+
+    if (total &gt;= 2)
+    {
+        var paginaAnterior = Navigation.NavigationStack[total - 2];
+
+        if (paginaAnterior is MainPage mainPage)
+        {
+            // Leer algo de la página anterior
+            // var dato = mainPage.MiPropiedad;
+        }
+    }
+}
+</code></pre>
+<p><strong>❌ No recomendado:</strong> Acceder a la página anterior por la pila es frágil y acopla las páginas. Es mejor <strong>pasar los datos por el constructor</strong> (Forma 1) o usar eventos/callbacks.</p>
+<h4 id="forma-4-recibir-resultado-al-volver-callback">Forma 4: Recibir resultado al volver (callback)</h4>
+<p>Cuando necesitas que la página destino <strong>devuelva un resultado</strong> a la anterior, puedes usar un callback o un <code>TaskCompletionSource</code>.</p>
+<h5 id="usando-un-callback-simple">Usando un callback simple</h5>
+<pre><code class="language-csharp">// En MainPage.xaml.cs
+private async void OnSeleccionarClicked(object sender, EventArgs e)
+{
+    var seleccionPage = new SeleccionPage((seleccionado) =&gt;
+    {
+        // Este código se ejecuta cuando SeleccionPage llama al callback
+        ResultadoLabel.Text = $&quot;Has seleccionado: {seleccionado}&quot;;
+    });
+
+    await Navigation.PushAsync(seleccionPage);
+}
+</code></pre>
+<pre><code class="language-csharp">// En SeleccionPage.xaml.cs
+public partial class SeleccionPage : ContentPage
+{
+    private readonly Action&lt;string&gt; _onSeleccionado;
+
+    public SeleccionPage(Action&lt;string&gt; onSeleccionado)
+    {
+        InitializeComponent();
+        _onSeleccionado = onSeleccionado;
+    }
+
+    private async void OnOpcionClicked(object sender, EventArgs e)
+    {
+        var boton = (Button)sender;
+
+        // Llamar al callback con el resultado
+        _onSeleccionado?.Invoke(boton.Text);
+
+        // Volver a la página anterior
+        await Navigation.PopAsync();
+    }
+}
+</code></pre>
+<h5 id="usando-taskcompletionsource-más-avanzado">Usando TaskCompletionSource (más avanzado)</h5>
+<pre><code class="language-csharp">// En MainPage.xaml.cs
+private async void OnSeleccionarClicked(object sender, EventArgs e)
+{
+    var seleccionPage = new SeleccionPage();
+    await Navigation.PushAsync(seleccionPage);
+
+    // Esperar a que la página termine
+    var resultado = await seleccionPage.EsperarResultadoAsync();
+
+    if (resultado != null)
+    {
+        ResultadoLabel.Text = $&quot;Has seleccionado: {resultado}&quot;;
+    }
+}
+</code></pre>
+<pre><code class="language-csharp">// En SeleccionPage.xaml.cs
+public partial class SeleccionPage : ContentPage
+{
+    private TaskCompletionSource&lt;string&gt; _tcs;
+
+    public Task&lt;string&gt; EsperarResultadoAsync()
+    {
+        _tcs = new TaskCompletionSource&lt;string&gt;();
+        return _tcs.Task;
+    }
+
+    private async void OnOpcionClicked(object sender, EventArgs e)
+    {
+        var boton = (Button)sender;
+
+        _tcs?.TrySetResult(boton.Text);
+
+        await Navigation.PopAsync();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        // Si se cierra sin seleccionar, devolver null
+        _tcs?.TrySetResult(null);
+    }
+}
+</code></pre>
+<p><strong>📌 Cuándo usar cada forma:</strong></p>
+<ul>
+<li><strong>Constructor parametrizado:</strong> Cuando pasas datos <em>hacia</em> la página destino.</li>
+<li><strong>Callback:</strong> Cuando la página destino debe devolver un resultado simple.</li>
+<li><strong>TaskCompletionSource:</strong> Cuando necesitas esperar el resultado de forma asíncrona (patrón más avanzado).</li>
+</ul>
+<hr>
+<h3 id="7-personalización-de-la-barra-de-navegación">7. Personalización de la barra de navegación</h3>
+<p>La barra de navegación que proporciona <code>NavigationPage</code> se puede personalizar tanto desde XAML (con propiedades adjuntas) como desde C#.</p>
+<h4 id="71-título-de-la-página">7.1 Título de la página</h4>
+<pre><code class="language-xml">&lt;ContentPage ...
+             Title=&quot;Mi Página&quot;&gt;
+    &lt;!-- ... --&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="72-color-de-la-barra-y-del-texto">7.2 Color de la barra y del texto</h4>
+<pre><code class="language-csharp">// En App.xaml.cs, al crear el NavigationPage
+MainPage = new NavigationPage(new MainPage())
+{
+    BarBackgroundColor = Color.FromArgb(&quot;#512BD4&quot;),
+    BarTextColor = Colors.White,
+    IconColor = Colors.White
+};
+</code></pre>
+<h4 id="73-ocultar-la-barra-de-navegación">7.3 Ocultar la barra de navegación</h4>
+<pre><code class="language-xml">&lt;ContentPage ...
+             NavigationPage.HasNavigationBar=&quot;False&quot;&gt;
+    &lt;!-- ... --&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="74-añadir-botones-a-la-barra-toolbaritems">7.4 Añadir botones a la barra (ToolbarItems)</h4>
+<pre><code class="language-xml">&lt;ContentPage ...&gt;
+
+    &lt;ContentPage.ToolbarItems&gt;
+        &lt;ToolbarItem Text=&quot;Guardar&quot;
+                     IconImageSource=&quot;save.png&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;0&quot;
+                     Clicked=&quot;OnGuardarClicked&quot; /&gt;
+
+        &lt;ToolbarItem Text=&quot;Compartir&quot;
+                     IconImageSource=&quot;share.png&quot;
+                     Order=&quot;Secondary&quot;
+                     Priority=&quot;1&quot;
+                     Clicked=&quot;OnCompartirClicked&quot; /&gt;
+    &lt;/ContentPage.ToolbarItems&gt;
+
+    &lt;!-- Contenido --&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Text</code></td>
+<td>Texto del botón (si no hay icono)</td>
+</tr>
+<tr>
+<td><code>IconImageSource</code></td>
+<td>Icono del botón</td>
+</tr>
+<tr>
+<td><code>Order</code></td>
+<td><code>Primary</code> (visible siempre) o <code>Secondary</code> (en menú)</td>
+</tr>
+<tr>
+<td><code>Priority</code></td>
+<td>Orden de aparición entre los botones</td>
+</tr>
+<tr>
+<td><code>Clicked</code></td>
+<td>Evento al pulsar</td>
+</tr>
+</tbody></table>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/06-barra-de-navegacion-personalizada.png" alt="📱 Barra de navegación personalizada"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Barra de navegación personalizada</p>
+<p>←
+Detalle
+💾
+⋯</p>
+<p>Contenido de la página con barra personalizada</p>
+<p>Los <code>ToolbarItem</code> aparecen en la barra de navegación (icono de guardar como Primary, menú de opciones como Secondary)</p>
+</div>
+
+
+<p><strong>💡 Consejo:</strong> Usa <code>Order=&quot;Primary&quot;</code> para acciones principales (máximo 1-2) y <code>Order=&quot;Secondary&quot;</code> para las demás (aparecerán en un menú desplegable &quot;⋯&quot;).</p>
+<hr>
+<h3 id="8-ejemplo-práctico-completo">8. Ejemplo práctico completo</h3>
+<p>Vamos a crear una <strong>app de lista de productos</strong> con navegación jerárquica: lista → detalle → confirmación de compra, pasando el producto por el constructor.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/navigationpage/07-flujo-del-ejemplo.png" alt="📱 Flujo del ejemplo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Flujo del ejemplo</p>
+<p>Productos</p>
+<p>📱 Laptop Pro</p>
+<p>🎧 Auriculares</p>
+<p>⌚ Smartwatch</p>
+<ol>
+<li>Lista</li>
+</ol>
+<p>→</p>
+<p>←
+Detalle</p>
+<p>📱 Laptop Pro</p>
+<p>1.299,99€</p>
+<ul>
+<li>Comprar</li>
+</ul>
+<ol start="2">
+<li>Detalle</li>
+</ol>
+<p>→</p>
+<p>←
+Confirmación</p>
+<p>✅</p>
+<p>¡Compra realizada!</p>
+<ul>
+<li>Volver al inicio</li>
+</ul>
+<ol start="3">
+<li>Confirmación</li>
+</ol>
+</div>
+
+
+<h4 id="modelo--producto">Modelo — Producto</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public class Producto
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; }
+    public decimal Precio { get; set; }
+    public string Descripcion { get; set; }
+    public string Emoji { get; set; }
+}
+</code></pre>
+<h4 id="appxamlcs--configurar-navigationpage">App.xaml.cs — Configurar NavigationPage</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class App : Application
+{
+    public App()
+    {
+        InitializeComponent();
+
+        MainPage = new NavigationPage(new ProductosPage())
+        {
+            BarBackgroundColor = Color.FromArgb(&quot;#512BD4&quot;),
+            BarTextColor = Colors.White
+        };
+    }
+}
+</code></pre>
+<h4 id="productospagexaml--lista-de-productos">ProductosPage.xaml — Lista de productos</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ProductosPage&quot;
+             Title=&quot;Productos&quot;&gt;
+
+    &lt;CollectionView x:Name=&quot;ProductosCollectionView&quot;
+                    SelectionMode=&quot;None&quot;&gt;
+
+        &lt;CollectionView.ItemTemplate&gt;
+            &lt;DataTemplate&gt;
+                &lt;Border Stroke=&quot;LightGray&quot;
+                        Padding=&quot;15&quot;
+                        Margin=&quot;10,5&quot;&gt;
+                    &lt;Border.StrokeShape&gt;
+                        &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                    &lt;/Border.StrokeShape&gt;
+
+                    &lt;Grid ColumnDefinitions=&quot;Auto, *, Auto&quot;&gt;
+
+                        &lt;Label Grid.Column=&quot;0&quot;
+                               Text=&quot;{Binding Emoji}&quot;
+                               FontSize=&quot;32&quot;
+                               VerticalOptions=&quot;Center&quot;
+                               Margin=&quot;0,0,15,0&quot; /&gt;
+
+                        &lt;VerticalStackLayout Grid.Column=&quot;1&quot;
+                                             VerticalOptions=&quot;Center&quot;&gt;
+                            &lt;Label Text=&quot;{Binding Nombre}&quot;
+                                   FontAttributes=&quot;Bold&quot;
+                                   FontSize=&quot;16&quot; /&gt;
+                            &lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot;
+                                   TextColor=&quot;#28A745&quot;
+                                   FontSize=&quot;14&quot; /&gt;
+                        &lt;/VerticalStackLayout&gt;
+
+                        &lt;Button Grid.Column=&quot;2&quot;
+                                Text=&quot;Ver&quot;
+                                VerticalOptions=&quot;Center&quot;
+                                Clicked=&quot;OnVerProductoClicked&quot; /&gt;
+                    &lt;/Grid&gt;
+                &lt;/Border&gt;
+            &lt;/DataTemplate&gt;
+        &lt;/CollectionView.ItemTemplate&gt;
+
+    &lt;/CollectionView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="productospagexamlcs">ProductosPage.xaml.cs</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class ProductosPage : ContentPage
+{
+    public ObservableCollection&lt;Producto&gt; Productos { get; set; }
+
+    public ProductosPage()
+    {
+        InitializeComponent();
+
+        Productos = new ObservableCollection&lt;Producto&gt;
+        {
+            new Producto
+            {
+                Id = 1, Emoji = &quot;📱&quot;, Nombre = &quot;Laptop Pro 15&quot;,
+                Precio = 1299.99m,
+                Descripcion = &quot;Portátil de alto rendimiento con 16GB RAM y 512GB SSD.&quot;
+            },
+            new Producto
+            {
+                Id = 2, Emoji = &quot;🎧&quot;, Nombre = &quot;Auriculares Noise Cancel&quot;,
+                Precio = 249.99m,
+                Descripcion = &quot;Cancelación activa de ruido y 30h de batería.&quot;
+            },
+            new Producto
+            {
+                Id = 3, Emoji = &quot;⌚&quot;, Nombre = &quot;Smartwatch Ultra&quot;,
+                Precio = 399.99m,
+                Descripcion = &quot;Pantalla AMOLED, GPS y monitor de salud 24/7.&quot;
+            },
+            new Producto
+            {
+                Id = 4, Emoji = &quot;🎮&quot;, Nombre = &quot;Mando Inalámbrico&quot;,
+                Precio = 79.99m,
+                Descripcion = &quot;Mando compatible con PC, consola y móvil.&quot;
+            }
+        };
+
+        ProductosCollectionView.ItemsSource = Productos;
+    }
+
+    private async void OnVerProductoClicked(object sender, EventArgs e)
+    {
+        // Obtener el producto desde el BindingContext del botón
+        var boton = (Button)sender;
+        var producto = boton.BindingContext as Producto;
+
+        if (producto == null) return;
+
+        // Navegar al detalle pasando el producto por el constructor
+        await Navigation.PushAsync(new DetalleProductoPage(producto));
+    }
+}
+</code></pre>
+<h4 id="detalleproductopagexaml--detalle-del-producto">DetalleProductoPage.xaml — Detalle del producto</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetalleProductoPage&quot;&gt;
+
+    &lt;ContentPage.ToolbarItems&gt;
+        &lt;ToolbarItem Text=&quot;Compartir&quot;
+                     Order=&quot;Secondary&quot;
+                     Priority=&quot;0&quot;
+                     Clicked=&quot;OnCompartirClicked&quot; /&gt;
+    &lt;/ContentPage.ToolbarItems&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;20&quot;&gt;
+
+            &lt;Label x:Name=&quot;EmojiLabel&quot;
+                   FontSize=&quot;80&quot;
+                   HorizontalOptions=&quot;Center&quot; /&gt;
+
+            &lt;Label x:Name=&quot;NombreLabel&quot;
+                   FontSize=&quot;26&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+            &lt;Label x:Name=&quot;PrecioLabel&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   TextColor=&quot;#28A745&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+            &lt;BoxView HeightRequest=&quot;1&quot; Color=&quot;LightGray&quot; /&gt;
+
+            &lt;Label Text=&quot;Descripción&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   FontSize=&quot;16&quot; /&gt;
+
+            &lt;Label x:Name=&quot;DescripcionLabel&quot;
+                   FontSize=&quot;14&quot;
+                   TextColor=&quot;Gray&quot; /&gt;
+
+            &lt;Button Text=&quot;🛒 Comprar ahora&quot;
+                    Clicked=&quot;OnComprarClicked&quot;
+                    Margin=&quot;0,20,0,0&quot;
+                    BackgroundColor=&quot;#512BD4&quot; /&gt;
+
+            &lt;Button Text=&quot;← Volver a la lista&quot;
+                    Clicked=&quot;OnVolverClicked&quot;
+                    BackgroundColor=&quot;#F0F0F0&quot;
+                    TextColor=&quot;#512BD4&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="detalleproductopagexamlcs">DetalleProductoPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetalleProductoPage : ContentPage
+{
+    private readonly Producto _producto;
+
+    // El constructor recibe el producto
+    public DetalleProductoPage(Producto producto)
+    {
+        InitializeComponent();
+
+        _producto = producto;
+
+        // Rellenar la UI
+        EmojiLabel.Text = producto.Emoji;
+        NombreLabel.Text = producto.Nombre;
+        PrecioLabel.Text = $&quot;{producto.Precio:C}&quot;;
+        DescripcionLabel.Text = producto.Descripcion;
+
+        // El título de la barra
+        Title = producto.Nombre;
+    }
+
+    private async void OnComprarClicked(object sender, EventArgs e)
+    {
+        // Navegar a la página de confirmación pasando el producto
+        await Navigation.PushAsync(new ConfirmacionPage(_producto));
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopAsync();
+    }
+
+    private async void OnCompartirClicked(object sender, EventArgs e)
+    {
+        await Share.RequestAsync(new ShareTextRequest
+        {
+            Text = $&quot;¡Mira este producto! {_producto.Nombre} por {_producto.Precio:C}&quot;,
+            Title = &quot;Compartir producto&quot;
+        });
+    }
+}
+</code></pre>
+<h4 id="confirmacionpagexaml--confirmación-de-compra">ConfirmacionPage.xaml — Confirmación de compra</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ConfirmacionPage&quot;
+             Title=&quot;Confirmación&quot;
+             NavigationPage.HasBackButton=&quot;False&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;✅&quot;
+               FontSize=&quot;80&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Label Text=&quot;¡Compra realizada!&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+        &lt;Label x:Name=&quot;DetalleLabel&quot;
+               FontSize=&quot;16&quot;
+               TextColor=&quot;Gray&quot;
+               HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+        &lt;Button Text=&quot;🏠 Volver al inicio&quot;
+                Clicked=&quot;OnVolverInicioClicked&quot;
+                Margin=&quot;0,30,0,0&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="confirmacionpagexamlcs">ConfirmacionPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class ConfirmacionPage : ContentPage
+{
+    public ConfirmacionPage(Producto producto)
+    {
+        InitializeComponent();
+
+        DetalleLabel.Text = $&quot;Has comprado:\n{producto.Emoji} {producto.Nombre}\npor {producto.Precio:C}&quot;;
+    }
+
+    private async void OnVolverInicioClicked(object sender, EventArgs e)
+    {
+        // Volver a la raíz de la pila (ProductosPage)
+        await Navigation.PopToRootAsync();
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><code>ProductosPage</code> es la raíz de la pila.</li>
+<li>Al pulsar &quot;Ver&quot; en un producto → <code>PushAsync(DetalleProductoPage)</code> pasando el producto por constructor.</li>
+<li>En el detalle, al pulsar &quot;Comprar&quot; → <code>PushAsync(ConfirmacionPage)</code> pasando el producto por constructor.</li>
+<li>En la confirmación, <code>NavigationPage.HasBackButton=&quot;False&quot;</code> oculta el botón atrás (no tiene sentido volver a un detalle de compra ya realizada).</li>
+<li>El botón &quot;Volver al inicio&quot; usa <code>PopToRootAsync()</code> para limpiar toda la pila.</li>
+<li>El título de la barra se actualiza con <code>Title = producto.Nombre</code>.</li>
+<li>Se usan <code>ToolbarItems</code> para el botón &quot;Compartir&quot; del detalle.</li>
+</ul>
+<hr>
+<h3 id="9-navigationpage-vs-shell-vs-modal">9. NavigationPage vs Shell vs Modal</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>NavigationPage</th>
+<th>Shell</th>
+<th>Modal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Historial / pila</strong></td>
+<td>✅ Sí</td>
+<td>✅ Sí (rutas)</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Botón atrás automático</strong></td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Tabs / Flyout</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Paso de parámetros</strong></td>
+<td>Por constructor</td>
+<td>Por URI (<code>?param=valor</code>)</td>
+<td>Por constructor</td>
+</tr>
+<tr>
+<td><strong>Deep linking</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Complejidad</strong></td>
+<td>Baja</td>
+<td>Media</td>
+<td>Muy baja</td>
+</tr>
+<tr>
+<td><strong>Caso de uso</strong></td>
+<td>Flujos lineales</td>
+<td>Cualquier app nueva</td>
+<td>Login, confirmaciones</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿App nueva en .NET MAUI? → <code>Shell</code></li>
+<li>¿Necesitas tabs o flyout? → <code>Shell</code></li>
+<li>¿Flujo lineal simple con historial? → <code>NavigationPage</code></li>
+<li>¿Login, popups, confirmaciones? → <code>Modal</code></li>
+<li>¿Proyecto legacy o muy simple? → <code>NavigationPage</code></li>
+</ul>
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Pasa los datos por el <strong>constructor</strong> de la página destino (tipado y explícito).</li>
+<li>Usa <code>Title</code> para que la barra muestre un título descriptivo.</li>
+<li>Usa <code>ToolbarItems</code> para acciones principales (guardar, compartir, etc.).</li>
+<li>Usa <code>PopToRootAsync()</code> al terminar un flujo (ej. después de una compra).</li>
+<li>Usa <code>NavigationPage.HasBackButton=&quot;False&quot;</code> cuando volver atrás no tenga sentido.</li>
+<li>Usa <code>OnAppearing</code> para refrescar datos cada vez que la página aparece.</li>
+<li>Usa <code>OnDisappearing</code> para pausar procesos o guardar estado.</li>
+<li>Personaliza los colores de la barra para que combine con el tema de la app.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Olvidar envolver la MainPage en NavigationPage:</strong> <code>Navigation.PushAsync</code> lanzará una excepción.</li>
+<li><strong>Llamar a PushAsync sin await:</strong> Puede provocar comportamientos extraños si el usuario pulsa dos veces rápido.</li>
+<li><strong>No llamar a PopAsync cuando la pila está vacía:</strong> Lanza excepción. Verifica <code>Navigation.NavigationStack.Count &gt; 1</code>.</li>
+<li><strong>Usar propiedades públicas + OnAppearing en lugar del constructor:</strong> Es más frágil y propenso a errores (datos null).</li>
+<li><strong>Acceder a la página anterior desde la pila:</strong> Acopla las páginas y las hace difíciles de mantener.</li>
+<li><strong>Olvidar el <code>Title</code> en las páginas:</strong> La barra aparece vacía, sin contexto para el usuario.</li>
+<li><strong>Usar <code>NavigationPage</code> en apps nuevas complejas:</strong> <code>Shell</code> es el estándar moderno y ofrece más funcionalidades.</li>
+</ul>
+<h4 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h4>
+<pre><code class="language-xml">&lt;Button Text=&quot;Ir a Detalle&quot;
+        Clicked=&quot;OnIrADetalleClicked&quot;
+        SemanticProperties.Description=&quot;Navegar a la página de detalle del producto&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-bloquear-el-botón-atrás">Ejemplo: bloquear el botón atrás</h4>
+<pre><code class="language-csharp">protected override bool OnBackButtonPressed()
+{
+    // Devolver true para bloquear el botón atrás físico (Android)
+    bool confirmar = DisplayAlert(&quot;¿Salir?&quot;,
+        &quot;¿Seguro que quieres salir sin guardar?&quot;,
+        &quot;Sí&quot;, &quot;No&quot;).Result;
+
+    // Si el usuario confirma, permitir el atrás (devolver false)
+    // Si no, bloquear (devolver true)
+    return !confirmar;
+}
+</code></pre>
+<h4 id="ejemplo-refrescar-datos-al-volver-a-la-página">Ejemplo: refrescar datos al volver a la página</h4>
+<pre><code class="language-csharp">protected override void OnAppearing()
+{
+    base.OnAppearing();
+
+    // Este código se ejecuta cada vez que la página aparece en pantalla
+    // (tanto al cargar por primera vez como al volver desde otra página)
+    CargarDatos();
+}
+
+protected override void OnDisappearing()
+{
+    base.OnDisappearing();
+
+    // Guardar estado o pausar procesos
+}
+</code></pre>
+<p><strong>📌 Ciclo de vida de las páginas:</strong></p>
+<ul>
+<li><code>OnAppearing</code> → la página se muestra (por primera vez o al volver).</li>
+<li><code>OnDisappearing</code> → la página se oculta (al navegar a otra o cerrarse).</li>
+<li>Úsalos para cargar/guardar datos en lugar de hacerlo en el constructor.</li>
+</ul>
+<h4 id="ejemplo-pasar-un-resultado-con-callback">Ejemplo: pasar un resultado con callback</h4>
+<p>En lugar de usar <code>TaskCompletionSource</code>, para casos simples un callback es más directo:</p>
+<pre><code class="language-csharp">// MainPage.xaml.cs
+private async void OnSeleccionarColorClicked(object sender, EventArgs e)
+{
+    var selectorPage = new SelectorColorPage((colorSeleccionado) =&gt;
+    {
+        // Este código se ejecuta cuando el usuario elige un color
+        ColorSeleccionadoLabel.Text = $&quot;Color: {colorSeleccionado}&quot;;
+        ColorSeleccionadoLabel.TextColor = colorSeleccionado;
+    });
+
+    await Navigation.PushAsync(selectorPage);
+}
+</code></pre>
+<pre><code class="language-csharp">// SelectorColorPage.xaml.cs
+public partial class SelectorColorPage : ContentPage
+{
+    private readonly Action&lt;Color&gt; _onColorSeleccionado;
+
+    public SelectorColorPage(Action&lt;Color&gt; onColorSeleccionado)
+    {
+        InitializeComponent();
+        _onColorSeleccionado = onColorSeleccionado;
+    }
+
+    private async void OnRojoClicked(object sender, EventArgs e)
+    {
+        _onColorSeleccionado?.Invoke(Colors.Red);
+        await Navigation.PopAsync();
+    }
+
+    private async void OnAzulClicked(object sender, EventArgs e)
+    {
+        _onColorSeleccionado?.Invoke(Colors.Blue);
+        await Navigation.PopAsync();
+    }
+}
+</code></pre>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Navegación jerárquica con pila (push/pop)</td>
+</tr>
+<tr>
+<td><strong>Configuración</strong></td>
+<td><code>MainPage = new NavigationPage(new MainPage());</code></td>
+</tr>
+<tr>
+<td><strong>Avanzar</strong></td>
+<td><code>await Navigation.PushAsync(new PaginaDestino())</code></td>
+</tr>
+<tr>
+<td><strong>Retroceder</strong></td>
+<td><code>await Navigation.PopAsync()</code></td>
+</tr>
+<tr>
+<td><strong>Volver a la raíz</strong></td>
+<td><code>await Navigation.PopToRootAsync()</code></td>
+</tr>
+<tr>
+<td><strong>Pasar parámetros</strong></td>
+<td>Por constructor: <code>new DetallePage(producto)</code></td>
+</tr>
+<tr>
+<td><strong>Devolver resultado</strong></td>
+<td>Callback o <code>TaskCompletionSource</code></td>
+</tr>
+<tr>
+<td><strong>Barra de navegación</strong></td>
+<td>Automática con título y botón atrás</td>
+</tr>
+<tr>
+<td><strong>Personalización</strong></td>
+<td><code>Title</code>, <code>BarBackgroundColor</code>, <code>ToolbarItems</code></td>
+</tr>
+<tr>
+<td><strong>Ciclo de vida</strong></td>
+<td><code>OnAppearing</code> / <code>OnDisappearing</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Flujos lineales: listado → detalle, wizards</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>Shell</code> (estándar moderno), <code>Modal</code> (login, confirmaciones)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>NavigationPage</code> cuando necesites <strong>navegación jerárquica con historial</strong>: flujos lineales donde el usuario puede avanzar y retroceder. Pasa los datos por el <strong>constructor</strong> de la página destino (es la forma más tipada y limpia). Usa <code>PopToRootAsync()</code> al terminar un flujo. Si tu app es nueva y necesita tabs, flyout o deep linking, considera <code>Shell</code> en su lugar.</p>
+<p>Guía de NavigationPage en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292178/mod_resource/content/1/NavigationPage.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216836">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage?view=net-maui-9.0">Guía oficial de NavigationPage</a>. Referencia MAUI 9 enlazada por el curso; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Utiliza operaciones esperables; async no significa crear otro hilo. Consulta <a href="DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#2-concepto-básico-async-y-await">Asincronía y estado de interfaz</a>.</li>
+<li>Puede alojar acciones de la página en su barra de navegación. Consulta <a href="DI%20-%20ToolbarItem.html">ToolbarItem</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/NavigationPage.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

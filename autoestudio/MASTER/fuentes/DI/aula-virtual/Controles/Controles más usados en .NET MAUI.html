@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📱 Controles más usados en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-controles-más-usados-en-net-maui">📱 Controles más usados en .NET MAUI</h1>
+<p>Guía de referencia con explicación detallada de propiedades y ejemplos prácticos</p>
+<p>🎯 25 controles
+💻 Ejemplos XAML + C#
+🔗 Binding explicado
+🎓 2º DAM</p>
+<p><strong>📌 ¿Qué es .NET MAUI?</strong> MAUI (<em>Multi-platform App UI</em>)
+es el framework multiplataforma de Microsoft para crear aplicaciones
+para Android, iOS, Windows y macOS usando <strong>C# y XAML</strong>.
+Los <strong>controles</strong> son los bloques con los que se construye
+la interfaz: botones, etiquetas, campos de texto, listas, etc.</p>
+<h3 id="-índice">📑 Índice</h3>
+<ol>
+<li><a href="#binding">¿Qué es el Binding? (concepto previo)</a></li>
+<li><a href="#c01">Label</a></li>
+<li><a href="#c02">Entry</a></li>
+<li><a href="#c03">Editor</a></li>
+<li><a href="#c04">Button</a></li>
+<li><a href="#c05">Image</a></li>
+<li><a href="#c06">ImageButton</a></li>
+<li><a href="#c07">CheckBox</a></li>
+<li><a href="#c08">Switch</a></li>
+<li><a href="#c09">RadioButton</a></li>
+<li><a href="#c10">Slider</a></li>
+<li><a href="#c11">Stepper</a></li>
+<li><a href="#c12">DatePicker</a></li>
+<li><a href="#c13">TimePicker</a></li>
+<li><a href="#c14">Picker</a></li>
+<li><a href="#c15">SearchBar</a></li>
+<li><a href="#c16">ProgressBar</a></li>
+<li><a href="#c17">ActivityIndicator</a></li>
+<li><a href="#c18">CollectionView</a></li>
+<li><a href="#c19">ListView</a></li>
+<li><a href="#c20">ScrollView</a></li>
+<li><a href="#c21">Frame / Border</a></li>
+<li><a href="#c22">Layouts: Grid, StackLayout, FlexLayout</a></li>
+<li><a href="#c23">ContentPage / Shell</a></li>
+<li><a href="#c24">TabbedPage / FlyoutPage</a></li>
+<li><a href="#c25">WebView</a></li>
+<li><a href="#tabla">Tabla resumen</a></li>
+</ol>
+<p><a id="binding"></a></p>
+<h2 id="-qué-es-el-binding-concepto-previo">🔗 ¿Qué es el Binding? (concepto previo)</h2>
+<p>Antes de empezar con los controles, conviene entender qué es el
+<strong>Binding</strong>, porque aparece en muchos ejemplos. Pero
+<strong>no es obligatorio usarlo</strong>: es una herramienta más
+que puedes usar cuando te resulte cómoda.</p>
+<h3 id="qué-es-el-binding">¿Qué es el Binding?</h3>
+<p>El <strong>Binding</strong> (enlace de datos) es un mecanismo que
+<strong>conecta una propiedad de un control con un dato</strong>.
+Cuando el dato cambia, el control se actualiza solo, sin que tengas
+que escribir código manualmente para copiar el valor.</p>
+<p><img src="assets/controles-mas-usados-en-net-maui/01-que-es-el-binding.png" alt="¿Qué es el Binding?"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>Un dato
+(variable, propiedad…)</p>
+<p>⇄</p>
+<p>Binding
+(el enlace)</p>
+<p>⇄</p>
+<p>Un control
+(Label, Entry, etc.)</p>
+</details>
+
+<h3 id="sintaxis-básica">Sintaxis básica</h3>
+<p>En XAML, el binding se expresa con las llaves <code>{Binding ...}</code>.
+Por ejemplo:</p>
+<pre><code class="language-xml">&lt;Label Text=&quot;{Binding NombreUsuario}&quot; /&gt;
+</code></pre>
+<p>Esto significa: &quot;el texto de este Label será el valor de la propiedad
+<code>NombreUsuario</code> del objeto que esté
+asignado como <code>BindingContext</code>&quot; (el
+objeto que sirve como fuente de datos).</p>
+<h3 id="bindingcontext-la-fuente-de-datos">BindingContext: la fuente de datos</h3>
+<p>Cada página o control tiene una propiedad llamada
+<code>BindingContext</code>. Es el objeto contra
+el que se resuelven todos los bindings definidos en esa página o en
+sus controles hijos. Si no se asigna, no hay binding posible.</p>
+<p>Normalmente se asigna en el constructor de la página, apuntando a
+la propia página o a un objeto cualquiera:</p>
+<pre><code class="language-csharp">public partial class MainPage : ContentPage
+{
+    public MainPage()
+    {
+        InitializeComponent();
+
+        // Asignamos la propia página como fuente de datos
+        BindingContext = this;
+    }
+
+    // Propiedad que se enlazará desde XAML
+    public string NombreUsuario { get; set; } = &quot;Ana&quot;;
+}
+</code></pre>
+<h3 id="ejemplo-sin-binding-vs-con-binding">Ejemplo: sin binding vs con binding</h3>
+<h4 id="-sin-binding-código-manual-con-eventos">❌ Sin binding (código manual con eventos)</h4>
+<p>Se usa un evento (<code>Clicked</code>,
+<code>TextChanged</code>…) para leer el valor de
+un control y escribir en otro:</p>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;txtNombre&quot; /&gt;
+&lt;Label x:Name=&quot;lblSaludo&quot; /&gt;
+&lt;Button Text=&quot;Saludar&quot; Clicked=&quot;OnSaludarClicked&quot; /&gt;
+
+// En el code-behind
+private void OnSaludarClicked(object sender, EventArgs e)
+{
+    lblSaludo.Text = $&quot;Hola, {txtNombre.Text}!&quot;;
+}
+</code></pre>
+<h4 id="-con-binding-automático">✅ Con binding (automático)</h4>
+<p>Se enlazan las propiedades directamente, y no hace falta código para
+sincronizar:</p>
+<pre><code class="language-xml">&lt;Entry Text=&quot;{Binding NombreUsuario}&quot; /&gt;
+&lt;Label Text=&quot;{Binding NombreUsuario, StringFormat=&#39;Hola, {0}!&#39;}&quot; /&gt;
+</code></pre>
+<p><strong>Importante:</strong> el binding necesita que la fuente de
+datos <em>avise</em> cuando cambia el valor. Para lograrlo hay que
+implementar <code>INotifyPropertyChanged</code>.
+Si no quieres complicarte, <strong>usa eventos</strong>
+(como <code>TextChanged</code>) y pasarás el
+valor manualmente. Es totalmente válido en un primer curso.</p>
+<h3 id="modos-de-binding">Modos de binding</h3>
+<p>Un binding puede fluir en distintas direcciones según el modo:</p>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Significado</th>
+<th>Ejemplo típico</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OneWay</td>
+<td>Del dato al control. El dato cambia → el control se actualiza. Al revés no.</td>
+<td>Mostrar un valor en un <code>Label</code>.</td>
+</tr>
+<tr>
+<td>TwoWay</td>
+<td>Bidireccional. El dato y el control se actualizan mutuamente.</td>
+<td><code>Entry</code>, <code>Slider</code>, <code>Switch</code>.</td>
+</tr>
+<tr>
+<td>OneTime</td>
+<td>Solo se aplica una vez. No se vuelve a actualizar.</td>
+<td>Datos estáticos que no cambian.</td>
+</tr>
+</tbody></table>
+<p>Muchos controles (como <code>Entry</code> o
+<code>Slider</code>) tienen TwoWay por defecto en
+sus propiedades editables. <code>Label.Text</code>
+es OneWay por defecto.</p>
+<h3 id="formato-en-el-binding">Formato en el binding</h3>
+<p>Se puede dar formato al valor con
+<code>StringFormat</code>:</p>
+<pre><code class="language-xml">&lt;!-- Formato monetario --&gt;
+&lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot; /&gt;
+
+&lt;!-- Formato de porcentaje --&gt;
+&lt;Label Text=&quot;{Binding Progreso, StringFormat=&#39;{0:P0}&#39;}&quot; /&gt;
+
+&lt;!-- Añadir texto literal --&gt;
+&lt;Label Text=&quot;{Binding Nombre, StringFormat=&#39;Hola, {0}!&#39;}&quot; /&gt;
+</code></pre>
+<h4 id="-ideas-clave-sobre-binding">🧠 Ideas clave sobre Binding</h4>
+<ul>
+<li>Es un mecanismo que conecta <strong>un dato</strong> con <strong>una propiedad de un control</strong>.</li>
+<li>Se escribe como <code>{Binding NombreDelDato}</code>.</li>
+<li>El <code>BindingContext</code> es el objeto del que se leen los datos.</li>
+<li>Los modos (<code>OneWay</code>, <code>TwoWay</code>) deciden si fluye en una dirección o en las dos.</li>
+<li><strong>No es obligatorio</strong>: puedes usar eventos clásicos (Clicked, TextChanged) y asignar valores a mano. Todo depende del caso.</li>
+</ul>
+<p><strong>⭐ A partir de aquí,</strong> cuando veas <code>{Binding ...}</code>
+en los ejemplos, ya sabrás que significa &quot;este valor viene de una
+fuente de datos&quot;. Pero recuerda: <strong>también puedes usar eventos
+y código C# clásico</strong>, sobre todo al principio.</p>
+<h2 id="-catálogo-de-controles">📚 Catálogo de controles</h2>
+<p><a id="c01"></a></p>
+<h3 id="1-label">1. Label</h3>
+<p>Básico</p>
+<p>El control más básico de MAUI. Sirve para <strong>mostrar texto
+de solo lectura</strong> en la interfaz. Es el equivalente al
+&quot;span&quot; o &quot;p&quot; en HTML: no permite que el usuario lo modifique.
+Se usa para títulos, etiquetas descriptivas, mensajes, etc.</p>
+<h4 id="propiedades-más-importantes">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text</td>
+<td>string</td>
+<td>El texto que se muestra. Puede ser literal o venir de un binding. Acepta caracteres especiales y saltos de línea combinados con <code>LineBreakMode</code>.</td>
+</tr>
+<tr>
+<td>TextColor</td>
+<td>Color</td>
+<td>Color del texto. Se puede indicar por nombre (<code>Red</code>), hexadecimal (<code>#FF5733</code>) o desde recursos del tema. Importante para accesibilidad: garantizar buen contraste.</td>
+</tr>
+<tr>
+<td>FontSize</td>
+<td>double</td>
+<td>Tamaño de la fuente. Se puede usar un número (por ejemplo <code>16</code>) o nombres predefinidos (<code>Title</code>, <code>Body</code>, <code>Caption</code>) que respetan las preferencias del usuario.</td>
+</tr>
+<tr>
+<td>FontFamily</td>
+<td>string</td>
+<td>Familia tipográfica a usar. Por defecto la del sistema. Se pueden cargar fuentes personalizadas registrándolas en <code>MauiProgram.cs</code>.</td>
+</tr>
+<tr>
+<td>FontAttributes</td>
+<td>enum</td>
+<td>Estilo: <code>None</code>, <code>Bold</code>, <code>Italic</code>. Se combinan con <code>|</code>: <code>Bold|Italic</code>.</td>
+</tr>
+<tr>
+<td>HorizontalOptions</td>
+<td>LayoutOptions</td>
+<td>Alineación horizontal: <code>Start</code>, <code>Center</code>, <code>End</code>, <code>Fill</code>.</td>
+</tr>
+<tr>
+<td>VerticalOptions</td>
+<td>LayoutOptions</td>
+<td>Alineación vertical, mismos valores que la horizontal.</td>
+</tr>
+<tr>
+<td>LineBreakMode</td>
+<td>enum</td>
+<td>Cómo cortar el texto cuando no cabe: <code>NoWrap</code>, <code>WordWrap</code> (por palabras), <code>CharacterWrap</code> (por caracteres), <code>TailTruncation</code> (con &quot;…&quot; al final), <code>HeadTruncation</code>, <code>MiddleTruncation</code>.</td>
+</tr>
+<tr>
+<td>MaxLines</td>
+<td>int</td>
+<td>Número máximo de líneas a mostrar. Si el texto supera el límite, se aplica el <code>LineBreakMode</code>.</td>
+</tr>
+<tr>
+<td>TextType</td>
+<td>enum</td>
+<td>Interpretación del texto: <code>Text</code> (plano), <code>Html</code> (acepta etiquetas básicas como <code>&lt;b&gt;</code>) o <code>Url</code> (detecta URLs).</td>
+</tr>
+<tr>
+<td>TextDecorations</td>
+<td>enum</td>
+<td>Decoraciones: <code>Underline</code>, <code>Strikethrough</code>. Combinables.</td>
+</tr>
+<tr>
+<td>CharacterSpacing</td>
+<td>double</td>
+<td>Espacio extra entre caracteres. Positivo expande, negativo comprime.</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>Thickness</td>
+<td>Espacio interior entre contenido y borde. Un valor (<code>10</code>) o cuatro (<code>&quot;10,5,10,5&quot;</code>) = arriba, derecha, abajo, izquierda.</td>
+</tr>
+<tr>
+<td>FormattedText</td>
+<td>FormattedString</td>
+<td>Combina varios fragmentos de texto con distintos formatos en un mismo Label, usando <code>&lt;Span&gt;</code>. Útil para mezclar negrita, color, etc.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico">Ejemplo básico</h4>
+<pre><code class="language-xml">&lt;Label
+    Text=&quot;Bienvenido a mi aplicación&quot;
+    FontSize=&quot;Title&quot;
+    FontAttributes=&quot;Bold&quot;
+    TextColor=&quot;#512BD4&quot;
+    HorizontalOptions=&quot;Center&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-con-formattedtext-texto-mixto">Ejemplo con FormattedText (texto mixto)</h4>
+<pre><code class="language-xml">&lt;Label&gt;
+    &lt;Label.FormattedText&gt;
+        &lt;FormattedString&gt;
+            &lt;Span Text=&quot;Precio: &quot; /&gt;
+            &lt;Span Text=&quot;99,95 €&quot;
+                  FontAttributes=&quot;Bold&quot;
+                  TextColor=&quot;Green&quot; /&gt;
+        &lt;/FormattedString&gt;
+    &lt;/Label.FormattedText&gt;
+&lt;/Label&gt;
+</code></pre>
+<p>Siempre que necesites mostrar texto que el usuario no va a
+modificar: títulos, etiquetas de campos, mensajes, resultados, etc.</p>
+<p><a id="c02"></a></p>
+<h3 id="2-entry">2. Entry</h3>
+<p>Entrada</p>
+<p>Campo de <strong>entrada de texto de una sola línea</strong>.
+Es el control más usado en formularios: nombre de usuario,
+contraseña, email, teléfono, etc. Al pulsarlo aparece el teclado
+en pantalla (en móviles).</p>
+<h4 id="propiedades-más-importantes-1">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text</td>
+<td>string</td>
+<td>El texto que contiene el campo. Se puede leer desde el código C# con <code>txtNombre.Text</code>. Si se enlaza con binding, se actualiza automáticamente.</td>
+</tr>
+<tr>
+<td>Placeholder</td>
+<td>string</td>
+<td>Texto de ayuda que aparece <strong>mientras el campo está vacío</strong> y desaparece al empezar a escribir. No se envía como valor real. Ejemplo: &quot;Introduce tu email&quot;.</td>
+</tr>
+<tr>
+<td>PlaceholderColor</td>
+<td>Color</td>
+<td>Color del placeholder. Se suele usar un gris claro para diferenciarlo del texto real.</td>
+</tr>
+<tr>
+<td>IsPassword</td>
+<td>bool</td>
+<td>Si es <code>True</code>, el texto se oculta con puntos. Esencial para contraseñas.</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td>enum</td>
+<td>Tipo de teclado en móviles: <code>Default</code>, <code>Email</code>, <code>Numeric</code>, <code>Telephone</code>, <code>Chat</code>, <code>Url</code>.</td>
+</tr>
+<tr>
+<td>MaxLength</td>
+<td>int</td>
+<td>Número máximo de caracteres permitidos. Útil para limitar DNI, teléfono, código postal.</td>
+</tr>
+<tr>
+<td>IsReadOnly</td>
+<td>bool</td>
+<td>Si es <code>True</code>, se puede leer y copiar pero no modificar. Diferente de <code>IsEnabled=&quot;False&quot;</code>.</td>
+</tr>
+<tr>
+<td>IsEnabled</td>
+<td>bool</td>
+<td>Si es <code>False</code>, el control aparece gris y no responde.</td>
+</tr>
+<tr>
+<td>ReturnType</td>
+<td>enum</td>
+<td>Botón &quot;Enter&quot; del teclado: <code>Done</code>, <code>Go</code>, <code>Next</code>, <code>Search</code>, <code>Send</code>.</td>
+</tr>
+<tr>
+<td>ClearButtonVisibility</td>
+<td>enum</td>
+<td>Con <code>WhileEditing</code>, aparece una &quot;X&quot; para borrar el texto rápido.</td>
+</tr>
+<tr>
+<td>TextChanged</td>
+<td>evento</td>
+<td>Se dispara cada vez que el texto cambia. Muy útil para validaciones en tiempo real.</td>
+</tr>
+<tr>
+<td>Completed</td>
+<td>evento</td>
+<td>Se dispara al pulsar &quot;Enter&quot; o salir del campo.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-con-evento-textchanged">Ejemplo básico con evento TextChanged</h4>
+<pre><code class="language-xml">&lt;Entry
+    x:Name=&quot;txtEmail&quot;
+    Placeholder=&quot;Introduce tu email&quot;
+    Keyboard=&quot;Email&quot;
+    ClearButtonVisibility=&quot;WhileEditing&quot;
+    TextChanged=&quot;OnEmailTextChanged&quot; /&gt;
+
+// En el code-behind
+private void OnEmailTextChanged(object sender, TextChangedEventArgs e)
+{
+    // e.NewTextValue contiene el texto actual
+    bool esValido = e.NewTextValue.Contains(&quot;@&quot;);
+    // Hacer algo con la validación
+}
+</code></pre>
+<h4 id="ejemplo-con-binding">Ejemplo con binding</h4>
+<pre><code class="language-xml">&lt;Entry Placeholder=&quot;Email&quot;
+       Keyboard=&quot;Email&quot;
+       Text=&quot;{Binding Email}&quot; /&gt;
+</code></pre>
+<p>En cualquier formulario donde el usuario deba introducir texto
+corto: login, registro, búsqueda simple, datos personales.</p>
+<p><a id="c03"></a></p>
+<h3 id="3-editor">3. Editor</h3>
+<p>Entrada</p>
+<p>Campo de <strong>entrada de texto multilínea</strong>. Es la
+versión &quot;grande&quot; del <code>Entry</code>.
+Se usa cuando el usuario debe escribir párrafos: comentarios,
+descripciones, notas, mensajes largos.</p>
+<h4 id="propiedades-más-importantes-2">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text</td>
+<td>string</td>
+<td>Texto contenido en el editor. Acepta saltos de línea (<code>\n</code>) sin problema, a diferencia del Entry.</td>
+</tr>
+<tr>
+<td>Placeholder</td>
+<td>string</td>
+<td>Texto de ayuda mientras está vacío.</td>
+</tr>
+<tr>
+<td>AutoSize</td>
+<td>enum</td>
+<td><code>Disabled</code> (tamaño fijo), <code>TextChanges</code> (crece al escribir), <code>All</code> (crece y decrece). Muy útil para adaptar la altura al contenido.</td>
+</tr>
+<tr>
+<td>IsSpellCheckEnabled</td>
+<td>bool</td>
+<td>Activa el corrector ortográfico del sistema.</td>
+</tr>
+<tr>
+<td>MaxLength</td>
+<td>int</td>
+<td>Número máximo de caracteres. Útil para comentarios limitados (por ejemplo, 500 caracteres).</td>
+</tr>
+<tr>
+<td>TextChanged</td>
+<td>evento</td>
+<td>Se dispara al cambiar el texto. Similar al del Entry.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-1">Ejemplo básico</h4>
+<pre><code class="language-xml">&lt;Editor
+    x:Name=&quot;editorComentario&quot;
+    Placeholder=&quot;Escribe tu comentario aquí…&quot;
+    AutoSize=&quot;TextChanges&quot;
+    MaxLength=&quot;500&quot;
+    HeightRequest=&quot;150&quot; /&gt;
+</code></pre>
+<p>Cuando el usuario deba escribir párrafos: comentarios, mensajes,
+descripciones, notas personales.</p>
+<p><a id="c04"></a></p>
+<h3 id="4-button">4. Button</h3>
+<p>Básico</p>
+<p>Botón <strong>pulsable</strong> que ejecuta una acción cuando el
+usuario hace clic o toque. Es el principal control de
+interacción: enviar formularios, guardar, cancelar, navegar, etc.</p>
+<h4 id="propiedades-más-importantes-3">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text</td>
+<td>string</td>
+<td>Texto del botón. Debe ser corto y descriptivo (&quot;Guardar&quot;, &quot;Cancelar&quot;, &quot;Enviar&quot;).</td>
+</tr>
+<tr>
+<td>Clicked</td>
+<td>evento</td>
+<td>Evento que se dispara al pulsar. Se conecta con un método en el code-behind: <code>Clicked=&quot;OnGuardarClicked&quot;</code>. Es la forma más directa y sencilla.</td>
+</tr>
+<tr>
+<td>Command</td>
+<td>ICommand</td>
+<td>Alternativa avanzada al Clicked. Se usa con binding. Para empezar, mejor usar <code>Clicked</code>.</td>
+</tr>
+<tr>
+<td>BackgroundColor</td>
+<td>Color</td>
+<td>Color de fondo. Es lo más visible de un botón.</td>
+</tr>
+<tr>
+<td>TextColor</td>
+<td>Color</td>
+<td>Color del texto. Debe contrastar con el fondo.</td>
+</tr>
+<tr>
+<td>BorderColor</td>
+<td>Color</td>
+<td>Color del borde. Permite crear botones &quot;outline&quot;.</td>
+</tr>
+<tr>
+<td>BorderWidth</td>
+<td>double</td>
+<td>Grosor del borde. Con <code>0</code> se oculta.</td>
+</tr>
+<tr>
+<td>CornerRadius</td>
+<td>int</td>
+<td>Radio de las esquinas redondeadas. 0 = rectas, 20 = muy redondeadas.</td>
+</tr>
+<tr>
+<td>FontSize</td>
+<td>double</td>
+<td>Tamaño del texto del botón.</td>
+</tr>
+<tr>
+<td>FontAttributes</td>
+<td>enum</td>
+<td>Estilo del texto: Bold, Italic, None.</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>Thickness</td>
+<td>Espacio entre contenido y borde. Aumenta el área pulsable.</td>
+</tr>
+<tr>
+<td>IsEnabled</td>
+<td>bool</td>
+<td>Con <code>False</code>, el botón queda deshabilitado. Útil para bloquear &quot;Enviar&quot; hasta que el formulario sea válido.</td>
+</tr>
+<tr>
+<td>IsVisible</td>
+<td>bool</td>
+<td>Con <code>False</code>, el botón no se muestra ni ocupa espacio.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-con-evento-clicked">Ejemplo básico con evento Clicked</h4>
+<pre><code class="language-xml">&lt;Button
+    Text=&quot;Iniciar sesión&quot;
+    BackgroundColor=&quot;#512BD4&quot;
+    TextColor=&quot;White&quot;
+    CornerRadius=&quot;10&quot;
+    Padding=&quot;15,10&quot;
+    FontAttributes=&quot;Bold&quot;
+    Clicked=&quot;OnLoginClicked&quot; /&gt;
+
+// En el code-behind
+private async void OnLoginClicked(object sender, EventArgs e)
+{
+    // Leer valores desde los controles
+    string usuario = txtUsuario.Text;
+    string password = txtPassword.Text;
+
+    // Hacer la lógica (validar, llamar a API, navegar, etc.)
+    await DisplayAlert(&quot;Login&quot;, $&quot;Bienvenido {usuario}&quot;, &quot;OK&quot;);
+}
+</code></pre>
+<h4 id="ejemplo-deshabilitando-el-botón-hasta-que-se-rellene-el-campo">Ejemplo deshabilitando el botón hasta que se rellene el campo</h4>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;txtEmail&quot;
+       Placeholder=&quot;Email&quot;
+       TextChanged=&quot;OnEmailChanged&quot; /&gt;
+
+&lt;Button x:Name=&quot;btnEnviar&quot;
+        Text=&quot;Enviar&quot;
+        IsEnabled=&quot;False&quot;
+        Clicked=&quot;OnEnviarClicked&quot; /&gt;
+
+// En el code-behind
+private void OnEmailChanged(object sender, TextChangedEventArgs e)
+{
+    // Activamos el botón solo si el email contiene @
+    btnEnviar.IsEnabled = e.NewTextValue.Contains(&quot;@&quot;);
+}
+</code></pre>
+<p>Siempre que el usuario deba desencadenar una acción: enviar,
+guardar, cancelar, eliminar, navegar.</p>
+<p><a id="c05"></a></p>
+<h3 id="5-image">5. Image</h3>
+<p>Básico</p>
+<p>Muestra una <strong>imagen</strong> en la interfaz. La imagen
+puede venir de un recurso local (incluido en el proyecto), de
+una URL remota o de un flujo de datos. Se usa para logos,
+iconos, fotos de perfil, banners, etc.</p>
+<h4 id="propiedades-más-importantes-4">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source</td>
+<td>ImageSource</td>
+<td>Origen de la imagen. Puede ser:  - <strong>Archivo local:</strong> <code>Source=&quot;logo.png&quot;</code> (en Resources/Images). - <strong>URL remota:</strong> <code>Source=&quot;https://.../foto.jpg&quot;</code>. - <strong>Desde binding:</strong> <code>Source=&quot;{Binding FotoUrl}&quot;</code>.</td>
+</tr>
+<tr>
+<td>Aspect</td>
+<td>enum</td>
+<td>Cómo se ajusta la imagen al espacio:  - <code>AspectFit</code>: la imagen entera cabe dentro, puede dejar franjas. - <code>AspectFill</code>: llena el espacio, puede recortarse. - <code>Fill</code>: se estira y puede deformarse. - <code>Center</code>: centrada sin escalar.</td>
+</tr>
+<tr>
+<td>IsOpaque</td>
+<td>bool</td>
+<td>Con <code>True</code>, se optimiza el renderizado. Solo usar si la imagen no tiene transparencias.</td>
+</tr>
+<tr>
+<td>HeightRequest</td>
+<td>double</td>
+<td>Altura deseada del control. Ayuda a reservar el espacio en el layout.</td>
+</tr>
+<tr>
+<td>WidthRequest</td>
+<td>double</td>
+<td>Anchura deseada.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-2">Ejemplo básico</h4>
+<pre><code class="language-xml">&lt;!-- Imagen local --&gt;
+&lt;Image Source=&quot;logo.png&quot;
+       Aspect=&quot;AspectFit&quot;
+       HeightRequest=&quot;100&quot;
+       WidthRequest=&quot;100&quot; /&gt;
+
+&lt;!-- Imagen desde Internet --&gt;
+&lt;Image Source=&quot;https://example.com/foto.jpg&quot;
+       Aspect=&quot;AspectFill&quot;
+       HeightRequest=&quot;200&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-cambiando-la-imagen-desde-código">Ejemplo cambiando la imagen desde código</h4>
+<pre><code class="language-xml">&lt;Image x:Name=&quot;imgEstado&quot; HeightRequest=&quot;60&quot; /&gt;
+
+// En el code-behind
+imgEstado.Source = &quot;ok.png&quot;;
+// o
+imgEstado.Source = ImageSource.FromUri(new Uri(&quot;https://.../ok.png&quot;));
+</code></pre>
+<p>Para mostrar cualquier contenido gráfico. Muy común en listas
+(fotos junto al nombre), pantallas de detalle, banners.</p>
+<p><a id="c06"></a></p>
+<h3 id="6-imagebutton">6. ImageButton</h3>
+<p>Básico</p>
+<p>Combina <strong>botón + imagen</strong> en un solo control. Es
+un botón pulsable cuyo contenido es una imagen. Perfecto para
+iconos pulsables: cerrar, ajustes, menú, favoritos.</p>
+<h4 id="propiedades-más-importantes-5">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source</td>
+<td>ImageSource</td>
+<td>La imagen del botón. Archivo local, URL o binding.</td>
+</tr>
+<tr>
+<td>Aspect</td>
+<td>enum</td>
+<td>Mismos valores que <code>Image.Aspect</code>: AspectFit, AspectFill, Fill, Center.</td>
+</tr>
+<tr>
+<td>Clicked</td>
+<td>evento</td>
+<td>Se dispara al pulsar. Igual que en Button.</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>Thickness</td>
+<td>Espacio interior. Aumenta el área pulsable sin agrandar la imagen.</td>
+</tr>
+<tr>
+<td>CornerRadius</td>
+<td>int</td>
+<td>Redondeo de las esquinas. Muy útil para iconos redondeados.</td>
+</tr>
+<tr>
+<td>IsEnabled</td>
+<td>bool</td>
+<td>Con <code>False</code>, el icono queda deshabilitado.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-3">Ejemplo básico</h4>
+<pre><code class="language-xml">&lt;ImageButton
+    Source=&quot;icono_config.png&quot;
+    Aspect=&quot;AspectFit&quot;
+    HeightRequest=&quot;40&quot;
+    WidthRequest=&quot;40&quot;
+    Padding=&quot;8&quot;
+    Clicked=&quot;OnConfigClicked&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-con-evento-en-el-code-behind">Ejemplo con evento en el code-behind</h4>
+<pre><code class="language-csharp">private async void OnConfigClicked(object sender, EventArgs e)
+{
+    await DisplayAlert(&quot;Configuración&quot;, &quot;Has pulsado el icono&quot;, &quot;OK&quot;);
+}
+</code></pre>
+<p>Para iconos que ejecutan acciones: cerrar sesión, abrir ajustes,
+eliminar, editar, marcar favorito.</p>
+<p><a id="c07"></a></p>
+<h3 id="7-checkbox">7. CheckBox</h3>
+<p>Entrada</p>
+<p>Casilla de verificación. Puede estar <strong>marcada o
+desmarcada</strong>. Representa un valor booleano (true/false).
+Normalmente va acompañada de un <code>Label</code>
+que describe qué significa marcarla.</p>
+<h4 id="propiedades-más-importantes-6">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IsChecked</td>
+<td>bool</td>
+<td>Estado: marcada (true) o desmarcada (false). Es la propiedad principal. Desde C#: <code>chkAceptar.IsChecked</code>.</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>Color</td>
+<td>Color de la marca de verificación y del borde cuando está marcada.</td>
+</tr>
+<tr>
+<td>CheckedChanged</td>
+<td>evento</td>
+<td>Se dispara al cambiar el estado. Muy útil para reaccionar inmediatamente: activar el botón &quot;Continuar&quot; solo cuando se aceptan los términos.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-con-evento">Ejemplo básico con evento</h4>
+<pre><code class="language-xml">&lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+    &lt;CheckBox x:Name=&quot;chkAceptar&quot;
+              Color=&quot;#512BD4&quot;
+              CheckedChanged=&quot;OnAceptarChanged&quot; /&gt;
+    &lt;Label Text=&quot;Acepto los términos&quot;
+           VerticalOptions=&quot;Center&quot; /&gt;
+&lt;/HorizontalStackLayout&gt;
+
+&lt;Button x:Name=&quot;btnContinuar&quot;
+        Text=&quot;Continuar&quot;
+        IsEnabled=&quot;False&quot;
+        Clicked=&quot;OnContinuarClicked&quot; /&gt;
+
+// En el code-behind
+private void OnAceptarChanged(object sender, CheckedChangedEventArgs e)
+{
+    // Habilitar el botón solo si está marcado
+    btnContinuar.IsEnabled = e.Value;
+}
+</code></pre>
+<p>Para opciones booleanas simples: aceptar términos, activar
+filtros, marcar varias opciones sin exclusión mutua.</p>
+<p><a id="c08"></a></p>
+<h3 id="8-switch">8. Switch</h3>
+<p>Entrada</p>
+<p>Interruptor de <strong>encendido / apagado</strong>. Representa
+un booleano, igual que el CheckBox, pero su apariencia es más
+visual y moderna. Se usa cuando el cambio se aplica
+inmediatamente al activarlo.</p>
+<h4 id="propiedades-más-importantes-7">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IsToggled</td>
+<td>bool</td>
+<td>Estado: <code>True</code> (activado) o <code>False</code> (desactivado). Desde C#: <code>swModoOscuro.IsToggled</code>.</td>
+</tr>
+<tr>
+<td>OnColor</td>
+<td>Color</td>
+<td>Color del fondo del interruptor cuando está activado.</td>
+</tr>
+<tr>
+<td>ThumbColor</td>
+<td>Color</td>
+<td>Color del círculo que se desliza (el &quot;thumb&quot;). Normalmente blanco.</td>
+</tr>
+<tr>
+<td>Toggled</td>
+<td>evento</td>
+<td>Se dispara al cambiar el estado. Equivalente al <code>CheckedChanged</code> del CheckBox.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-con-evento-1">Ejemplo básico con evento</h4>
+<pre><code class="language-xml">&lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+    &lt;Label Text=&quot;Modo oscuro&quot; VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;Switch x:Name=&quot;swModoOscuro&quot;
+            OnColor=&quot;#512BD4&quot;
+            ThumbColor=&quot;White&quot;
+            Toggled=&quot;OnModoOscuroToggled&quot; /&gt;
+&lt;/HorizontalStackLayout&gt;
+
+// En el code-behind
+private void OnModoOscuroToggled(object sender, ToggledEventArgs e)
+{
+    if (e.Value)
+        Application.Current.UserAppTheme = AppTheme.Dark;
+    else
+        Application.Current.UserAppTheme = AppTheme.Light;
+}
+</code></pre>
+<p>Para configuraciones que se aplican inmediatamente: modo oscuro,
+notificaciones, Wi-Fi, Bluetooth. Es más visual que el CheckBox.</p>
+<p><a id="c09"></a></p>
+<h3 id="9-radiobutton">9. RadioButton</h3>
+<p>Entrada</p>
+<p>Botón de opción. Permite seleccionar <strong>una sola opción
+entre varias mutuamente excluyentes</strong>. Cuando marcas uno
+del mismo grupo, se desmarca automáticamente el anterior.</p>
+<h4 id="propiedades-más-importantes-8">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Content</td>
+<td>object</td>
+<td>Contenido del botón: normalmente un texto, pero puede ser otro control (imagen, layout).</td>
+</tr>
+<tr>
+<td>IsChecked</td>
+<td>bool</td>
+<td>Indica si este RadioButton está seleccionado. Solo uno del grupo puede estar a <code>True</code>.</td>
+</tr>
+<tr>
+<td>GroupName</td>
+<td>string</td>
+<td>Nombre del grupo. Todos los RadioButton con el mismo <code>GroupName</code> son mutuamente excluyentes.</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>object</td>
+<td>Valor asociado al botón. Útil para saber qué opción está seleccionada.</td>
+</tr>
+<tr>
+<td>CheckedChanged</td>
+<td>evento</td>
+<td>Se dispara al cambiar el estado del botón.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-evento">Ejemplo con evento</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout&gt;
+    &lt;RadioButton Content=&quot;Tarjeta de crédito&quot;
+                 GroupName=&quot;Pago&quot;
+                 Value=&quot;Tarjeta&quot;
+                 CheckedChanged=&quot;OnPagoChanged&quot; /&gt;
+    &lt;RadioButton Content=&quot;PayPal&quot;
+                 GroupName=&quot;Pago&quot;
+                 Value=&quot;PayPal&quot;
+                 CheckedChanged=&quot;OnPagoChanged&quot; /&gt;
+    &lt;RadioButton Content=&quot;Transferencia&quot;
+                 GroupName=&quot;Pago&quot;
+                 Value=&quot;Transferencia&quot;
+                 CheckedChanged=&quot;OnPagoChanged&quot; /&gt;
+&lt;/VerticalStackLayout&gt;
+
+// En el code-behind
+private string _metodoPago = &quot;Tarjeta&quot;;
+
+private void OnPagoChanged(object sender, CheckedChangedEventArgs e)
+{
+    if (e.Value &amp;&amp; sender is RadioButton rb)
+    {
+        _metodoPago = rb.Value.ToString();
+    }
+}
+</code></pre>
+<p>Cuando el usuario debe elegir <strong>una sola opción</strong>
+entre varias: método de pago, talla, categoría, tipo de envío.</p>
+<p><a id="c10"></a></p>
+<h3 id="10-slider">10. Slider</h3>
+<p>Entrada</p>
+<p>Barra deslizante que permite seleccionar un <strong>valor
+numérico dentro de un rango</strong> arrastrando el pulgar.
+Ideal para valores continuos donde no importa la precisión
+exacta: volumen, brillo, zoom, etc.</p>
+<h4 id="propiedades-más-importantes-9">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Minimum</td>
+<td>double</td>
+<td>Valor mínimo. Por defecto 0. Puede ser negativo.</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>double</td>
+<td>Valor máximo. Por defecto 1. Muy importante definirlo bien.</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>double</td>
+<td>Valor actual. Va cambiando mientras el usuario arrastra.</td>
+</tr>
+<tr>
+<td>ValueChanged</td>
+<td>evento</td>
+<td>Se dispara cada vez que cambia el valor. Útil para actualizar algo en tiempo real.</td>
+</tr>
+<tr>
+<td>ThumbColor</td>
+<td>Color</td>
+<td>Color del pulgar (la bolita).</td>
+</tr>
+<tr>
+<td>MinimumTrackColor</td>
+<td>Color</td>
+<td>Color de la parte activa (izquierda del pulgar).</td>
+</tr>
+<tr>
+<td>MaximumTrackColor</td>
+<td>Color</td>
+<td>Color de la parte inactiva (derecha del pulgar).</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-evento-1">Ejemplo con evento</h4>
+<pre><code class="language-xml">&lt;Label x:Name=&quot;lblVolumen&quot; Text=&quot;Volumen: 50&quot; /&gt;
+&lt;Slider Minimum=&quot;0&quot;
+        Maximum=&quot;100&quot;
+        Value=&quot;50&quot;
+        ThumbColor=&quot;#512BD4&quot;
+        ValueChanged=&quot;OnVolumenChanged&quot; /&gt;
+
+// En el code-behind
+private void OnVolumenChanged(object sender, ValueChangedEventArgs e)
+{
+    lblVolumen.Text = $&quot;Volumen: {e.NewValue:F0}&quot;;
+}
+</code></pre>
+<p>Para valores continuos: volumen, brillo, zoom, intensidad de un
+filtro, distancia máxima de búsqueda.</p>
+<p><a id="c11"></a></p>
+<h3 id="11-stepper">11. Stepper</h3>
+<p>Entrada</p>
+<p>Control con dos botones <strong>(+ / -)</strong> que permiten
+aumentar o disminuir un valor numérico en incrementos fijos.
+Es la alternativa al Slider cuando se necesitan valores discretos
+con precisión garantizada.</p>
+<h4 id="propiedades-más-importantes-10">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Minimum</td>
+<td>double</td>
+<td>Valor mínimo. Al llegar, el botón &quot;-&quot; se desactiva.</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>double</td>
+<td>Valor máximo. Al llegar, el botón &quot;+&quot; se desactiva.</td>
+</tr>
+<tr>
+<td>Increment</td>
+<td>double</td>
+<td>Cuánto sube o baja cada pulsación. Por ejemplo: <code>1</code> para enteros, <code>0.5</code> para decimales, <code>5</code> para pasos grandes.</td>
+</tr>
+<tr>
+<td>Value</td>
+<td>double</td>
+<td>Valor actual.</td>
+</tr>
+<tr>
+<td>ValueChanged</td>
+<td>evento</td>
+<td>Se dispara cuando cambia el valor.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-evento-2">Ejemplo con evento</h4>
+<pre><code class="language-xml">&lt;Label x:Name=&quot;lblCantidad&quot; Text=&quot;Cantidad: 1&quot; /&gt;
+&lt;Stepper Minimum=&quot;1&quot;
+         Maximum=&quot;99&quot;
+         Increment=&quot;1&quot;
+         Value=&quot;1&quot;
+         ValueChanged=&quot;OnCantidadChanged&quot; /&gt;
+
+// En el code-behind
+private void OnCantidadChanged(object sender, ValueChangedEventArgs e)
+{
+    lblCantidad.Text = $&quot;Cantidad: {e.NewValue:F0}&quot;;
+}
+</code></pre>
+<p>Para cantidades discretas donde la precisión importa: número de
+productos, edad, cantidad de personas, peso, altura.</p>
+<p><a id="c12"></a></p>
+<h3 id="12-datepicker">12. DatePicker</h3>
+<p>Entrada</p>
+<p>Selector de <strong>fecha</strong>. Al pulsarlo, se abre el
+selector de fecha nativo del sistema operativo (calendario o
+rueda, según plataforma). Garantiza que el usuario introduzca
+una fecha válida.</p>
+<h4 id="propiedades-más-importantes-11">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Date</td>
+<td>DateTime</td>
+<td>Fecha seleccionada. Por defecto toma la fecha actual. Desde C#: <code>dpFecha.Date</code>.</td>
+</tr>
+<tr>
+<td>MinimumDate</td>
+<td>DateTime</td>
+<td>Fecha mínima permitida. El usuario no puede elegir una anterior.</td>
+</tr>
+<tr>
+<td>MaximumDate</td>
+<td>DateTime</td>
+<td>Fecha máxima permitida.</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>string</td>
+<td>Formato de fecha: <code>&quot;dd/MM/yyyy&quot;</code> (España), <code>&quot;MM/dd/yyyy&quot;</code> (EEUU), <code>&quot;yyyy-MM-dd&quot;</code> (ISO).</td>
+</tr>
+<tr>
+<td>DateSelected</td>
+<td>evento</td>
+<td>Se dispara al seleccionar una fecha.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-evento-3">Ejemplo con evento</h4>
+<pre><code class="language-xml">&lt;DatePicker x:Name=&quot;dpFecha&quot;
+            Format=&quot;dd/MM/yyyy&quot;
+            MinimumDate=&quot;1900-01-01&quot;
+            MaximumDate=&quot;2030-12-31&quot;
+            DateSelected=&quot;OnFechaSelected&quot; /&gt;
+
+// En el code-behind
+private void OnFechaSelected(object sender, DateChangedEventArgs e)
+{
+    DateTime fecha = e.NewDate;
+    // Hacer algo con la fecha
+}
+</code></pre>
+<p>Fecha de nacimiento, fecha de reserva, fecha de entrega,
+caducidad, etc.</p>
+<p><a id="c13"></a></p>
+<h3 id="13-timepicker">13. TimePicker</h3>
+<p>Entrada</p>
+<p>Selector de <strong>hora</strong> (horas y minutos). Similar al
+DatePicker pero especializado en horas. Abre el selector nativo
+del sistema operativo.</p>
+<h4 id="propiedades-más-importantes-12">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Time</td>
+<td>TimeSpan</td>
+<td>Hora seleccionada. Se representa como <code>TimeSpan</code>, no como <code>DateTime</code>. Ejemplo: 14:30 = <code>TimeSpan.FromHours(14.5)</code>.</td>
+</tr>
+<tr>
+<td>Format</td>
+<td>string</td>
+<td>Formato de la hora: <code>&quot;HH:mm&quot;</code> (24h), <code>&quot;hh:mm tt&quot;</code> (12h).</td>
+</tr>
+<tr>
+<td>TimeSelected</td>
+<td>evento</td>
+<td>Se dispara al seleccionar una hora.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-evento-4">Ejemplo con evento</h4>
+<pre><code class="language-xml">&lt;TimePicker x:Name=&quot;tpReserva&quot;
+            Format=&quot;HH:mm&quot;
+            TimeSelected=&quot;OnHoraSelected&quot; /&gt;
+
+// En el code-behind
+private void OnHoraSelected(object sender, TimeChangedEventArgs e)
+{
+    TimeSpan hora = e.NewTime;
+    // Hacer algo con la hora
+}
+</code></pre>
+<p>Reservas, alarmas, recordatorios, horarios, fecha y hora de un
+evento.</p>
+<p><a id="c14"></a></p>
+<h3 id="14-picker">14. Picker</h3>
+<p>Entrada</p>
+<p><strong>Lista desplegable</strong> de opciones. Al pulsar, se
+abre una lista (o rueda) para que el usuario elija una de las
+opciones disponibles. Se usa cuando hay pocas opciones (menos
+de 10).</p>
+<h4 id="propiedades-más-importantes-13">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ItemsSource</td>
+<td>IList</td>
+<td>Colección de opciones a mostrar. Puede ser una lista de strings o de objetos.</td>
+</tr>
+<tr>
+<td>SelectedIndex</td>
+<td>int</td>
+<td>Índice de la opción seleccionada. -1 si no hay ninguna.</td>
+</tr>
+<tr>
+<td>SelectedItem</td>
+<td>object</td>
+<td>La opción seleccionada (el objeto completo).</td>
+</tr>
+<tr>
+<td>ItemDisplayBinding</td>
+<td>BindingBase</td>
+<td>Cuando los elementos son objetos, indica qué propiedad mostrar. Ej: <code>{Binding Nombre}</code>.</td>
+</tr>
+<tr>
+<td>Title</td>
+<td>string</td>
+<td>Título que aparece en el diálogo de selección.</td>
+</tr>
+<tr>
+<td>SelectedIndexChanged</td>
+<td>evento</td>
+<td>Se dispara al cambiar la selección.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-código-c">Ejemplo con código C#</h4>
+<pre><code class="language-xml">&lt;Picker x:Name=&quot;pkCiudad&quot;
+        Title=&quot;Selecciona una ciudad&quot;
+        SelectedIndexChanged=&quot;OnCiudadSelected&quot; /&gt;
+
+// En el code-behind (constructor)
+public MainPage()
+{
+    InitializeComponent();
+
+    pkCiudad.ItemsSource = new List&lt;string&gt;
+    {
+        &quot;Madrid&quot;, &quot;Barcelona&quot;, &quot;Valencia&quot;, &quot;Sevilla&quot;
+    };
+}
+
+private void OnCiudadSelected(object sender, EventArgs e)
+{
+    string ciudad = (string)pkCiudad.SelectedItem;
+    // Hacer algo con la ciudad
+}
+</code></pre>
+<p>Para elegir entre pocas opciones fijas: provincias, categorías,
+países, tallas, métodos de envío.</p>
+<p><a id="c15"></a></p>
+<h3 id="15-searchbar">15. SearchBar</h3>
+<p>Entrada</p>
+<p>Barra de <strong>búsqueda</strong> especializada. Es un
+<code>Entry</code> con icono de lupa,
+botón de cancelar y comportamiento optimizado para búsquedas:
+al pulsar &quot;Enter&quot; o la lupa, se dispara la búsqueda.</p>
+<h4 id="propiedades-más-importantes-14">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Text</td>
+<td>string</td>
+<td>Texto introducido en la barra. Desde C#: <code>sbBuscar.Text</code>.</td>
+</tr>
+<tr>
+<td>Placeholder</td>
+<td>string</td>
+<td>Texto de ayuda: &quot;Buscar productos…&quot;.</td>
+</tr>
+<tr>
+<td>CancelButtonColor</td>
+<td>Color</td>
+<td>Color del botón &quot;X&quot; que borra el texto.</td>
+</tr>
+<tr>
+<td>SearchButtonPressed</td>
+<td>evento</td>
+<td>Se dispara al pulsar la lupa.</td>
+</tr>
+<tr>
+<td>TextChanged</td>
+<td>evento</td>
+<td>Se dispara en cada pulsación de tecla. Útil para búsquedas en tiempo real (filtrar mientras el usuario escribe).</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-búsqueda-al-pulsar-la-lupa">Ejemplo con búsqueda al pulsar la lupa</h4>
+<pre><code class="language-xml">&lt;SearchBar x:Name=&quot;sbBuscar&quot;
+           Placeholder=&quot;Buscar productos…&quot;
+           SearchButtonPressed=&quot;OnBuscarPressed&quot; /&gt;
+
+// En el code-behind
+private void OnBuscarPressed(object sender, EventArgs e)
+{
+    string texto = sbBuscar.Text;
+    // Filtrar productos con ese texto
+}
+</code></pre>
+<h4 id="ejemplo-con-búsqueda-en-tiempo-real">Ejemplo con búsqueda en tiempo real</h4>
+<pre><code class="language-xml">&lt;SearchBar Placeholder=&quot;Buscar…&quot;
+           TextChanged=&quot;OnBusquedaTextChanged&quot; /&gt;
+
+// En el code-behind
+private void OnBusquedaTextChanged(object sender, TextChangedEventArgs e)
+{
+    FiltrarProductos(e.NewTextValue);
+}
+</code></pre>
+<p>En listados grandes donde el usuario debe encontrar algo
+rápidamente.</p>
+<p><a id="c16"></a></p>
+<h3 id="16-progressbar">16. ProgressBar</h3>
+<p>Informativo</p>
+<p>Barra de <strong>progreso</strong> que muestra el avance de una
+tarea que tiene un porcentaje conocido. Va de 0 a 1 (0% a 100%).
+Se usa durante descargas, subidas, procesos largos.</p>
+<h4 id="propiedades-más-importantes-15">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Progress</td>
+<td>double</td>
+<td>Valor entre 0 y 1: 0.5 = 50%, 1.0 = 100%. Se puede actualizar desde C#: <code>pb.Progress = 0.75;</code>.</td>
+</tr>
+<tr>
+<td>ProgressColor</td>
+<td>Color</td>
+<td>Color de la barra rellena.</td>
+</tr>
+<tr>
+<td>ProgressTo(value, duration)</td>
+<td>método</td>
+<td>Método asíncrono que anima la barra hasta un valor con una duración. Ej: <code>await pb.ProgressTo(0.75, 500, Easing.Linear);</code>.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-actualización-desde-código">Ejemplo con actualización desde código</h4>
+<pre><code class="language-xml">&lt;ProgressBar x:Name=&quot;pbDescarga&quot;
+             ProgressColor=&quot;#512BD4&quot;
+             HeightRequest=&quot;8&quot; /&gt;
+&lt;Label x:Name=&quot;lblProgreso&quot; Text=&quot;0%&quot; /&gt;
+
+// En el code-behind
+private async void OnDescargarClicked(object sender, EventArgs e)
+{
+    for (int i = 0; i &lt;= 100; i++)
+    {
+        pbDescarga.Progress = i / 100.0;
+        lblProgreso.Text = $&quot;{i}%&quot;;
+        await Task.Delay(50);
+    }
+}
+</code></pre>
+<p>Descargas, subidas, procesos de instalación donde se conoce el
+porcentaje completado.</p>
+<p><a id="c17"></a></p>
+<h3 id="17-activityindicator">17. ActivityIndicator</h3>
+<p>Informativo</p>
+<p>Rueda o <em>spinner</em> de carga. Indica que algo se está
+procesando <strong>sin especificar un porcentaje</strong>.
+Se usa cuando se hace una llamada a un servidor y no se sabe
+cuánto tiempo tardará en responder.</p>
+<h4 id="propiedades-más-importantes-16">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>IsRunning</td>
+<td>bool</td>
+<td>Con <code>True</code>, el spinner gira. Con <code>False</code>, se oculta.</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>Color</td>
+<td>Color del spinner.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-mostrar-mientras-carga">Ejemplo: mostrar mientras carga</h4>
+<pre><code class="language-xml">&lt;ActivityIndicator x:Name=&quot;aiCargando&quot;
+                   IsRunning=&quot;False&quot;
+                   Color=&quot;#512BD4&quot;
+                   HorizontalOptions=&quot;Center&quot;
+                   VerticalOptions=&quot;Center&quot; /&gt;
+
+&lt;Button Text=&quot;Cargar datos&quot; Clicked=&quot;OnCargarClicked&quot; /&gt;
+
+// En el code-behind
+private async void OnCargarClicked(object sender, EventArgs e)
+{
+    aiCargando.IsRunning = true;
+    try
+    {
+        await Task.Delay(3000); // Simula una llamada a API
+    }
+    finally
+    {
+        aiCargando.IsRunning = false;
+    }
+}
+</code></pre>
+<p>Cuando haces una petición y esperas respuesta, sin saber cuánto
+tardará. Evita que el usuario piense que la app se ha colgado.</p>
+<p><a id="c18"></a></p>
+<h3 id="18-collectionview">18. CollectionView</h3>
+<p>Lista</p>
+<p>El control <strong>estrella en MAUI</strong> para mostrar listas
+de datos. Es más moderno, rápido y flexible que
+<code>ListView</code>. Soporta scroll,
+plantillas personalizadas, agrupación, selección, cabeceras,
+pies y layouts lineales o de cuadrícula.</p>
+<h4 id="propiedades-más-importantes-17">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ItemsSource</td>
+<td>IEnumerable</td>
+<td>Colección de datos a mostrar. Normalmente una <code>List&lt;T&gt;</code> u <code>ObservableCollection&lt;T&gt;</code>.</td>
+</tr>
+<tr>
+<td>ItemTemplate</td>
+<td>DataTemplate</td>
+<td>Plantilla que describe cómo se ve <strong>cada elemento</strong>. Dentro se usan bindings a las propiedades del elemento.</td>
+</tr>
+<tr>
+<td>SelectionMode</td>
+<td>enum</td>
+<td><code>None</code> (no seleccionable), <code>Single</code> (una sola), <code>Multiple</code> (varias).</td>
+</tr>
+<tr>
+<td>SelectedItem</td>
+<td>object</td>
+<td>Elemento seleccionado actualmente (en modo Single).</td>
+</tr>
+<tr>
+<td>SelectedItems</td>
+<td>IList</td>
+<td>Lista de elementos seleccionados cuando <code>SelectionMode=&quot;Multiple&quot;</code>.</td>
+</tr>
+<tr>
+<td>EmptyView</td>
+<td>object</td>
+<td>Vista que se muestra cuando la lista está vacía. Puede ser un texto, un layout con imagen…</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>object</td>
+<td>Contenido encima de la lista (cabecera).</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>object</td>
+<td>Contenido debajo de la lista (pie).</td>
+</tr>
+<tr>
+<td>ItemsLayout</td>
+<td>IItemsLayout</td>
+<td>Define si la lista es lineal o cuadrícula. Ej: <code>LinearItemsLayout Vertical</code>, <code>GridItemsLayout Span=2</code>.</td>
+</tr>
+<tr>
+<td>SelectionChanged</td>
+<td>evento</td>
+<td>Se dispara al cambiar la selección. Muy útil para reaccionar sin usar binding.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-list-y-evento-de-selección">Ejemplo con List y evento de selección</h4>
+<pre><code class="language-xml">&lt;CollectionView x:Name=&quot;cvProductos&quot;
+                SelectionMode=&quot;Single&quot;
+                SelectionChanged=&quot;OnProductoSeleccionado&quot;&gt;
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;Grid Padding=&quot;10&quot; ColumnDefinitions=&quot;60,*&quot;&gt;
+                &lt;Image Source=&quot;{Binding Imagen}&quot; /&gt;
+                &lt;VerticalStackLayout Grid.Column=&quot;1&quot;&gt;
+                    &lt;Label Text=&quot;{Binding Nombre}&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot;
+                           TextColor=&quot;Green&quot; /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/Grid&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+
+    &lt;CollectionView.EmptyView&gt;
+        &lt;Label Text=&quot;No hay productos disponibles&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+    &lt;/CollectionView.EmptyView&gt;
+&lt;/CollectionView&gt;
+
+// En el code-behind
+public MainPage()
+{
+    InitializeComponent();
+
+    cvProductos.ItemsSource = new List&lt;Producto&gt;
+    {
+        new Producto { Nombre = &quot;Portátil&quot;, Precio = 799.99m, Imagen = &quot;laptop.png&quot; },
+        new Producto { Nombre = &quot;Ratón&quot;, Precio = 29.99m, Imagen = &quot;mouse.png&quot; },
+        new Producto { Nombre = &quot;Teclado&quot;, Precio = 59.99m, Imagen = &quot;keyboard.png&quot; }
+    };
+}
+
+private async void OnProductoSeleccionado(object sender, SelectionChangedEventArgs e)
+{
+    if (e.CurrentSelection.Count &gt; 0)
+    {
+        var prod = (Producto)e.CurrentSelection[0];
+        await DisplayAlert(&quot;Producto&quot;, prod.Nombre, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<h4 id="ejemplo-de-cuadrícula-2-columnas">Ejemplo de cuadrícula (2 columnas)</h4>
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding Productos}&quot;&gt;
+    &lt;CollectionView.ItemsLayout&gt;
+        &lt;GridItemsLayout Orientation=&quot;Vertical&quot; Span=&quot;2&quot;
+                         HorizontalItemSpacing=&quot;10&quot;
+                         VerticalItemSpacing=&quot;10&quot; /&gt;
+    &lt;/CollectionView.ItemsLayout&gt;
+&lt;/CollectionView&gt;
+</code></pre>
+<p>Es <strong>el control preferido</strong> para listas de datos
+en MAUI moderno. Sustituye a <code>ListView</code>
+en la mayoría de casos.</p>
+<p><a id="c19"></a></p>
+<h3 id="19-listview">19. ListView</h3>
+<p>Lista</p>
+<p>Control clásico de lista heredado de Xamarin.Forms. Sigue
+funcionando pero <strong>está siendo sustituido por
+CollectionView</strong>. Solo se recomienda su uso en proyectos
+heredados.</p>
+<h4 id="propiedades-más-importantes-18">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ItemsSource</td>
+<td>IEnumerable</td>
+<td>Colección de datos a mostrar.</td>
+</tr>
+<tr>
+<td>ItemTemplate</td>
+<td>DataTemplate</td>
+<td>Plantilla de cada elemento. También admite <code>TextCell</code>, <code>ImageCell</code> o <code>SwitchCell</code>.</td>
+</tr>
+<tr>
+<td>HasUnevenRows</td>
+<td>bool</td>
+<td>Con <code>True</code>, cada fila puede tener diferente altura, adaptándose al contenido.</td>
+</tr>
+<tr>
+<td>RowHeight</td>
+<td>int</td>
+<td>Altura fija de cada fila cuando <code>HasUnevenRows=&quot;False&quot;</code>.</td>
+</tr>
+<tr>
+<td>IsPullToRefreshEnabled</td>
+<td>bool</td>
+<td>Con <code>True</code>, permite arrastrar hacia abajo para refrescar.</td>
+</tr>
+<tr>
+<td>Refreshing</td>
+<td>evento</td>
+<td>Se dispara con pull-to-refresh. Aquí se recarga la lista y se pone <code>IsRefreshing = false</code> al terminar.</td>
+</tr>
+<tr>
+<td>ItemSelected</td>
+<td>evento</td>
+<td>Se dispara al seleccionar un elemento.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-básico-4">Ejemplo básico</h4>
+<pre><code class="language-xml">&lt;ListView x:Name=&quot;lvElementos&quot;
+          ItemSelected=&quot;OnElementoSeleccionado&quot;&gt;
+    &lt;ListView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;TextCell Text=&quot;{Binding Titulo}&quot;
+                      Detail=&quot;{Binding Descripcion}&quot; /&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/ListView.ItemTemplate&gt;
+&lt;/ListView&gt;
+</code></pre>
+<p>En proyectos heredados. En nuevos proyectos, <strong>usa
+CollectionView</strong>.</p>
+<p><a id="c20"></a></p>
+<h3 id="20-scrollview">20. ScrollView</h3>
+<p>Layout</p>
+<p>Contenedor que permite <strong>desplazar su contenido</strong>
+vertical u horizontalmente cuando no cabe en el espacio
+disponible. Es esencial en móviles, donde la pantalla es
+pequeña y los formularios largos no caben.</p>
+<h4 id="propiedades-más-importantes-19">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Orientation</td>
+<td>enum</td>
+<td><code>Vertical</code> (por defecto), <code>Horizontal</code>, <code>Both</code>, <code>Neither</code>.</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>View</td>
+<td>El contenido del scroll. Solo puede tener un hijo, así que se usa un layout dentro.</td>
+</tr>
+<tr>
+<td>ScrollToAsync(x, y, animated)</td>
+<td>método</td>
+<td>Desplaza el scroll a una posición concreta con o sin animación.</td>
+</tr>
+<tr>
+<td>Scrolled</td>
+<td>evento</td>
+<td>Se dispara al desplazar el contenido.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-de-formulario-largo">Ejemplo de formulario largo</h4>
+<pre><code class="language-xml">&lt;ScrollView&gt;
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+        &lt;Label Text=&quot;Registro de usuario&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+        &lt;Entry Placeholder=&quot;Nombre&quot; /&gt;
+        &lt;Entry Placeholder=&quot;Email&quot; Keyboard=&quot;Email&quot; /&gt;
+        &lt;Entry Placeholder=&quot;Contraseña&quot; IsPassword=&quot;True&quot; /&gt;
+        &lt;DatePicker Format=&quot;dd/MM/yyyy&quot; /&gt;
+        &lt;Button Text=&quot;Registrarse&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/ScrollView&gt;
+</code></pre>
+<p>En formularios largos, páginas con mucho contenido o cuando el
+contenido puede superar la pantalla en móviles.</p>
+<p><a id="c21"></a></p>
+<h3 id="21-frame--border">21. Frame / Border</h3>
+<p>Layout</p>
+<p>Contenedores con bordes, esquinas redondeadas y sombra.
+<strong>Frame</strong> es el clásico de Xamarin.Forms; en .NET 8
+se ha sustituido por <strong>Border</strong>, que es más
+eficiente y flexible. Ambos sirven para agrupar controles
+visualmente.</p>
+<h4 id="propiedades-más-importantes-border">Propiedades más importantes (Border)</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Content</td>
+<td>View</td>
+<td>El contenido del contenedor. Solo un hijo, normalmente un layout.</td>
+</tr>
+<tr>
+<td>Stroke</td>
+<td>Brush</td>
+<td>Color del borde.</td>
+</tr>
+<tr>
+<td>StrokeThickness</td>
+<td>double</td>
+<td>Grosor del borde. Con 0 se oculta.</td>
+</tr>
+<tr>
+<td>StrokeShape</td>
+<td>IShape</td>
+<td>Forma del borde: <code>RoundRectangle</code> (redondeado), <code>Rectangle</code> (recto), <code>Ellipse</code>.</td>
+</tr>
+<tr>
+<td>Padding</td>
+<td>Thickness</td>
+<td>Espacio entre el borde y el contenido. Útil para hacer &quot;tarjetas&quot;.</td>
+</tr>
+<tr>
+<td>BackgroundColor</td>
+<td>Color</td>
+<td>Color de fondo del contenedor.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-de-tarjeta">Ejemplo de tarjeta</h4>
+<pre><code class="language-xml">&lt;Border Stroke=&quot;#512BD4&quot;
+        StrokeThickness=&quot;2&quot;
+        Padding=&quot;15&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;15&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+    &lt;VerticalStackLayout&gt;
+        &lt;Label Text=&quot;Título de la tarjeta&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+        &lt;Label Text=&quot;Contenido de la tarjeta...&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/Border&gt;
+</code></pre>
+<p>Para tarjetas, secciones destacadas, alertas, avisos, cuadros
+de diálogo.</p>
+<p><a id="c22"></a></p>
+<h3 id="22-layouts-grid-stacklayout-flexlayout">22. Layouts: Grid, StackLayout, FlexLayout</h3>
+<p>Layout</p>
+<p>Los <strong>layouts</strong> son contenedores que organizan
+otros controles. Es imposible construir una pantalla en MAUI
+sin usar al menos uno. Cada layout tiene su forma de colocar
+los hijos.</p>
+<h4 id="tipos-de-layouts">Tipos de layouts</h4>
+<table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>Descripción</th>
+<th>Cuándo usarlo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VerticalStackLayout</td>
+<td>Apila los hijos verticalmente. Propiedades: <code>Spacing</code>, <code>Padding</code>.</td>
+<td>Formularios simples, listas de elementos en columna.</td>
+</tr>
+<tr>
+<td>HorizontalStackLayout</td>
+<td>Apila los hijos horizontalmente. Mismas propiedades.</td>
+<td>Filas de botones, etiquetas + valor, iconos en línea.</td>
+</tr>
+<tr>
+<td>Grid</td>
+<td>Cuadrícula con filas y columnas. El más flexible. Propiedades: <code>RowDefinitions</code>, <code>ColumnDefinitions</code>, <code>RowSpacing</code>, <code>ColumnSpacing</code>. Los hijos se colocan con <code>Grid.Row</code> y <code>Grid.Column</code>.</td>
+<td>Diseños complejos, formularios de dos columnas, tarjetas.</td>
+</tr>
+<tr>
+<td>FlexLayout</td>
+<td>Basado en CSS Flexbox. Propiedades: <code>Direction</code>, <code>Wrap</code>, <code>JustifyContent</code>, <code>AlignItems</code>.</td>
+<td>Diseños responsivos con wrapping automático.</td>
+</tr>
+<tr>
+<td>AbsoluteLayout</td>
+<td>Coloca los hijos por coordenadas absolutas (x, y).</td>
+<td>Casos muy específicos con posicionamiento manual.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-de-grid">Ejemplo de Grid</h4>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto,*,Auto&quot;
+      ColumnDefinitions=&quot;*,2*&quot;
+      RowSpacing=&quot;10&quot;
+      ColumnSpacing=&quot;10&quot;
+      Padding=&quot;20&quot;&gt;
+
+    &lt;Label Text=&quot;Título&quot;
+           Grid.Row=&quot;0&quot;
+           Grid.ColumnSpan=&quot;2&quot;
+           FontSize=&quot;20&quot; /&gt;
+
+    &lt;Label Text=&quot;Izquierda&quot;
+           Grid.Row=&quot;1&quot;
+           Grid.Column=&quot;0&quot; /&gt;
+
+    &lt;Label Text=&quot;Derecha (más ancha)&quot;
+           Grid.Row=&quot;1&quot;
+           Grid.Column=&quot;1&quot; /&gt;
+
+    &lt;Button Text=&quot;Acción&quot;
+            Grid.Row=&quot;2&quot;
+            Grid.ColumnSpan=&quot;2&quot; /&gt;
+&lt;/Grid&gt;
+</code></pre>
+<p>Siempre. Es imposible crear una interfaz en MAUI sin layouts.
+Grid y StackLayout son los más usados.</p>
+<p><a id="c23"></a></p>
+<h3 id="23-contentpage--shell">23. ContentPage / Shell</h3>
+<p>Navegación</p>
+<p><strong>ContentPage</strong> es la base de cada página o
+pantalla en MAUI. Cada archivo <code>.xaml</code>
+suele ser un ContentPage. <strong>Shell</strong> es el sistema
+de navegación moderno que agrupa todas las páginas y ofrece
+menús y pestañas.</p>
+<h4 id="contentpage">ContentPage</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Content</td>
+<td>View</td>
+<td>El contenido de la página. Solo un hijo, normalmente un layout.</td>
+</tr>
+<tr>
+<td>Title</td>
+<td>string</td>
+<td>Título de la página, aparece en la barra superior.</td>
+</tr>
+<tr>
+<td>IconImageSource</td>
+<td>ImageSource</td>
+<td>Icono de la página cuando aparece en menús o pestañas.</td>
+</tr>
+</tbody></table>
+<h4 id="shell">Shell</h4>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ShellContent</td>
+<td>Contenido asociado a una página o ruta concreta.</td>
+</tr>
+<tr>
+<td>TabBar</td>
+<td>Agrupa páginas en una barra de pestañas inferior o superior.</td>
+</tr>
+<tr>
+<td>FlyoutItem</td>
+<td>Elemento del menú lateral (flyout) que se despliega desde el borde.</td>
+</tr>
+<tr>
+<td>Shell.Current.GoToAsync()</td>
+<td>Método para navegar a otra página por su ruta registrada.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-de-shell-con-pestañas">Ejemplo de Shell con pestañas</h4>
+<pre><code class="language-xml">&lt;Shell&gt;
+    &lt;TabBar&gt;
+        &lt;ShellContent Title=&quot;Inicio&quot;
+                      Icon=&quot;home.png&quot;
+                      ContentTemplate=&quot;{DataTemplate pages:InicioPage}&quot; /&gt;
+        &lt;ShellContent Title=&quot;Perfil&quot;
+                      Icon=&quot;user.png&quot;
+                      ContentTemplate=&quot;{DataTemplate pages:PerfilPage}&quot; /&gt;
+    &lt;/TabBar&gt;
+&lt;/Shell&gt;
+</code></pre>
+<h4 id="navegar-desde-código">Navegar desde código</h4>
+<pre><code class="language-csharp">await Shell.Current.GoToAsync(&quot;//detalle&quot;);
+await Shell.Current.GoToAsync($&quot;detalle?id={producto.Id}&quot;);
+</code></pre>
+<p>ContentPage: siempre. Shell: para apps con más de una pantalla.</p>
+<p><a id="c24"></a></p>
+<h3 id="24-tabbedpage--flyoutpage">24. TabbedPage / FlyoutPage</h3>
+<p>Navegación</p>
+<p>Controles clásicos de navegación. Aunque <strong>Shell</strong>
+los reemplaza en la mayoría de casos, siguen siendo útiles
+cuando no se quiere usar Shell.</p>
+<h4 id="tabbedpage">TabbedPage</h4>
+<p>Muestra varias páginas como pestañas en la parte inferior
+(móvil) o superior (escritorio). Cada hijo directo es una
+<code>ContentPage</code>.</p>
+<pre><code class="language-xml">&lt;TabbedPage&gt;
+    &lt;ContentPage Title=&quot;Inicio&quot; IconImageSource=&quot;home.png&quot;&gt;
+        &lt;Label Text=&quot;Página de inicio&quot; /&gt;
+    &lt;/ContentPage&gt;
+    &lt;ContentPage Title=&quot;Ajustes&quot; IconImageSource=&quot;config.png&quot;&gt;
+        &lt;Label Text=&quot;Página de ajustes&quot; /&gt;
+    &lt;/ContentPage&gt;
+&lt;/TabbedPage&gt;
+</code></pre>
+<h4 id="flyoutpage">FlyoutPage</h4>
+<p>Menú lateral que se despliega desde un borde. Tiene dos partes:
+<code>Flyout</code> (el menú) y
+<code>Detail</code> (el contenido principal).</p>
+<pre><code class="language-xml">&lt;FlyoutPage&gt;
+    &lt;FlyoutPage.Flyout&gt;
+        &lt;ContentPage Title=&quot;Menú&quot;&gt;
+            &lt;ListView&gt;
+                &lt;ListView.ItemsSource&gt;
+                    &lt;x:Array Type=&quot;{x:Type x:String}&quot;&gt;
+                        &lt;x:String&gt;Inicio&lt;/x:String&gt;
+                        &lt;x:String&gt;Perfil&lt;/x:String&gt;
+                        &lt;x:String&gt;Ajustes&lt;/x:String&gt;
+                    &lt;/x:Array&gt;
+                &lt;/ListView.ItemsSource&gt;
+            &lt;/ListView&gt;
+        &lt;/ContentPage&gt;
+    &lt;/FlyoutPage.Flyout&gt;
+    &lt;FlyoutPage.Detail&gt;
+        &lt;NavigationPage&gt;
+            &lt;ContentPage&gt;
+                &lt;Label Text=&quot;Página principal&quot; /&gt;
+            &lt;/ContentPage&gt;
+        &lt;/NavigationPage&gt;
+    &lt;/FlyoutPage.Detail&gt;
+&lt;/FlyoutPage&gt;
+</code></pre>
+<p>Si tu proyecto no usa Shell y necesitas pestañas o menú lateral.</p>
+<p><a id="c25"></a></p>
+<h3 id="25-webview">25. WebView</h3>
+<p>Avanzado</p>
+<p>Navegador web embebido dentro de la app. Permite mostrar
+páginas web, contenido HTML generado dinámicamente o
+documentos alojados en Internet sin salir de la aplicación.</p>
+<h4 id="propiedades-más-importantes-20">Propiedades más importantes</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción detallada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source</td>
+<td>WebViewSource</td>
+<td>Origen del contenido. Puede ser:  - <strong>URL:</strong> <code>Source=&quot;https://example.com&quot;</code>. - <strong>HtmlWebViewSource:</strong> contenido HTML incrustado.</td>
+</tr>
+<tr>
+<td>Navigating</td>
+<td>evento</td>
+<td>Antes de navegar. Permite cancelar con <code>e.Cancel = true</code>.</td>
+</tr>
+<tr>
+<td>Navigated</td>
+<td>evento</td>
+<td>Al terminar de cargar una página.</td>
+</tr>
+<tr>
+<td>GoBack() / GoForward()</td>
+<td>método</td>
+<td>Navegación dentro del historial.</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-url">Ejemplo con URL</h4>
+<pre><code class="language-xml">&lt;WebView Source=&quot;https://learn.microsoft.com/dotnet/maui&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-con-html-incrustado">Ejemplo con HTML incrustado</h4>
+<pre><code class="language-xml">&lt;WebView&gt;
+    &lt;WebView.Source&gt;
+        &lt;HtmlWebViewSource&gt;
+            &lt;HtmlWebViewSource.Html&gt;
+                &lt;![CDATA[
+                &lt;html&gt;
+                    &lt;body&gt;
+                        &lt;h1&gt;Bienvenido&lt;/h1&gt;
+                        &lt;p&gt;Este es contenido HTML propio.&lt;/p&gt;
+                    &lt;/body&gt;
+                &lt;/html&gt;
+                ]]&gt;
+            &lt;/HtmlWebViewSource.Html&gt;
+        &lt;/HtmlWebViewSource&gt;
+    &lt;/WebView.Source&gt;
+&lt;/WebView&gt;
+</code></pre>
+<p>Para mostrar documentación, términos legales, ayuda embebida,
+contenido HTML generado dinámicamente.</p>
+<p><a id="tabla"></a></p>
+<h2 id="-tabla-resumen-de-controles">📊 Tabla resumen de controles</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Control</th>
+<th>Categoría</th>
+<th>Uso principal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Label</strong></td>
+<td>Básico</td>
+<td>Mostrar texto de solo lectura</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Entry</strong></td>
+<td>Entrada</td>
+<td>Texto de una línea</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Editor</strong></td>
+<td>Entrada</td>
+<td>Texto multilínea</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Button</strong></td>
+<td>Básico</td>
+<td>Ejecutar acciones</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Image</strong></td>
+<td>Básico</td>
+<td>Mostrar imágenes</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>ImageButton</strong></td>
+<td>Básico</td>
+<td>Botón con imagen</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>CheckBox</strong></td>
+<td>Entrada</td>
+<td>Opción sí/no</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Switch</strong></td>
+<td>Entrada</td>
+<td>Encendido/apagado</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>RadioButton</strong></td>
+<td>Entrada</td>
+<td>Elegir una opción entre varias</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Slider</strong></td>
+<td>Entrada</td>
+<td>Valor en rango</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Stepper</strong></td>
+<td>Entrada</td>
+<td>Incremento discreto (+/-)</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>DatePicker</strong></td>
+<td>Entrada</td>
+<td>Seleccionar fecha</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>TimePicker</strong></td>
+<td>Entrada</td>
+<td>Seleccionar hora</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>Picker</strong></td>
+<td>Entrada</td>
+<td>Lista desplegable</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>SearchBar</strong></td>
+<td>Entrada</td>
+<td>Búsqueda</td>
+</tr>
+<tr>
+<td>16</td>
+<td><strong>ProgressBar</strong></td>
+<td>Informativo</td>
+<td>Progreso con porcentaje</td>
+</tr>
+<tr>
+<td>17</td>
+<td><strong>ActivityIndicator</strong></td>
+<td>Informativo</td>
+<td>Cargando (sin porcentaje)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><strong>CollectionView</strong></td>
+<td>Lista</td>
+<td>Listas de datos (recomendado)</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>ListView</strong></td>
+<td>Lista</td>
+<td>Listas (heredado)</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>ScrollView</strong></td>
+<td>Layout</td>
+<td>Contenido desplazable</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>Frame / Border</strong></td>
+<td>Layout</td>
+<td>Contenedor con borde</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>Grid / StackLayout / FlexLayout</strong></td>
+<td>Layout</td>
+<td>Organizar controles</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>ContentPage / Shell</strong></td>
+<td>Navegación</td>
+<td>Páginas y navegación</td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>TabbedPage / FlyoutPage</strong></td>
+<td>Navegación</td>
+<td>Pestañas y menú lateral</td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>WebView</strong></td>
+<td>Avanzado</td>
+<td>Navegador embebido</td>
+</tr>
+</tbody></table>
+<h2 id="-consejos-prácticos">💡 Consejos prácticos</h2>
+<p><strong>1. Empieza con eventos, no con binding:</strong> para
+empezar, maneja las acciones con eventos clásicos
+(<code>Clicked</code>,
+<code>TextChanged</code>,
+<code>SelectionChanged</code>). Es más fácil de
+entender y depurar. El binding lo puedes usar cuando lo necesites.</p>
+<p><strong>2. Usa layouts adecuados:</strong> Grid es el más potente y
+flexible. VerticalStackLayout y HorizontalStackLayout son más
+eficientes que StackLayout genérico.</p>
+<p><strong>3. Prefiere CollectionView sobre ListView:</strong> es más
+moderno, más rápido y más flexible.</p>
+<p><strong>4. Nombra los controles con <code>x:Name</code>:</strong>
+así podrás referenciarlos desde el código C# con
+<code>txtNombre.Text</code>,
+<code>chkAceptar.IsChecked</code>, etc.</p>
+<p><strong>⭐ Recomendación final:</strong> practica creando pequeñas
+apps que usen varios controles a la vez. Por ejemplo:</p>
+<ul>
+<li>Un formulario de registro (Entry + DatePicker + Picker + CheckBox + Button).</li>
+<li>Una lista de tareas (CollectionView + Entry + Button).</li>
+<li>Una pantalla de ajustes (Switch + Slider + Picker).</li>
+</ul>
+<p><strong>Controles más usados en .NET MAUI</strong></p>
+<p>Módulo: Desarrollo de Interfaces · 2º DAM</p>
+<p>25 controles + explicación del Binding + ejemplos con eventos</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/289356/mod_resource/content/4/controles.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=214752">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 7 · Simulacro de examen: Escuela de Música Allegro</title>
+<link rel="stylesheet" href="../_marco/documento.css">
+</head>
+<body>
+<nav class="doc-ruta" aria-label="Volver al taller"><a href="modulo.html">← Volver al día 7</a></nav>
+<main class="documento">
+<h1 id="día-7--simulacro-de-examen-escuela-de-música-allegro">Día 7 · Simulacro de examen: Escuela de Música Allegro</h1>
+<h2 id="1-objetivo-y-reglas-del-simulacro">1. Objetivo y reglas del simulacro</h2>
+<p><strong>Enunciado.</strong> Examen simulado de dos horas: construyes desde cero la app de la Escuela de Música Allegro. Tiene alumnos, con foto, instrumento y matrícula Premium, que se dan de alta, se editan, se borran y se abren en su ficha, y prácticas diarias de cada alumno, que se registran, se filtran y muestran su valoración media. Los datos se guardan en archivos y se recuperan al abrir la app; si un archivo está dañado, la app lo avisa sin cargar nada a medias.</p>
+<p>Construir <strong>desde cero y en 2 horas</strong> una app nueva a partir de las pantallas de <a href="modulo.html">modulo.html</a>, como en el examen: una escuela de música con <strong>alumnos</strong> (los clientes, con matrícula Premium, foto y ficha) y <strong>prácticas</strong> diarias de cada alumno (los registros, con filtros, medias y persistencia). No es el club de la semana: cambian los datos, los textos y las reglas, pero salen todos los temas de los días 1–6 (tabla de la sección 3).</p>
+<p><strong>Reglas:</strong></p>
+<ol>
+<li><strong>2 horas en total:</strong> 105 min para construir y 15 min para comprobar y revisar con la IA (sección 6). Pon un temporizador.</li>
+<li><strong>Proyecto MAUI nuevo</strong>, vacío, desde la plantilla. Nada de copiar código de días anteriores ni de las prácticas.</li>
+<li><strong>Sin mirar los talleres</strong> D01–D06, sus HTML ni tu código anterior mientras construyes. Tampoco la IA. La documentación oficial, solo si el examen real te la deja usar; si no lo sabes, sin ella.</li>
+<li><strong>Windows</strong> como plataforma de prueba. Los criterios de la sección 6 se comprueban en tu ventana.</li>
+<li>Cuando acabe el tiempo, <strong>para</strong>. Lo que falte se anota, no se termina «un momento más».</li>
+</ol>
+<p><strong>Cómo leer el enunciado:</strong> <code>modulo.html</code> es interactivo. El carril de la izquierda lleva a cada pantalla y su nombre dice qué estados enseña (vacío, con datos, error de validación, confirmación, fallo de carga). La pantalla <strong>Simulador de archivos (solo HTML)</strong> no forma parte del enunciado: sirve para preparar datos de ejemplo y para provocar archivos vacíos o corruptos. Recargar la página equivale a cerrar la app y volver a abrirla.</p>
+<h2 id="2-vídeos">2. Vídeos</h2>
+<p><strong>Ninguno: 0 minutos.</strong> El día 7 no tiene vídeos; ese tiempo pasa a la construcción (105 min en vez de 65). Si un requisito te sale mal, después del simulacro vuelve a los tramos del día que indica la tabla de la sección 3; no durante las dos horas.</p>
+<h2 id="3-temario-qué-entra-y-dónde-sale">3. Temario: qué entra y dónde sale</h2>
+<h3 id="tema--día--pantalla">Tema → día → pantalla</h3>
+<table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Día</th>
+<th>Pantalla del enunciado</th>
+<th>Requisitos</th>
+<th>Para repasar después</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proyecto, controles, eventos, validación y confirmación</td>
+<td>1</td>
+<td>Modal Alumno</td>
+<td>R4, R5</td>
+<td><a href="../D01-alta-socios/README.html">D01</a></td>
+</tr>
+<tr>
+<td>Estilos: recursos de color y estilo explícito para la ficha Premium, botones deshabilitados y tema claro/oscuro</td>
+<td>2</td>
+<td>Ficha, Alumnos</td>
+<td>R2, R8, R19</td>
+<td><a href="../D02-ficha-estilo/README.html">D02</a></td>
+</tr>
+<tr>
+<td>Lista con selección, lista vacía y CRUD (alta, edición, borrado)</td>
+<td>3</td>
+<td>Alumnos, Modal Alumno</td>
+<td>R2, R7</td>
+<td><a href="../D03-lista-socios/README.html">D03</a></td>
+</tr>
+<tr>
+<td>Foto con FilePicker</td>
+<td>3</td>
+<td>Modal Alumno, Alumnos, Ficha</td>
+<td>R6</td>
+<td><a href="../D03-lista-socios/README.html">D03</a></td>
+</tr>
+<tr>
+<td>Doble toque para abrir la ficha</td>
+<td>3</td>
+<td>Alumnos → Ficha</td>
+<td>R8</td>
+<td><a href="../D03-lista-socios/README.html">D03</a></td>
+</tr>
+<tr>
+<td>Shell: Flyout con cabecera, secciones y opción de menú</td>
+<td>4</td>
+<td>Todas</td>
+<td>R1</td>
+<td><a href="../D04-navegacion/README.html">D04</a></td>
+</tr>
+<tr>
+<td>Shell: Pestañas dentro de una sección</td>
+<td>4</td>
+<td>Alumnos, Registrar, Prácticas</td>
+<td>R1</td>
+<td><a href="../D04-navegacion/README.html">D04</a></td>
+</tr>
+<tr>
+<td>Ruta con parámetro (número de matrícula)</td>
+<td>4</td>
+<td>Ficha</td>
+<td>R8</td>
+<td><a href="../D04-navegacion/README.html">D04</a></td>
+</tr>
+<tr>
+<td>ToolbarItem</td>
+<td>4</td>
+<td>Alumnos</td>
+<td>R4</td>
+<td><a href="../D04-navegacion/README.html">D04</a></td>
+</tr>
+<tr>
+<td>Página Modal</td>
+<td>4</td>
+<td>Modal Alumno</td>
+<td>R4</td>
+<td><a href="../D04-navegacion/README.html">D04</a></td>
+</tr>
+<tr>
+<td>Registro con Picker, DatePicker, Slider, Stepper y Editor</td>
+<td>5</td>
+<td>Registrar práctica</td>
+<td>R10, R11</td>
+<td><a href="../D05-registro-bienestar/README.html">D05</a></td>
+</tr>
+<tr>
+<td>Filtros con LINQ (texto y alumno, combinables)</td>
+<td>5</td>
+<td>Prácticas</td>
+<td>R12</td>
+<td><a href="../D05-registro-bienestar/README.html">D05</a></td>
+</tr>
+<tr>
+<td>Medias con LINQ, con el caso vacío, y ProgressBar</td>
+<td>5</td>
+<td>Prácticas, Ficha</td>
+<td>R9, R13</td>
+<td><a href="../D05-registro-bienestar/README.html">D05</a></td>
+</tr>
+<tr>
+<td>Persistencia JSON: guardar, cargar, carga al abrir, siguiente id y fallo de carga</td>
+<td>6</td>
+<td>Datos</td>
+<td>R15, R16, R17</td>
+<td><a href="../D06-persistencia/README.html">D06</a></td>
+</tr>
+<tr>
+<td>Archivo de Texto (resumen)</td>
+<td>6</td>
+<td>Datos</td>
+<td>R18</td>
+<td><a href="../D06-persistencia/README.html">D06</a></td>
+</tr>
+<tr>
+<td>Preferences (filtro recordado y último guardado)</td>
+<td>6</td>
+<td>Prácticas, Datos</td>
+<td>R14, R15</td>
+<td><a href="../D06-persistencia/README.html">D06</a></td>
+</tr>
+<tr>
+<td>Binding con converter (Premium → color del borde) y contador de caracteres</td>
+<td>6</td>
+<td>Alumnos, Registrar práctica</td>
+<td>R3, R10</td>
+<td><a href="../D06-persistencia/README.html">D06</a></td>
+</tr>
+</tbody></table>
+<p>La documentación oficial de cada tema está en la sección 3 del README de su día y en la tabla «Documentación oficial» de <a href="../../MAPA-VIDEOS.html">MAPA-VIDEOS.md</a>. Úsala para la revisión, no durante el simulacro (regla 3).</p>
+<h2 id="4-tarea--requisitos-del-enunciado">4. Tarea · requisitos del enunciado</h2>
+<p>Proyecto nuevo para Windows. Dos clases de datos: el alumno (número de matrícula, nombre, edad, instrumento, Premium y foto) y la práctica (número, alumno al que pertenece, fecha, valoración, horas y notas). La práctica guarda <strong>solo el número del alumno</strong>: el nombre se busca al pintarla. Los textos entre comillas son los que muestra <code>modulo.html</code>.</p>
+<h3 id="requisitos">Requisitos</h3>
+<p><strong>R1.</strong> Menú lateral con la cabecera «Escuela Allegro» y tres opciones: <strong>Escuela</strong>, con tres pestañas (Alumnos, Registrar, Prácticas); <strong>Datos</strong>, una página sin pestañas; y <strong>Acerca de</strong>, que muestra un aviso sin cambiar de página. El botón de hamburguesa pliega y despliega el menú.</p>
+<p><strong>R2.</strong> Alumnos: lista con la foto pequeña (si la tiene), el nombre en negrita, el instrumento y la edad, y «Premium» debajo cuando lo es. Sin alumnos se ve «Todavía no hay alumnos…». Un toque selecciona («Seleccionado: Marcos Vidal.»). Editar y Borrar están deshabilitados mientras no hay selección.</p>
+<p><strong>R3.</strong> El borde de cada fila es dorado (<code>#B8860B</code>) si el alumno es Premium y gris (<code>#808080</code>) si no, igual con el tema claro y con el oscuro.</p>
+<p><strong>R4.</strong> «Nuevo alumno», en la barra superior de Alumnos, abre una página modal que tapa el menú y las pestañas: Nombre (máximo 40 caracteres), Edad, Instrumento (Piano, Guitarra, Violín, Batería o Canto), casilla Premium y Foto. Cancelar la cierra sin guardar, y cada apertura empieza vacía.</p>
+<p><strong>R5.</strong> Al pulsar Guardar se valida en este orden, con el error en un Label rojo y sin borrar lo escrito: «Escribe el nombre del alumno.» (vacío o solo espacios); «La edad debe ser un número entero entre 6 y 90 años.»; «Elige un instrumento.»; «Ya existe un alumno con ese nombre.» (sin distinguir mayúsculas ni espacios de los extremos). Si todo es válido, el diálogo «Confirmar alta» (Sí, guardar / Cancelar): cancelar deja la modal con lo escrito; aceptar vuelve a la lista y muestra «Alumno guardado: Lucía Torres.».</p>
+<p><strong>R6.</strong> «Elegir foto…» abre el selector de archivos del sistema, filtrado a imágenes PNG o JPEG, y enseña la vista previa. Si eliges un archivo que no es una imagen válida, sale el error y se conserva la foto anterior; si cancelas el selector, no cambia nada. La foto aparece en la fila y en la ficha.</p>
+<p><strong>R7.</strong> Editar abre la misma modal con el título «Editar alumno» y los datos cargados; al confirmar («Guardar cambios») el alumno conserva su número de matrícula. Borrar pide confirmación con el nombre y cuántas prácticas se borrarán con él; al aceptar desaparecen el alumno y sus prácticas y se limpia la selección.</p>
+<p><strong>R8.</strong> Doble toque en una fila: abre la ficha navegando con el número de matrícula. La ficha muestra la foto o «Sin foto», el nombre, «N.º de matrícula: 1», edad e instrumento, y «Matrícula Premium» o «Matrícula normal». La ficha Premium tiene estilo propio (fondo y borde dorados). La flecha Atrás vuelve a la lista. Si se llega a la ficha sin alumno, sale «Abre un alumno con doble toque desde la lista.».</p>
+<p><strong>R9.</strong> La ficha muestra también «2 prácticas · valoración media 7,0 / 10», o «Sin prácticas todavía.» si no tiene ninguna.</p>
+<p><strong>R10.</strong> Registrar práctica: Alumno (lista desplegable), Fecha (de hace 30 días a hoy, hoy por defecto, formato dd/MM/aaaa), Valoración de 1 a 10 («Valoración: 5 / 10», cambia al deslizar), Horas de 0,5 a 4 en pasos de 0,5 («Horas: 1,0 h», con botones − y +) y Notas (máximo 200, con el contador «0 / 200» que cambia al escribir).</p>
+<p><strong>R11.</strong> Registrar valida, en Label rojo y en este orden: «Elige un alumno.»; «La fecha debe estar entre el dd/MM/aaaa y hoy (dd/MM/aaaa).»; una sola práctica por alumno y día («Sara Núñez ya tiene una práctica el dd/MM/aaaa.»). Si es válida: «Práctica registrada: Sara Núñez, dd/MM/aaaa.» y se vacían las notas.</p>
+<p><strong>R12.</strong> Prácticas: de la más reciente a la más antigua; cada fila con «fecha · alumno», «Valoración 8 / 10 · 1,5 h» y las notas (o «Sin notas»). Se filtra por un texto en las notas (sin distinguir mayúsculas) y por alumno, a la vez; «Limpiar filtros» quita los dos. Vacíos: «Todavía no hay prácticas.» o «Ninguna práctica coincide con los filtros.».</p>
+<p><strong>R13.</strong> Sobre lo filtrado: «Media de valoración: 7,7 / 10 (3 prácticas)» y una barra de progreso con media ÷ 10. Sin prácticas que mostrar: «Media de valoración: sin datos» y la barra a 0, sin errores.</p>
+<p><strong>R14.</strong> El alumno del filtro se recuerda al cerrar y abrir la app. «Limpiar filtros» lo olvida, y también se olvida si ese alumno se borra o no está en los datos cargados.</p>
+<p><strong>R15.</strong> Datos: Guardar escribe <code>alumnos.json</code> y <code>practicas.json</code> en la carpeta de datos de la app («Guardado: 1 alumno y 1 práctica en alumnos.json y practicas.json.») y recuerda la fecha y hora («Último guardado: dd/MM/aaaa HH:mm», o «nunca»). <strong>Solo Guardar escribe</strong>; la página dice «Sin cambios pendientes.» o «Hay cambios sin guardar.».</p>
+<p><strong>R16.</strong> Al abrir la app se cargan los archivos; si no existen, es la primera ejecución y se empieza sin datos. Cargar con cambios sin guardar pide confirmación. El siguiente número de matrícula es el <strong>máximo cargado + 1</strong>, no el número de alumnos + 1. Tras cerrar y abrir, cada práctica sigue con su alumno.</p>
+<p><strong>R17.</strong> Fallo de carga: si un archivo está vacío o corrupto, al abrir sale el aviso «Datos no cargados», y al pulsar Cargar, el error rojo «No se pudo cargar: …». No se carga nada a medias ni se sobrescribe ningún archivo, y Datos indica «Hay cambios sin guardar.». Si después pulsas Guardar, la app avisa de que sustituirá los archivos por lo que se ve y pide confirmación.</p>
+<p><strong>R18.</strong> «Exportar resumen (.txt)» escribe <code>resumen.txt</code>: una cabecera con fecha y hora, una línea por alumno (instrumento, número de prácticas y media, o «sin datos») y la media general. «Leer resumen» lo muestra, o avisa de que todavía no existe.</p>
+<p><strong>R19.</strong> La app sigue el tema claro u oscuro de Windows.</p>
+<p><strong>Fuera del enunciado:</strong> MVVM con comandos, inyección de dependencias, SQLite y la pantalla Simulador de archivos.</p>
+<h3 id="estimación-por-pantalla">Estimación por pantalla</h3>
+<table>
+<thead>
+<tr>
+<th>Pantalla o bloque</th>
+<th>Tiempo</th>
+<th>Requisitos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Proyecto, clases de datos y Shell (menú, pestañas, ruta de la ficha, Acerca de, tema)</td>
+<td>15 min</td>
+<td>R1, R19</td>
+</tr>
+<tr>
+<td>Alumnos: lista, selección, converter del borde y borrar</td>
+<td>15 min</td>
+<td>R2, R3, R7</td>
+</tr>
+<tr>
+<td>Modal Alumno: alta, edición, validación, confirmación y foto</td>
+<td>20 min</td>
+<td>R4, R5, R6, R7</td>
+</tr>
+<tr>
+<td>Ficha por ruta con doble toque, estilo Premium y media del alumno</td>
+<td>10 min</td>
+<td>R8, R9</td>
+</tr>
+<tr>
+<td>Registrar práctica</td>
+<td>15 min</td>
+<td>R10, R11</td>
+</tr>
+<tr>
+<td>Prácticas: filtros, media, barra y filtro recordado</td>
+<td>15 min</td>
+<td>R12, R13, R14</td>
+</tr>
+<tr>
+<td>Datos: JSON al abrir y al guardar, fallo de carga y resumen de texto</td>
+<td>15 min</td>
+<td>R15, R16, R17, R18</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>105 minutos</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>La estimación es ajustada: 105 minutos es el ritmo del examen, no el de un primer intento. Es normal que el primer simulacro no llegue a todo; lo que mide es qué te falta.</p>
+<p><strong>Núcleo:</strong> R1–R5, R8, R10–R13 y R15–R17. Es una app que navega, valida, filtra, calcula medias y guarda y carga sin perder datos.</p>
+<p><strong>Si vas justo, recorta en este orden</strong> (cada recorte deja el tema sin practicar, anótalo): la confirmación de Cargar (parte de R16), la media de la ficha (R9), la edición (parte de R7), el resumen de texto (R18), el filtro recordado (R14) y la foto (R6). Una app que arranca, valida y guarda vale más que todas las pantallas a medias.</p>
+<h2 id="5-ampliación-profesional">5. Ampliación profesional</h2>
+<p><strong>Opcional, después de las 2 h; no cuenta para el núcleo</strong> ni para tu marca. Es la versión profesional del simulacro y no trae temas nuevos: repite dos ampliaciones ya vistas, la de <a href="../D03-lista-socios/README.html#5-ampliación-profesional">D03</a> y la de <a href="../D02-ficha-estilo/README.html#5-ampliación-profesional">D02</a>. Con el interruptor apagado el enunciado no cambia. Con <strong>Ver con ampliaciones</strong>, el módulo muestra dos etiquetas: «Ampliación: SwipeView» sobre la explicación de la lista de Alumnos y «Ampliación: VisualStateManager.GoToState» sobre el campo Nombre de la modal. La fusión es la de D06 y lleva su ampliación, <code>INotifyPropertyChanged</code> (ver la sección 5 de <a href="../D06-persistencia/README.html#5-ampliación-profesional">D06</a>).</p>
+<h3 id="swipeview-en-alumnos-deslizar-una-fila-para-editar-o-borrar"><code>SwipeView</code> en Alumnos: deslizar una fila para Editar o Borrar</h3>
+<ul>
+<li><strong>Qué es:</strong> un contenedor que envuelve la fila del <code>DataTemplate</code> y, al deslizarla, muestra <code>SwipeItem</code> (botones de acción) en uno de sus lados.</li>
+<li><strong>Dónde se usa:</strong> en cada fila de Alumnos. Deslizar hacia la <strong>izquierda</strong> muestra <code>RightItems</code>: <strong>Editar</strong> y <strong>Borrar</strong>, que llaman a los mismos métodos que los botones Editar y Borrar de la página. Por eso Editar abre la misma modal y Borrar pide la misma confirmación (R7).</li>
+<li><strong>Por qué es mejor:</strong> la acción queda junto al alumno, sin seleccionar primero y bajar a los botones.</li>
+<li><strong>Propiedades y miembros:</strong> <code>RightItems</code> (deslizar a la izquierda los revela); <code>SwipeItems.Mode</code>, por defecto <code>Reveal</code>; <code>SwipeItems.SwipeBehaviorOnInvoked</code>, por defecto <code>Auto</code> (se cierra al invocar); <code>SwipeItem</code> con <code>Text</code>, <code>BackgroundColor</code> y el evento <code>Invoked</code>, cuyo <code>BindingContext</code> es el alumno de la fila; <code>Open(OpenSwipeItem.RightItems)</code> y <code>Close()</code> por código.</li>
+<li><strong>Fragmento clave:</strong> <code>&lt;SwipeView.RightItems&gt;&lt;SwipeItems&gt;&lt;SwipeItem Text=&quot;Editar&quot; BackgroundColor=&quot;LightSkyBlue&quot; Invoked=&quot;OnEditarSwipeInvoked&quot; /&gt;&lt;SwipeItem Text=&quot;Borrar&quot; BackgroundColor=&quot;LightPink&quot; Invoked=&quot;OnBorrarSwipeInvoked&quot; /&gt;&lt;/SwipeItems&gt;&lt;/SwipeView.RightItems&gt;</code>, y en el manejador <code>var alumno = (Alumno)((SwipeItem)sender).BindingContext;</code> antes de llamar al mismo método que el botón.</li>
+<li><strong>Windows:</strong> Learn advierte que en Windows <strong>solo se desliza en pantalla táctil, no con ratón</strong>; los botones Editar y Borrar siguen siendo la vía con ratón: no los quites. En el HTML se arrastra con el puntero y, con el teclado, <strong>Flecha izquierda</strong> sobre una fila la abre y pone el foco en Editar; <strong>Flecha derecha</strong> o <strong>Escape</strong> la cierran.</li>
+<li><strong>Fuente (verificada en B18, 2026-12-04; no se ha vuelto a descargar):</strong> Learn, SwipeView: <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-items">Deslizar elementos</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-mode">Modo</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-behavior">Comportamiento</a> y <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#open-and-close-a-swipeview-programmatically">Abrir y cerrar por programación</a>.</li>
+</ul>
+<h3 id="estados-válido--inválido-en-el-nombre-de-la-modal">Estados Válido / Inválido en el nombre de la modal</h3>
+<ul>
+<li><strong>Qué es:</strong> un grupo de estados visuales propio en el <code>Entry</code> del nombre, con los estados <code>Valido</code> e <code>Invalido</code>, que el código activa con <code>VisualStateManager.GoToState</code>.</li>
+<li><strong>Dónde se usa:</strong> en el <code>TextChanged</code> del nombre de la modal Alumno. Vacío o solo espacios → <code>Invalido</code> (fondo de error); con texto → <code>Valido</code> (fondo de éxito). La regla es la de R5; Guardar sigue validando y mostrando el error en rojo.</li>
+<li><strong>Por qué es mejor:</strong> el aviso llega mientras escribes, sin esperar a Guardar. En MAUI el <code>Entry</code> no tiene color de borde: por eso cambia el fondo (<code>BackgroundColor</code>), como en el vídeo.</li>
+<li><strong>Propiedades y miembros:</strong> <code>VisualStateManager.VisualStateGroups</code> con un <code>VisualStateGroup</code> propio (<code>x:Name</code>) y dos <code>VisualState</code>; en cada uno, un <code>Setter</code> de <code>BackgroundColor</code>; <code>VisualStateManager.GoToState(elemento, &quot;Valido&quot;)</code> cambia al estado por su nombre.</li>
+<li><strong>Fragmento clave:</strong> <code>VisualStateManager.GoToState(nombreEntry, string.IsNullOrWhiteSpace(e.NewTextValue) ? &quot;Invalido&quot; : &quot;Valido&quot;);</code> en el manejador de <code>TextChanged</code>.</li>
+<li><strong>Fuente (verificada en B18, 2026-12-04; no se ha vuelto a comprobar):</strong> vídeo 090 · Estados visuales 2, <a href="https://www.youtube.com/watch?v=kZKjlj-Zk5I&amp;t=89s">tramo A, 01:29</a> (estados en la vista) y <a href="https://www.youtube.com/watch?v=kZKjlj-Zk5I&amp;t=728s">12:08</a> (<code>GoToState</code>). La explicación completa, con el bloque de código, está en la sección 5 de D02.</li>
+</ul>
+<h2 id="6-criterios-de-comprobación--windows">6. Criterios de comprobación · Windows</h2>
+<p>En el HTML, <strong>recargar la página = cerrar la app y volver a abrirla</strong>. El «disco» es el almacenamiento del navegador con claves propias del módulo (<code>master-d07-modulo/</code>). Las fechas de los ejemplos son relativas a hoy (ayer, anteayer y hace tres días). Haz las filas en orden: cada una parte de la anterior.</p>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Resultado esperado</th>
+<th>Req.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★ Abrir por primera vez</td>
+<td>Pestaña Alumnos con «Todavía no hay alumnos…», Editar y Borrar deshabilitados. Prácticas: «Todavía no hay prácticas.» y «Media de valoración: sin datos». Datos: «Primera ejecución…» y «Último guardado: nunca». El simulador dice «(no existe)»: abrir no escribe nada.</td>
+<td>R2, R13, R15, R16</td>
+</tr>
+<tr>
+<td>Hamburguesa; Acerca de; Datos; Escuela</td>
+<td>El menú se pliega y se despliega. Acerca de muestra un aviso y no cambia de página. Datos no tiene pestañas; Escuela vuelve a la última pestaña.</td>
+<td>R1</td>
+</tr>
+<tr>
+<td>Nuevo alumno; Guardar vacío; edad vacía, «abc», 5, 91 y 7.5; sin instrumento</td>
+<td>La modal tapa menú y pestañas. Errores en rojo, en el orden de R5, sin borrar lo escrito.</td>
+<td>R4, R5</td>
+</tr>
+<tr>
+<td>★ «Lucía Torres», 14, Piano, Premium; Guardar; Cancelar; Guardar; Sí, guardar</td>
+<td>«Confirmar alta» con los datos. Cancelar deja la modal con lo escrito. Aceptar vuelve a la lista: fila con borde dorado y «Premium», y «Alumno guardado: Lucía Torres.».</td>
+<td>R3, R5</td>
+</tr>
+<tr>
+<td>Nuevo alumno «lucía torres», 20, Canto; Guardar; Cancelar</td>
+<td>«Ya existe un alumno con ese nombre.»; Cancelar cierra sin guardar y la siguiente apertura empieza vacía.</td>
+<td>R4, R5</td>
+</tr>
+<tr>
+<td>Nuevo alumno; Elegir foto… con un PNG; después con un archivo de texto (cambia el filtro a «Todos los archivos»)</td>
+<td>Vista previa de la imagen. Con el texto: «Elige una imagen PNG o JPEG. Se conserva la foto anterior.» y la vista previa sigue. Cancelar el selector no cambia nada.</td>
+<td>R6</td>
+</tr>
+<tr>
+<td>★ Simulador → Escribir archivos de ejemplo y cargarlos</td>
+<td>Alumnos: Lucía Torres (Premium, borde dorado), Marcos Vidal y Sara Núñez (borde gris).</td>
+<td>R2, R3, R16</td>
+</tr>
+<tr>
+<td>Un toque en Marcos Vidal</td>
+<td>«Seleccionado: Marcos Vidal.»; Editar y Borrar se activan; no cambia de página.</td>
+<td>R2</td>
+</tr>
+<tr>
+<td>★ Doble toque en Lucía Torres; Atrás; doble toque en Sara Núñez</td>
+<td>Ficha dorada: «N.º de matrícula: 1», «14 años · Piano», «Matrícula Premium», «2 prácticas · valoración media 7,0 / 10». Atrás vuelve a la lista. Sara: «Matrícula normal», ficha sin dorado y «Sin prácticas todavía.».</td>
+<td>R8, R9</td>
+</tr>
+<tr>
+<td>Carril → Ficha, recargar</td>
+<td>«Abre un alumno con doble toque desde la lista.»: sin número de matrícula no hay ficha.</td>
+<td>R8</td>
+</tr>
+<tr>
+<td>Seleccionar Lucía; Editar; nombre «Lucía Torres Gil»; Guardar; Sí, guardar</td>
+<td>Título «Editar alumno» con los datos y la casilla Premium marcada; «Guardar cambios». La ficha sigue siendo la n.º 1 y sus 2 prácticas muestran el nombre nuevo.</td>
+<td>R7</td>
+</tr>
+<tr>
+<td>Borrar a Lucía Torres Gil; Cancelar; Borrar; Sí, borrar</td>
+<td>El aviso dice que se borrarán sus 2 prácticas. Cancelar no cambia nada; aceptar deja 2 alumnos, «Ningún alumno seleccionado.» y 1 práctica.</td>
+<td>R7</td>
+</tr>
+<tr>
+<td>Simulador → Escribir archivos de ejemplo de nuevo; Registrar sin alumno; Sara Núñez con la fecha de hace 31 días</td>
+<td>«Elige un alumno.»; después «La fecha debe estar entre el … y hoy (…).». La fecha por defecto es hoy.</td>
+<td>R10, R11</td>
+</tr>
+<tr>
+<td>★ Fecha de hoy; − dos veces, + nueve veces; valoración 7; notas «Vibrato»; Registrar práctica</td>
+<td>«Horas: 0,5 h» no baja más; sube hasta «Horas: 4,0 h» y se para. «Valoración: 7 / 10», «7 / 200». «Práctica registrada: Sara Núñez, …» y Notas vacío.</td>
+<td>R10, R11</td>
+</tr>
+<tr>
+<td>Repetir con Sara Núñez y la misma fecha</td>
+<td>«Sara Núñez ya tiene una práctica el ….»; lo escrito se conserva.</td>
+<td>R11</td>
+</tr>
+<tr>
+<td>Simulador → Escribir archivos de ejemplo; Prácticas</td>
+<td>Tres filas de la más reciente a la más antigua y «Media de valoración: 7,7 / 10 (3 prácticas)».</td>
+<td>R12, R13</td>
+</tr>
+<tr>
+<td>★ Filtro Lucía Torres; buscar «ESCALAS»; buscar «cejilla»</td>
+<td>2 filas, «7,0 / 10 (2 prácticas)» y la barra al 70 %; luego 1 fila; luego «Ninguna práctica coincide con los filtros.», «Media de valoración: sin datos» y la barra a 0.</td>
+<td>R12, R13</td>
+</tr>
+<tr>
+<td>Borrar la búsqueda y recargar; Prácticas</td>
+<td>El filtro sigue en Lucía Torres (2 filas).</td>
+<td>R14</td>
+</tr>
+<tr>
+<td>Limpiar filtros; filtro Lucía Torres; borrar a Lucía Torres en Alumnos</td>
+<td>Limpiar muestra las 3 y olvida el filtro; al borrar a Lucía el filtro también se olvida (el simulador ya no muestra <code>filtroAlumno</code>).</td>
+<td>R14</td>
+</tr>
+<tr>
+<td>Simulador → Borrar datos guardados; recargar; añadir un alumno; recargar sin Guardar</td>
+<td>Datos indicaba «Hay cambios sin guardar.»; tras recargar el alumno se ha perdido.</td>
+<td>R15, R16</td>
+</tr>
+<tr>
+<td>★ Añadir Lucía Torres Premium y una práctica suya; Datos → Guardar; recargar</td>
+<td>«Guardado: 1 alumno y 1 práctica en alumnos.json y practicas.json.», «Sin cambios pendientes.», «Último guardado: …». Tras recargar, Lucía sigue Premium y su práctica sigue con ella. En el simulador, los JSON salen con sangría.</td>
+<td>R15, R16</td>
+</tr>
+<tr>
+<td>★ Simulador → Escribir archivos de ejemplo; borrar a Marcos Vidal (n.º 2); Guardar; recargar; añadir un alumno nuevo y abrir su ficha</td>
+<td>«N.º de matrícula: 4» (máximo 3 + 1), no 3 (número de alumnos + 1).</td>
+<td>R16</td>
+</tr>
+<tr>
+<td>Añadir otro alumno; Datos → Cargar; Cancelar; Cargar; Sí, cargar</td>
+<td>Aviso de cambios sin guardar; Cancelar no cambia nada; aceptar vuelve a lo guardado («Datos cargados: …»).</td>
+<td>R16</td>
+</tr>
+<tr>
+<td>★ Simulador → Corromper <code>practicas.json</code>; recargar</td>
+<td>Aviso «Datos no cargados» con «practicas.json no es JSON válido». La app arranca sin datos y sigue funcionando; Datos muestra el error y «Hay cambios sin guardar.»; <code>alumnos.json</code> no ha cambiado. Guardar pide confirmación antes de sustituir los archivos; Cancelar los deja igual.</td>
+<td>R17</td>
+</tr>
+<tr>
+<td>Simulador → Vaciar <code>practicas.json</code>; Datos → Cargar; Sí, cargar</td>
+<td>Error rojo «No se pudo cargar: practicas.json está vacío…»; no cambia nada. Tras «Borrar datos guardados», Cargar vuelve a pedir confirmación (lo que ves sigue sin coincidir con lo guardado) y, al aceptar, dice «No hay datos guardados todavía…».</td>
+<td>R17</td>
+</tr>
+<tr>
+<td>Leer resumen; Escribir archivos de ejemplo; Exportar resumen; Leer resumen</td>
+<td>Primero «Todavía no has exportado el resumen…». Después, «Resumen de la escuela · …», «Lucía Torres · Piano · 2 prácticas · media 7,0», «Sara Núñez · Violín · 0 prácticas · sin datos» y «Media general: 7,7 / 10».</td>
+<td>R18</td>
+</tr>
+<tr>
+<td>Tema oscuro de Windows (en el HTML, con el botón Modo noche)</td>
+<td>La app cambia a oscuro; los bordes siguen dorado y gris.</td>
+<td>R3, R19</td>
+</tr>
+<tr>
+<td><strong>Ampliación</strong> (opcional, después de las 2 h) · Ver con ampliaciones; deslizar Lucía Torres a la izquierda; Borrar; Cancelar. Flecha izquierda sobre una fila; Intro</td>
+<td>Aparecen Editar y Borrar solo en esa fila; Borrar pide la misma confirmación que el botón y Cancelar no borra. Con el teclado se enfoca Editar e Intro abre la modal «Editar alumno».</td>
+<td>R7</td>
+</tr>
+<tr>
+<td><strong>Ampliación</strong> · En la modal, borrar el nombre y escribirlo de nuevo</td>
+<td>El fondo del nombre pasa a error (vacío o solo espacios) y a éxito (con texto) mientras escribes. Al apagar el interruptor vuelve al normal.</td>
+<td>R5</td>
+</tr>
+<tr>
+<td>Interruptor, A/B y días</td>
+<td>Apagado, el enunciado y las pantallas no cambian. Encendido, el módulo cuenta 2 ampliaciones y la fusión 1 (la de D06). Módulo y fusión enlazados; los siete días listos.</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>file://</code>, sin conexión, a 1920×1080, 1280×800 y 900×700</td>
+<td>Sin desbordamiento horizontal; a poca altura se desplaza la página interior hasta los últimos controles. Consola limpia y cero peticiones externas.</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p><strong>Simulador de archivos (solo HTML).</strong> Muestra <code>alumnos.json</code>, <code>practicas.json</code>, <code>resumen.txt</code> y las preferencias. «Escribir archivos de ejemplo y cargarlos» sustituye los dos JSON por tres alumnos y tres prácticas y los carga. «Borrar datos guardados» deja el disco como en la primera ejecución; «Vaciar» y «Corromper» estropean <code>practicas.json</code> para probar R17. Las reglas son las de D06: la primera ejecución no escribe nada; un archivo vacío o corrupto no se aplica a medias ni se sobrescribe; el siguiente número sale del máximo; solo Guardar escribe; la práctica se une a su alumno por número tras recargar. En MAUI esta pantalla no se programa: para probar R17, cierra la app y edita el archivo en la carpeta de datos.</p>
+<p><strong>Sobre tu proyecto MAUI:</strong> el HTML demuestra comportamientos; <strong>no certifica</strong> tu XAML ni ejecuta una app MAUI. Comprueba además en tu código que ninguna media ni máximo se calcula sobre una lista vacía, que un JSON roto no deja las listas a medio asignar, y que la foto se guarda como ruta (en el HTML se guarda la imagen entera porque el navegador no tiene rutas).</p>
+<p><strong>Windows frente a Android:</strong> en Android las pestañas van abajo y el menú lateral se abre también deslizando; la modal ocupa toda la pantalla; el selector de fotos puede devolver un archivo sin ruta física (léelo como flujo); la fecha se elige en un diálogo; el doble toque es con el dedo y no hay estado de puntero encima; los datos y las preferencias van a la carpeta y al almacenamiento propios de Android. En Windows, la posición de las pestañas compruébala en tu ventana: ningún vídeo elegido lo muestra.</p>
+<h3 id="revisión-con-la-ia--15-minutos">Revisión con la IA · 15 minutos</h3>
+<p>Primero, sin IA, recorre en tu app <strong>solo las filas marcadas con ★</strong> (unos 7 minutos) y anota qué requisitos cumples: <code>R1 ✔, R2 ✔, R3 ✘…</code>. El resto de la tabla, después de las 2 horas. Luego, con la IA (unos 8 minutos):</p>
+<ol>
+<li><strong>Qué pegarle:</strong> la lista de requisitos R1–R19 de la sección 4, tu anotación y, por pantalla, el XAML y el C# de esa pantalla (una pantalla cada vez, empezando por las que fallan).</li>
+<li><strong>Qué preguntarle:</strong><ul>
+<li>«¿Qué requisito de esta lista no cumple este código? Cita la línea y el requisito, sin reescribirlo.»</li>
+<li>«¿Qué pasa con mi código si <code>practicas.json</code> está vacío o tiene <code>{roto</code>? ¿Y si no hay ninguna práctica al calcular la media?»</li>
+<li>«¿De dónde sale mi siguiente número de matrícula? ¿Qué pasa si borro el último y guardo?»</li>
+<li>«¿Qué haría distinto este código en Android?»</li>
+<li>«¿Qué tramo de qué día del máster debería repasar para este fallo?» (dale la tabla de la sección 3).</li>
+</ul>
+</li>
+<li><strong>Qué no dejar que haga por ti:</strong> reescribir pantallas enteras, darte la solución de un requisito que no has intentado, o corregir varios fallos a la vez. Pídele <strong>una pista por fallo</strong>, corrígelo tú y vuelve a probar la fila de la tabla. Lo que arregles después de las 2 horas es práctica, no cuenta en tu marca.</li>
+</ol>
+<p>Guarda tu anotación: es la lista de repaso antes del examen.</p>
+<h2 id="7-fusión--opcional">7. Fusión · opcional</h2>
+<p><a href="fusion.html">fusion.html</a> es la <strong>app del club completa</strong> (días 1–6), opcional y fuera de las 2 horas, para rehacerla entera desde cero otro día. Es la fusión de D06 sin funciones nuevas: Shell de D04 (Club con Socios y Alta, ficha por ruta, edición modal), Bienestar de D05 (Registrar, Registros con filtros y Medias) y Datos de D06 (JSON, texto, Preferences). Solo cambian el título, el día del marco y las rutas a los estilos y al código de D06, que reutiliza tal cual.</p>
+<p><strong>Comparte el disco con la fusión de D06</strong> (<code>master-d06-fusion/</code>): es la misma app, así que lo que guardes en una lo ves en la otra, y corromper un archivo desde una afecta a las dos. El módulo del simulacro tiene sus propias claves (<code>master-d07-modulo/</code>). Los criterios de la fusión son los de la sección 6 de <a href="../D06-persistencia/README.html">D06</a> y sus filas de integración, incluida su ampliación <code>INotifyPropertyChanged</code>.</p>
+</main>
+</body>
+</html>

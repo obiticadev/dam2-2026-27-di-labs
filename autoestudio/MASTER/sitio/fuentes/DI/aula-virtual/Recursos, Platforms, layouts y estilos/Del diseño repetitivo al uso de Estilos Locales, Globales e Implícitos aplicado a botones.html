@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolución del Código XAML en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="evolución-del-código-xaml-en-net-maui">Evolución del Código XAML en .NET MAUI</h1>
+<p>Del diseño repetitivo al uso de Estilos Locales, Globales e Implícitos</p>
+<p>Paso 1: Diseño Básico (Código Repetitivo)</p>
+<p><a id="paso1-title"></a></p>
+<h2 id="el-estado-inicial-en-mainpagexaml">El Estado Inicial en MainPage.xaml</h2>
+<p>Al empezar, solemos copiar y pegar las mismas propiedades visuales en cada botón. Esto hace que el código sea larguísimo, sucio y una pesadilla de modificar si mañana decides cambiar el color o el tamaño.</p>
+<pre><code class="language-xml">&lt;!-- MainPage.xaml sin optimizar --&gt;
+&lt;VerticalStackLayout Padding=&quot;30&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Button Text=&quot;Inicio&quot; BackgroundColor=&quot;#512BD4&quot; TextColor=&quot;White&quot; FontAttributes=&quot;Bold&quot; CornerRadius=&quot;12&quot; HeightRequest=&quot;50&quot; WidthRequest=&quot;240&quot; /&gt;
+    &lt;Button Text=&quot;Perfil&quot; BackgroundColor=&quot;#512BD4&quot; TextColor=&quot;White&quot; FontAttributes=&quot;Bold&quot; CornerRadius=&quot;12&quot; HeightRequest=&quot;50&quot; WidthRequest=&quot;240&quot; /&gt;
+    &lt;Button Text=&quot;Mensajes&quot; BackgroundColor=&quot;#512BD4&quot; TextColor=&quot;White&quot; FontAttributes=&quot;Bold&quot; CornerRadius=&quot;12&quot; HeightRequest=&quot;50&quot; WidthRequest=&quot;240&quot; /&gt;
+    &lt;Button Text=&quot;Ajustes&quot; BackgroundColor=&quot;#512BD4&quot; TextColor=&quot;White&quot; FontAttributes=&quot;Bold&quot; CornerRadius=&quot;12&quot; HeightRequest=&quot;50&quot; WidthRequest=&quot;240&quot; /&gt;
+    &lt;Button Text=&quot;Salir&quot; BackgroundColor=&quot;#512BD4&quot; TextColor=&quot;White&quot; FontAttributes=&quot;Bold&quot; CornerRadius=&quot;12&quot; HeightRequest=&quot;50&quot; WidthRequest=&quot;240&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<p>Paso 2: Creación del Estilo Local en MainPage.xaml</p>
+<p><a id="paso2-title"></a></p>
+<h2 id="agrupando-el-formato-en-la-misma-página">Agrupando el formato en la misma página</h2>
+<p>Para solucionar la repetición del paso anterior, creamos un diccionario de recursos en la propia página. Definimos el diseño una sola vez bajo la clave <code>BotonBonito</code> y se lo aplicamos a cada botón mediante <code>Style=&quot;{StaticResource BotonBonito}&quot;</code>.</p>
+<pre><code class="language-xml">&lt;!-- MainPage.xaml optimizado localmente --&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;TuProyecto.MainPage&quot;&gt;
+
+    &lt;ContentPage.Resources&gt;
+        &lt;ResourceDictionary&gt;
+            &lt;!-- El formato se unifica aquí dentro --&gt;
+            &lt;Style x:Key=&quot;BotonBonito&quot; TargetType=&quot;Button&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#512BD4&quot;/&gt;
+                &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot;/&gt;
+                &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot;/&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;16&quot;/&gt;
+                &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;12&quot;/&gt;
+                &lt;Setter Property=&quot;HeightRequest&quot; Value=&quot;50&quot;/&gt;
+                &lt;Setter Property=&quot;WidthRequest&quot; Value=&quot;240&quot;/&gt;
+            &lt;/Style&gt;
+        &lt;/ResourceDictionary&gt;
+    &lt;/ContentPage.Resources&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;30&quot; Spacing=&quot;15&quot; HorizontalOptions=&quot;Center&quot;&gt;
+        &lt;!-- Ahora los botones quedan limpios y con el mismo formato --&gt;
+        &lt;Button Text=&quot;Inicio&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Perfil&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Mensajes&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Ajustes&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Salir&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p>Paso 3: Centralización Global (App.xaml) y Resultado Final</p>
+<p><a id="paso3-title"></a></p>
+<h2 id="trasladando-el-estilo-a-nivel-de-aplicación">Trasladando el estilo a nivel de Aplicación</h2>
+<p>Para que el diseño pueda ser usado en cualquier pantalla de la app (no solo en <code>MainPage</code>), movemos el código al archivo raíz. Al hacer esto, la vista original se libera por completo de la zona de recursos, quedando en su estado más optimizado y elegante.</p>
+<h3 id="a-así-se-guarda-de-forma-global-en-appxaml">A) Así se guarda de forma global en App.xaml:</h3>
+<pre><code class="language-xml">&lt;!-- App.xaml --&gt;
+&lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;TuProyecto.App&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+            &lt;!-- El estilo ahora vive aquí, disponible para TODA la app --&gt;
+            &lt;Style x:Key=&quot;BotonBonito&quot; TargetType=&quot;Button&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#512BD4&quot;/&gt;
+                &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot;/&gt;
+                &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot;/&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;16&quot;/&gt;
+                &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;12&quot;/&gt;
+                &lt;Setter Property=&quot;HeightRequest&quot; Value=&quot;50&quot;/&gt;
+                &lt;Setter Property=&quot;WidthRequest&quot; Value=&quot;240&quot;/&gt;
+            &lt;/Style&gt;
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<h3 id="b-y-así-de-limpio-queda-finalmente-tu-mainpagexaml">B) Y así de limpio queda finalmente tu MainPage.xaml:</h3>
+<p>Nota cómo ha desaparecido por completo el bloque <code>&lt;ContentPage.Resources&gt;</code>. Los botones siguen usando el estilo idéntico, pero invocándolo desde la memoria global de la aplicación.</p>
+<pre><code class="language-xml">&lt;!-- MainPage.xaml definitivo --&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;TuProyecto.MainPage&quot;
+             BackgroundColor=&quot;#F4F6F9&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;30&quot; Spacing=&quot;15&quot; HorizontalOptions=&quot;Center&quot; VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Button Text=&quot;Inicio&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Perfil&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Mensajes&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Ajustes&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+        &lt;Button Text=&quot;Salir&quot; Style=&quot;{StaticResource BotonBonito}&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<p>Paso 4: Estilo Implícito (Sin x:Key) — Aplicación Automática</p>
+<p><a id="paso4-title"></a></p>
+<h2 id="que-el-estilo-se-aplique-solo-sin-stylestaticresource-">Que el estilo se aplique solo, sin <code>Style=&quot;{StaticResource ...}&quot;</code></h2>
+<p>Hasta ahora, cada botón necesitaba indicar explícitamente qué estilo usar mediante <code>Style=&quot;{StaticResource BotonBonito}&quot;</code>. Esto funciona, pero sigue siendo algo repetitivo: si tienes 50 botones, tienes que escribir 50 veces esa referencia.</p>
+<p><strong>La solución:</strong> si <strong>omites el atributo <code>x:Key</code></strong> del <code>&lt;Style&gt;</code>, el estilo se convierte en un <strong>estilo implícito</strong>. .NET MAUI lo aplicará <strong>automáticamente a todos los controles de su <code>TargetType</code></strong> (en este caso, todos los <code>Button</code>) que estén dentro de su ámbito de alcance, <strong>sin necesidad de referenciarlo</strong>.</p>
+<p><strong>📌 Regla clave:</strong> Un <code>&lt;Style&gt;</code> con <code>x:Key</code> es un <strong>estilo explícito</strong> (hay que invocarlo). Un <code>&lt;Style&gt;</code> sin <code>x:Key</code> es un <strong>estilo implícito</strong> (se aplica solo). Son mutuamente excluyentes en la práctica.</p>
+<h3 id="a-appxaml-con-estilo-implícito-global">A) App.xaml con estilo implícito global</h3>
+<p>Al estar en <code>App.xaml</code>, afecta a <strong>todos los <code>Button</code> de toda la aplicación</strong>:</p>
+<pre><code class="language-xml">&lt;!-- App.xaml con estilo IMPLÍCITO --&gt;
+&lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;TuProyecto.App&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+            &lt;!-- Sin x:Key → se aplica automáticamente a TODOS los Button --&gt;
+            &lt;Style TargetType=&quot;Button&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#512BD4&quot;/&gt;
+                &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot;/&gt;
+                &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot;/&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;16&quot;/&gt;
+                &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;12&quot;/&gt;
+                &lt;Setter Property=&quot;HeightRequest&quot; Value=&quot;50&quot;/&gt;
+                &lt;Setter Property=&quot;WidthRequest&quot; Value=&quot;240&quot;/&gt;
+            &lt;/Style&gt;
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<h3 id="b-mainpagexaml-súper-limpio-sin-referencias">B) MainPage.xaml: súper limpio, sin referencias</h3>
+<p>Los botones ya no necesitan <code>Style=&quot;{StaticResource ...}&quot;</code>. El estilo se aplica solo:</p>
+<pre><code class="language-xml">&lt;!-- MainPage.xaml con estilo implícito --&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;TuProyecto.MainPage&quot;
+             BackgroundColor=&quot;#F4F6F9&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;30&quot; Spacing=&quot;15&quot;
+                         HorizontalOptions=&quot;Center&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;!-- Sin Style=..., se aplican solos --&gt;
+        &lt;Button Text=&quot;Inicio&quot; /&gt;
+        &lt;Button Text=&quot;Perfil&quot; /&gt;
+        &lt;Button Text=&quot;Mensajes&quot; /&gt;
+        &lt;Button Text=&quot;Ajustes&quot; /&gt;
+        &lt;Button Text=&quot;Salir&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="c-y-si-un-botón-necesita-un-color-distinto">C) ¿Y si un botón necesita un color distinto?</h3>
+<p>Los valores locales <strong>siempre ganan</strong> sobre el estilo implícito. Solo tienes que sobrescribir la propiedad que quieras cambiar:</p>
+<pre><code class="language-xml">&lt;!-- Botón normal (usa el estilo implícito, morado) --&gt;
+&lt;Button Text=&quot;Inicio&quot; /&gt;
+
+&lt;!-- Botón de peligro: sobrescribe solo el color de fondo --&gt;
+&lt;Button Text=&quot;Eliminar&quot; BackgroundColor=&quot;#E74C3C&quot; /&gt;
+
+&lt;!-- Botón con texto más grande: sobrescribe solo FontSize --&gt;
+&lt;Button Text=&quot;Importante&quot; FontSize=&quot;20&quot; /&gt;
+</code></pre>
+<p><strong>💡 Nota:</strong> También puedes definir un estilo implícito <strong>local</strong> dentro de <code>&lt;ContentPage.Resources&gt;</code> (sin <code>x:Key</code>) para que solo afecte a los botones de esa página concreta, sin tocar el resto de la app.</p>
+<h3 id="d-ventajas-y-consideraciones">D) Ventajas y consideraciones</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Alcance</strong></td>
+<td>Depende de dónde lo declares: en <code>App.xaml</code> afecta a toda la app; en <code>ContentPage.Resources</code>, solo a esa página.</td>
+</tr>
+<tr>
+<td><strong>Automaticidad</strong></td>
+<td>Se aplica a todos los controles del <code>TargetType</code> sin necesidad de <code>Style=&quot;{StaticResource ...}&quot;</code>.</td>
+</tr>
+<tr>
+<td><strong>Sobrescritura</strong></td>
+<td>Los valores locales del control (ej. <code>BackgroundColor=&quot;Red&quot;</code>) siempre ganan sobre el estilo implícito.</td>
+</tr>
+<tr>
+<td><strong>Precaución</strong></td>
+<td>Si tu app tiene muchos <code>Button</code> con estilos muy distintos, un estilo implícito global puede no ser ideal. En ese caso, usa estilos explícitos con <code>x:Key</code> o combínalos.</td>
+</tr>
+<tr>
+<td><strong>Combinación</strong></td>
+<td>Puedes tener <strong>un solo</strong> estilo implícito por <code>TargetType</code> en cada ámbito. Si necesitas variantes, usa <code>x:Key</code> o <code>BasedOn</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="e-bonus-estilo-implícito-con-herencia-basedon">E) Bonus: estilo implícito con herencia (<code>BasedOn</code>)</h3>
+<p>Si quieres un estilo automático <strong>pero</strong> también tener variantes reutilizables, puedes combinar ambos mundos: un estilo base con clave, un estilo implícito que herede de él, y variantes explícitas para casos especiales.</p>
+<pre><code class="language-xml">&lt;!-- App.xaml --&gt;
+&lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;TuProyecto.App&quot;&gt;
+
+    &lt;Application.Resources&gt;
+        &lt;ResourceDictionary&gt;
+
+            &lt;!-- 1) Estilo base CON clave (para heredar de él) --&gt;
+            &lt;Style x:Key=&quot;BaseButton&quot; TargetType=&quot;Button&quot;&gt;
+                &lt;Setter Property=&quot;TextColor&quot; Value=&quot;White&quot;/&gt;
+                &lt;Setter Property=&quot;FontAttributes&quot; Value=&quot;Bold&quot;/&gt;
+                &lt;Setter Property=&quot;FontSize&quot; Value=&quot;16&quot;/&gt;
+                &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;12&quot;/&gt;
+                &lt;Setter Property=&quot;HeightRequest&quot; Value=&quot;50&quot;/&gt;
+                &lt;Setter Property=&quot;WidthRequest&quot; Value=&quot;240&quot;/&gt;
+            &lt;/Style&gt;
+
+            &lt;!-- 2) Estilo IMPLÍCITO: se aplica a todos los Button --&gt;
+            &lt;Style TargetType=&quot;Button&quot; BasedOn=&quot;{StaticResource BaseButton}&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#512BD4&quot;/&gt;
+            &lt;/Style&gt;
+
+            &lt;!-- 3) Variante EXPLÍCITA para botones de peligro --&gt;
+            &lt;Style x:Key=&quot;DangerButton&quot; TargetType=&quot;Button&quot; BasedOn=&quot;{StaticResource BaseButton}&quot;&gt;
+                &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;#E74C3C&quot;/&gt;
+            &lt;/Style&gt;
+
+        &lt;/ResourceDictionary&gt;
+    &lt;/Application.Resources&gt;
+&lt;/Application&gt;
+</code></pre>
+<p>Uso en <code>MainPage.xaml</code>:</p>
+<pre><code class="language-xml">&lt;!-- Usa el estilo implícito (morado) --&gt;
+&lt;Button Text=&quot;Inicio&quot; /&gt;
+&lt;Button Text=&quot;Perfil&quot; /&gt;
+
+&lt;!-- Usa la variante explícita (rojo) --&gt;
+&lt;Button Text=&quot;Eliminar&quot; Style=&quot;{StaticResource DangerButton}&quot; /&gt;
+</code></pre>
+<p><strong>✅ Resultado:</strong> tienes <strong>automaticidad</strong> (todos los botones se ven bien por defecto) <strong>+ variantes explícitas</strong> cuando las necesites. Es el patrón más recomendado en apps reales.</p>
+<p>Paso 5: Comparativa Final de las 4 Estrategias</p>
+<p><a id="paso5-title"></a></p>
+<h2 id="cuándo-usar-cada-enfoque">¿Cuándo usar cada enfoque?</h2>
+<p>Resumen visual de la evolución completa:</p>
+<table>
+<thead>
+<tr>
+<th>Estrategia</th>
+<th>Dónde se define</th>
+<th>Cómo se aplica</th>
+<th>Cuándo usarla</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Sin estilo</strong></td>
+<td>En cada control</td>
+<td>Propiedades inline</td>
+<td>Solo para prototipos rápidos o controles únicos.</td>
+</tr>
+<tr>
+<td><strong>2. Estilo local explícito</strong></td>
+<td><code>ContentPage.Resources</code> con <code>x:Key</code></td>
+<td><code>Style=&quot;{StaticResource Clave}&quot;</code></td>
+<td>Estilos usados solo en una página, con varias variantes.</td>
+</tr>
+<tr>
+<td><strong>3. Estilo global explícito</strong></td>
+<td><code>App.xaml</code> con <code>x:Key</code></td>
+<td><code>Style=&quot;{StaticResource Clave}&quot;</code></td>
+<td>Estilos reutilizables en varias páginas, con nombre propio.</td>
+</tr>
+<tr>
+<td><strong>4. Estilo implícito</strong></td>
+<td><code>App.xaml</code> o <code>ContentPage.Resources</code> <strong>sin</strong> <code>x:Key</code></td>
+<td>Automático (sin referencia)</td>
+<td>Cuando quieres que <strong>todos</strong> los controles de un tipo tengan el mismo aspecto por defecto.</td>
+</tr>
+<tr>
+<td><strong>5. Implícito + BasedOn</strong></td>
+<td><code>App.xaml</code></td>
+<td>Automático + variantes con <code>x:Key</code></td>
+<td>Patrón recomendado en apps reales: base automática + variantes explícitas.</td>
+</tr>
+</tbody></table>
+<p><strong>⚠️ Recuerda:</strong> en cada ámbito (App o Page) solo puede haber <strong>un estilo implícito por <code>TargetType</code></strong>. Si necesitas varios estilos para el mismo tipo de control, tendrás que usar <code>x:Key</code> para los adicionales.</p>
+<p>Guía de evolución de estilos en .NET MAUI · Pasos 1 → 2 → 3 → 4 → 5</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/294722/mod_resource/content/2/uso%20de%20Estilos.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=218981">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

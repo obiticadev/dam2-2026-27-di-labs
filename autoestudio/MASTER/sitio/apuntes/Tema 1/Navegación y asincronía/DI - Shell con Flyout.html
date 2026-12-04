@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Shell con Flyout</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--shell-con-flyout">DI — Shell con Flyout</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Navegación y asincronía</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#2-el-concepto-de-flyout">2. El concepto de flyout</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#3-estructura-de-appshellxaml">3. Estructura de AppShell.xaml</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#4-flyoutitem">4. FlyoutItem</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#5-menuitem-opciones-del-menú">5. MenuItem (opciones del menú)</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#6-flyoutheader-cabecera-personalizada">6. FlyoutHeader (cabecera personalizada)</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#7-flyoutfooter">7. FlyoutFooter</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#8-navegación-y-comportamiento-ampliado">8. Navegación y comportamiento AMPLIADO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#9-ejemplo-práctico-completo">9. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#10-caso-concreto-pedidospage--detallepedidopage-con-paso-de-objeto-nuevo">10. Caso concreto: PedidosPage → DetallePedidoPage con paso de objeto NUEVO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#11-personalización-visual">11. Personalización visual</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#12-flyout-vs-tabbar-vs-flyoutpage">12. Flyout vs TabBar vs FlyoutPage</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#13-buenas-prácticas-y-errores-comunes">13. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#14-resumen">14. Resumen</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Montar un menú lateral con cabecera y pie, distinguir sección (<code>FlyoutItem</code>) de acción (<code>MenuItem</code>), elegir <code>//ruta</code>, <code>ruta</code> o <code>..</code> y recibir un objeto en la página destino con <code>IQueryAttributable</code>.</p>
+<ul>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#3-estructura-de-appshellxaml">3. Estructura de AppShell.xaml</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#5-menuitem-opciones-del-menú">5. MenuItem (opciones del menú)</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#83-diferencias-entre-ruta-ruta-y-">8.3. Diferencias entre //ruta, ruta y ..</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#10-caso-concreto-pedidospage--detallepedidopage-con-paso-de-objeto-nuevo">10. Caso concreto: PedidosPage → DetallePedidoPage con paso de objeto NUEVO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Flyout.html#12-flyout-vs-tabbar-vs-flyoutpage">12. Flyout vs TabBar vs FlyoutPage</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Leer un <code>AppShell</code> con flyout como un árbol de secciones y acciones, y seguir qué pila cambia cada <code>GoToAsync</code>.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Shell (FlyoutBehavior=&quot;Flyout&quot;)
+├── Shell.FlyoutHeader      → cabecera (perfil)
+├── FlyoutItem Inicio       → ShellContent Route=&quot;InicioPage&quot;   pila: [Inicio]
+├── FlyoutItem Pedidos      → ShellContent Route=&quot;PedidosPage&quot;  pila: [Pedidos]
+├── MenuItem Ajustes        → Clicked: ejecuta código, no es una página
+└── Shell.FlyoutFooter      → pie (versión)
+
+En Pedidos:  GoToAsync(nameof(DetallePedidoPage), { &quot;Pedido&quot;: p })  → [Pedidos, Detalle]   (ruta registrada)
+             GoToAsync(&quot;..&quot;)                                         → [Pedidos]
+Desde donde sea: GoToAsync(&quot;//InicioPage&quot;)                           → sección Inicio en su raíz
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Necesito…</th>
+<th>Elemento</th>
+<th>Navega</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Una sección del menú</td>
+<td><code>FlyoutItem</code> + <code>ShellContent</code> con <code>Route</code></td>
+<td>Sí, con <code>//Route</code></td>
+</tr>
+<tr>
+<td>Una acción (cerrar sesión, ajustes)</td>
+<td><code>MenuItem</code> + <code>Clicked</code></td>
+<td>Solo si el manejador llama a <code>GoToAsync</code></td>
+</tr>
+<tr>
+<td>Una página de detalle o formulario</td>
+<td><code>Routing.RegisterRoute</code></td>
+<td>Sí, con ruta relativa</td>
+</tr>
+</tbody></table>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Una sección del flyout no se registra con <code>Routing.RegisterRoute</code>: ya forma parte de la jerarquía visual. Al revés, una página registrada solo se alcanza con rutas relativas; <code>//</code> exige un elemento declarado en <code>AppShell.xaml</code>.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>En la página <code>PedidosPage</code> el usuario toca un pedido. ¿Qué dos piezas deben coincidir para que <code>DetallePedidoPage</code> reciba el objeto, y en qué método se lee?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>La clave del diccionario (<code>&quot;Pedido&quot;</code>) en <code>GoToAsync(nameof(DetallePedidoPage), parametros)</code> y la que se lee en <code>query[&quot;Pedido&quot;]</code>. Se lee en <code>ApplyQueryAttributes</code> de <code>IQueryAttributable</code> (o en la propiedad de <code>[QueryProperty]</code>), nunca en el constructor, porque los parámetros se aplican después de crear la página.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-shell-con-flyout-en-net-maui">☰ Shell con Flyout en .NET MAUI</h3>
+<p>Menú lateral (hamburguesa): FlyoutItem, MenuItem, FlyoutHeader y navegación con paso de datos</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>El <strong>flyout</strong> (menú lateral, &quot;hamburguesa&quot;) es una forma de organizar la app con un menú deslizable desde el lateral. Es ideal para apps con <strong>muchas secciones</strong> o cuando quieres incluir una cabecera con el perfil del usuario.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/01-representacion-visual-shell-con-flyout.png" alt="📱 Representación Visual — Shell con Flyout"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — Shell con Flyout</p>
+<p>🏠Inicio</p>
+<p>📊Estadísticas</p>
+<p>⚙️Configuración</p>
+<p>❓Ayuda</p>
+<p>Contenido principal</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El flyout es el equivalente moderno de <code>FlyoutPage</code> en MAUI. Se define dentro de <code>&lt;Shell&gt;</code> con elementos <code>&lt;FlyoutItem&gt;</code> y <code>&lt;MenuItem&gt;</code>.</p>
+<hr>
+<h3 id="2-el-concepto-de-flyout">2. El concepto de flyout</h3>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/02-2-el-concepto-de-flyout.png" alt="2. El concepto de flyout"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Shell</p>
+<p>↓</p>
+<p>FlyoutHeader — Cabecera (opcional)</p>
+<p>↓</p>
+<p>FlyoutItem × N — Secciones principales</p>
+<p>↓</p>
+<p>MenuItem × M — Acciones adicionales</p>
+<p>↓</p>
+<p>FlyoutFooter — Pie (opcional)</p>
+</div>
+
+
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Propósito</th>
+<th>Cuándo usar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;FlyoutItem&gt;</code></td>
+<td>Sección principal de la app</td>
+<td>Siempre</td>
+</tr>
+<tr>
+<td><code>&lt;MenuItem&gt;</code></td>
+<td>Acción del menú (Ajustes, Logout)</td>
+<td>Opcional</td>
+</tr>
+<tr>
+<td><code>&lt;Shell.FlyoutHeader&gt;</code></td>
+<td>Cabecera personalizada</td>
+<td>Opcional, recomendado</td>
+</tr>
+<tr>
+<td><code>&lt;Shell.FlyoutFooter&gt;</code></td>
+<td>Pie del menú</td>
+<td>Opcional</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="3-estructura-de-appshellxaml">3. Estructura de AppShell.xaml</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:local=&quot;clr-namespace:MiApp&quot;
+       x:Class=&quot;MiApp.AppShell&quot;
+       Shell.FlyoutBehavior=&quot;Flyout&quot;&gt;
+
+    &lt;FlyoutItem Title=&quot;Inicio&quot; Icon=&quot;home.png&quot;&gt;
+        &lt;ShellContent Title=&quot;Inicio&quot;
+                      ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                      Route=&quot;InicioPage&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+
+    &lt;FlyoutItem Title=&quot;Estadísticas&quot; Icon=&quot;chart.png&quot;&gt;
+        &lt;ShellContent Title=&quot;Estadísticas&quot;
+                      ContentTemplate=&quot;{DataTemplate local:EstadisticasPage}&quot;
+                      Route=&quot;EstadisticasPage&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+
+    &lt;MenuItem Text=&quot;Ajustes&quot;
+              IconImageSource=&quot;settings.png&quot;
+              Clicked=&quot;OnAjustesClicked&quot; /&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<p><strong>📌 Propiedad clave:</strong> <code>Shell.FlyoutBehavior</code> controla el comportamiento del menú:</p>
+<ul>
+<li><code>Flyout</code> — se puede abrir y cerrar (icono hamburguesa).</li>
+<li><code>Locked</code> — siempre visible (útil en tablet/desktop).</li>
+<li><code>Disabled</code> — deshabilitado.</li>
+</ul>
+<hr>
+<h3 id="4-flyoutitem">4. FlyoutItem</h3>
+<p>El <code>&lt;FlyoutItem&gt;</code> representa una <strong>sección principal</strong> de la app.</p>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Title</code></td>
+<td>Texto que aparece en el menú</td>
+</tr>
+<tr>
+<td><code>Icon</code></td>
+<td>Icono del elemento</td>
+</tr>
+<tr>
+<td><code>Route</code></td>
+<td>Ruta del flyout item</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="5-menuitem-opciones-del-menú">5. MenuItem (opciones del menú)</h3>
+<p>Los <code>&lt;MenuItem&gt;</code> son elementos del menú que <strong>no son páginas</strong>, sino acciones.</p>
+<p><strong>📌 Diferencia clave:</strong></p>
+<ul>
+<li><code>&lt;FlyoutItem&gt;</code> → navega a una página.</li>
+<li><code>&lt;MenuItem&gt;</code> → ejecuta una acción (no navega).</li>
+</ul>
+<hr>
+<h3 id="6-flyoutheader-cabecera-personalizada">6. FlyoutHeader (cabecera personalizada)</h3>
+<pre><code class="language-xml">&lt;Shell.FlyoutHeader&gt;
+    &lt;Grid BackgroundColor=&quot;#2B0B98&quot; HeightRequest=&quot;180&quot;&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot; VerticalOptions=&quot;Center&quot;&gt;
+            &lt;Label Text=&quot;👤&quot; FontSize=&quot;40&quot; /&gt;
+            &lt;Label x:Name=&quot;UsuarioNombreLabel&quot;
+                   Text=&quot;María García&quot;
+                   FontSize=&quot;18&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   TextColor=&quot;White&quot; /&gt;
+            &lt;Label x:Name=&quot;UsuarioEmailLabel&quot;
+                   Text=&quot;maria@email.com&quot;
+                   FontSize=&quot;12&quot;
+                   TextColor=&quot;#CCCCCC&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+    &lt;/Grid&gt;
+&lt;/Shell.FlyoutHeader&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/03-flyoutheader-con-perfil-de-usuario.png" alt="👤 FlyoutHeader con perfil de usuario"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>👤 FlyoutHeader con perfil de usuario</p>
+<p>👤
+María García
+<a href="mailto:maria@email.com">maria@email.com</a></p>
+<p>🏠 Inicio
+📊 Estadísticas
+⚙️ Configuración
+❓ Ayuda</p>
+<p>🚪 Cerrar sesión
+← FlyoutHeader
+(perfil usuario)
+← FlyoutItem
+(secciones)
+← MenuItem (acción)</p>
+<p>La cabecera del flyout puede contener el perfil del usuario, y los <code>MenuItem</code> se separan visualmente de los <code>FlyoutItem</code>.</p>
+</div>
+
+
+<hr>
+<h3 id="7-flyoutfooter">7. FlyoutFooter</h3>
+<pre><code class="language-xml">&lt;Shell.FlyoutFooter&gt;
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot;&gt;
+        &lt;Label Text=&quot;Versión 1.0.0&quot; FontSize=&quot;11&quot; TextColor=&quot;Gray&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+        &lt;Label Text=&quot;© 2025 Mi App&quot; FontSize=&quot;11&quot; TextColor=&quot;Gray&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/Shell.FlyoutFooter&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/04-flyoutfooter-con-version-y-copyright.png" alt="📄 FlyoutFooter con versión y copyright"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📄 FlyoutFooter con versión y copyright</p>
+<p>🏠 Inicio
+📊 Estadísticas
+⚙️ Configuración</p>
+<p>Versión 1.0.0
+© 2025 Mi App
+← FlyoutFooter</p>
+<p>El pie del flyout es útil para mostrar la versión de la app y avisos legales.</p>
+</div>
+
+
+<hr>
+<h3 id="8-navegación-y-comportamiento-ampliado">8. Navegación y comportamiento AMPLIADO</h3>
+<h4 id="81-registrar-rutas-en-appshellxamlcs">8.1. Registrar rutas en <code>AppShell.xaml.cs</code></h4>
+<p>Antes de poder navegar con <code>GoToAsync(&quot;detalle&quot;)</code>, <strong>la ruta debe estar registrada</strong>. Si no lo está, la navegación falla en tiempo de ejecución con una excepción.</p>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar TODAS las rutas de navegación interna que NO son FlyoutItem.
+        // Las páginas que YA son FlyoutItem no necesitan registrarse aquí.
+        Routing.RegisterRoute(nameof(DetallePedidoPage), typeof(DetallePedidoPage));
+        Routing.RegisterRoute(nameof(DetalleUsuarioPage), typeof(DetalleUsuarioPage));
+    }
+}
+</code></pre>
+<p><strong>📌 Regla práctica:</strong></p>
+<ul>
+<li>Si la página es <strong>una sección del Flyout</strong> → va como <code>&lt;FlyoutItem&gt;</code> en <code>AppShell.xaml</code>. <strong>No</strong> se registra con <code>Routing.RegisterRoute</code>.</li>
+<li>Si la página <strong>no aparece en el Flyout</strong> (formularios, detalles) → se registra con <code>Routing.RegisterRoute</code> y se navega con <code>GoToAsync(&quot;nombreRuta&quot;)</code>.</li>
+</ul>
+<h4 id="82-los-cuatro-tipos-de-navegación-que-debes-conocer">8.2. Los cuatro tipos de navegación que debes conocer</h4>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Cuándo usarlo</th>
+<th>Sintaxis</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cambiar de sección del Flyout</strong></td>
+<td>Ir a una página que está en el menú lateral</td>
+<td><code>GoToAsync(&quot;//InicioPage&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Push con paso de datos</strong></td>
+<td>Ir a un formulario/detalle pasando un objeto</td>
+<td><code>GoToAsync(&quot;detalle&quot;, parametros)</code></td>
+</tr>
+<tr>
+<td><strong>Volver atrás (pop)</strong></td>
+<td>Volver a la página anterior</td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver a la raíz de una sección</strong></td>
+<td>Volver al inicio del Flyout</td>
+<td><code>GoToAsync(&quot;//PedidosPage&quot;)</code></td>
+</tr>
+</tbody></table>
+<h4 id="83-diferencias-entre-ruta-ruta-y-">8.3. Diferencias entre <code>//ruta</code>, <code>ruta</code> y <code>..</code></h4>
+<ul>
+<li><code>GoToAsync(&quot;//PedidosPage&quot;)</code> → <strong>doble barra</strong>: cambia la sección activa del Flyout. La pila de navegación se <strong>resetea</strong>.</li>
+<li><code>GoToAsync(&quot;detalle&quot;)</code> → <strong>sin barras</strong>: hace un <strong>push</strong> dentro de la sección actual. Aparece la flecha &quot;←&quot; para volver.</li>
+<li><code>GoToAsync(&quot;..&quot;)</code> → <strong>pop</strong>: vuelve a la página anterior de la pila.</li>
+</ul>
+<h4 id="84-abrir-y-cerrar-el-flyout-desde-código">8.4. Abrir y cerrar el flyout desde código</h4>
+<pre><code class="language-csharp">// Abrir el menú
+Shell.Current.FlyoutIsPresented = true;
+
+// Cerrar el menú
+Shell.Current.FlyoutIsPresented = false;
+</code></pre>
+<h4 id="85-navegar-desde-un-flyoutitem">8.5. Navegar desde un FlyoutItem</h4>
+<pre><code class="language-csharp">// Ir a un FlyoutItem específico
+await Shell.Current.GoToAsync(&quot;//InicioPage&quot;);
+await Shell.Current.GoToAsync(&quot;//EstadisticasPage&quot;);
+
+// Push dentro del FlyoutItem actual (página registrada)
+await Shell.Current.GoToAsync(&quot;detalle&quot;);
+
+// Volver atrás
+await Shell.Current.GoToAsync(&quot;..&quot;);
+</code></pre>
+<h4 id="86-comportamiento-del-flyout-flyoutbehavior">8.6. Comportamiento del flyout (FlyoutBehavior)</h4>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Comportamiento</th>
+<th>Caso de uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Flyout</code></td>
+<td>Icono hamburguesa, se abre y cierra</td>
+<td>Móviles</td>
+</tr>
+<tr>
+<td><code>Locked</code></td>
+<td>Siempre visible</td>
+<td>Tablet, desktop</td>
+</tr>
+<tr>
+<td><code>Disabled</code></td>
+<td>Sin menú</td>
+<td>Login, onboarding</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="9-ejemplo-práctico-completo">9. Ejemplo práctico completo</h3>
+<p>App de <strong>gestión de pedidos</strong> con un flyout completo: cabecera con perfil de usuario, secciones principales (Inicio, Pedidos, Estadísticas) y opciones adicionales (Ajustes, Cerrar sesión) mediante <code>MenuItem</code>.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/05-app-con-flyout-completo.png" alt="📱 App con Flyout completo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 App con Flyout completo</p>
+<p>👤</p>
+<p>María García</p>
+<p><a href="mailto:maria@email.com">maria@email.com</a></p>
+<p>🏠Inicio</p>
+<p>📦Pedidos</p>
+<p>📊Estadísticas</p>
+<p>⚙️Ajustes</p>
+<p>🚪Cerrar sesión</p>
+<p>Contenido principal</p>
+</div>
+
+
+<h4 id="appshellxaml">AppShell.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:local=&quot;clr-namespace:MiApp&quot;
+       x:Class=&quot;MiApp.AppShell&quot;
+       Shell.FlyoutBehavior=&quot;Flyout&quot;
+       FlyoutBackgroundColor=&quot;#512BD4&quot;
+       FlyoutForegroundColor=&quot;White&quot;
+       FlyoutUnselectedColor=&quot;#CCCCCC&quot;&gt;
+
+    &lt;!-- Cabecera con perfil de usuario --&gt;
+    &lt;Shell.FlyoutHeader&gt;
+        &lt;Grid BackgroundColor=&quot;#2B0B98&quot; HeightRequest=&quot;180&quot;&gt;
+            &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot; VerticalOptions=&quot;Center&quot;&gt;
+                &lt;Label Text=&quot;👤&quot; FontSize=&quot;40&quot; /&gt;
+                &lt;Label x:Name=&quot;UsuarioNombreLabel&quot;
+                       Text=&quot;María García&quot;
+                       FontSize=&quot;18&quot;
+                       FontAttributes=&quot;Bold&quot;
+                       TextColor=&quot;White&quot; /&gt;
+                &lt;Label x:Name=&quot;UsuarioEmailLabel&quot;
+                       Text=&quot;maria@email.com&quot;
+                       FontSize=&quot;12&quot;
+                       TextColor=&quot;#CCCCCC&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+        &lt;/Grid&gt;
+    &lt;/Shell.FlyoutHeader&gt;
+
+    &lt;!-- Secciones principales --&gt;
+    &lt;FlyoutItem Title=&quot;Inicio&quot; Icon=&quot;home.png&quot;&gt;
+        &lt;ShellContent Title=&quot;Inicio&quot;
+                      ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                      Route=&quot;InicioPage&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+
+    &lt;FlyoutItem Title=&quot;Pedidos&quot; Icon=&quot;orders.png&quot;&gt;
+        &lt;ShellContent Title=&quot;Pedidos&quot;
+                      ContentTemplate=&quot;{DataTemplate local:PedidosPage}&quot;
+                      Route=&quot;PedidosPage&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+
+    &lt;FlyoutItem Title=&quot;Estadísticas&quot; Icon=&quot;chart.png&quot;&gt;
+        &lt;ShellContent Title=&quot;Estadísticas&quot;
+                      ContentTemplate=&quot;{DataTemplate local:EstadisticasPage}&quot;
+                      Route=&quot;EstadisticasPage&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+
+    &lt;!-- Acciones adicionales --&gt;
+    &lt;MenuItem Text=&quot;Ajustes&quot;
+              IconImageSource=&quot;settings.png&quot;
+              Clicked=&quot;OnAjustesClicked&quot; /&gt;
+
+    &lt;MenuItem Text=&quot;Cerrar sesión&quot;
+              IconImageSource=&quot;logout.png&quot;
+              Clicked=&quot;OnCerrarSesionClicked&quot; /&gt;
+
+    &lt;!-- Pie con versión --&gt;
+    &lt;Shell.FlyoutFooter&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;5&quot;&gt;
+            &lt;Label Text=&quot;Versión 1.0.0&quot; FontSize=&quot;11&quot; TextColor=&quot;#CCCCCC&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+            &lt;Label Text=&quot;© 2025 Mi App&quot; FontSize=&quot;11&quot; TextColor=&quot;#CCCCCC&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+    &lt;/Shell.FlyoutFooter&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<h4 id="appshellxamlcs">AppShell.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar rutas de navegación interna (no son FlyoutItem)
+        Routing.RegisterRoute(nameof(DetallePedidoPage), typeof(DetallePedidoPage));
+    }
+
+    private async void OnAjustesClicked(object sender, EventArgs e)
+    {
+        Shell.Current.FlyoutIsPresented = false;
+        await Shell.Current.GoToAsync(&quot;ajustes&quot;);
+    }
+
+    private async void OnCerrarSesionClicked(object sender, EventArgs e)
+    {
+        bool confirmar = await DisplayAlert(&quot;Cerrar sesión&quot;,
+            &quot;¿Estás seguro de que quieres cerrar sesión?&quot;,
+            &quot;Sí&quot;, &quot;No&quot;);
+
+        if (confirmar)
+        {
+            Shell.Current.FlyoutIsPresented = false;
+            await Shell.Current.GoToAsync(&quot;//LoginPage&quot;);
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><code>Shell.FlyoutHeader</code> muestra el perfil del usuario en la cabecera.</li>
+<li>Los <code>FlyoutItem</code> son las secciones que navegan a páginas.</li>
+<li>Los <code>MenuItem</code> son acciones (Ajustes, Cerrar sesión) que no navegan directamente.</li>
+<li><code>Shell.FlyoutFooter</code> muestra la versión y el copyright.</li>
+<li>Las rutas internas (como <code>DetallePedidoPage</code>) se registran en <code>AppShell.xaml.cs</code>.</li>
+</ul>
+<hr>
+<h3 id="10-caso-concreto-pedidospage--detallepedidopage-con-paso-de-objeto-nuevo">10. Caso concreto: <code>PedidosPage</code> → <code>DetallePedidoPage</code> con paso de objeto NUEVO</h3>
+<p>Este es el flujo completo y funcional para una app de <strong>gestión de pedidos</strong>: una sección del flyout con el listado de pedidos que navega a una página de detalle/edición, distinguiendo entre <strong>modo creación</strong> y <strong>modo edición</strong>, y pasando el objeto seleccionado.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/06-10-caso-concreto-pedidospage-detallepedidopage-con-paso-de-objeto.png" alt="10. Caso concreto: PedidosPage → DetallePedidoPage con paso de objeto NUEVO"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>PedidosPage (botón &quot;Nuevo pedido&quot;)</p>
+<p>↓ GoToAsync(&quot;DetallePedidoPage&quot;)</p>
+<p>DetallePedidoPage (modo creación, formulario vacío)</p>
+<p>↓ GoToAsync(&quot;..&quot;)</p>
+<p>PedidosPage</p>
+<p>↓</p>
+<p>PedidosPage (selecciona un pedido)</p>
+<p>↓ GoToAsync(&quot;DetallePedidoPage&quot;, { Pedido })</p>
+<p>DetallePedidoPage (modo edición, formulario relleno)</p>
+<p>↓ GoToAsync(&quot;..&quot;)</p>
+<p>PedidosPage (actualizado)</p>
+</div>
+
+
+<h4 id="101-modelo-pedido">10.1. Modelo <code>Pedido</code></h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public class Pedido
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Cliente { get; set; }
+    public string Producto { get; set; }
+    public int Cantidad { get; set; }
+    public decimal Total { get; set; }
+    public string Estado { get; set; }
+    public DateTime FechaPedido { get; set; } = DateTime.Now;
+}
+</code></pre>
+<h4 id="102-pedidospagexaml--botón-nuevo-pedido-y-lista-con-selección">10.2. <code>PedidosPage.xaml</code> — botón &quot;Nuevo pedido&quot; y lista con selección</h4>
+<pre><code class="language-xml">&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PedidosPage&quot;
+             Title=&quot;Pedidos&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;Button x:Name=&quot;btnNuevo&quot;
+                Text=&quot;➕ Nuevo pedido&quot;
+                Clicked=&quot;OnNuevoClicked&quot;
+                HorizontalOptions=&quot;End&quot; /&gt;
+
+        &lt;CollectionView x:Name=&quot;cvPedidos&quot;
+                        SelectionMode=&quot;Single&quot;
+                        SelectionChanged=&quot;OnPedidoSeleccionado&quot;&gt;
+
+            &lt;CollectionView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Border Stroke=&quot;LightGray&quot; Padding=&quot;12&quot; Margin=&quot;0,4&quot;&gt;
+                        &lt;Border.StrokeShape&gt;
+                            &lt;RoundRectangle CornerRadius=&quot;8&quot; /&gt;
+                        &lt;/Border.StrokeShape&gt;
+
+                        &lt;Grid ColumnDefinitions=&quot;*, Auto&quot;&gt;
+                            &lt;VerticalStackLayout Grid.Column=&quot;0&quot;&gt;
+                                &lt;Label Text=&quot;{Binding Cliente}&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                                &lt;Label Text=&quot;{Binding Producto}&quot; FontSize=&quot;12&quot; TextColor=&quot;Gray&quot; /&gt;
+                            &lt;/VerticalStackLayout&gt;
+
+                            &lt;Label Grid.Column=&quot;1&quot;
+                                   Text=&quot;{Binding Total, StringFormat=&#39;{0:C}&#39;}&quot;
+                                   FontAttributes=&quot;Bold&quot;
+                                   VerticalOptions=&quot;Center&quot; /&gt;
+                        &lt;/Grid&gt;
+                    &lt;/Border&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/CollectionView.ItemTemplate&gt;
+
+        &lt;/CollectionView&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="103-pedidospagexamlcs--los-dos-handlers-clave">10.3. <code>PedidosPage.xaml.cs</code> — los dos handlers clave</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class PedidosPage : ContentPage
+{
+    public ObservableCollection&lt;Pedido&gt; Pedidos { get; set; } = new();
+
+    public PedidosPage()
+    {
+        InitializeComponent();
+        cvPedidos.ItemsSource = Pedidos;
+        CargarPedidos();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        CargarPedidos(); // Refrescar al volver desde DetallePedidoPage
+    }
+
+    private void CargarPedidos()
+    {
+        // Pedidos.Clear();
+        // foreach (var p in PedidoService.Cargar()) Pedidos.Add(p);
+    }
+
+    // ---------------------------------------------------------------
+    // MODO CREACIÓN: navega sin parámetros
+    // ---------------------------------------------------------------
+    private async void OnNuevoClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(nameof(DetallePedidoPage));
+    }
+
+    // ---------------------------------------------------------------
+    // MODO EDICIÓN: navega pasando el pedido seleccionado
+    // ---------------------------------------------------------------
+    private async void OnPedidoSeleccionado(object sender, SelectionChangedEventArgs e)
+    {
+        var pedido = e.CurrentSelection.FirstOrDefault() as Pedido;
+        if (pedido == null) return;
+
+        cvPedidos.SelectedItem = null;
+
+        var parametros = new Dictionary&lt;string, object&gt;
+        {
+            { &quot;Pedido&quot;, pedido }
+        };
+
+        await Shell.Current.GoToAsync(nameof(DetallePedidoPage), parametros);
+    }
+}
+</code></pre>
+<p><strong>💡 Clave:</strong> el diccionario <code>parametros</code> es lo que permite pasar el objeto. La clave <code>&quot;Pedido&quot;</code> debe coincidir exactamente con la que se lee en el destino.</p>
+<h4 id="104-detallepedidopagexaml--formulario-con-validación-visual">10.4. <code>DetallePedidoPage.xaml</code> — formulario con validación visual</h4>
+<pre><code class="language-xml">&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DetallePedidoPage&quot;
+             Title=&quot;Editar pedido&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+            &lt;Label x:Name=&quot;lblModo&quot;
+                   Text=&quot;Nuevo pedido&quot;
+                   FontSize=&quot;18&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   TextColor=&quot;#1e3a8a&quot; /&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Cliente *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Entry x:Name=&quot;txtCliente&quot; Placeholder=&quot;Nombre del cliente&quot; MaxLength=&quot;60&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorCliente&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Producto *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Entry x:Name=&quot;txtProducto&quot; Placeholder=&quot;Ej. Taladro percutor&quot; MaxLength=&quot;80&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorProducto&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Cantidad *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Entry x:Name=&quot;txtCantidad&quot; Placeholder=&quot;0&quot; Keyboard=&quot;Numeric&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorCantidad&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Total (€) *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Entry x:Name=&quot;txtTotal&quot; Placeholder=&quot;0,00&quot; Keyboard=&quot;Numeric&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorTotal&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Estado&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Picker x:Name=&quot;pkrEstado&quot;&gt;
+                    &lt;Picker.ItemsSource&gt;
+                        &lt;x:Array Type=&quot;{x:Type x:String}&quot;&gt;
+                            &lt;x:String&gt;Pendiente&lt;/x:String&gt;
+                            &lt;x:String&gt;En proceso&lt;/x:String&gt;
+                            &lt;x:String&gt;Enviado&lt;/x:String&gt;
+                            &lt;x:String&gt;Entregado&lt;/x:String&gt;
+                        &lt;/x:Array&gt;
+                    &lt;/Picker.ItemsSource&gt;
+                &lt;/Picker&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Fecha del pedido&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;DatePicker x:Name=&quot;dpFecha&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;HorizontalStackLayout Spacing=&quot;10&quot; HorizontalOptions=&quot;End&quot; Margin=&quot;0,10,0,0&quot;&gt;
+                &lt;Button Text=&quot;Cancelar&quot; Clicked=&quot;OnCancelarClicked&quot; BackgroundColor=&quot;#e2e8f0&quot; TextColor=&quot;#1e293b&quot; /&gt;
+                &lt;Button Text=&quot;💾 Guardar&quot; Clicked=&quot;OnGuardarClicked&quot; BackgroundColor=&quot;#0f766e&quot; TextColor=&quot;White&quot; /&gt;
+            &lt;/HorizontalStackLayout&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="105-detallepedidopagexamlcs--recibir-el-objeto-y-distinguir-modos">10.5. <code>DetallePedidoPage.xaml.cs</code> — recibir el objeto y distinguir modos</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DetallePedidoPage : ContentPage, IQueryAttributable
+{
+    private Pedido _pedidoEnEdicion;
+
+    public DetallePedidoPage()
+    {
+        InitializeComponent();
+    }
+
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        if (query.TryGetValue(&quot;Pedido&quot;, out var valor) &amp;&amp; valor is Pedido pedido)
+        {
+            // MODO EDICIÓN
+            _pedidoEnEdicion = pedido;
+
+            txtCliente.Text = pedido.Cliente;
+            txtProducto.Text = pedido.Producto;
+            txtCantidad.Text = pedido.Cantidad.ToString();
+            txtTotal.Text = pedido.Total.ToString(&quot;F2&quot;);
+            pkrEstado.SelectedItem = pedido.Estado;
+            dpFecha.Date = pedido.FechaPedido;
+
+            lblModo.Text = &quot;Editar pedido&quot;;
+            Title = &quot;Editar pedido&quot;;
+        }
+        else
+        {
+            // MODO CREACIÓN
+            _pedidoEnEdicion = null;
+
+            lblModo.Text = &quot;Nuevo pedido&quot;;
+            Title = &quot;Nuevo pedido&quot;;
+
+            dpFecha.Date = DateTime.Today;
+        }
+    }
+
+    private async void OnGuardarClicked(object sender, EventArgs e)
+    {
+        OcultarErrores();
+        bool valido = true;
+
+        if (string.IsNullOrWhiteSpace(txtCliente.Text))
+        {
+            MostrarError(lblErrorCliente, &quot;El cliente es obligatorio.&quot;);
+            valido = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(txtProducto.Text))
+        {
+            MostrarError(lblErrorProducto, &quot;El producto es obligatorio.&quot;);
+            valido = false;
+        }
+
+        if (!int.TryParse(txtCantidad.Text, out int cantidad) || cantidad &lt;= 0)
+        {
+            MostrarError(lblErrorCantidad, &quot;La cantidad debe ser un entero &gt; 0.&quot;);
+            valido = false;
+        }
+
+        if (!decimal.TryParse(txtTotal.Text, out decimal total) || total &lt; 0)
+        {
+            MostrarError(lblErrorTotal, &quot;El total debe ser un número ≥ 0.&quot;);
+            valido = false;
+        }
+
+        if (!valido) return;
+
+        var pedido = _pedidoEnEdicion ?? new Pedido();
+
+        pedido.Cliente = txtCliente.Text.Trim();
+        pedido.Producto = txtProducto.Text.Trim();
+        pedido.Cantidad = cantidad;
+        pedido.Total = total;
+        pedido.Estado = pkrEstado.SelectedItem?.ToString() ?? &quot;Pendiente&quot;;
+        pedido.FechaPedido = dpFecha.Date;
+
+        await DisplayAlert(&quot;Guardado&quot;,
+            _pedidoEnEdicion == null
+                ? &quot;Pedido creado correctamente.&quot;
+                : &quot;Pedido actualizado correctamente.&quot;,
+            &quot;OK&quot;);
+
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+
+    private void MostrarError(Label label, string mensaje)
+    {
+        label.Text = &quot;⚠ &quot; + mensaje;
+        label.IsVisible = true;
+    }
+
+    private void OcultarErrores()
+    {
+        lblErrorCliente.IsVisible = false;
+        lblErrorProducto.IsVisible = false;
+        lblErrorCantidad.IsVisible = false;
+        lblErrorTotal.IsVisible = false;
+    }
+}
+</code></pre>
+<p><strong>⚠️ Muy importante:</strong> el método <code>ApplyQueryAttributes</code> se ejecuta <strong>antes</strong> de <code>OnAppearing</code>. Si intentas leer los datos en el constructor de la página, llegarán vacíos. Usa siempre <code>IQueryAttributable</code> o <code>[QueryProperty]</code> para recibir parámetros.</p>
+<h4 id="106-alternativa-con-queryproperty">10.6. Alternativa con <code>(QueryProperty)</code></h4>
+<p>Si prefieres no implementar la interfaz, puedes usar el atributo <code>[QueryProperty]</code>. Es más conciso, pero solo permite recibir <strong>una propiedad por atributo</strong>:</p>
+<pre><code class="language-csharp">[QueryProperty(nameof(PedidoRecibido), &quot;Pedido&quot;)]
+public partial class DetallePedidoPage : ContentPage
+{
+    public Pedido PedidoRecibido { get; set; }
+
+    public DetallePedidoPage()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (PedidoRecibido != null)
+        {
+            txtCliente.Text = PedidoRecibido.Cliente;
+            txtProducto.Text = PedidoRecibido.Producto;
+            lblModo.Text = &quot;Editar pedido&quot;;
+        }
+        else
+        {
+            lblModo.Text = &quot;Nuevo pedido&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 ¿Cuál usar?</strong></p>
+<ul>
+<li><strong><code>IQueryAttributable</code></strong> → más flexible, permite varios parámetros y lógica condicional. <strong>Recomendado.</strong></li>
+<li><strong><code>[QueryProperty]</code></strong> → más conciso, pero solo un parámetro por atributo y menos control sobre cuándo se aplica.</li>
+</ul>
+<h4 id="107-resumen-del-flujo-completo">10.7. Resumen del flujo completo</h4>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Qué ocurre</th>
+<th>Código clave</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>El usuario pulsa &quot;Nuevo pedido&quot;</td>
+<td><code>GoToAsync(nameof(DetallePedidoPage))</code> sin parámetros</td>
+</tr>
+<tr>
+<td>2</td>
+<td>El usuario selecciona un pedido de la lista</td>
+<td><code>GoToAsync(nameof(DetallePedidoPage), parametros)</code> con diccionario</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>DetallePedidoPage</code> recibe el objeto</td>
+<td><code>ApplyQueryAttributes</code> con <code>query[&quot;Pedido&quot;]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>DetallePedidoPage</code> distingue creación/edición</td>
+<td><code>if (pedido != null) { ... } else { ... }</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>El usuario guarda o cancela</td>
+<td><code>GoToAsync(&quot;..&quot;)</code> en ambos casos</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>PedidosPage</code> se refresca al volver</td>
+<td><code>OnAppearing</code> recarga la lista</td>
+</tr>
+</tbody></table>
+<p><strong>❌ Errores típicos en este flujo:</strong></p>
+<ul>
+<li>Olvidar <code>Routing.RegisterRoute(nameof(DetallePedidoPage), typeof(DetallePedidoPage))</code> en <code>AppShell.xaml.cs</code> → excepción al navegar.</li>
+<li>Leer los parámetros en el <strong>constructor</strong> de <code>DetallePedidoPage</code> en lugar de en <code>ApplyQueryAttributes</code> → llegan vacíos.</li>
+<li>No limpiar la selección del <code>CollectionView</code> → no se puede volver a pulsar el mismo pedido.</li>
+<li>No refrescar el listado en <code>OnAppearing</code> → los cambios no se ven al volver.</li>
+<li>Usar <code>GoToAsync(&quot;DetallePedidoPage&quot;)</code> en lugar de <code>GoToAsync(nameof(DetallePedidoPage))</code> → si cambias el nombre de la clase, la ruta deja de funcionar.</li>
+</ul>
+<hr>
+<h3 id="11-personalización-visual">11. Personalización visual</h3>
+<pre><code class="language-xml">&lt;Shell ...
+       FlyoutBackgroundColor=&quot;#512BD4&quot;
+       FlyoutForegroundColor=&quot;White&quot;
+       FlyoutUnselectedColor=&quot;#CCCCCC&quot;
+       Shell.FlyoutBackdrop=&quot;#80000000&quot;&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-flyout/07-flyoutbackdrop-superposicion-del-contenido-al-abrir-el-menu.png" alt="🌓 FlyoutBackdrop: superposición del contenido al abrir el menú"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🌓 FlyoutBackdrop: superposición del contenido al abrir el menú</p>
+<p>Mi App
+Contenido principal
+Flyout cerrado</p>
+<p>Menú
+🏠 Inicio
+📊 Estadísticas
+⚙️ Ajustes
+FlyoutBackdrop
+(oscurece el fondo)
+Flyout abierto</p>
+<p>El <code>FlyoutBackdrop</code> oscurece el contenido principal cuando el menú está abierto, dando sensación de superposición.</p>
+</div>
+
+
+<hr>
+<h3 id="12-flyout-vs-tabbar-vs-flyoutpage">12. Flyout vs TabBar vs FlyoutPage</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Flyout (Shell)</th>
+<th>TabBar (Shell)</th>
+<th>FlyoutPage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ubicación</strong></td>
+<td>Lateral</td>
+<td>Inferior/superior</td>
+<td>Lateral</td>
+</tr>
+<tr>
+<td><strong>Nº óptimo de secciones</strong></td>
+<td>6+</td>
+<td>2-5</td>
+<td>6+</td>
+</tr>
+<tr>
+<td><strong>Navegación por rutas</strong></td>
+<td>✅ <code>GoToAsync</code></td>
+<td>✅ <code>GoToAsync</code></td>
+<td>❌ Manual</td>
+</tr>
+<tr>
+<td><strong>Caso de uso</strong></td>
+<td>Admin, apps complejas</td>
+<td>Apps de uso diario</td>
+<td>Legacy</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="13-buenas-prácticas-y-errores-comunes">13. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <code>&lt;FlyoutHeader&gt;</code> con el perfil del usuario.</li>
+<li>Agrupa las acciones secundarias como <code>&lt;MenuItem&gt;</code>.</li>
+<li>Cierra el flyout antes de navegar: <code>Current.FlyoutIsPresented = false;</code></li>
+<li>Registra todas las rutas internas en <code>AppShell.xaml.cs</code>.</li>
+<li>Refresca las listas en <code>OnAppearing</code>.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li>Usar <code>&lt;MenuItem&gt;</code> para navegar (es para acciones).</li>
+<li>Olvidar registrar las rutas de navegación interna.</li>
+<li>Leer parámetros en el constructor en lugar de en <code>ApplyQueryAttributes</code>.</li>
+<li>Usar <code>FlyoutPage</code> en proyectos nuevos (usa Shell).</li>
+</ul>
+<hr>
+<h3 id="14-resumen">14. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Añadir un menú lateral (hamburguesa) a la app</td>
+</tr>
+<tr>
+<td><strong>Elementos principales</strong></td>
+<td><code>&lt;FlyoutItem&gt;</code> (secciones), <code>&lt;MenuItem&gt;</code> (acciones)</td>
+</tr>
+<tr>
+<td><strong>Cabecera</strong></td>
+<td><code>&lt;Shell.FlyoutHeader&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Pie</strong></td>
+<td><code>&lt;Shell.FlyoutFooter&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td><code>FlyoutBehavior</code>: Flyout, Locked, Disabled</td>
+</tr>
+<tr>
+<td><strong>Navegación</strong></td>
+<td><code>GoToAsync(&quot;//Seccion&quot;)</code>, <code>GoToAsync(&quot;ruta&quot;, parametros)</code>, <code>GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Paso de datos</strong></td>
+<td><code>IQueryAttributable</code> o <code>[QueryProperty]</code></td>
+</tr>
+<tr>
+<td><strong>Registro de rutas</strong></td>
+<td><code>Routing.RegisterRoute(nameof(Pagina), typeof(Pagina))</code></td>
+</tr>
+</tbody></table>
+<p>Guía de Shell con Flyout en .NET MAUI — versión mejorada con navegación y paso de datos</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292184/mod_resource/content/6/Shell%20con%20Flyout.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216842">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `OnAjustesClicked` navega a una ruta no registrada</p>
+<p>El ejemplo del apartado 9 llama a <code>GoToAsync(&quot;ajustes&quot;)</code>, pero solo registra <code>DetallePedidoPage</code>. Microsoft Learn: navegar a una ruta inexistente lanza <code>ArgumentException</code>. Hace falta <code>Routing.RegisterRoute(&quot;ajustes&quot;, typeof(AjustesPage))</code> o declarar la página en el Shell.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `//LoginPage` exige que la página esté en la jerarquía visual</p>
+<p><code>GoToAsync(&quot;//LoginPage&quot;)</code> es una ruta absoluta; Learn advierte que las rutas absolutas no funcionan con páginas registradas con <code>Routing.RegisterRoute</code>. En el <code>AppShell.xaml</code> del ejemplo no hay ningún elemento con <code>Route=&quot;LoginPage&quot;</code>, así que esa línea falla tal como está. Para un login fuera del Shell suele cambiarse la raíz de la ventana (ver Cambio de MainPage).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Fragmento parcial en 10.3</p>
+<p><code>CargarPedidos()</code> tiene el cuerpo comentado: la lista no se rellena desde ningún origen. Es un esqueleto que necesita un servicio o una colección compartida.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `decimal.TryParse` sin cultura</p>
+<p>Con el marcador «0,00» el resultado depende de la cultura del dispositivo: en una cultura con punto decimal, «12,50» se interpreta de otra manera o falla. Para un formulario controlado conviene indicar la cultura (<code>CultureInfo.CurrentCulture</code> o una fija) de forma explícita.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Datos del diccionario</p>
+<p>Learn indica que los datos pasados como <code>IDictionary&lt;string, object&gt;</code> se conservan en memoria mientras la página esté en la pila; <code>ShellNavigationQueryParameters</code> es para datos de un solo uso que se borran tras navegar.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0">Navegación en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout?view=net-maui-9.0">Flyout en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs?view=net-maui-9.0">Pestañas en Shell</a>. Referencias de .NET MAUI 9; contrasta la versión de tu proyecto. Datos entre páginas: <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0#pass-data">paso de datos en la navegación</a>.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> <a href="DI%20-%20Shell%20b%C3%A1sico.html#7-navegación-con-gotoasync">las rutas de Shell básico</a>.</li>
+<li><strong>Se diferencia de</strong> <a href="DI%20-%20Shell%20con%20Tabs.html">Shell con Tabs</a>: misma navegación por rutas, distinta presentación (2–5 secciones abajo frente a 6+ en el lateral).</li>
+<li><strong>Se combina con</strong> pestañas en <a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#3-combinar-tabs-y-flyout-en-una-única-solución">Tabs y Flyout combinados</a>, donde también se explica cómo ocultar un elemento sin romper <code>//ruta</code>.</li>
+<li><strong>Se amplía en</strong> <a href="DI%20-%20Shell%20Routing%20avanzado.html">Shell Routing avanzado</a> (rutas anidadas, botón atrás y deep linking).</li>
+<li><strong>Se aplica en</strong> <a href="../Pr%C3%A1cticas/DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html">la Actividad 5</a>, cuyo <code>AppShell</code> usa cuatro <code>FlyoutItem</code>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Navegación entre páginas/Shell con Flyout.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

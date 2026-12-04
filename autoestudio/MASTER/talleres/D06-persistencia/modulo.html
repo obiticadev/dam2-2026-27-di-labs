@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 6 · Persistencia y lógica</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="persistencia.css">
+</head>
+<body data-dia="6" data-tipo="modulo">
+<div class="app-ventana" data-titulo="Club Deportivo · Datos">
+  <div class="m-shell" data-modo="tabbar" id="pestanas">
+    <nav class="m-nav" aria-label="Pestañas del TabBar">
+      <button class="m-nav-item" type="button" data-tab="socios">Socios</button>
+      <button class="m-nav-item" type="button" data-tab="registros">Registros</button>
+      <button class="m-nav-item" type="button" data-tab="medias">Medias</button>
+      <button class="m-nav-item" type="button" data-tab="datos">Datos</button>
+    </nav>
+    <div class="m-contenido">
+
+          <section class="pantalla" data-pantalla="socios" data-nombre="Pestaña Socios · VIP por converter">
+            <div class="m-barra"><span class="m-barra-titulo">Socios</span></div>
+            <div class="m-pagina">
+              <p class="m-label" data-solo-temario>El borde de cada fila sale de un converter: dorado si es VIP, gris si no.</p>
+              <p class="m-label" data-ampliacion="INotifyPropertyChanged" data-ancla="#5-ampliación-profesional">El borde de cada fila sale de un converter: dorado si es VIP, gris si no. Cambiar VIP modifica el socio y su fila se refresca en su sitio, sin perder la selección.</p>
+              <div class="m-lista" id="lista-socios" role="listbox" aria-label="Socios" aria-multiselectable="false"></div>
+              <p class="m-label" id="seleccion-socio" aria-live="polite">Ningún socio seleccionado.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="cambiar-vip" disabled>Cambiar VIP</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="registros" data-nombre="Pestaña Registros · añadir">
+            <div class="m-barra"><span class="m-barra-titulo">Registros</span></div>
+            <div class="m-pagina">
+              <h1 class="m-headline">Nuevo registro</h1>
+              <div class="m-grid m-formulario">
+                <label class="m-label" for="reg-socio">Socio</label>
+                <select class="m-picker" id="reg-socio" aria-describedby="reg-error"><option value="" disabled selected>Elige un socio</option></select>
+                <span class="m-label" id="reg-animo-texto">Ánimo: 5 / 10</span>
+                <input class="m-slider" type="range" id="reg-animo" min="1" max="10" step="1" value="5" aria-labelledby="reg-animo-texto">
+                <label class="m-label" for="reg-notas">Notas</label>
+                <textarea class="m-editor" id="reg-notas" maxlength="200" placeholder="Qué has entrenado…" aria-describedby="reg-notas-cuenta"></textarea>
+                <p class="m-label m-columna" id="reg-notas-cuenta">0 / 200</p>
+              </div>
+              <p class="m-error" id="reg-error" role="alert" hidden></p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="reg-anadir">Añadir registro</button>
+              </div>
+              <p class="m-label" id="reg-estado" aria-live="polite"></p>
+              <div class="m-lista" id="lista-registros" aria-label="Registros"></div>
+              <p class="m-vacio" id="vacio-registros">Todavía no hay registros.</p>
+              <p class="m-label">El socio elegido se recuerda al cerrar (Preferences). Los registros, solo si pulsas Guardar en Datos.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="medias" data-nombre="Pestaña Medias · general y por socio">
+            <div class="m-barra"><span class="m-barra-titulo">Medias de ánimo</span></div>
+            <div class="m-pagina">
+              <p class="m-label" id="media-general" aria-live="polite">Media general: sin datos</p>
+              <h2 class="m-subheadline">Por socio</h2>
+              <div class="m-pila" id="medias-socio"></div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="datos" data-nombre="Pestaña Datos · guardar y cargar">
+            <div class="m-barra"><span class="m-barra-titulo">Datos</span></div>
+            <div class="m-pagina m-datos">
+              <p class="m-label">Carpeta: FileSystem.AppDataDirectory (en Windows, la carpeta local de la app).</p>
+              <p class="m-label" id="ultimo-guardado">Último guardado: nunca</p>
+              <p class="m-label" id="cambios">Sin cambios pendientes.</p>
+              <h2 class="m-subheadline">JSON</h2>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="guardar-json">Guardar</button>
+                <button class="m-button" type="button" id="cargar-json">Cargar</button>
+              </div>
+              <h2 class="m-subheadline">Texto</h2>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="exportar-txt">Exportar resumen (.txt)</button>
+                <button class="m-button" type="button" id="leer-txt">Leer resumen</button>
+              </div>
+              <p class="m-label" id="datos-estado" aria-live="polite"></p>
+              <p class="m-error" id="datos-error" role="alert" hidden></p>
+              <p class="m-label m-texto-archivo" id="resumen-txt" hidden></p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="archivos" data-nombre="Simulador de archivos (solo HTML)">
+            <div class="m-barra"><span class="m-barra-titulo">Simulador de archivos</span></div>
+            <div class="m-pagina m-datos">
+              <p class="m-label">Solo HTML: el navegador hace de disco (localStorage). En MAUI estos archivos están en AppDataDirectory y no se programa esta pantalla.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="sim-borrar">Borrar datos guardados</button>
+                <button class="m-button" type="button" id="sim-vaciar">Vaciar registros.json</button>
+                <button class="m-button" type="button" id="sim-corromper">Corromper registros.json</button>
+              </div>
+              <p class="m-label">socios.json</p><pre class="m-archivo" id="archivo-socios"></pre>
+              <p class="m-label">registros.json</p><pre class="m-archivo" id="archivo-registros"></pre>
+              <p class="m-label">resumen.txt</p><pre class="m-archivo" id="archivo-resumen"></pre>
+              <p class="m-label">Preferences</p><pre class="m-archivo" id="archivo-prefs"></pre>
+            </div>
+          </section>
+
+    </div>
+  </div>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia6.js"></script>
+</body>
+</html>

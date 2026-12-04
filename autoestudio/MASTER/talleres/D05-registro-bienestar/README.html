@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 5 · Registro de bienestar con filtros</title>
+<link rel="stylesheet" href="../_marco/documento.css">
+</head>
+<body>
+<nav class="doc-ruta" aria-label="Volver al taller"><a href="modulo.html">← Volver al día 5</a></nav>
+<main class="documento">
+<h1 id="día-5--registro-de-bienestar-con-filtros">Día 5 · Registro de bienestar con filtros</h1>
+<p><a href="../../index.html">MASTER</a> · <a href="modulo.html">Módulo interactivo</a> · <a href="fusion.html">Fusión D01–D05</a> · <a href="../../MAPA-VIDEOS.html#día-5--registro-de-bienestar-con-filtros">Mapa del día</a></p>
+<h2 id="1-objetivo-y-qué-aprenderás">1. Objetivo y qué aprenderás</h2>
+<p><strong>Enunciado.</strong> Hoy construyes el diario de bienestar del club. En «Registrar», el usuario elige un socio y una fecha, indica su ánimo del 1 al 10 y las horas de entrenamiento, escribe unas notas y guarda; la app avisa de lo que falta y no admite dos registros del mismo socio el mismo día. En «Registros» ve la lista, la filtra por un texto de las notas o por socio y consulta la media de ánimo de lo que queda a la vista.</p>
+<p>Crea un proyecto MAUI <strong>nuevo, desde cero</strong>: el diario de bienestar del club. Cada registro pertenece a un socio. No arrastres D01–D04. La referencia es <a href="modulo.html">modulo.html</a>; el marco exterior (franja de días, carril de pantallas, interruptor) no se programa en MAUI.</p>
+<p>Practicarás los controles de entrada del registro: <strong>Picker</strong> con objetos (<code>ItemsSource</code>, <code>ItemDisplayBinding</code>, <code>SelectedItem</code>), <strong>DatePicker</strong> con límites, <strong>Slider</strong>, <strong>Stepper</strong> y <strong>Editor</strong>, cada uno con su evento. Después, la lista de registros con <strong>SearchBar</strong> y un segundo <strong>Picker</strong> como filtros, y una <strong>ProgressBar</strong> con la media. La lógica C# del día es <strong>LINQ sobre objetos</strong>: <code>Where</code>, <code>OrderByDescending</code>, <code>Any</code>, <code>Count</code> y <code>Average</code>, con su trampa: <code>Average</code> sin elementos lanza una excepción. La animación <code>ProgressTo</code> es una ampliación (sección 5).</p>
+<p><strong>Dos horas obligatorias:</strong> 34 min 32 s de vídeos + 65 min de construcción + 15 min de comprobación = <strong>1 h 54 min 32 s</strong>. El marco mantiene el presupuesto conservador de 36 min del mapa, que incluía el tramo de <code>x:Reference</code> del 032 (binding, llega en D06). La fusión es opcional, fuera de las dos horas.</p>
+<h2 id="2-vídeos">2. Vídeos</h2>
+<h3 id="principales--dieciséis-tramos-no-vídeos-enteros">Principales · dieciséis tramos, no vídeos enteros</h3>
+<p>Minutos y contenido heredados de la verificación por subtítulos de B1/B2, <strong>no de una nueva inspección audiovisual en B8</strong>. Cada enlace abre el segundo inicial. Los vídeos de la lista usan .NET 6 y a veces un ViewModel: <strong>sáltate el ViewModel</strong>; en clase todo va en code-behind.</p>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Qué observar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>042 · Picker</td>
+<td><a href="https://www.youtube.com/watch?v=WcbusGztLVU&amp;t=529s" class="doc-tramo">08:49–09:30</a></td>
+<td><code>Title</code>: el texto que se ve mientras no hay nada elegido.</td>
+</tr>
+<tr>
+<td>042 · Picker</td>
+<td><a href="https://www.youtube.com/watch?v=WcbusGztLVU&amp;t=672s" class="doc-tramo">11:12–12:54</a></td>
+<td><code>ItemsSource</code> con objetos e <code>ItemDisplayBinding</code> para decir qué propiedad se muestra. Él lo enlaza desde un ViewModel; tú asignas <code>ItemsSource</code> en el constructor.</td>
+</tr>
+<tr>
+<td>042 · Picker</td>
+<td><a href="https://www.youtube.com/watch?v=WcbusGztLVU&amp;t=1168s" class="doc-tramo">19:28–20:10</a></td>
+<td><code>SelectedIndex</code> vale <strong>-1</strong> sin selección: es tu validación «elige un socio».</td>
+</tr>
+<tr>
+<td>031 · DatePicker</td>
+<td><a href="https://www.youtube.com/watch?v=zzTpSE_EMYg&amp;t=621s" class="doc-tramo">10:21–12:07</a></td>
+<td><code>MinimumDate</code>, <code>MaximumDate</code> y <code>Format</code>. Tú los fijas en código: hoy y hace 30 días.</td>
+</tr>
+<tr>
+<td>031 · DatePicker</td>
+<td><a href="https://www.youtube.com/watch?v=zzTpSE_EMYg&amp;t=894s" class="doc-tramo">14:54–17:17</a></td>
+<td>Evento <code>DateSelected</code>. Sobra el ViewModel.</td>
+</tr>
+<tr>
+<td>032 · Slider</td>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI&amp;t=345s" class="doc-tramo">05:45–07:09</a></td>
+<td><code>Maximum</code>, <code>Minimum</code> y <code>Value</code>. Fíjate en el orden: la sección 3 explica por qué <code>Maximum</code> va primero.</td>
+</tr>
+<tr>
+<td>032 · Slider</td>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI&amp;t=531s" class="doc-tramo">08:51–12:13</a></td>
+<td><code>ValueChanged</code> y <code>e.NewValue</code> para escribir el valor en un <code>Label</code>.</td>
+</tr>
+<tr>
+<td>033 · Stepper</td>
+<td><a href="https://www.youtube.com/watch?v=iZnRRncsnDw&amp;t=283s" class="doc-tramo">04:43–07:14</a></td>
+<td>El Stepper en XAML y el <code>Label</code> que muestra su valor. <code>Increment</code> lo tienes en la bóveda y en Learn.</td>
+</tr>
+<tr>
+<td>033 · Stepper</td>
+<td><a href="https://www.youtube.com/watch?v=iZnRRncsnDw&amp;t=497s" class="doc-tramo">08:17–10:44</a></td>
+<td>El código del manejador de <code>ValueChanged</code>.</td>
+</tr>
+<tr>
+<td>036 · Editor</td>
+<td><a href="https://www.youtube.com/watch?v=GUcbzrhajE0&amp;t=263s" class="doc-tramo">04:23–06:49</a></td>
+<td>Primeras propiedades del Editor, empezando por <code>Text</code>. <code>Placeholder</code> y <code>AutoSize</code> los tienes en la bóveda y en Learn.</td>
+</tr>
+<tr>
+<td>036 · Editor</td>
+<td><a href="https://www.youtube.com/watch?v=GUcbzrhajE0&amp;t=638s" class="doc-tramo">10:38–11:00</a></td>
+<td><code>MaxLength</code>.</td>
+</tr>
+<tr>
+<td>036 · Editor</td>
+<td><a href="https://www.youtube.com/watch?v=GUcbzrhajE0&amp;t=850s" class="doc-tramo">14:10–16:55</a></td>
+<td><code>TextChanged</code> y <code>Completed</code>. Para el contador te basta <code>TextChanged</code>.</td>
+</tr>
+<tr>
+<td>028 · SearchBar</td>
+<td><a href="https://www.youtube.com/watch?v=_zZww21jcFk&amp;t=558s" class="doc-tramo">09:18–14:32</a></td>
+<td>Filtrado en vivo con <code>Where(...Contains...)</code> dentro de <code>TextChanged</code>. Él filtra una lista de <code>string</code>; tú filtras objetos <code>RegistroBienestar</code> por sus notas.</td>
+</tr>
+<tr>
+<td>039 · ProgressBar</td>
+<td><a href="https://www.youtube.com/watch?v=7HQlTZD4wzs&amp;t=363s" class="doc-tramo">06:03–08:10</a></td>
+<td>Implementación del control: <code>Progress</code>, que va de 0 a 1.</td>
+</tr>
+<tr>
+<td>ImEdDev · LINQ en C# desde cero</td>
+<td><a href="https://www.youtube.com/watch?v=i1ZCktoYPwY&amp;t=0s" class="doc-tramo">00:00–02:49</a></td>
+<td><code>Where</code>, <code>OrderBy</code>, <code>Any</code>, <code>Count</code> y la diferencia entre la consulta diferida y <code>ToList</code>.</td>
+</tr>
+<tr>
+<td>Felipe Gavilán · LINQ: min, max y average</td>
+<td><a href="https://www.youtube.com/watch?v=JNeFB_2YHrc&amp;t=55s" class="doc-tramo">00:55–02:46</a></td>
+<td><code>Average</code> con lambda sobre una lista de objetos. No muestra qué pasa con una lista vacía: lo cubre la sección 3.</td>
+</tr>
+</tbody></table>
+<p>Suma: 185 s (042) + 249 s (031) + 286 s (032) + 298 s (033) + 333 s (036) + 314 s (028) + 127 s (039) + 169 s (ImEdDev) + 111 s (Gavilán) = <strong>2072 s = 34 min 32 s</strong>.</p>
+<h3 id="complementarios--opcionales-fuera-de-las-dos-horas">Complementarios · opcionales, fuera de las dos horas</h3>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>032 · Slider</td>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI&amp;t=794s" class="doc-tramo">13:14–15:03</a></td>
+<td>El mismo <code>Label</code> actualizado con <code>x:Reference</code> y <code>StringFormat</code>. Es binding: hoy lo haces con <code>ValueChanged</code>; el binding llega en D06.</td>
+</tr>
+</tbody></table>
+<p><strong>Sin analizar y no incluidos:</strong> 030 CheckBox y 034 Switch (el registro no los usa) y 022 ScrollView. Si tu ventana es baja y el formulario no cabe, envuélvelo en un <code>ScrollView</code>, pero el vídeo 022 <strong>no se ha verificado</strong> y no se recomienda ningún tramo.</p>
+<h2 id="3-temario-y-documentación-oficial">3. Temario y documentación oficial</h2>
+<h3 id="bóveda-y-prácticas--solo-lectura">Bóveda y prácticas · solo lectura</h3>
+<p>Rutas de temario relativas a la raíz de la bóveda: <code>Asignaturas/DI - Desarrollo de Interfaces/...</code>. Consulta los apartados indicados, no toda la nota.</p>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>Apartados concretos y uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20Picker.html">Picker</a></td>
+<td>«3. Propiedades principales», «4. Poblar el Picker: ItemsSource y Items» y «5. Eventos»: <code>ItemsSource</code>, <code>ItemDisplayBinding</code>, <code>SelectedIndex</code>, <code>SelectedItem</code>, <code>SelectedIndexChanged</code>.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20DatePicker.html">DatePicker</a></td>
+<td>«3. Propiedades principales», «4. Eventos» y «5. Formato de fecha»: <code>MinimumDate</code>, <code>MaximumDate</code>, <code>Format</code>, <code>DateSelected</code>.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20Slider.html">Slider</a></td>
+<td>«3. Propiedades principales», «4. Eventos» y «7. Slider vs Stepper vs Entry numérico». La nota no trata el orden de <code>Minimum</code>/<code>Maximum</code>: está en Learn.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20Stepper.html">Stepper</a></td>
+<td>«3. Propiedades principales» e «4. Eventos»: <code>Increment</code> y <code>ValueChanged</code>.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20Editor.html">Editor</a></td>
+<td>«3. Propiedades principales» y «4. Eventos»: <code>Placeholder</code>, <code>MaxLength</code>, <code>AutoSize</code>, <code>TextChanged</code>.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20SearchBar.html">SearchBar</a></td>
+<td>«4. Eventos» y «6. Filtrado de datos en tiempo real»: con la búsqueda vacía vuelve la colección completa.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20ProgressBar.html">ProgressBar</a></td>
+<td>«3. Propiedades principales» y «4. ProgressBar determinado»: <code>Progress</code> va de 0 a 1, nunca de 0 a 100. «6. Animación de progreso» es la ampliación.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Fundamentos%20de%20CSharp/CSharp%20desde%20Cero/DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html">Consultas con LINQ</a></td>
+<td>«Operadores Esenciales de Filtrado y Ordenación» y «La Regla de Oro: Ejecución Diferida»: <code>Where</code>/<code>OrderBy</code> devuelven una consulta y <code>ToList</code>/<code>Count</code>/<code>Average</code> la ejecutan. La nota no trata <code>Any</code> ni la lista vacía.</td>
+</tr>
+<tr>
+<td>Práctica</td>
+<td><a href="../../apuntes/Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html">Actividad 5 · Mi Diario de Bienestar</a> «Qué se pide» y «Lectura crítica de la solución del profesor». Enunciado en <a href="../../practicas/05-diario-bienestar/README.html">práctica 05</a>. Allí el filtro es por fechas, sin SearchBar ni Picker; hoy filtras por notas y por socio.</td>
+</tr>
+</tbody></table>
+<p><strong>De la solución del profesor, no copies:</strong> el manejador del Slider conectado en XAML <strong>y</strong> con <code>+=</code> (se ejecuta dos veces), <code>DisplayAlert</code> sin <code>await</code> y el refresco con <code>ItemsSource = null</code>. Sí vale su idea de comprobar que hay datos antes de <code>Average</code>.</p>
+<h3 id="microsoft-learn--apartados-y-miembros">Microsoft Learn · apartados y miembros</h3>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Apartados enlazados</th>
+<th>Qué localizar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Picker</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/picker#set-the-itemssource-property">ItemsSource</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/picker#respond-to-item-selection">Responder a la selección</a></td>
+<td><code>ItemsSource</code> (<code>IList</code>), <code>ItemDisplayBinding</code>, <code>SelectedIndex</code> (por defecto -1), <code>SelectedItem</code>, <code>SelectedIndexChanged</code>. La página <strong>no dice</strong> si cambiar la colección refresca el Picker: en la fusión reasigna <code>ItemsSource</code>.</td>
+</tr>
+<tr>
+<td>DatePicker</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/datepicker#create-a-datepicker">Crear</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/datepicker#nullable-selected-date-net-10">Fecha anulable en .NET 10</a></td>
+<td><code>Date</code>, <code>MinimumDate</code>, <code>MaximumDate</code>, <code>Format</code>, <code>DateSelected</code>. Aviso literal: «asegúrate de que MinimumDate siempre sea menor o igual que MaximumDate. De lo contrario, DatePicker producirá una excepción». En .NET 10 <code>Date</code> es <code>DateTime?</code>.</td>
+</tr>
+<tr>
+<td>Slider</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider#create-a-slider">Crear</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider#precautions">Precauciones</a></td>
+<td><code>Minimum</code> (0), <code>Maximum</code> (1), <code>Value</code>, <code>ValueChanged</code>, <code>e.NewValue</code>. «El valor de la Minimum propiedad siempre debe ser menor que el valor de la Maximum propiedad»; la solución es fijar <strong>primero <code>Maximum</code></strong>. Con <code>Minimum=&quot;1&quot;</code> y el <code>Maximum</code> por defecto (1) ya falla.</td>
+</tr>
+<tr>
+<td>Stepper</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/stepper#create-a-stepper">Crear</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/stepper#precautions">Precauciones</a></td>
+<td><code>Increment</code> («con un valor predeterminado de 1»), <code>Minimum</code> (0), <code>Maximum</code> (100), <code>ValueChanged</code>. Mismo aviso de orden.</td>
+</tr>
+<tr>
+<td>Editor</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#create-an-editor">Crear</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#limit-input-length">Longitud</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#auto-size-an-editor">Autoajuste</a></td>
+<td><code>Placeholder</code>, <code>MaxLength</code>, <code>AutoSize</code>, <code>TextChanged</code>. «El evento Completed solo se genera en Windows cuando el usuario ha finalizado la entrada presionando la tecla pestaña en el teclado o centrando otro control.»</td>
+</tr>
+<tr>
+<td>SearchBar</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/searchbar#perform-a-search-with-event-handlers">Búsqueda con eventos</a></td>
+<td><code>TextChanged</code> (<code>NewTextValue</code>), <code>SearchButtonPressed</code>.</td>
+</tr>
+<tr>
+<td>ProgressBar</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar#create-a-progressbar">Crear</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar#animate-a-progressbar">Animar</a></td>
+<td><code>Progress</code>: «los valores inferiores a 0 se sujetarán a 0, los valores mayores que 1 se fijarán en 1». <code>ProgressColor</code>. <code>ProgressTo</code> es la ampliación.</td>
+</tr>
+<tr>
+<td>LINQ</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/linq/#query-expression-overview">Introducción a las consultas</a> · <a href="https://learn.microsoft.com/es-es/dotnet/api/system.linq.enumerable.average">Enumerable.Average</a></td>
+<td><code>Average</code> lanza <code>InvalidOperationException</code> («source no contiene elementos») si la secuencia está vacía. Compruébalo antes con <code>Any()</code>.</td>
+</tr>
+</tbody></table>
+<h2 id="4-tarea--qué-construir">4. Tarea · qué construir</h2>
+<h3 id="proyecto-y-pantallas">Proyecto y pantallas</h3>
+<ol>
+<li>Proyecto MAUI nuevo; code-behind y eventos. Modelos: <code>Socio</code> (<code>Id</code>, <code>Nombre</code>) y <code>RegistroBienestar</code> (<code>Id</code>, <code>SocioId</code>, <code>Fecha</code>, <code>Animo</code> entero 1–10, <code>Horas</code> decimal 0–6, <code>Notas</code>). Una clase estática con los <strong>tres socios fijos</strong> (Ana Ruiz, Bruno Díaz, Carla Gil) y la <strong>lista de registros en memoria</strong>, compartida por las dos páginas. No es un servicio ni se guarda al cerrar (eso es D06).</li>
+<li><code>AppShell.xaml</code> con un <code>TabBar</code> y dos <code>ShellContent</code>: <strong>Registrar</strong> y <strong>Registros</strong>.</li>
+<li><strong>Registrar:</strong> <code>Picker</code> de socio (<code>Title</code> «Elige un socio», <code>ItemsSource</code> = socios, <code>ItemDisplayBinding</code> = <code>Nombre</code>); <code>DatePicker</code> con <code>Format=&quot;dd/MM/yyyy&quot;</code>, <code>MaximumDate</code> hoy y <code>MinimumDate</code> hoy menos 30 días; <code>Slider</code> de ánimo 1–10 con un <code>Label</code> «Ánimo: N / 10»; <code>Stepper</code> de horas 0–6 con <code>Increment=&quot;0.5&quot;</code> y un <code>Label</code> «Horas de entrenamiento: 1,5 h»; <code>Editor</code> de notas con <code>MaxLength=&quot;200&quot;</code>, <code>Placeholder</code> y un contador «N / 200»; <code>Label</code> de error en rojo, botón <strong>Guardar registro</strong> y un <code>Label</code> de estado.</li>
+<li><strong>Registros:</strong> <code>SearchBar</code> (busca en las notas), <code>Picker</code> de socio para filtrar (<code>Title</code> «Todos los socios») y botón <strong>Limpiar filtros</strong>; <code>Label</code> con la media, <code>ProgressBar</code> y <code>Label</code> «N de M registros»; <code>CollectionView</code> con <code>EmptyView</code> y filas <code>Label</code>/<code>Span</code> (fecha y socio en negrita; ánimo y horas; notas).</li>
+</ol>
+<h3 id="lógica-c--escríbela-tú">Lógica C# · escríbela tú</h3>
+<ul>
+<li><strong>Límites antes que valores:</strong> en XAML y en código escribe <code>Maximum</code> antes que <code>Minimum</code> (Slider: <code>Maximum=&quot;10&quot; Minimum=&quot;1&quot;</code>). Las fechas límite del <code>DatePicker</code> se calculan en el constructor con <code>DateTime.Today</code>.</li>
+<li><strong>Eventos de los controles:</strong> <code>ValueChanged</code> del Slider redondea <code>e.NewValue</code> a entero (el Slider de MAUI es continuo) y escribe el <code>Label</code>; <code>ValueChanged</code> del Stepper escribe las horas con un decimal; <code>TextChanged</code> del Editor escribe el contador. Un manejador por evento, conectado una vez.</li>
+<li><strong>Guardar:</strong> valida en este orden y escribe el mensaje en el <code>Label</code> rojo, sin diálogo y sin borrar lo escrito: socio sin elegir (<code>SelectedItem</code> nulo o <code>SelectedIndex == -1</code>); fecha fuera de límites (en .NET 10 <code>Date</code> puede ser <code>null</code>); <strong>un registro por socio y día</strong>, con <code>Any(r =&gt; r.SocioId == socio.Id &amp;&amp; r.Fecha.Date == fecha.Date)</code>. Después confirma con <code>await DisplayAlert(...)</code>; si se cancela, todo queda como estaba. Si se acepta, crea un <strong>objeto nuevo</strong> con <code>SocioId</code> (no el nombre), lo añade y reinicia el formulario (Picker a -1, hoy, ánimo 5, 1 h, notas vacías).</li>
+<li><strong>Filtrar:</strong> un único método que lee los dos filtros y hace <code>Where</code> (socio, si hay uno elegido; notas que contienen el texto, sin distinguir mayúsculas) y <code>OrderByDescending(r =&gt; r.Fecha)</code>, y termina en <code>ToList()</code>. Llámalo desde <code>TextChanged</code>, <code>SelectedIndexChanged</code>, Limpiar filtros (<code>Text = &quot;&quot;</code>, <code>SelectedIndex = -1</code>) y <code>OnAppearing</code> (la otra pestaña pudo añadir registros). Asigna el resultado a <code>ItemsSource</code>.</li>
+<li><strong>Media de lo filtrado:</strong> si la lista filtrada tiene elementos (<code>Any()</code>), <code>Average(r =&gt; r.Animo)</code>, texto con un decimal y <code>Progress = media / 10</code>; si no, «Media de ánimo: sin datos» y <code>Progress = 0</code>, <strong>sin llamar a <code>Average</code></strong>. <code>Count</code> da el «N de M registros».</li>
+<li><strong>Nombre en la fila:</strong> el registro guarda solo <code>SocioId</code>. Para mostrar el nombre sin converter, añade a <code>RegistroBienestar</code> una propiedad de solo lectura que lo busque por id en la lista de socios (<code>NombreSocio =&gt; …</code>); no copies el nombre en el registro.</li>
+<li>Filtrar nunca modifica la lista de registros ni el formulario: trabaja siempre sobre una consulta nueva.</li>
+</ul>
+<p><strong>Diferencia con los vídeos:</strong> registros de socios de un club (no cadenas sueltas), dos filtros combinados sobre objetos, media de lo filtrado con el caso vacío y validación de duplicado por socio y día. Sin ViewModel ni <code>MainPage =</code>.</p>
+<h3 id="reparto-de-los-65-minutos">Reparto de los 65 minutos</h3>
+<table>
+<thead>
+<tr>
+<th>Minutos</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–8</td>
+<td>Proyecto nuevo, modelos, socios fijos, lista de registros y <code>TabBar</code>.</td>
+</tr>
+<tr>
+<td>8–28</td>
+<td>Registrar: los cinco controles con sus límites y eventos.</td>
+</tr>
+<tr>
+<td>28–40</td>
+<td>Guardar: validación, duplicado con <code>Any</code>, confirmación y reinicio.</td>
+</tr>
+<tr>
+<td>40–58</td>
+<td>Registros: <code>CollectionView</code> con <code>EmptyView</code>, filtros con <code>Where</code>/<code>OrderByDescending</code>, media y <code>ProgressBar</code>.</td>
+</tr>
+<tr>
+<td>58–65</td>
+<td>Limpiar filtros y <code>OnAppearing</code>; repasar el caso vacío.</td>
+</tr>
+</tbody></table>
+<p>Son estimaciones, no una construcción nativa cronometrada. Pide a la IA una pista sobre un miembro concreto, no la solución. Los 15 minutos de comprobación son aparte.</p>
+<h2 id="5-ampliación-profesional">5. Ampliación profesional</h2>
+<p>Visible en los HTML solo con «Ver con ampliaciones»; lleva la etiqueta <strong>Ampliación: ProgressTo</strong>. No hace falta para el temario ni cuenta en las dos horas.</p>
+<h3 id="progressto--barra-animada">ProgressTo · barra animada</h3>
+<ul>
+<li><strong>Qué es:</strong> método de <code>ProgressBar</code> que anima <code>Progress</code> desde su valor actual hasta el destino en el tiempo indicado. Devuelve <code>Task&lt;bool&gt;</code>, así que se espera con <code>await</code>.</li>
+<li><strong>Dónde se usa:</strong> en Registros, cada vez que cambia la media (filtrar, limpiar, volver a la pestaña), la barra se desliza hasta <code>media / 10</code> en lugar de saltar.</li>
+<li><strong>Por qué es mejor:</strong> el cambio de un filtro se ve como cambio, no como un parpadeo; el valor final es el mismo que con <code>Progress =</code>.</li>
+<li><strong>Parámetros:</strong> <code>value</code> (destino, de 0 a 1), <code>length</code> (milisegundos, <code>uint</code>), <code>easing</code> (curva; <code>Easing.Linear</code> avanza a velocidad constante). Si lo llamas desde un manejador, ese manejador pasa a ser <code>async void</code> (solo en eventos).</li>
+<li><strong>Vídeo y documentación:</strong> <a href="https://www.youtube.com/watch?v=7HQlTZD4wzs&amp;t=532s">039 · 08:52–11:20</a>, «hay un método que nos brinda el control llamado Progreso». Learn: <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar#animate-a-progressbar">Animar una barra de progreso</a>. La bóveda lo trata en <a href="../../apuntes/Tema%201/Controles/DI%20-%20ProgressBar.html">ProgressBar</a> «6. Animación de progreso».</li>
+</ul>
+<p>Fragmento clave (al final del método que filtra):</p>
+<pre><code class="language-csharp">await BarraMedia.ProgressTo(destino, 500, Easing.Linear);
+</code></pre>
+<p><code>destino</code> es <code>media / 10</code>, o <code>0</code> si no hay registros filtrados.</p>
+<h2 id="6-criterios-de-comprobación--windows">6. Criterios de comprobación · Windows</h2>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Abrir el módulo</td>
+<td>Pestaña Registrar: Picker con «Elige un socio», fecha de hoy, «Ánimo: 5 / 10», «Horas de entrenamiento: 1,0 h», contador «0 / 200».</td>
+</tr>
+<tr>
+<td>Abrir el Picker de socio</td>
+<td>Ana Ruiz, Bruno Díaz y Carla Gil (se ve <code>Nombre</code>, se guarda el objeto).</td>
+</tr>
+<tr>
+<td>Abrir el DatePicker</td>
+<td>No deja elegir mañana ni más de 30 días atrás.</td>
+</tr>
+<tr>
+<td>Mover el Slider a 8</td>
+<td>«Ánimo: 8 / 10», en enteros.</td>
+</tr>
+<tr>
+<td>Stepper: + una vez; − hasta el final; + hasta el final</td>
+<td>1,5 h; se queda en 0,0 h; se queda en 6,0 h.</td>
+</tr>
+<tr>
+<td>Escribir «Rodaje» en el Editor</td>
+<td>«6 / 200»; no admite más de 200 caracteres.</td>
+</tr>
+<tr>
+<td>Guardar sin socio</td>
+<td>Error rojo que pide el socio, sin diálogo; el Slider y las notas siguen como estaban.</td>
+</tr>
+<tr>
+<td>Fecha de mañana o de hace 31 días (en el HTML se puede teclear)</td>
+<td>Error rojo de fecha, sin diálogo.</td>
+</tr>
+<tr>
+<td>Ana Ruiz, ánimo 8, 1,5 h, notas; Guardar y Cancelar el diálogo</td>
+<td>El diálogo nombra a Ana y la fecha; al cancelar, todo sigue escrito.</td>
+</tr>
+<tr>
+<td>Guardar y confirmar (doble pulsación rápida incluida)</td>
+<td>Un solo diálogo; «Registro guardado: Ana Ruiz, dd/MM/aaaa.»; el formulario vuelve a sus valores iniciales.</td>
+</tr>
+<tr>
+<td>Otro registro de Ana Ruiz con la misma fecha</td>
+<td>«Ana Ruiz ya tiene un registro el …», sin diálogo. Bruno Díaz ese mismo día sí se guarda.</td>
+</tr>
+<tr>
+<td>Pestaña Registros sin registros</td>
+<td><code>EmptyView</code> «Todavía no hay registros.», «Media de ánimo: sin datos» y barra vacía; la app no falla.</td>
+</tr>
+<tr>
+<td>Cargar ejemplos (solo HTML)</td>
+<td>Cuatro registros, del más reciente al más antiguo; «Media de ánimo: 7,0 / 10 (4 registros)», barra al 70 %, «4 de 4 registros».</td>
+</tr>
+<tr>
+<td>Buscar <code>DESCANSO</code></td>
+<td>Un registro (mayúsculas ignoradas); media 5,0.</td>
+</tr>
+<tr>
+<td>Vaciar la búsqueda y filtrar por Ana Ruiz</td>
+<td>Dos registros; media 6,5 y barra al 65 %.</td>
+</tr>
+<tr>
+<td>Con Ana Ruiz, buscar <code>rodaje</code></td>
+<td>Un registro: los dos filtros se combinan. «1 de 4 registros».</td>
+</tr>
+<tr>
+<td>Filtrar por Carla Gil con <code>rodaje</code></td>
+<td><code>EmptyView</code> «Ningún registro coincide con los filtros.», media sin datos, barra a 0.</td>
+</tr>
+<tr>
+<td>Limpiar filtros</td>
+<td>Búsqueda vacía, Picker con «Todos los socios», cuatro registros y media 7,0.</td>
+</tr>
+<tr>
+<td>Volver a Registrar</td>
+<td>Lo que estuviera escrito sigue ahí: filtrar no toca el formulario ni los registros.</td>
+</tr>
+<tr>
+<td>Interruptor de ampliaciones</td>
+<td>Apagado: barra normal. Encendido: barra con etiqueta <strong>Ampliación: ProgressTo</strong> que se desliza a la nueva media; la etiqueta lleva a la sección 5. Se recuerda al recargar.</td>
+</tr>
+<tr>
+<td>A/B, días y recarga</td>
+<td>Módulo y fusión enlazados; los siete días enlazan. Al recargar, todo vuelve a empezar (sin persistencia).</td>
+</tr>
+<tr>
+<td><code>file://</code>, sin conexión, a 1920×1080, 1280×800 y 900×700</td>
+<td>Sin desbordamiento horizontal; a poca altura se desplaza la página interior y se llega al botón Guardar y a la lista. Consola limpia y cero peticiones externas.</td>
+</tr>
+</tbody></table>
+<p><strong>Sobre tu proyecto MAUI:</strong> revisa que <code>Maximum</code> vaya antes que <code>Minimum</code>, que no haya <code>Average</code> sin un <code>Any()</code> (o <code>Count &gt; 0</code>) delante, que <code>Progress</code> reciba un valor entre 0 y 1, que el registro guarde <code>SocioId</code> y que cada evento se conecte una sola vez. El HTML demuestra comportamientos, <strong>no certifica</strong> tu XAML ni ejecuta una app MAUI.</p>
+<p><strong>Windows frente a Android:</strong> el HTML imita los controles como los dibuja el marco: Picker como lista desplegable, DatePicker como campo de fecha, Stepper como dos botones − y +. Ningún vídeo elegido se graba en Windows con estos controles ni se ha ejecutado una app nativa: <strong>compruébalo en tu ventana</strong>. Learn llama «pestañas inferiores» a las del <code>TabBar</code>: es lo que verás en Android. Learn avisa de que en Windows <code>Completed</code> del Editor salta al salir del control, no con Intro.</p>
+<h2 id="7-fusión--opcional">7. Fusión · opcional</h2>
+<p><a href="fusion.html">fusion.html</a> integra <strong>D01 + D02 + D03 + D04 + D05 en una única app navegable</strong>. Para construirla, crea <strong>otro proyecto nuevo</strong>; no arrastres los anteriores. Fuera de las dos horas.</p>
+<ul>
+<li><strong>Shell (D04):</strong> mismo flyout con cabecera, <strong>Club</strong> (pestañas Socios y Alta), <strong>Acerca del club</strong> y el <code>MenuItem</code> Ayuda, más un <code>FlyoutItem</code> nuevo, <strong>Bienestar</strong>, con las pestañas <strong>Registrar</strong> y <strong>Registros</strong> de hoy. Cada <code>FlyoutItem</code> recuerda su última pestaña y la pila de Socios (ficha por ruta <code>socio?id=</code>) se conserva al ir a Bienestar y volver.</li>
+<li><strong>Socios (D01–D04):</strong> alta con validación y resumen, lista con selección y doble toque, ficha D02 por id de ruta con VIP, bloqueo, recursos y tema, edición modal con foto, borrado confirmado. Sin la ampliación <code>Shell.TitleView</code> de D04: hoy la única es <code>ProgressTo</code>.</li>
+<li><strong>Bienestar (D05):</strong> los dos Pickers usan los socios dados de alta en Club. Sin socios, Registrar lo dice y no deja guardar.</li>
+<li><strong>Regla de identidad:</strong> un registro guarda <strong>solo <code>SocioId</code></strong>. <strong>Renombrar</strong> un socio (ficha o edición) cambia el nombre en las filas y en los dos Pickers, sin mover ningún registro; los mensajes de Registrar que lo nombraban se borran. <strong>Borrar</strong> un socio borra también sus registros: la confirmación dice cuántos («También se borrarán sus 2 registros de bienestar»); si se cancela, no se borra nada. Un filtro o un borrador que apuntaban a ese socio vuelven a «sin socio». Los id nunca se reutilizan: un socio nuevo con el nombre de otro antiguo empieza sin registros.</li>
+<li><strong>Pickers en MAUI:</strong> como Learn no dice si el Picker se refresca al cambiar la colección, reasigna <code>ItemsSource</code> tras cada alta, edición o borrado y vuelve a elegir el socio por <code>Id</code>, no por índice.</li>
+<li>Sin persistencia, servicios, MVVM ni converters: llegan en D06.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Acción de integración</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bienestar → Registrar sin socios</td>
+<td>Pickers vacíos, aviso «No hay socios…»; Guardar pide el socio. Las pestañas de Club no se ven.</td>
+</tr>
+<tr>
+<td>Alta de Lucía Mora en Club → Alta; volver a Bienestar</td>
+<td>Vuelve a Registrar; el Picker ofrece a Lucía Mora.</td>
+</tr>
+<tr>
+<td>Registrar a Lucía y abrir Registros</td>
+<td>Una fila; el filtro ofrece «Todos los socios» y Lucía Mora.</td>
+</tr>
+<tr>
+<td><strong>Recargar la página</strong> (empieza otra sesión vacía); Club → Cargar ejemplos; Bienestar → Registros</td>
+<td>Ana Ruiz y Bruno Díaz con tres registros. Las filas siguientes parten de aquí.</td>
+</tr>
+<tr>
+<td>Filtro Ana Ruiz; borrador de Ana en Registrar; renombrarla a Ana Prado en la ficha</td>
+<td>Sus dos registros, el filtro y el borrador pasan a Ana Prado. Un registro de Ana Prado ese día se rechaza como duplicado.</td>
+</tr>
+<tr>
+<td>Alta de un socio nuevo llamado Ana Ruiz; filtrarlo</td>
+<td>Ningún registro: el nombre antiguo no hereda nada.</td>
+</tr>
+<tr>
+<td>Borrar a Ana Prado: cancelar y después confirmar</td>
+<td>El diálogo avisa de 2 registros; cancelar los conserva. Al confirmar quedan 1 registro (Bruno), media 6,0, filtro y borrador sin socio, notas del borrador intactas.</td>
+</tr>
+<tr>
+<td>Abrir la ficha de Bruno, ir a Bienestar y volver a Club</td>
+<td>Sigue la ficha de Bruno (id = 2); Editar abre la modal sin flyout ni pestañas; Cancelar vuelve a la ficha.</td>
+</tr>
+<tr>
+<td>ToolbarItem Nuevo socio, duplicado <code>Bruno díaz</code>, Acerca, Ayuda, tema oscuro</td>
+<td>Pestaña Alta con error de duplicado; Acerca sin pestañas; diálogo de ayuda; el tema oscuro sigue en Bienestar.</td>
+</tr>
+</tbody></table>
+</main>
+</body>
+</html>

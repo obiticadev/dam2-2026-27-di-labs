@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEMA 1 RA1a - Creación del proyecto con asistentes de Visual Studio</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="tema-1-ra1a---creación-del-proyecto-con-asistentes-de-visual-studio">TEMA 1 RA1a - Creación del proyecto con asistentes de Visual Studio</h1>
+<blockquote>
+<p>Representación preparada desde el PDF sin Markdown equivalente. Cada página conserva un facsímil completo y una transcripción literal para buscar texto. Las tablas, figuras, fórmulas y disposición del código se consultan en el facsímil; la transcripción no se presenta como código compilable ni como reconstrucción manual de tablas.</p>
+</blockquote>
+<p>PDF original</p>
+<h2 id="página-001">Página 001</h2>
+<p>Página 001 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">TEMA 1: RA1a — GENERA INTERFACES GRÁFICAS DE USUARIO
+MEDIANTE EDITORES VISUALES
+
+
+
+   Criterio de Evaluación a) Se ha creado un interfaz gráfico utilizando los asistentes de un editor visual.
+
+
+1. Introducción a los Asistentes de Visual Studio
+
+
+Cuando un desarrollador comienza una nueva aplicación, no parte de cero. Visual Studio proporciona asistentes o plantillas que generan
+automáticamente la estructura básica del proyecto. Estos asistentes crean todos los archivos necesarios para que la aplicación funcione sin
+necesidad de escribir código desde el principio.
+
+Para .NET MAUI, la plantilla principal que utilizaremos es &quot;.NET MAUI App&quot;. Esta plantilla genera una aplicación completa con una estructura
+de navegación moderna basada en AppShell.
+</code></pre>
+</details>
+
+<h2 id="página-002">Página 002</h2>
+<p>Página 002 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: Este criterio (RA1a) marca el punto de partida de todo el módulo. Antes de modificar, analizar o
+   depurar, hay que saber crear. Es como aprender a cocinar: primero aprendes a encender el fuego y usar los utensilios, luego vienen las
+   recetas complejas.
+
+  ¿Qué es un &quot;asistente&quot; o &quot;plantilla&quot;? Es un proyecto preconfigurado con:
+
+      Estructura de archivos ya creada (no empiezas con carpeta vacía).
+
+     Código funcional mínimo (una app que arranca y muestra algo).
+
+      Configuración correcta (referencias, paquetes, plantillas de plataforma).
+
+   Ventaja: en lugar de dedicar horas a configurar la estructura básica, empiezas directamente a programar tu app. Es una práctica
+   estándar en todos los frameworks modernos (Flutter, React Native, ASP.NET Core, Django...).
+
+
+1.1 ¿Qué es AppShell?
+
+AppShell es un componente que actúa como contenedor de la aplicación y proporciona:
+
+  Un sistema de navegación estructurado (menús y pestañas)
+
+   Gestión de rutas entre páginas
+
+   Consistencia visual en toda la aplicación
+
+La plantilla &quot;.NET MAUI App&quot; incluye AppShell por defecto, por lo que los alumnos trabajarán con esta estructura desde el primer día.
+</code></pre>
+</details>
+
+<h2 id="página-003">Página 003</h2>
+<p>Página 003 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: AppShell es una de las joyas ocultas de .NET MAUI. Resuelve de golpe tres problemas clásicos
+   de las apps móviles:
+
+     1. Navegación: antes tenías que crear manualmente una pila de páginas ( Navigation.PushAsync ) y gestionar el historial. Con
+       Shell, es declarativo.
+
+     2. Estructura: menús laterales (flyout), pestañas (tabs), jerarquías... todo con etiquetas XAML.
+
+     3. Rutas: puedes navegar por URI (como en una web): Shell.Current.GoToAsync(&quot;detalles&quot;) . Esto permite deep linking (abrir
+        la app en una página concreta desde un enlace externo).
+
+   Analogía: AppShell es como el esqueleto de la app. Sin él, cada página &quot;flota&quot; en el vacío. Con él, todas las páginas saben de
+   dónde vienen y a dónde pueden ir.
+
+   ¿Para qué sirve conocerlo desde el primer día? Porque todos los ejemplos y prácticas del módulo asumen que existe. Si no lo
+   entiendes, cada vez que veas Shell.Current , Route o GoToAsync  te perderás.
+
+
+2. Requisitos Previos
+
+
+Para poder crear un proyecto .NET MAUI, el equipo debe cumplir los siguientes requisitos:
+</code></pre>
+</details>
+
+<h2 id="página-004">Página 004</h2>
+<p>Página 004 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Requisito                               Especificación
+
+Sistema Operativo                    Windows 10 versión 2004 o superior / Windows 11
+
+Visual Studio                               Visual Studio 2022 versión 17.8 o superior
+
+Carga de trabajo                       &quot;.NET Multi-platform App UI development&quot;
+
+.NET SDK                           .NET 8.0 o superior
+
+
+
+ Nota para el profesor: Verificar que todos los equipos del aula tienen instalada la carga de trabajo de .NET MAUI. Si no es así, se
+ puede instalar desde el Instalador de Visual Studio seleccionando &quot;Modificar&quot; en la instalación existente.
+</code></pre>
+</details>
+
+<h2 id="página-005">Página 005</h2>
+<p>Página 005 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: Los requisitos previos son la primera barrera que suele frenar a los alumnos. Detallemos cada uno:
+
+     Sistema Operativo: .NET MAUI en Windows requiere Windows 10 2004+ porque necesita ciertas APIs modernas de Windows para
+      compilar la parte de WinUI 3. En Windows 11 funciona sin problema.
+
+      Visual Studio 2022 (17.8+): las versiones anteriores no traen soporte completo de .NET 8. Si tienes VS 2019, no podrás seguir el
+     módulo; hay que actualizar.
+
+     Carga de trabajo MAUI: no viene instalada por defecto. Se instala desde el Visual Studio Installer → Modificar → marcar .NET
+       Multi-platform App UI development. Ocupa unos 3–5 GB.
+
+     .NET SDK 8.0+: se instala automáticamente al marcar la carga de trabajo. Si no, se descarga de la web oficial de Microsoft.
+
+   Error frecuente: alumnos que crean un proyecto MAUI pero Visual Studio no lo reconoce porque falta la carga de trabajo. Solución:
+   revisar siempre el Visual Studio Installer antes de empezar.
+
+  Tiempo de instalación: la carga de trabajo MAUI puede tardar 20–40 minutos en un equipo sin conexión rápida. Es un buen consejo
+    instalarlo antes de la primera clase práctica.
+
+
+3. Proceso de Creación del Proyecto
+
+
+Paso 1: Iniciar Visual Studio y crear nuevo proyecto
+
+ 1. Abrir Visual Studio 2022
+
+ 2. En la pantalla de inicio, hacer clic en &quot;Crear un proyecto nuevo&quot;
+</code></pre>
+</details>
+
+<h2 id="página-006">Página 006</h2>
+<p>Página 006 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Paso 2: Seleccionar la plantilla adecuada
+
+ 1. En la ventana &quot;Crear un proyecto nuevo&quot;, utilizar el filtro de búsqueda
+
+ 2. Escribir &quot;MAUI&quot; en el buscador
+
+ 3. Seleccionar la plantilla &quot;.NET MAUI App&quot;
+
+ 4. Hacer clic en &quot;Siguiente&quot;
+
+
+   Comentario didáctico ampliado: En el buscador verás varias plantillas MAUI. Es importante elegir la correcta:
+
+
+      Plantilla                            Para qué sirve
+
+    .NET MAUI App                    App multiplataforma completa (la que usamos)
+
+    .NET MAUI Blazor App               App MAUI que usa Blazor (web) para la UI. No la usamos.
+
+    .NET MAUI Class Library                   Biblioteca reutilizable. No es una app.
+
+    .NET MAUI XAML Page                      Plantilla para añadir una página nueva a un proyecto existente.
+
+
+   Uso: en este módulo, siempre elegimos .NET MAUI App. Es la que incluye todo lo necesario.
+
+   Consejo: si tienes dudas al buscar, filtra por lenguaje: C# y plataforma: Multi-platform para reducir la lista.
+</code></pre>
+</details>
+
+<h2 id="página-007">Página 007</h2>
+<p>Página 007 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Paso 3: Configurar el proyecto
+
+
+ Campo                                                Valor sugerido                       Descripción
+
+ Nombre del proyecto                                MiPrimeraApp                              Identificador único del proyecto
+
+  Ubicación                                            Carpeta elegida                    Donde se guardarán los archivos
+
+ Nombre de la solución                               MiPrimeraApp (por defecto)             Contenedor de proyectos relacionados
+
+  Colocar solución y proyecto en mismo directorio        Opcional (desactivar recomendado)      Organización de archivos
+
+
+
+   Comentario didáctico ampliado: Aquí hay varios detalles importantes:
+
+     Nombre del proyecto: usa nombres sin espacios ni caracteres especiales ( MiPrimeraApp , no Mi Primera App ). Los
+      espacios causan problemas en rutas y namespaces. Es la primera regla de la buena práctica en .NET.
+
+      Ubicación: evita rutas con acentos o caracteres especiales ( C:\Users\José\... puede dar problemas). Mejor algo como
+      C:\Proyectos\MiPrimeraApp .
+
+      Solución: una solución es un contenedor de proyectos. Puede contener varios. Para este módulo, con un solo proyecto es
+       suficiente.
+
+      &quot;Colocar solución y proyecto en mismo directorio&quot;: si lo marcas, tendrás la solución ( .sln ) dentro de la misma carpeta que el
+       proyecto. Si lo desmarcas (recomendado), tendrás dos carpetas: una para la solución y otra dentro para el proyecto. Es más
+      ordenado y facilita crecer el proyecto.
+
+   Regla mnemotécnica: &quot;nombres cortos, sin espacios, sin acentos&quot;. Te ahorrará problemas el resto del módulo.
+</code></pre>
+</details>
+
+<h2 id="página-008">Página 008</h2>
+<p>Página 008 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Paso 4: Seleccionar la versión de .NET
+
+En la ventana &quot;Información adicional&quot;:
+
+ 1. Seleccionar la versión de .NET disponible (normalmente .NET 8.0 o .NET 9.0)
+
+ 2. Hacer clic en &quot;Crear&quot;
+
+
+   Comentario didáctico ampliado: Aquí eliges la versión del SDK de .NET con la que se compilará. Detalles:
+
+     .NET 8 → versión LTS (Long-Term Support) con soporte hasta noviembre 2026. Recomendada para aprender y para producción.
+
+     .NET 9 → versión estándar (soporte más corto). Trae novedades pero cambia más rápido.
+
+     Frameworks objetivo: MAUI compila para Android, iOS, macOS y Windows. En la siguiente ventana puedes desmarcar los que
+     no uses (ej. iOS si trabajas solo en Windows). Esto acelera la compilación.
+
+   Consejo: si eres alumno, usa .NET 8. Es la versión que verás en tutoriales y documentación oficial. Cambiar de versión entre proyectos
+   es una fuente clásica de errores.
+
+
+4. Análisis de la Estructura Generada
+
+
+Al crear el proyecto, el asistente genera automáticamente varios archivos. Es fundamental que los alumnos identifiquen cada uno y
+comprendan su función.
+
+
+4.1 Archivos Principales
+
+La plantilla .NET MAUI genera tres archivos XAML principales y sus correspondientes archivos de código subyacente (code-behind):
+</code></pre>
+</details>
+
+<h2 id="página-009">Página 009</h2>
+<p>Página 009 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Archivo                       Función                                                                          Tipo de
+                                                                                                                    archivo
+
+ MauiProgram.cs                Punto de entrada de la aplicación. Configura y arranca la app.                             Código C#
+
+ App.xaml  / App.xaml.cs        Configuración global de la aplicación. Define recursos, colores y estilos compartidos.        XAML + C#
+                              También contiene el constructor que establece la página principal.
+
+ AppShell.xaml  /                Define la jerarquía visual y la navegación de la aplicación.                         XAML + C#
+
+ AppShell.xaml.cs
+
+
+
+ Comentario didáctico ampliado: Los tres archivos forman una cadena de arranque. El orden es:
+
+   1. MauiProgram.cs → se ejecuta primero. Configura y crea la app.
+
+   2. App.xaml.cs → se ejecuta al construir la app. Establece qué es la &quot;página principal&quot;.
+
+   3. AppShell.xaml → se carga como la página principal. Contiene el esqueleto de navegación.
+
+   4. MainPage.xaml (no en la tabla pero parte de la cadena) → es la primera página que se muestra dentro de AppShell .
+
+ Analogía: es como arrancar un coche. MauiProgram  gira la llave, App enciende el motor, AppShell es el chasis, y MainPage es
+  la primera ventanilla desde la que miras.
+
+ Uso práctico: memoriza este orden. Cuando la app no arranca, los errores suelen estar en MauiProgram o App . Cuando no se ve lo
+ que esperas, suele ser AppShell o MainPage .
+</code></pre>
+</details>
+
+<h2 id="página-010">Página 010</h2>
+<p>Página 010 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">4.2 Estructura de Carpetas
+
+Además de los archivos XAML, el proyecto incluye la carpeta Resources , que contiene todos los recursos compartidos: imágenes, fuentes,
+estilos y otros activos utilizados por todas las plataformas.
+
+
+   MiPrimeraApp/
+   ├── MiPrimeraApp.csproj         # Archivo de configuración del proyecto
+   ├── MauiProgram.cs              # Punto de entrada
+   ├── App.xaml                    # Recursos globales y configuración
+   ├── App.xaml.cs                 # Código subyacente de App
+   ├── AppShell.xaml               # Estructura de navegación (Shell)
+   ├── AppShell.xaml.cs            # Código subyacente de AppShell
+   ├── MainPage.xaml               # Página principal (interfaz)
+   ├── MainPage.xaml.cs            # Código subyacente de MainPage
+   └── Resources/                  # Recursos compartidos
+       ├── Fonts/                  # Fuentes
+       ├── Images/                 # Imágenes
+       ├── Styles/                 # Estilos XAML
+       └── Raw/                    # Archivos raw
+</code></pre>
+</details>
+
+<h2 id="página-011">Página 011</h2>
+<p>Página 011 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: Esta estructura es la columna vertebral del proyecto. Detallemos cada carpeta:
+
+      Resources/Fonts/ → fuentes tipográficas ( .ttf , .otf ). Deben registrarse en MauiProgram.cs para usarlas.
+
+      Resources/Images/ → imágenes. MAUI las renombra y las convierte automáticamente para cada plataforma. Se referencian con
+      Source=&quot;nombre.png&quot;  sin ruta.
+
+      Resources/Styles/ → archivos XAML con estilos y colores ( Colors.xaml , Styles.xaml ). Se fusionan con App.xaml .
+
+      Resources/Raw/ → archivos estáticos (PDF, JSON, TXT...) que la app leerá en tiempo de ejecución.
+
+   Diferencia con otros frameworks: a diferencia de WPF o WinForms, no hay carpetas separadas por plataforma (Android, iOS...).
+  MAUI unifica todo en Resources/ . Si necesitas código específico por plataforma, se usa Platforms/ (no visible en este resumen).
+
+   Consejo: antes de añadir imágenes, asegúrate de que están en  Resources/Images/ . Si las pones en otra carpeta, no se
+   encontrarán.
+
+
+4.3 Relación entre App.xaml.cs y AppShell
+
+El archivo App.xaml.cs contiene el constructor de la clase App :
+
+
+   public partial class App : Application
+   {
+       public App()
+       {
+           InitializeComponent();
+           MainPage = new AppShell();  // &lt;--- Punto de entrada: carga AppShell
+       }
+   }
+</code></pre>
+</details>
+
+<h2 id="página-012">Página 012</h2>
+<p>Página 012 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Esta línea ( MainPage = new AppShell(); ) es clave, ya que determina que la aplicación utilizará AppShell como contenedor principal.
+Si se quisiera no usar Shell (por ejemplo, para una estructura más simple), se podría cambiar por:
+
+
+   MainPage = new MainPage();  // Carga directamente la página sin Shell
+
+
+Explicación para alumnos: La plantilla está configurada para usar AppShell . Esto significa que AppShell actúa como el &quot;contenedor&quot;
+de la aplicación y desde allí se gestiona la navegación entre las diferentes páginas.
+
+
+   Comentario didáctico ampliado: Esta es la línea más importante para entender la navegación en MAUI. Decidir qué poner aquí es
+   decidir la arquitectura de la app:
+
+
+    Opción                             Implicaciones
+
+     MainPage = new AppShell();     App con navegación completa: menús, pestañas, rutas, historial. Es lo habitual.
+
+     MainPage = new MainPage();     App de una sola pantalla. No hay PushAsync  ni rutas. Válido solo para apps muy simples.
+
+
+  ¿Qué pasa si cambio esta línea? Si cambias a  new MainPage() , la app arranca mostrando  MainPage  directamente, pero
+   AppShell.xaml queda huérfano y cualquier llamada a Shell.Current.GoToAsync(...)  fallará con NullReferenceException .
+   Ten cuidado: si usas Shell para navegar en algún sitio, debes mantener esta línea con AppShell .
+
+   Analogía: AppShell es como un edificio con múltiples plantas y ascensores. MainPage  solo es una habitación suelta. Puedes
+    vivir en una habitación sola, pero si luego quieres moverte por el edificio, necesitas el edificio completo.
+
+   Uso: al empezar un proyecto nuevo, deja AppShell por defecto. Solo cámbialo si estás seguro de que no necesitas navegación
+   estructurada.
+</code></pre>
+</details>
+
+<h2 id="página-013">Página 013</h2>
+<p>Página 013 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">5. Explicación del XAML Generado en MainPage.xaml
+
+
+El archivo MainPage.xaml contiene la interfaz de usuario de la pantalla principal:
+
+
+   &lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+                xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+                x:Class=&quot;MiPrimeraApp.MainPage&quot;&gt;
+
+
+       &lt;!-- Contenido de la página --&gt;
+
+
+   &lt;/ContentPage&gt;
+
+
+Elementos clave a explicar
+
+
+  Elemento                                             Significado
+
+  xmlns=&quot;http://...&quot;                                Espacio de nombres por defecto para controles de .NET MAUI
+
+  xmlns:x=&quot;http://...&quot;                              Espacio de nombres para elementos XAML (con prefijo)
+
+  x:Class=&quot;MiPrimeraApp.MainPage&quot;                  Asocia este XAML con la clase C# MainPage
+
+
+El contenido que la plantilla genera incluye un VerticalStackLayout con:
+
+   Una imagen ( Image )
+
+  Un Label con el texto &quot;Hola, mundo&quot;
+
+  Un botón ( Button ) con el texto &quot;Haz clic aquí&quot;
+
+   Otro Label que muestra el número de veces que se ha hecho clic
+</code></pre>
+</details>
+
+<h2 id="página-014">Página 014</h2>
+<p>Página 014 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Comentario didáctico ampliado: Detallemos los tres elementos clave del encabezado XAML:
+
+    xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot; → namespace por defecto. Indica qué controles están
+   disponibles sin prefijo. Todos los controles MAUI ( Button , Label , Entry , Grid ...) vienen de aquí. Es como decir &quot;estos son
+    los ingredientes que tengo&quot;.
+
+    xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot; → namespace con prefijo x: . Contiene elementos del
+   lenguaje XAML (no de MAUI). Ejemplos: x:Name , x:Class , x:Key . El prefijo x:  evita conflictos con otros namespaces.
+
+    x:Class=&quot;MiPrimeraApp.MainPage&quot; → conecta el XAML con C#. Le dice al compilador: &quot;esta clase XAML es la parte visual de
+    la clase C# MiPrimeraApp.MainPage &quot;. Sin esto, no hay comunicación entre XAML y C#.
+
+Regla mnemotécnica:
+
+   Sin prefijo → controles de MAUI (la UI).
+
+   Con prefijo x: → metadatos del XAML (cómo se interpreta el archivo).
+
+Uso:  la mayoría de controles se ponen sin  prefijo. Solo cuando necesites  x:Name   (identificar un  control),  x:Class  (en  el
+encabezado) o x:Key (en recursos) usarás el prefijo.
+
+Contenido inicial de la plantilla: sí, es simple: una imagen, dos labels y un botón. No es basura: es un ejemplo didáctico de un
+contador, diseñado para que veas cómo se conectan un Button , un Label y un evento.
+</code></pre>
+</details>
+
+<h2 id="página-015">Página 015</h2>
+<p>Página 015 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">6. Ejecutar la Aplicación por Primera Vez
+
+
+6.1 Seleccionar el Destino de Ejecución
+
+Para probar la aplicación, los alumnos deben seleccionar un destino de ejecución:
+
+ 1. En la barra de herramientas de Visual Studio, buscar el menú desplegable junto al botón &quot;Iniciar&quot;
+
+ 2. Seleccionar una de las siguientes opciones:
+
+
+ Opción             Descripción                                     Recomendación
+
+ Windows            Ejecuta la app como aplicación de Windows nativa        Recomendada para empezar (más rápida, sin
+ Machine                                                                   emuladores)
+
+  Android Emulator    Ejecuta en un emulador de Android (requiere
+                        configuración
+</code></pre>
+</details>
+</main>
+</body>
+</html>

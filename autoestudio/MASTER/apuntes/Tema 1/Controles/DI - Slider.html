@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Slider</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--slider">DI — Slider</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Slider.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Slider.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Slider.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Slider.html#2-estructura-básica">2. Estructura básica</a></li>
+<li><a href="DI%20-%20Slider.html#3-propiedades-principales">3. Propiedades principales</a></li>
+<li><a href="DI%20-%20Slider.html#4-eventos">4. Eventos</a></li>
+<li><a href="DI%20-%20Slider.html#5-binding-básico">5. Binding básico</a></li>
+<li><a href="DI%20-%20Slider.html#6-ejemplo-práctico-completo">6. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20Slider.html#7-slider-vs-stepper-vs-entry-numérico">7. Slider vs Stepper vs Entry numérico</a></li>
+<li><a href="DI%20-%20Slider.html#8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Slider.html#9-resumen">9. Resumen</a></li>
+<li><a href="DI%20-%20Slider.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Slider.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Slider.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Slider.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Ajustar un valor continuo dentro de unos límites.</p>
+<ul>
+<li><a href="DI%20-%20Slider.html#ejemplo-con-valuechanged">Ejemplo con ValueChanged</a></li>
+<li><a href="DI%20-%20Slider.html#ejemplo-con-dragcompleted">Ejemplo con DragCompleted</a></li>
+<li><a href="DI%20-%20Slider.html#ejemplo-control-de-opacidad-en-tiempo-real">Ejemplo: control de opacidad en tiempo real</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Minimum ≤ Value ≤ Maximum
+Desplazamiento → ValueChanged
+Redondeo si el problema exige valores discretos
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Comprobar mínimos y máximos; distinguir porcentaje visual y unidad del dato.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Mover un Slider implica que el resultado sea siempre entero?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. El valor es continuo; si el objetivo exige enteros hay que establecer explícitamente cómo redondear o elegir Stepper.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-slider-en-net-maui">🎚️ Slider en .NET MAUI</h3>
+<p>Guía completa: propiedades, eventos, binding básico y buenas prácticas</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>El control <code>Slider</code> (deslizador) permite al usuario <strong>seleccionar un valor numérico dentro de un rango</strong> moviendo un &quot;pulgar&quot; a lo largo de una pista horizontal. Es ideal para ajustes continuos como volumen, brillo, opacidad o cualquier valor numérico que el usuario deba ajustar de forma gradual.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/slider/01-representacion-visual-slider.png" alt="📱 Representación Visual — Slider"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — Slider</p>
+<p>⚙️ Ajustes de sonido</p>
+<p>🔊 Volumen
+75</p>
+<p>🎵 Graves
+40</p>
+<p>🎶 Agudos
+60</p>
+<p>🔇 Silencio
+0</p>
+<p>El Slider permite ajustar valores de forma continua</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El <code>Slider</code> es ideal cuando el usuario debe <strong>ajustar un valor numérico de forma gradual e inmediata</strong>. A diferencia de un <code>Entry</code> numérico (donde el usuario escribe el valor), el Slider proporciona <em>feedback</em> visual instantáneo.</p>
+<h4 id="cuándo-usar-slider">¿Cuándo usar Slider?</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Slider?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ajustar volumen, brillo, opacidad</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Seleccionar un valor dentro de un rango continuo</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Valores muy precisos (ej. 3.14159)</td>
+<td>❌ No (usa <code>Entry</code> numérico)</td>
+</tr>
+<tr>
+<td>Valores discretos pequeños (ej. 1, 2, 3)</td>
+<td>⚠️ Considera <code>Stepper</code> o <code>Picker</code></td>
+</tr>
+<tr>
+<td>El usuario necesita <em>ver</em> el efecto del cambio</td>
+<td>✅ Sí</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="2-estructura-básica">2. Estructura básica</h3>
+<h4 id="xaml">XAML</h4>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Ajusta el volumen:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Slider x:Name=&quot;VolumenSlider&quot;
+            Minimum=&quot;0&quot;
+            Maximum=&quot;100&quot;
+            Value=&quot;50&quot;
+            ValueChanged=&quot;OnVolumenChanged&quot; /&gt;
+
+    &lt;Label x:Name=&quot;VolumenLabel&quot;
+           Text=&quot;50&quot;
+           HorizontalOptions=&quot;Center&quot;
+           FontSize=&quot;18&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h4 id="código-c-equivalente">Código C# equivalente</h4>
+<pre><code class="language-csharp">var slider = new Slider
+{
+    Minimum = 0,
+    Maximum = 100,
+    Value = 50
+};
+
+slider.ValueChanged += (sender, e) =&gt;
+{
+    double nuevoValor = e.NewValue;
+    double valorAnterior = e.OldValue;
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> El <code>Slider</code> <strong>no tiene propiedad <code>Content</code></strong>. Si quieres mostrar el valor junto al deslizador, debes usar un <code>Label</code> aparte y actualizarlo mediante binding o en el evento <code>ValueChanged</code>.</p>
+<hr>
+<h3 id="3-propiedades-principales">3. Propiedades principales</h3>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Value</code></td>
+<td><code>double</code></td>
+<td>Valor actual del Slider</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Minimum</code></td>
+<td><code>double</code></td>
+<td>Valor mínimo del rango</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Maximum</code></td>
+<td><code>double</code></td>
+<td>Valor máximo del rango</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>MinimumTrackColor</code></td>
+<td><code>Color</code></td>
+<td>Color de la pista a la izquierda del pulgar</td>
+<td>Color por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>MaximumTrackColor</code></td>
+<td><code>Color</code></td>
+<td>Color de la pista a la derecha del pulgar</td>
+<td>Color por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>ThumbColor</code></td>
+<td><code>Color</code></td>
+<td>Color del &quot;pulgar&quot; (la bolita)</td>
+<td>Color por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Indica si el control está habilitado</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Indica si el control es visible</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> El valor de <code>Value</code> debe estar siempre entre <code>Minimum</code> y <code>Maximum</code>. Si asignas un valor fuera del rango, se ajustará automáticamente al límite más cercano.</p>
+<h4 id="personalización-de-colores">Personalización de colores</h4>
+<pre><code class="language-xml">&lt;Slider Minimum=&quot;0&quot;
+        Maximum=&quot;100&quot;
+        Value=&quot;50&quot;
+        MinimumTrackColor=&quot;#512BD4&quot;
+        MaximumTrackColor=&quot;#E0E0E0&quot;
+        ThumbColor=&quot;#2B0B98&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">var slider = new Slider
+{
+    Minimum = 0,
+    Maximum = 100,
+    Value = 50,
+    MinimumTrackColor = Color.FromArgb(&quot;#512BD4&quot;),
+    MaximumTrackColor = Color.FromArgb(&quot;#E0E0E0&quot;),
+    ThumbColor = Color.FromArgb(&quot;#2B0B98&quot;)
+};
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/slider/02-personalizacion-de-colores.png" alt="🎨 Personalización de colores"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎨 Personalización de colores</p>
+<p>Púrpura (por defecto)</p>
+<p>Verde</p>
+<p>Rojo</p>
+</div>
+
+
+<hr>
+<h3 id="4-eventos">4. Eventos</h3>
+<p>El evento principal de <code>Slider</code> es <code>ValueChanged</code>, que se dispara cada vez que el valor cambia (mientras el usuario arrastra el pulgar o cuando se asigna un valor programáticamente).</p>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ValueChanged</code></td>
+<td>Se dispara cuando cambia el valor de <code>Value</code></td>
+</tr>
+<tr>
+<td><code>DragStarted</code></td>
+<td>Se dispara cuando el usuario comienza a arrastrar el pulgar</td>
+</tr>
+<tr>
+<td><code>DragCompleted</code></td>
+<td>Se dispara cuando el usuario suelta el pulgar</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-valuechanged">Ejemplo con ValueChanged</h4>
+<pre><code class="language-xml">&lt;Slider x:Name=&quot;VolumenSlider&quot;
+        Minimum=&quot;0&quot;
+        Maximum=&quot;100&quot;
+        Value=&quot;50&quot;
+        ValueChanged=&quot;OnVolumenChanged&quot; /&gt;
+
+&lt;Label x:Name=&quot;VolumenLabel&quot;
+       Text=&quot;50&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnVolumenChanged(object sender, ValueChangedEventArgs e)
+{
+    // e.NewValue contiene el nuevo valor
+    // e.OldValue contiene el valor anterior
+    double nuevoVolumen = e.NewValue;
+
+    // Actualizar el Label
+    VolumenLabel.Text = $&quot;Volumen: {nuevoVolumen:F0}&quot;;
+
+    // Aplicar el volumen al sistema
+    // AudioManager.SetVolume(nuevoVolumen / 100.0);
+}
+</code></pre>
+<h4 id="ejemplo-con-dragcompleted">Ejemplo con DragCompleted</h4>
+<p>Si solo te interesa el valor <strong>final</strong> (cuando el usuario suelta), usa <code>DragCompleted</code>:</p>
+<pre><code class="language-csharp">private void OnSliderDragCompleted(object sender, EventArgs e)
+{
+    var slider = (Slider)sender;
+
+    // Aplicar el valor final solo cuando el usuario suelta
+    AplicarCambio(slider.Value);
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> Usa <code>ValueChanged</code> si necesitas reaccionar en tiempo real (ej. previsualización). Usa <code>DragCompleted</code> si solo te interesa el valor final (ej. guardar en base de datos) para evitar llamadas excesivas.</p>
+<hr>
+<h3 id="5-binding-básico">5. Binding básico</h3>
+<p>El binding permite <strong>conectar el Slider con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer el valor.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong> (el code-behind). No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h4 id="xaml-con-binding">XAML con Binding</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Ajusta el volumen:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Slider Minimum=&quot;0&quot;
+            Maximum=&quot;100&quot;
+            Value=&quot;{Binding Volumen}&quot;
+            ValueChanged=&quot;OnVolumenChanged&quot; /&gt;
+
+    &lt;Label x:Name=&quot;VolumenLabel&quot;
+           Text=&quot;Volumen: 50&quot;
+           HorizontalOptions=&quot;Center&quot;
+           FontSize=&quot;18&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class AudioPage : ContentPage
+{
+    // Propiedad normal donde se guarda el valor del Slider
+    public double Volumen { get; set; } = 50;
+
+    public AudioPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private void OnVolumenChanged(object sender, ValueChangedEventArgs e)
+    {
+        // Actualizar el Label con el nuevo valor
+        VolumenLabel.Text = $&quot;Volumen: {e.NewValue:F0}&quot;;
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong> El binding actualiza la propiedad <code>Volumen</code> de la página, y el evento <code>ValueChanged</code> se encarga de actualizar el Label con el nuevo valor. Esta combinación es muy común cuando necesitas reaccionar a un cambio.</p>
+<h4 id="ejemplo-control-de-opacidad-en-tiempo-real">Ejemplo: control de opacidad en tiempo real</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Opacidad:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Slider x:Name=&quot;OpacidadSlider&quot;
+            Minimum=&quot;0&quot;
+            Maximum=&quot;1&quot;
+            Value=&quot;1&quot;
+            ValueChanged=&quot;OnOpacidadChanged&quot; /&gt;
+
+    &lt;Image x:Name=&quot;LogoImage&quot;
+           Source=&quot;logo.png&quot;
+           Opacity=&quot;1&quot;
+           HeightRequest=&quot;100&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnOpacidadChanged(object sender, ValueChangedEventArgs e)
+{
+    // Aplicar la opacidad a la imagen en tiempo real
+    LogoImage.Opacity = e.NewValue;
+}
+</code></pre>
+<p><strong>📌 Observa:</strong> Al suscribirnos al evento <code>ValueChanged</code> y asignar el valor a <code>LogoImage.Opacity</code>, el cambio es <strong>instantáneo</strong>. Mover el pulgar actualiza la opacidad en tiempo real.</p>
+<hr>
+<h3 id="6-ejemplo-práctico-completo">6. Ejemplo práctico completo</h3>
+<p>Vamos a crear una pantalla de <strong>ajustes de audio</strong> con varios Sliders que controlan diferentes aspectos del sonido, y un resumen visual.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/slider/03-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado visual del ejemplo</p>
+<p>🎵 Ajustes de audio</p>
+<p>🔊 Volumen
+75</p>
+<p>🎵 Graves
+40</p>
+<p>🎶 Agudos
+60</p>
+<p><strong>Resumen:</strong><br>Volumen: 75% | Graves: 40% | Agudos: 60%</p>
+</div>
+
+
+<h4 id="xaml-completo">XAML completo</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.AudioPage&quot;
+             Title=&quot;Ajustes de audio&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;25&quot;&gt;
+
+            &lt;Label Text=&quot;🎵 Ajustes de audio&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Volumen --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                    &lt;Label Text=&quot;🔊 Volumen&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label x:Name=&quot;VolumenLabel&quot;
+                           Text=&quot;75%&quot;
+                           TextColor=&quot;#512BD4&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;/HorizontalStackLayout&gt;
+
+                &lt;Slider x:Name=&quot;VolumenSlider&quot;
+                        Minimum=&quot;0&quot;
+                        Maximum=&quot;100&quot;
+                        Value=&quot;75&quot;
+                        MinimumTrackColor=&quot;#512BD4&quot;
+                        ThumbColor=&quot;#512BD4&quot;
+                        ValueChanged=&quot;OnSliderChanged&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Graves --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                    &lt;Label Text=&quot;🎵 Graves&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label x:Name=&quot;GravesLabel&quot;
+                           Text=&quot;40%&quot;
+                           TextColor=&quot;#512BD4&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;/HorizontalStackLayout&gt;
+
+                &lt;Slider x:Name=&quot;GravesSlider&quot;
+                        Minimum=&quot;0&quot;
+                        Maximum=&quot;100&quot;
+                        Value=&quot;40&quot;
+                        MinimumTrackColor=&quot;#512BD4&quot;
+                        ThumbColor=&quot;#512BD4&quot;
+                        ValueChanged=&quot;OnSliderChanged&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Agudos --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                    &lt;Label Text=&quot;🎶 Agudos&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label x:Name=&quot;AgudosLabel&quot;
+                           Text=&quot;60%&quot;
+                           TextColor=&quot;#512BD4&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;/HorizontalStackLayout&gt;
+
+                &lt;Slider x:Name=&quot;AgudosSlider&quot;
+                        Minimum=&quot;0&quot;
+                        Maximum=&quot;100&quot;
+                        Value=&quot;60&quot;
+                        MinimumTrackColor=&quot;#512BD4&quot;
+                        ThumbColor=&quot;#512BD4&quot;
+                        ValueChanged=&quot;OnSliderChanged&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Resumen --&gt;
+            &lt;Border Stroke=&quot;#512BD4&quot;
+                    StrokeThickness=&quot;2&quot;
+                    BackgroundColor=&quot;#E8E0FF&quot;
+                    Padding=&quot;15&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                    &lt;Label Text=&quot;Resumen:&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label x:Name=&quot;ResumenLabel&quot;
+                           Text=&quot;-&quot; /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/Border&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="code-behind-completo">Code-Behind completo</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AudioPage : ContentPage
+{
+    public AudioPage()
+    {
+        InitializeComponent();
+
+        // Actualizar el resumen inicial
+        ActualizarResumen();
+    }
+
+    // Un único evento para todos los Sliders
+    private void OnSliderChanged(object sender, ValueChangedEventArgs e)
+    {
+        // Actualizar los Labels de cada Slider
+        VolumenLabel.Text = $&quot;{VolumenSlider.Value:F0}%&quot;;
+        GravesLabel.Text = $&quot;{GravesSlider.Value:F0}%&quot;;
+        AgudosLabel.Text = $&quot;{AgudosSlider.Value:F0}%&quot;;
+
+        // Actualizar el resumen
+        ActualizarResumen();
+    }
+
+    private void ActualizarResumen()
+    {
+        ResumenLabel.Text =
+            $&quot;Volumen: {VolumenSlider.Value:F0}% | &quot; +
+            $&quot;Graves: {GravesSlider.Value:F0}% | &quot; +
+            $&quot;Agudos: {AgudosSlider.Value:F0}%&quot;;
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong> Usamos un <strong>único evento</strong> <code>OnSliderChanged</code> para todos los Sliders. Cada Slider tiene un <code>x:Name</code> para poder leer su valor desde el code-behind, y el evento actualiza los Labels y el resumen.</p>
+<hr>
+<h3 id="7-slider-vs-stepper-vs-entry-numérico">7. Slider vs Stepper vs Entry numérico</h3>
+<h5 id="-slider">🎚️ Slider</h5>
+<ul>
+<li>Valores continuos</li>
+<li>Ajuste visual e inmediato</li>
+<li>Feedback en tiempo real</li>
+<li>Rango definido (min-max)</li>
+<li>Poca precisión para valores exactos</li>
+</ul>
+<h5 id="-stepper">➖➕ Stepper</h5>
+<ul>
+<li>Valores incrementales</li>
+<li>Botones +/- para ajustar</li>
+<li>Incrementos definidos (Step)</li>
+<li>Más lento para rangos amplios</li>
+<li>Sin feedback visual de posición</li>
+</ul>
+<h5 id="-entry-numérico">⌨️ Entry numérico</h5>
+<ul>
+<li>Precisión exacta</li>
+<li>Valores específicos</li>
+<li>Keyboard numérico</li>
+<li>Sin feedback visual</li>
+<li>Más fricción para el usuario</li>
+</ul>
+<h4 id="tabla-comparativa-detallada">Tabla comparativa detallada</h4>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Slider</th>
+<th>Stepper</th>
+<th>Entry numérico</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tipo de valores</strong></td>
+<td>Continuos</td>
+<td>Discretos incrementales</td>
+<td>Exactos</td>
+</tr>
+<tr>
+<td><strong>Precisión</strong></td>
+<td>Media</td>
+<td>Alta (con Step)</td>
+<td>Total</td>
+</tr>
+<tr>
+<td><strong>Feedback visual</strong></td>
+<td>✅ Excelente</td>
+<td>⚠️ Limitado</td>
+<td>❌ Ninguno</td>
+</tr>
+<tr>
+<td><strong>Velocidad de ajuste</strong></td>
+<td>Rápida</td>
+<td>Lenta (rangos amplios)</td>
+<td>Variable</td>
+</tr>
+<tr>
+<td><strong>Ideal para</strong></td>
+<td>Volumen, brillo, opacidad</td>
+<td>Cantidad, edad</td>
+<td>Precio exacto, código</td>
+</tr>
+<tr>
+<td><strong>Rango definido</strong></td>
+<td>Sí (Minimum-Maximum)</td>
+<td>Sí (Minimum-Maximum)</td>
+<td>No (validación manual)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿El usuario debe <strong>ajustar visualmente</strong> un valor continuo? → <code>Slider</code></li>
+<li>¿El usuario debe <strong>incrementar/decrementar</strong> valores pequeños? → <code>Stepper</code></li>
+<li>¿El usuario debe <strong>escribir un valor exacto</strong>? → <code>Entry</code> numérico</li>
+</ul>
+<hr>
+<h3 id="8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Define siempre <code>Minimum</code> y <code>Maximum</code> para evitar valores inesperados.</li>
+<li>Muestra el valor actual con un <code>Label</code> junto al Slider (usa <code>StringFormat</code> o <code>ValueChanged</code>).</li>
+<li>Usa <code>ValueChanged</code> para feedback en tiempo real; usa <code>DragCompleted</code> para guardar el valor final.</li>
+<li>Personaliza <code>MinimumTrackColor</code>, <code>MaximumTrackColor</code> y <code>ThumbColor</code> para coherencia visual.</li>
+<li>Usa un único evento <code>ValueChanged</code> si varios Sliders comparten lógica de reacción.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Asignar un valor fuera del rango:</strong> Se ajusta al límite más cercano, pero puede confundir. Valida siempre.</li>
+<li><strong>No mostrar el valor actual:</strong> El usuario no sabe qué valor ha seleccionado. Usa un <code>Label</code>.</li>
+<li><strong>Usar <code>ValueChanged</code> para guardar en base de datos:</strong> Se dispara muchas veces mientras se arrastra. Usa <code>DragCompleted</code>.</li>
+<li><strong>Olvidar el <code>BindingContext = this</code>:</strong> Si usas <code>{Binding ...}</code> pero no asignas el contexto, el binding no funcionará.</li>
+<li><strong>Usar Slider para valores exactos:</strong> Es poco preciso. Usa <code>Entry</code> numérico.</li>
+<li><strong>Asumir que el binding actualiza la UI automáticamente:</strong> Con propiedades normales, el binding <code>OneWay</code> no notifica cambios. Para actualizaciones en tiempo real necesitarías <code>INotifyPropertyChanged</code> (que veremos más adelante).</li>
+</ul>
+<h4 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h4>
+<pre><code class="language-xml">&lt;Slider Minimum=&quot;0&quot;
+        Maximum=&quot;100&quot;
+        Value=&quot;{Binding Volumen}&quot;
+        SemanticProperties.Description=&quot;Ajustar el volumen del sonido&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-slider-con-formato-personalizado">Ejemplo: Slider con formato personalizado</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+    &lt;Label Text=&quot;Brillo de pantalla&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Slider x:Name=&quot;BrilloSlider&quot;
+            Minimum=&quot;0&quot;
+            Maximum=&quot;100&quot;
+            Value=&quot;50&quot;
+            ValueChanged=&quot;OnBrilloChanged&quot; /&gt;
+
+    &lt;Label x:Name=&quot;BrilloLabel&quot;
+           Text=&quot;50% de brillo&quot;
+           HorizontalOptions=&quot;Center&quot; /&gt;
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnBrilloChanged(object sender, ValueChangedEventArgs e)
+{
+    BrilloLabel.Text = $&quot;{e.NewValue:F0}% de brillo&quot;;
+}
+</code></pre>
+<h4 id="ejemplo-slider-que-deshabilita-otros-controles">Ejemplo: Slider que deshabilita otros controles</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout Spacing=&quot;10&quot;&gt;
+
+    &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+        &lt;Switch x:Name=&quot;ModoAvanzadoSwitch&quot;
+                IsToggled=&quot;{Binding ModoAvanzado}&quot; /&gt;
+        &lt;Label Text=&quot;Modo avanzado&quot;
+               VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+    &lt;!-- Este Slider solo se habilita si el Switch está activado --&gt;
+    &lt;Slider x:Name=&quot;NivelAvanzadoSlider&quot;
+            Minimum=&quot;0&quot;
+            Maximum=&quot;100&quot;
+            Value=&quot;{Binding NivelAvanzado}&quot;
+            IsEnabled=&quot;{Binding ModoAvanzado}&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class AvanzadoPage : ContentPage
+{
+    public bool ModoAvanzado { get; set; }
+    public double NivelAvanzado { get; set; } = 50;
+
+    public AvanzadoPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+}
+</code></pre>
+<p><strong>📌 Patrón común:</strong> Usar un <code>Switch</code> para habilitar/deshabilitar un <code>Slider</code> mediante binding a la propiedad <code>IsEnabled</code>.</p>
+<hr>
+<h3 id="9-resumen">9. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Seleccionar un valor numérico dentro de un rango</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Ajuste continuo e inmediato mediante arrastre del pulgar</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Value</code>, <code>Minimum</code>, <code>Maximum</code>, <code>MinimumTrackColor</code>, <code>MaximumTrackColor</code>, <code>ThumbColor</code></td>
+</tr>
+<tr>
+<td><strong>Eventos</strong></td>
+<td><code>ValueChanged</code>, <code>DragStarted</code>, <code>DragCompleted</code></td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Value=&quot;{Binding PropiedadNumerica}&quot;</code> con <code>BindingContext = this</code></td>
+</tr>
+<tr>
+<td><strong>Valor por defecto</strong></td>
+<td><code>Value = 0</code>, <code>Minimum = 0</code>, <code>Maximum = 1</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Ajustes continuos: volumen, brillo, opacidad</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>Stepper</code> (valores incrementales), <code>Entry</code> numérico (valores exactos)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>Slider</code> cuando necesites un <strong>ajuste visual y continuo</strong> de un valor numérico. Muestra siempre el valor actual con un <code>Label</code> y usa <code>ValueChanged</code> para actualizarlo. Si el valor debe ser exacto, usa un <code>Entry</code> numérico. Si son incrementos pequeños, usa un <code>Stepper</code>.</p>
+<p>Guía de Slider en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291671/mod_resource/content/2/slider.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216455">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Utiliza</strong> la separación entre estructura, apariencia e interacción para elegir el mecanismo que corresponde al objetivo.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider?view=net-maui-9.0">Guía oficial de Slider</a>. Referencia MAUI 9 enlazada por el curso; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Se diferencia del incremento discreto por pasos. Consulta <a href="DI%20-%20Stepper.html#3-propiedades-principales">Stepper</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Controles/Slider.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

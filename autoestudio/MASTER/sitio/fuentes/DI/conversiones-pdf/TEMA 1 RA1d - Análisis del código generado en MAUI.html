@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEMA 1 RA1d - Análisis del código generado en MAUI</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="tema-1-ra1d---análisis-del-código-generado-en-maui">TEMA 1 RA1d - Análisis del código generado en MAUI</h1>
+<blockquote>
+<p>Representación preparada desde el PDF sin Markdown equivalente. Cada página conserva un facsímil completo y una transcripción literal para buscar texto. Las tablas, figuras, fórmulas y disposición del código se consultan en el facsímil; la transcripción no se presenta como código compilable ni como reconstrucción manual de tablas.</p>
+</blockquote>
+<p>PDF original</p>
+<h2 id="página-001">Página 001</h2>
+<p>Página 001 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">TEMA 1: RA1d — GENERA INTERFACES GRÁFICAS DE USUARIO
+MEDIANTE EDITORES VISUALES
+
+
+
+   Criterio de Evaluación d) Se ha analizado el código generado por el editor visual.
+
+
+1. Introducción al Análisis de Código en .NET MAUI
+
+
+Cuando se crea una aplicación con .NET MAUI, el asistente de Visual Studio genera automáticamente varios archivos de código. Es
+fundamental que los alumnos comprendan qué hace cada archivo, cómo se relacionan entre sí y qué función cumple cada parte del
+código generado.
+</code></pre>
+</details>
+
+<h2 id="página-002">Página 002</h2>
+<p>Página 002 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Comentario didáctico ampliado: Este criterio (RA1d) es el eslabón perdido entre &quot;usar la plantilla sin entenderla&quot; y &quot;modificarla con
+criterio&quot;. Muchos alumnos empiezan a tocar código sin saber qué hace cada archivo, y por eso cometen errores difíciles de diagnosticar.
+
+Analogía útil: imagina que te dan un coche con el capó abierto. Puedes conducirlo sin entender el motor. Pero el día que se avería,
+necesitas saber qué hace la batería, el radiador o la correa de distribución. Este tema es el manual del motor de MAUI.
+
+¿Para qué sirve conocer estos archivos?
+
+   Depurar rápido: si algo falla al arrancar, sabes mirar MauiProgram.cs ; si falla la navegación, miras AppShell .
+
+   Modificar con criterio: sabes qué archivo tocar sin romper el resto.
+
+   Trabajar en equipo: entender la estructura es imprescindible para leer código ajeno.
+</code></pre>
+</details>
+
+<h2 id="página-003">Página 003</h2>
+<p>Página 003 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">1.1 Estructura de Archivos Generados
+
+
+  Archivo                    Tipo                  Función principal
+
+  MauiProgram.cs          C#                    Punto de entrada de la aplicación. Configura y arranca la app
+
+  App.xaml              XAML                 Recursos globales y estilos compartidos
+
+  App.xaml.cs            C# (code-behind)         Configuración de la aplicación y establecimiento de la página principal
+
+  AppShell.xaml          XAML                    Estructura de navegación (menús y rutas)
+
+  AppShell.xaml.cs        C# (code-behind)        Lógica de navegación de Shell
+
+  MainPage.xaml          XAML                      Interfaz de usuario de la página principal
+
+  MainPage.xaml.cs        C# (code-behind)        Comportamiento y lógica de la página principal
+</code></pre>
+</details>
+
+<h2 id="página-004">Página 004</h2>
+<p>Página 004 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: La estructura del proyecto MAUI sigue un patrón de parejas .xaml + .xaml.cs:
+
+      Archivos .xaml → describen la interfaz (qué se ve).
+
+      Archivos .xaml.cs → contienen la lógica (qué hace).
+
+      Archivos .cs sin pareja → MauiProgram.cs , que es el arranque y no tiene interfaz.
+
+   Regla mnemotécnica: &quot;el  .xaml.cs  siempre acompaña al  .xaml  del mismo nombre&quot;. Si ves  AppShell.xaml , siempre hay un
+   AppShell.xaml.cs vinculado. Se comunican mediante x:Class .
+
+  Uso práctico: cuando abras el proyecto por primera vez, haz una lectura rápida de cada archivo en este orden: MauiProgram → App
+   → AppShell → MainPage . Es el orden en que se ejecutan al arrancar la app, así que leerlos en ese orden te da el &quot;flujo mental&quot; del
+   programa.
+
+
+2. Análisis de MauiProgram.cs
+
+
+Ubicación: Raíz del proyecto
+
+Función: Es el punto de entrada de la aplicación. Es el equivalente al Main en una aplicación de consola.
+</code></pre>
+</details>
+
+<h2 id="página-005">Página 005</h2>
+<p>Página 005 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">2.1 Código Generado por la Plantilla
+
+
+
+   namespace MiPrimeraApp;
+
+
+   public static class MauiProgram
+   {
+       public static MauiApp CreateMauiApp()
+       {
+           var builder = MauiApp.CreateBuilder();
+           builder
+               .UseMauiApp&lt;App&gt;()
+               .ConfigureFonts(fonts =&gt;
+               {
+                   fonts.AddFont(&quot;OpenSans-Regular.ttf&quot;, &quot;OpenSansRegular&quot;);
+                   fonts.AddFont(&quot;OpenSans-Semibold.ttf&quot;, &quot;OpenSansSemibold&quot;);
+               });
+
+
+           return builder.Build();
+       }
+   }
+</code></pre>
+</details>
+
+<h2 id="página-006">Página 006</h2>
+<p>Página 006 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Comentario didáctico ampliado: Este archivo es el &quot;arranque&quot; de la app. Se ejecuta antes que cualquier otra cosa. Es el primer
+código que corre cuando pulsas F5.
+
+Patrón Builder: fíjate en la construcción por encadenamiento (fluent API):
+
+
+   builder
+       .UseMauiApp&lt;App&gt;()
+       .ConfigureFonts(...)
+       .OtroMetodo()
+       .OtroMas();
+
+
+Cada método devuelve el mismo builder , permitiendo encadenar llamadas. Es un patrón muy común en .NET moderno (también en
+ASP.NET Core).
+
+¿Por qué se llama  CreateMauiApp  y no  Main ? Porque MAUI abstrae el  Main . Internamente genera un  Main  en tiempo de
+compilación para cada plataforma (Windows, Android, iOS...) que llama a este método. Así el mismo código sirve para todas las
+plataformas.
+</code></pre>
+</details>
+
+<h2 id="página-007">Página 007</h2>
+<p>Página 007 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">2.2 Análisis Línea por Línea
+
+
+  Línea / Código                                           Explicación
+
+  public static class MauiProgram                      Clase estática que contiene la configuración de la aplicación
+
+  public static MauiApp CreateMauiApp()              Método que se ejecuta al iniciar la aplicación. Devuelve la aplicación configurada
+
+  var builder = MauiApp.CreateBuilder();              Crea un &quot;constructor&quot; que permite configurar la aplicación (servicios, fuentes, etc.)
+
+  .UseMauiApp&lt;App&gt;()                                         Indica que la clase App  (definida en App.xaml.cs ) es la clase principal de la
+                                                                  aplicación
+
+  .ConfigureFonts(fonts =&gt; { ... })                     Configura las fuentes tipográficas que se usarán en la aplicación
+
+  fonts.AddFont(&quot;OpenSans-Regular.ttf&quot;,                 Registra una fuente. El primer parámetro es el nombre del archivo, el segundo es el
+  &quot;OpenSansRegular&quot;);                                            alias para usarla en XAML
+
+  return builder.Build();                               Construye y devuelve la aplicación configurada
+</code></pre>
+</details>
+
+<h2 id="página-008">Página 008</h2>
+<p>Página 008 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Comentario didáctico ampliado: Desglose ampliado de cada línea:
+
+    public static class MauiProgram → static  significa que no se instancia. Es una clase &quot;contenedora&quot; de funciones.
+
+    public static MauiApp CreateMauiApp() → devuelve un MauiApp , que es la app ya configurada.
+
+    MauiApp.CreateBuilder() → crea un builder (constructor) que acumula configuración. Aquí es donde se registran servicios
+    (inyección de dependencias), fuentes, handlers personalizados, etc.
+
+    UseMauiApp&lt;App&gt;() → esencial. Le dice a MAUI cuál es la clase que representa la aplicación. Si la quitas, la app no sabe qué
+    ejecutar y falla al arrancar.
+
+    ConfigureFonts(...) → registra fuentes. La lambda fonts =&gt; { ... } recibe el objeto fonts y le añade fuentes con alias.
+   Luego en XAML puedes usar FontFamily=&quot;OpenSansRegular&quot; .
+
+    builder.Build() → cierra la configuración y devuelve el objeto listo. A partir de aquí, la app arranca.
+
+Registro de fuentes: los alias ( &quot;OpenSansRegular&quot; ) son los nombres que usarás en XAML. Sin registrarlas aquí, aunque el archivo
+ .ttf esté en Resources/Fonts , MAUI no lo encontrará.
+
+
+
+2.3 Preguntas para el Alumno
+
+ 1. ¿Qué método se ejecuta primero al iniciar la aplicación?
+
+ 2. ¿Para qué sirve el método ConfigureFonts ?
+
+ 3. ¿Qué pasaría si elimináramos la línea UseMauiApp&lt;App&gt;() ?
+</code></pre>
+</details>
+
+<h2 id="página-009">Página 009</h2>
+<p>Página 009 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Respuestas rápidas (comentario didáctico):
+
+     1. CreateMauiApp() en MauiProgram.cs es lo primero que se ejecuta.
+
+     2. Registrar fuentes tipográficas para usarlas en XAML con su alias.
+
+     3. La aplicación no sabría qué clase representa la app y fallaría al arrancar (error en tiempo de ejecución o compilación, según el caso).
+
+
+
+3. Análisis de App.xaml
+
+
+Ubicación: Raíz del proyecto
+
+Función: Define los recursos globales que se comparten en toda la aplicación (colores, estilos, etc.)
+
+
+3.1 Código Generado por la Plantilla
+
+
+
+   &lt;Application xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+                xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+                x:Class=&quot;MiPrimeraApp.App&quot;&gt;
+
+
+       &lt;Application.Resources&gt;
+           &lt;ResourceDictionary&gt;
+               &lt;Color x:Key=&quot;Primary&quot;&gt;#512BD4&lt;/Color&gt;
+               &lt;Color x:Key=&quot;Secondary&quot;&gt;#DFDBF7&lt;/Color&gt;
+               &lt;Color x:Key=&quot;Tertiary&quot;&gt;#2B0B98&lt;/Color&gt;
+               &lt;!-- ... más colores y estilos ... --&gt;
+           &lt;/ResourceDictionary&gt;
+       &lt;/Application.Resources&gt;
+
+
+   &lt;/Application&gt;
+</code></pre>
+</details>
+
+<h2 id="página-010">Página 010</h2>
+<p>Página 010 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">3.2 Análisis de Elementos
+
+
+  Elemento                                                 Explicación
+
+  &lt;Application&gt;                                         Elemento raíz que define la aplicación y sus recursos
+
+  x:Class=&quot;MiPrimeraApp.App&quot;                               Vincula este archivo XAML con la clase App  definida en App.xaml.cs
+
+  &lt;Application.Resources&gt;                                Sección que contiene todos los recursos compartidos
+
+  &lt;ResourceDictionary&gt;                                        Diccionario que almacena recursos con claves para referenciarlos
+
+  &lt;Color x:Key=&quot;Primary&quot;&gt;#512BD4&lt;/Color&gt;                 Define un color con la clave &quot;Primary&quot; (se usa con {StaticResource
+                                                       Primary} )
+
+  &lt;Style x:Key=&quot;PageStyle&quot;                                 Define un estilo aplicable a páginas ContentPage
+
+  TargetType=&quot;ContentPage&quot;&gt;
+
+  &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;...&quot;/&gt;     Establece el valor de una propiedad en el estilo
+</code></pre>
+</details>
+
+<h2 id="página-011">Página 011</h2>
+<p>Página 011 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: El ResourceDictionary es una tabla clave-valor. Cada recurso tiene:
+
+      x:Key → el nombre con el que lo referencias (ej. &quot;Primary&quot; ).
+
+      El valor → el color, estilo, cadena, etc.
+
+   ¿Por qué usar recursos globales? Tres motivos fundamentales:
+
+     1. Consistencia visual: todos los botones primary tienen el mismo azul.
+
+     2. Mantenimiento: cambias un color en un solo sitio y toda la app se actualiza.
+
+     3. Temas: puedes tener diccionarios separados para modo claro/oscuro.
+
+   Diferencia entre StaticResource y DynamicResource :
+
+      StaticResource → se resuelve una vez (al cargar). Más rápido.
+
+      DynamicResource → se resuelve en cada uso. Permite cambiar el color en runtime (útil para temas dinámicos).
+
+
+
+3.3 Cómo se Usan los Recursos
+
+En App.xaml :
+
+
+   &lt;Color x:Key=&quot;PrimaryColor&quot;&gt;#2196F3&lt;/Color&gt;
+
+
+En MainPage.xaml :
+
+
+   &lt;Button BackgroundColor=&quot;{StaticResource PrimaryColor}&quot; Text=&quot;Botón&quot; /&gt;
+</code></pre>
+</details>
+
+<h2 id="página-012">Página 012</h2>
+<p>Página 012 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: El flujo es siempre el mismo:
+
+     1. Definir el recurso en App.xaml con x:Key .
+
+     2. Referenciarlo en cualquier XAML con {StaticResource Clave} .
+
+   Ventaja inmediata: si mañana decides cambiar el azul por rojo corporativo, solo tocas una línea en App.xaml  y todos los botones
+   cambian.
+
+
+
+   3.4 Preguntas para el Alumno
+
+    1. ¿Qué función cumple &lt;Application.Resources&gt; ?
+
+    2. ¿Cómo se referencia un color definido en App.xaml desde MainPage.xaml ?
+
+    3. ¿Qué ventaja tiene definir estilos globales en App.xaml ?
+
+
+
+4. Análisis de App.xaml.cs
+
+
+Ubicación: Raíz del proyecto (junto a App.xaml )
+
+Función: Es el código subyacente (code-behind) de App.xaml . Contiene la lógica de inicialización de la aplicación.
+</code></pre>
+</details>
+
+<h2 id="página-013">Página 013</h2>
+<p>Página 013 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">4.1 Código Generado por la Plantilla
+
+
+
+   namespace MiPrimeraApp;
+
+
+   public partial class App : Application
+   {
+       public App()
+       {
+           InitializeComponent();
+           MainPage = new AppShell();
+       }
+   }
+
+
+4.2 Análisis Línea por Línea
+
+
+  Línea / Código                           Explicación
+
+  public partial class App :            Clase parcial (se completa con el código generado del XAML) que hereda de Application
+
+  Application
+
+  public App()                             Constructor de la clase App
+
+  InitializeComponent();               Método que carga y parsea el XAML definido en App.xaml . Es imprescindible para que los recursos
+                                                 definidos en XAML estén disponibles
+
+  MainPage = new AppShell();            Establece la página principal de la aplicación. En este caso, usa AppShell como contenedor
+</code></pre>
+</details>
+
+<h2 id="página-014">Página 014</h2>
+<p>Página 014 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: Esta clase es muy corta pero crucial. Sus dos líneas hacen todo el trabajo de arranque de la UI:
+
+      InitializeComponent() → carga App.xaml , lo que significa que todos los recursos globales (colores, estilos) quedan
+      disponibles desde este momento. Si la quitas, los {StaticResource ...} de toda la app fallan.
+
+      MainPage = new AppShell() → establece qué se ve al arrancar. Aquí se decide si la app usa navegación (AppShell) o una sola
+       pantalla (MainPage).
+
+   Analogía: es como el portero de un edificio. Abre la puerta (InitializeComponent) y decide por qué pasillo entras (AppShell o MainPage).
+
+
+4.3 Relación con App.xaml
+
+El archivo App.xaml.cs está conectado con App.xaml mediante la directiva:
+
+
+   &lt;!-- En App.xaml --&gt;
+   &lt;Application x:Class=&quot;MiPrimeraApp.App&quot;&gt;
+
+
+
+   // En App.xaml.cs
+   public partial class App : Application
+
+
+Explicación para alumnos: El modificador partial  indica que la clase App está definida en dos archivos diferentes. Visual Studio genera
+automáticamente la parte &quot;oculta&quot; a partir del XAML.
+</code></pre>
+</details>
+
+<h2 id="página-015">Página 015</h2>
+<p>Página 015 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">   Comentario didáctico ampliado: El modificador partial es una de las características más útiles de C# y, a la vez, una de las más
+   confusas al principio.
+
+  ¿Qué hace exactamente? Permite que una misma clase esté repartida en varios archivos. El compilador los une como si fuera uno solo.
+  En MAUI:
+
+     Tú escribes App.xaml.cs  (la parte visible).
+
+      El compilador genera App.xaml.g.cs  (la parte oculta) a partir de App.xaml .
+
+      El resultado es una única clase App .
+
+  ¿Dónde está la parte oculta? En la carpeta obj/Debug/... . Puedes verla si activas &quot;Mostrar todos los archivos&quot; en el Explorador de
+   soluciones. Contiene el método InitializeComponent() generado automáticamente.
+
+   Consecuencia práctica: nunca debes definir InitializeComponent() a mano. Lo genera el compilador. Si lo defines, tendrás un error
+   de &quot;miembro duplicado&quot;.
+
+
+4.4 ¿Qué pasa si se cambia AppShell por MainPage?
+
+
+
+   public App()
+   {
+       InitializeComponent();
+       MainPage = new MainPage();  // &lt;--- Cambio aquí
+   }
+
+
+Consecuencia: La aplicación ya no usaría la estructura de navegación AppShell , y mostraría directamente MainPage como única pantalla.
+</code></pre>
+</details>
+
+<h2 id="página-016">Página 016</h2>
+<p>Página 016 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Comentario didáctico ampliado: Esta es una decisión de arquitectura de navegación:
+
+   Con AppShell → la app tiene menú lateral, pestañas, rutas, historial de navegación (Push/Pop).
+
+   Con MainPage directamente → la app tiene una sola pantalla. No puedes hacer PushAsync porque no hay pila de navegación.
+
+¿Cuándo usar cada uno?
+
+   AppShell → apps con múltiples secciones, menús o flujos de navegación. Es lo habitual.
+
+   MainPage directo → apps muy simples de una sola pantalla (una calculadora, un reloj).
+
+Recomendación: en el 95% de los casos, deja AppShell . Cambiar a MainPage es una decisión deliberada que limita la app.
+
+
+
+4.5 Preguntas para el Alumno
+
+ 1. ¿Qué hace el método InitializeComponent() ?
+
+ 2. ¿Qué ocurre si no se llama a InitializeComponent() en el constructor?
+
+ 3. ¿Qué línea de código determina la primera pantalla que ve el usuario?
+
+
+
+
+Respuestas rápidas (comentario didáctico):
+
+ 1. Carga y parsea el XAML asociado, conectando los controles y recursos definidos en XAML con la clase C#.
+
+ 2. La aplicación fallaría: los controles serían null , los recursos no estarían disponibles, y probablemente se lanzaría
+    NullReferenceException  al primer uso.
+
+ 3. MainPage = new AppShell(); (o el control que se asigne a esa propiedad).
+</code></pre>
+</details>
+
+<h2 id="página-017">Página 017</h2>
+<p>Página 017 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">5. Análisis de AppShell.xaml
+
+
+Ubicación: Raíz del proyecto
+
+Función: Define la estructura de navegación de la aplicación (menús, pestañas, rutas)
+
+
+5.1 Código Generado por la Plantilla
+
+
+
+   &lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+          xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+          xmlns:local=&quot;clr-namespace:MiPrimeraApp&quot;
+          x:Class=&quot;MiPrimeraApp.AppShell&quot;&gt;
+
+
+       &lt;ShellContent Title=&quot;Página principal&quot;
+                     ContentTemplate=&quot;{DataTemplate local:MainPage}&quot;
+                     Route=&quot;MainPage&quot; /&gt;
+
+
+   &lt;/Shell&gt;
+</code></pre>
+</details>
+
+<h2 id="página-018">Página 018</h2>
+<p>Página 018 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">5.2 Análisis de Elementos
+
+
+  Elemento                                                     Explicación
+
+  &lt;Shell&gt;                                                   Elemento raíz que define el contenedor de navegación
+
+  xmlns:local=&quot;clr-namespace:MiPrimeraApp&quot;                  Declara un espacio de nombres para acceder a las clases del proyecto
+
+  x:Class=&quot;MiPrimeraApp.AppShell&quot;                              Vincula este XAML con la clase AppShell en AppShell.xaml.cs
+
+  &lt;ShellContent&gt;                                                Define una página que forma parte de la navegación
+
+  Title=&quot;Página principal&quot;                                     Texto que aparece en el menú o pestaña para esta página
+
+  ContentTemplate=&quot;{DataTemplate local:MainPage}&quot;           Indica que esta página usará la clase MainPage como contenido
+
+  Route=&quot;MainPage&quot;                                           Asigna una ruta (URL) a esta página para navegación mediante URI
+
+
+   Comentario didáctico ampliado: AppShell es una de las características más potentes de MAUI. Con muy poco XAML consigues
+   navegación profesional:
+
+      &lt;Shell&gt; → el contenedor raíz de la navegación.
+
+      &lt;ShellContent&gt; → una página accesible desde la navegación.
+
+      ContentTemplate → qué clase
+</code></pre>
+</details>
+</main>
+</body>
+</html>

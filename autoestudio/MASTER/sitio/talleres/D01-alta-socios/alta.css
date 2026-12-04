@@ -1,0 +1,24 @@
+/* Solo la ventana MAUI de D01: tema oscuro mínimo (botón «Modo noche» del marco).
+   Mismos colores que el tema oscuro de D03–D07 (lista.css). */
+.app-ventana[data-tema="oscuro"] {
+  --texto: #fff;
+  --midnight: #fff;
+  --acento-win: #99caff;
+  background: #141414;
+  color-scheme: dark;
+}
+.app-ventana[data-tema="oscuro"] .m-entry { background: #212121; color: #fff; border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-entry:hover { background: #2c2c2c; }
+.app-ventana[data-tema="oscuro"] .m-entry:focus { background: #26354d; border-bottom-color: var(--acento-win); }
+.app-ventana[data-tema="oscuro"] .m-entry::placeholder { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-button { background: #ac99ea; color: #242424; }
+.app-ventana[data-tema="oscuro"] .m-button:hover { background: #bdaaf5; }
+.app-ventana[data-tema="oscuro"] .m-button:active { background: #9b87d4; }
+.app-ventana[data-tema="oscuro"] .m-error { color: #ffb4b4; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana,
+.app-ventana[data-tema="oscuro"] .m-alerta-botones { background: #202020; }
+.app-ventana[data-tema="oscuro"] .m-alerta { background: #2b2b2b; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button { background: #393939; color: #fff; border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button:hover { background: #484848; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::before,
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::after { border-color: #fff; }

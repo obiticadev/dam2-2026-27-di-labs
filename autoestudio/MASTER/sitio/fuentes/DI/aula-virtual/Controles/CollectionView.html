@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎨 CollectionView en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-collectionview-en-net-maui">🎨 CollectionView en .NET MAUI</h1>
+<p>El sucesor moderno de ListView: más rápido, más flexible y más potente</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción y estructura básica</a></li>
+<li><a href="#itemslayout">ItemsLayout: la propiedad estrella</a></li>
+<li><a href="#horizontal">Ejemplo: Lista horizontal</a></li>
+<li><a href="#grid">Ejemplo: Cuadrícula (Grid)</a></li>
+<li><a href="#emptyview">EmptyView: cuando no hay datos</a></li>
+<li><a href="#seleccion">Selección simple y múltiple</a></li>
+<li><a href="#comparativa">ListView vs CollectionView</a></li>
+<li><a href="#resumen">Resumen y buenas prácticas</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción-y-estructura-básica">1. Introducción y estructura básica</h2>
+<p><code>CollectionView</code> es el control <strong>sucesor moderno, más rápido y flexible</strong> de <code>ListView</code> en .NET MAUI. Su gran ventaja es que <strong>no requiere envolver los diseños en un <code>ViewCell</code></strong>; directamente pones tus componentes dentro del <code>DataTemplate</code> y listo.</p>
+<p>Además, te permite cambiar la disposición de la lista para que se muestre en <strong>filas, columnas o de forma horizontal</strong> con solo cambiar una propiedad.</p>
+<p><img src="assets/collectionview/01-representacion-visual-collectionview.png" alt="📱 Representación Visual — CollectionView"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — CollectionView</p>
+<p>JD</p>
+<p><strong>Juan Delgado</strong><br><a href="mailto:juan@email.com">juan@email.com</a></p>
+<p>MG</p>
+<p><strong>María García</strong><br><a href="mailto:maria@email.com">maria@email.com</a></p>
+<p>RL</p>
+<p><strong>Roberto López</strong><br><a href="mailto:roberto@email.com">roberto@email.com</a></p>
+</details>
+
+<h3 id="estructura-básica-en-xaml">Estructura básica en XAML</h3>
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding Items}&quot;&gt;
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;!-- ¡Aquí pones lo que quieras directamente sin usar ViewCell! --&gt;
+            &lt;Label Text=&quot;{Binding Nombre}&quot; Padding=&quot;10&quot; /&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+&lt;/CollectionView&gt;
+</code></pre>
+<p><strong>💡 Diferencia clave con ListView:</strong></p>
+<ul>
+<li><strong>ListView:</strong> Requiere <code>&lt;ViewCell&gt;</code> o celdas predefinidas dentro del <code>DataTemplate</code>.</li>
+<li><strong>CollectionView:</strong> Pones directamente cualquier control o layout dentro del <code>DataTemplate</code>.</li>
+</ul>
+<hr>
+<p><a id="itemslayout"></a></p>
+<h2 id="2-itemslayout-la-propiedad-estrella">2. ItemsLayout: la propiedad estrella</h2>
+<p>Esta propiedad te permite decidir <strong>cómo se van a ordenar tus elementos</strong> en la pantalla. Tiene tres variantes principales:</p>
+<p><img src="assets/collectionview/02-2-itemslayout-la-propiedad-estrella.png" alt="2. ItemsLayout: la propiedad estrella"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>Item 1</p>
+<p>Item 2</p>
+<p>Item 3</p>
+<p>📋 Lista Vertical<br>(por defecto)</p>
+<p>Item 1</p>
+<p>Item 2</p>
+<p>➡️ Lista Horizontal<br>(carrusel)</p>
+<p>Item 1</p>
+<p>Item 2</p>
+<p>Item 3</p>
+<p>Item 4</p>
+<p>🔲 Cuadrícula (Grid)<br>(galería)</p>
+</details>
+
+<table>
+<thead>
+<tr>
+<th>Variante</th>
+<th>Descripción</th>
+<th>Caso de uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>LinearItemsLayout (Vertical)</strong></td>
+<td>Los elementos se apilan uno abajo del otro.</td>
+<td>Listas de contactos, feeds, ajustes.</td>
+</tr>
+<tr>
+<td><strong>LinearItemsLayout (Horizontal)</strong></td>
+<td>Los elementos se colocan uno al lado del otro y se deslizan de izquierda a derecha.</td>
+<td>Carrusel de fotos, categorías, historias.</td>
+</tr>
+<tr>
+<td><strong>GridItemsLayout</strong></td>
+<td>Muestra los elementos en múltiples columnas o filas.</td>
+<td>Galería de fotos, tienda de productos.</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="horizontal"></a></p>
+<h2 id="3-ejemplo-lista-horizontal">3. Ejemplo: Lista horizontal</h2>
+<p>Si quieres que tu lista se mueva hacia los lados en lugar de hacia abajo, solo debes usar <code>LinearItemsLayout</code> con la orientación en <code>Horizontal</code>. Es ideal para un <strong>carrusel de fotos o categorías</strong>.</p>
+<p><img src="assets/collectionview/03-representacion-visual-lista-horizontal.png" alt="📱 Representación Visual — Lista Horizontal"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Lista Horizontal</p>
+<p>🏠 Hogar</p>
+<p>💻 Tech</p>
+<p>👕 Moda</p>
+<p>🍔 Comida</p>
+<p>Las categorías se deslizan horizontalmente</p>
+</details>
+
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding Categories}&quot;&gt;
+
+    &lt;!-- Configuramos el diseño para que sea horizontal
+         y tenga un espacio de 10 entre elementos --&gt;
+    &lt;CollectionView.ItemsLayout&gt;
+        &lt;LinearItemsLayout Orientation=&quot;Horizontal&quot;
+                           ItemSpacing=&quot;10&quot; /&gt;
+    &lt;/CollectionView.ItemsLayout&gt;
+
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;!-- Una tarjeta sencilla para cada categoría --&gt;
+            &lt;Border Stroke=&quot;LightGray&quot;
+                    StrokeShape=&quot;RoundRectangle 10&quot;
+                    Padding=&quot;15&quot;&gt;
+                &lt;Label Text=&quot;{Binding Nombre}&quot;
+                       FontAttributes=&quot;Bold&quot;
+                       VerticalOptions=&quot;Center&quot; /&gt;
+            &lt;/Border&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+
+&lt;/CollectionView&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Para carruseles con efecto de &quot;página&quot;, puedes añadir <code>SnapPointsType=&quot;MandatorySingle&quot;</code> al <code>LinearItemsLayout</code> para que los elementos se alineen automáticamente al deslizar.</p>
+<hr>
+<p><a id="grid"></a></p>
+<h2 id="4-ejemplo-cuadrícula-grid">4. Ejemplo: Cuadrícula (Grid)</h2>
+<p>Si quieres mostrar tus elementos en formato de cuadrícula (por ejemplo, de dos en dos), utilizas <code>GridItemsLayout</code> indicando el número de columnas con <code>Span</code>. Es ideal para una <strong>tienda o galería</strong>.</p>
+<p><img src="assets/collectionview/04-representacion-visual-cuadricula.png" alt="📱 Representación Visual — Cuadrícula"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Cuadrícula</p>
+<p>Producto A</p>
+<p>$19.99</p>
+<p>Producto B</p>
+<p>$29.99</p>
+<p>Producto C</p>
+<p>$39.99</p>
+<p>Producto D</p>
+<p>$49.99</p>
+<p>Los productos se muestran en 2 columnas</p>
+</details>
+
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding Products}&quot;&gt;
+
+    &lt;!-- Configuramos 2 columnas en vertical con un espacio de 5 píxeles --&gt;
+    &lt;CollectionView.ItemsLayout&gt;
+        &lt;GridItemsLayout Orientation=&quot;Vertical&quot;
+                         Span=&quot;2&quot;
+                         VerticalItemSpacing=&quot;5&quot;
+                         HorizontalItemSpacing=&quot;5&quot; /&gt;
+    &lt;/CollectionView.ItemsLayout&gt;
+
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;VerticalStackLayout Padding=&quot;10&quot; BackgroundColor=&quot;White&quot;&gt;
+                &lt;Image Source=&quot;{Binding ImagenUrl}&quot;
+                       HeightRequest=&quot;120&quot;
+                       WidthRequest=&quot;120&quot;
+                       Aspect=&quot;AspectFill&quot; /&gt;
+                &lt;Label Text=&quot;{Binding Titulo}&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Label Text=&quot;{Binding Precio}&quot; TextColor=&quot;Green&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+
+&lt;/CollectionView&gt;
+</code></pre>
+<h4 id="variantes-de-griditemslayout">Variantes de GridItemsLayout</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Orientation</code></td>
+<td><code>Vertical</code> (columnas) u <code>Horizontal</code> (filas).</td>
+</tr>
+<tr>
+<td><code>Span</code></td>
+<td>Número de columnas (o filas) a mostrar.</td>
+</tr>
+<tr>
+<td><code>VerticalItemSpacing</code></td>
+<td>Espacio vertical entre elementos.</td>
+</tr>
+<tr>
+<td><code>HorizontalItemSpacing</code></td>
+<td>Espacio horizontal entre elementos.</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="emptyview"></a></p>
+<h2 id="5-emptyview-cuando-no-hay-datos">5. EmptyView: cuando no hay datos</h2>
+<p>¿Qué pasa si la lista no tiene datos (por ejemplo, si no hay resultados en una búsqueda o el carrito está vacío)? <code>CollectionView</code> tiene la propiedad <code>EmptyView</code>, que te permite mostrar un <strong>mensaje o un diseño personalizado automáticamente</strong> si la colección está vacía.</p>
+<p><img src="assets/collectionview/05-representacion-visual-emptyview.png" alt="📱 Representación Visual — EmptyView"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — EmptyView</p>
+<p>📦</p>
+<p>Aún no tienes compras realizadas</p>
+<p>Tus pedidos aparecerán aquí.</p>
+</details>
+
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding HistorialCompras}&quot;&gt;
+
+    &lt;!-- Si HistorialCompras está vacío, se mostrará esto automáticamente --&gt;
+    &lt;CollectionView.EmptyView&gt;
+        &lt;VerticalStackLayout HorizontalOptions=&quot;Center&quot;
+                             VerticalOptions=&quot;Center&quot;
+                             Padding=&quot;30&quot;&gt;
+            &lt;Image Source=&quot;empty_box.png&quot; HeightRequest=&quot;100&quot; /&gt;
+            &lt;Label Text=&quot;Aún no tienes compras realizadas&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+            &lt;Label Text=&quot;Tus pedidos aparecerán aquí.&quot;
+                   TextColor=&quot;Gray&quot;
+                   HorizontalTextAlignment=&quot;Center&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+    &lt;/CollectionView.EmptyView&gt;
+
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;Label Text=&quot;{Binding NumeroPedido}&quot; /&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+
+&lt;/CollectionView&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Puedes usar <code>EmptyView</code> con una cadena de texto simple (<code>EmptyView=&quot;No hay elementos&quot;</code>) o con una <code>View</code> completa para diseños más elaborados.</p>
+<hr>
+<p><a id="seleccion"></a></p>
+<h2 id="6-selección-simple-y-múltiple">6. Selección simple y múltiple</h2>
+<p>A diferencia de <code>ListView</code>, el <code>CollectionView</code> te permite activar la <strong>selección múltiple de forma nativa</strong> cambiando la propiedad <code>SelectionMode</code>.</p>
+<p><img src="assets/collectionview/06-representacion-visual-seleccion-multiple.png" alt="📱 Representación Visual — Selección múltiple"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Selección múltiple</p>
+<p>✓</p>
+<p>JD</p>
+<p><strong>Juan Delgado</strong></p>
+<p>MG</p>
+<p><strong>María García</strong></p>
+<p>✓</p>
+<p>RL</p>
+<p><strong>Roberto López</strong></p>
+<p>Dos elementos seleccionados simultáneamente</p>
+</details>
+
+<h3 id="modos-de-selección">Modos de selección</h3>
+<table>
+<thead>
+<tr>
+<th>SelectionMode</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>None</code></td>
+<td>Sin selección (por defecto).</td>
+</tr>
+<tr>
+<td><code>Single</code></td>
+<td>Selección de un único elemento.</td>
+</tr>
+<tr>
+<td><code>Multiple</code></td>
+<td>Selección de múltiples elementos.</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-de-selección-en-xaml">Ejemplo de selección en XAML</h3>
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding Contacts}&quot;
+                SelectionMode=&quot;Multiple&quot;
+                SelectedItems=&quot;{Binding ContactosSeleccionados}&quot;&gt;
+    &lt;!-- SelectedItems guarda automáticamente la lista de los elementos elegidos --&gt;
+&lt;/CollectionView&gt;
+</code></pre>
+<h3 id="ejemplo-en-c">Ejemplo en C#</h3>
+<pre><code class="language-csharp">// Configurar selección múltiple por código
+var collectionView = new CollectionView
+{
+    ItemsSource = contactos,
+    SelectionMode = SelectionMode.Multiple,
+    ItemTemplate = new DataTemplate(() =&gt;
+    {
+        var label = new Label();
+        label.SetBinding(Label.TextProperty, &quot;Nombre&quot;);
+        return label;
+    })
+};
+
+// Suscribirse al evento de selección
+collectionView.SelectionChanged += (sender, e) =&gt;
+{
+    var seleccionados = e.CurrentSelection;
+    // Procesar los elementos seleccionados
+};
+</code></pre>
+<p><strong>⚠️ Nota:</strong> Cuando usas <code>SelectedItems</code> con binding, asegúrate de que la colección de destino sea <code>ObservableCollection&lt;T&gt;</code> para que los cambios se reflejen correctamente.</p>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="7-listview-vs-collectionview">7. ListView vs CollectionView</h2>
+<p>📋</p>
+<h4 id="listview-clásico">ListView Clásico</h4>
+<p>Control tradicional. Soporta celdas predefinidas (TextCell, ImageCell, etc.) y ContextActions. Limitado en layouts.</p>
+<p>🎨</p>
+<h4 id="collectionview-recomendado">CollectionView Recomendado</h4>
+<p>Control moderno. Sin ViewCell, layouts flexibles (vertical, horizontal, grid), selección múltiple nativa y EmptyView.</p>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>ListView</th>
+<th>CollectionView</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Rendimiento</strong></td>
+<td>Bueno para listas cortas.</td>
+<td>Excelente y optimizado para listas largas.</td>
+</tr>
+<tr>
+<td><strong>Estructura XAML</strong></td>
+<td>Requiere obligatoriamente un <code>ViewCell</code>.</td>
+<td>No usa <code>ViewCell</code>, pones los controles directos.</td>
+</tr>
+<tr>
+<td><strong>Dirección del scroll</strong></td>
+<td>Solo Vertical.</td>
+<td>Vertical u Horizontal.</td>
+</tr>
+<tr>
+<td><strong>Diseño en Cuadrícula</strong></td>
+<td>No lo permite de forma nativa.</td>
+<td>Sí (<code>GridItemsLayout</code>).</td>
+</tr>
+<tr>
+<td><strong>Selección Múltiple</strong></td>
+<td>Complicada de implementar.</td>
+<td>Nativa y muy fácil (<code>SelectionMode=&quot;Multiple&quot;</code>).</td>
+</tr>
+<tr>
+<td><strong>Pantalla Vacía</strong></td>
+<td>Tienes que programarla tú mismo.</td>
+<td>Nativa mediante <code>EmptyView</code>.</td>
+</tr>
+<tr>
+<td><strong>Celdas predefinidas</strong></td>
+<td>✅ (TextCell, ImageCell, SwitchCell)</td>
+<td>❌ (solo ViewCell personalizado)</td>
+</tr>
+<tr>
+<td><strong>Agrupación</strong></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Recomendación:</strong> Para proyectos nuevos en .NET MAUI, usa siempre <code>CollectionView</code>. <code>ListView</code> solo se justifica en migraciones desde Xamarin.Forms o cuando necesitas celdas predefinidas rápidas.</p>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="8-resumen-y-buenas-prácticas">8. Resumen y buenas prácticas</h2>
+<p><strong>💡 Buenas prácticas con CollectionView:</strong></p>
+<ul>
+<li>Usa <code>ObservableCollection&lt;T&gt;</code> para que los cambios se reflejen automáticamente.</li>
+<li>Implementa <code>INotifyPropertyChanged</code> en tus modelos para actualizaciones en tiempo real.</li>
+<li>Aprovecha <code>EmptyView</code> para mostrar mensajes cuando no haya datos.</li>
+<li>Usa <code>GridItemsLayout</code> con <code>Span</code> para galerías y tiendas.</li>
+<li>Usa <code>LinearItemsLayout</code> con <code>Orientation=&quot;Horizontal&quot;</code> para carruseles.</li>
+<li>Activa <code>SelectionMode=&quot;Multiple&quot;</code> si necesitas selección múltiple nativa.</li>
+<li>Para listas muy largas, considera usar <code>ItemsUpdatingScrollMode</code> para controlar el scroll.</li>
+<li>Usa <code>ItemSizingStrategy=&quot;MeasureFirstItem&quot;</code> si todos los elementos tienen el mismo tamaño (mejora el rendimiento).</li>
+</ul>
+<h3 id="propiedades-avanzadas-de-rendimiento">Propiedades avanzadas de rendimiento</h3>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ItemSizingStrategy</code></td>
+<td><code>MeasureAllItems</code> (por defecto) o <code>MeasureFirstItem</code> (mejor rendimiento si todos son iguales).</td>
+</tr>
+<tr>
+<td><code>ItemsUpdatingScrollMode</code></td>
+<td>Controla el comportamiento del scroll al añadir elementos: <code>KeepItemsInView</code>, <code>KeepScrollOffset</code>, <code>KeepLastItemInView</code>.</td>
+</tr>
+<tr>
+<td><code>RemainingItemsThreshold</code></td>
+<td>Número de elementos restantes antes de disparar <code>RemainingItemsThresholdReached</code> (para carga infinita).</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-de-carga-infinita">Ejemplo de carga infinita</h3>
+<pre><code class="language-xml">&lt;CollectionView ItemsSource=&quot;{Binding Items}&quot;
+                RemainingItemsThreshold=&quot;5&quot;
+                RemainingItemsThresholdReached=&quot;OnRemainingItemsThresholdReached&quot;&gt;
+    &lt;!-- Plantilla --&gt;
+&lt;/CollectionView&gt;
+</code></pre>
+<pre><code class="language-csharp">private async void OnRemainingItemsThresholdReached(object sender, EventArgs e)
+{
+    // Cargar más elementos cuando queden 5 o menos
+    await CargarMasElementosAsync();
+}
+</code></pre>
+<p>Guía de CollectionView en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291629/mod_resource/content/1/CollectionView.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216413">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

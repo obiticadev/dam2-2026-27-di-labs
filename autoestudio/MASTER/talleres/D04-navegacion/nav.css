@@ -1,0 +1,108 @@
+/* Solo la ventana MAUI: estilos sencillos de D02/D03 y Shell con Flyout que contiene pestañas. */
+.app-ventana [hidden] { display: none !important; }
+.app-ventana {
+  --club: #512bd4;
+  --superficie: #fff;
+  --fondo-vip: #fff4cf;
+  --trazo-vip: #8a6500;
+  --campo-normal: #fff;
+  --campo-hover: #f3f3f3;
+  --campo-foco: #eaf2ff;
+  --campo-disabled: #e5e5e5;
+}
+.app-ventana .m-pagina { padding-top: 12px; }
+.app-ventana .m-acciones { flex-wrap: wrap; --spacing: 12px; }
+.app-ventana .m-pila { --spacing: 12px; }
+.app-ventana .m-formulario {
+  grid-template-columns: auto minmax(0, 1fr);
+  --row-spacing: 12px;
+  --col-spacing: 16px;
+  align-items: center;
+  max-width: 560px;
+}
+.app-ventana .m-columna { grid-column: 2; }
+.app-ventana #lista { --item-spacing: 4px; max-height: 340px; }
+.app-ventana .m-item { flex-shrink: 0; gap: 12px; overflow-wrap: anywhere; }
+.app-ventana .m-item:focus-visible { outline: 2px solid var(--acento-win); outline-offset: -2px; }
+.app-ventana .m-miniatura { width: 48px; height: 48px; flex-shrink: 0; object-fit: cover; }
+.app-ventana .m-foto { width: 96px; height: 96px; object-fit: cover; }
+.app-ventana #con-ficha { max-width: 560px; }
+.app-ventana .m-ficha {
+  border: 2px solid var(--club);
+  border-radius: 12px;
+  background: var(--superficie);
+  padding: 20px;
+  overflow-wrap: anywhere;
+}
+.app-ventana .m-ficha .m-subheadline { text-align: left; }
+.app-ventana .m-ficha.vip { background: var(--fondo-vip); border-color: var(--trazo-vip); }
+.app-ventana .m-muestra { background: #512bd4; color: #fff; padding: 8px 12px; }
+.app-ventana #recurso-dinamico { background: var(--club); }
+.app-ventana .m-entry { background: var(--campo-normal); color: var(--texto); }
+.app-ventana .m-entry:hover { background: var(--campo-hover); }
+.app-ventana .m-entry:focus { background: var(--campo-foco); }
+.app-ventana .m-entry:disabled { background: var(--campo-disabled); color: #595959; border-bottom-color: #999; }
+.app-ventana[data-tema="oscuro"] {
+  --texto: #fff;
+  --midnight: #fff;
+  --superficie: #212121;
+  --fondo-vip: #3b310f;
+  --trazo-vip: #e2c265;
+  --campo-normal: #212121;
+  --campo-hover: #2c2c2c;
+  --campo-foco: #26354d;
+  --campo-disabled: #393939;
+  --acento-win: #99caff;
+  background: #141414;
+  color-scheme: dark;
+}
+.app-ventana[data-tema="oscuro"] .m-item:hover { background: #242424; }
+.app-ventana[data-tema="oscuro"] .m-item.seleccionado { background: #303030; }
+.app-ventana[data-tema="oscuro"] .m-vacio { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry:disabled { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry::placeholder { color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-entry { border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-entry:focus { border-bottom-color: var(--acento-win); }
+.app-ventana[data-tema="oscuro"] .m-button { background: #ac99ea; color: #242424; }
+.app-ventana[data-tema="oscuro"] .m-button:hover { background: #bdaaf5; }
+.app-ventana[data-tema="oscuro"] .m-button:active { background: #9b87d4; }
+.app-ventana[data-tema="oscuro"] .m-button:disabled { background: #393939; color: #c8c8c8; }
+.app-ventana[data-tema="oscuro"] .m-error { color: #ffb4b4; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana,
+.app-ventana[data-tema="oscuro"] .m-alerta-botones { background: #202020; }
+.app-ventana[data-tema="oscuro"] .m-alerta { background: #2b2b2b; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button { background: #393939; color: #fff; border-color: #666; }
+.app-ventana[data-tema="oscuro"] .m-alerta-botones button:hover { background: #484848; }
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::before,
+.app-ventana[data-tema="oscuro"] .m-barra-ventana .botones i::after { border-color: #fff; }
+/* Shell: el FlyoutItem «Club» contiene pestañas; el marco no prevé anidar los dos modos. */
+.app-ventana .m-shell, .app-ventana .m-contenido { min-height: 0; }
+.app-ventana .m-shell[data-modo="tabbar"] .m-nav { width: auto; }
+.app-ventana .m-shell[data-modo="tabbar"] .m-nav-item.seleccionado::before { content: none; }
+.app-ventana .m-shell.plegado .m-shell .m-nav-item { display: block; }
+.app-ventana .m-shell.plegado #flyout-cabecera { display: none; }
+.app-ventana #flyout-cabecera { margin: 4px 12px 8px; padding-bottom: 8px; border-bottom: 1px solid var(--gray200); font-weight: 600; }
+.app-ventana .m-item[role="button"] { cursor: pointer; }
+.app-ventana .m-toolbar { position: relative; }
+.app-ventana .m-mas { width: 40px; position: relative; }
+.app-ventana .m-mas::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%; background: currentColor; box-shadow: -6px 0 currentColor, 6px 0 currentColor;
+}
+.app-ventana .m-menu {
+  position: absolute; right: 0; top: 100%; z-index: 5; min-width: 160px; padding: 4px;
+  background: var(--superficie); border: 1px solid rgba(0,0,0,.1); border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,.14);
+}
+.app-ventana .m-menu .m-toolbar-item { width: 100%; text-align: left; }
+.app-ventana .m-titleview { flex: 1; display: flex; align-items: center; gap: 8px; }
+.app-ventana .m-logo { width: 24px; height: 24px; background: var(--primary); flex: none; }
+.app-ventana .m-titleview strong { font-size: 16px; }
+.app-ventana[data-tema="oscuro"] .m-nav { background: #202020; }
+.app-ventana[data-tema="oscuro"] .m-nav-item,
+.app-ventana[data-tema="oscuro"] .m-toolbar-item { color: #fff; }
+.app-ventana[data-tema="oscuro"] .m-nav-item:hover,
+.app-ventana[data-tema="oscuro"] .m-toolbar-item:hover { background: #2c2c2c; }
+.app-ventana[data-tema="oscuro"] .m-shell[data-modo="flyout"] > .m-nav .m-nav-item.seleccionado { background: #303030; }
+.app-ventana[data-tema="oscuro"] .m-hamburguesa::before { border-color: #fff; background-image: linear-gradient(#fff, #fff); }
+.app-ventana[data-tema="oscuro"] .m-atras::before { border-color: #fff; }
+.app-ventana[data-tema="oscuro"] .m-menu { border-color: #444; }

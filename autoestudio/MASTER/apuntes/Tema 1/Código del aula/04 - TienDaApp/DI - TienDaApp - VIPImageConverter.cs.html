@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — TienDaApp — VIPImageConverter.cs</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--tiendaapp--vipimageconvertercs">DI — TienDaApp — VIPImageConverter.cs</h1>
+<p><a href="../../Pr%C3%A1cticas/DI%20-%20Actividad%204%20-%20TienDaApp.html">Actividad 4</a> · <a href="../../Pr%C3%A1cticas/DI%20-%20Actividad%204%20-%20TienDaApp.html#mapa-de-la-solución-del-profesor">Mapa de la solución</a> · Código del aula</p>
+<h2 id="qué-hace">Qué hace</h2>
+<p>Convertidor de binding: transforma <code>EsVIP</code> (<code>bool</code>) en el nombre de imagen <code>estrella.png</code> o <code>cabeza.png</code>.</p>
+<h2 id="paso-a-paso">Paso a paso</h2>
+<ol>
+<li><code>Convert</code> recibe el valor enlazado y devuelve la ruta.</li>
+<li><code>ConvertBack</code> no se implementa (binding de un solo sentido).</li>
+</ol>
+<h2 id="resultado">Resultado</h2>
+<p>No ejecutado: es parte de una aplicación .NET MAUI que necesita el resto del proyecto y una plataforma (Windows, Android…); en este equipo no hay SDK de .NET. La descripción procede de la lectura del código (revisión documental del 2026-11-30).</p>
+<h2 id="puntos-de-atención">Puntos de atención</h2>
+<ul>
+<li><code>(bool)value</code> falla si el valor es <code>null</code>.</li>
+<li>Codificación del original: <code>UTF-8</code> con BOM, finales de línea <code>CRLF</code>. Se muestra decodificado; el archivo no se ha modificado.</li>
+</ul>
+<h2 id="relación-con-la-teoría">Relación con la teoría</h2>
+<ul>
+<li><strong>Se apoya en</strong> <a href="../../Colecciones%20y%20binding/DI%20-%20Data%20Binding.html">Data Binding</a>.</li>
+</ul>
+<h2 id="código-original-completo">Código original completo</h2>
+<p>Archivo: <code>Fuentes/DI/aula-virtual/Actividades/Soluciones del profesor/04 - TienDaApp/VIPImageConverter.cs</code>.</p>
+<!-- BEGIN DOCENTE -->
+<h3 id="vipimageconvertercs">VIPImageConverter.cs</h3>
+<pre><code class="language-csharp">using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Globalization;
+using Microsoft.Maui.Controls;
+
+namespace TiendaApp
+{
+    public class VIPImageConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (bool)value ? &quot;estrella.png&quot; : &quot;cabeza.png&quot;;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+}
+</code></pre>
+<!-- END DOCENTE -->
+</main>
+</body>
+</html>

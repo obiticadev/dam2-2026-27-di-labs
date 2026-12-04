@@ -1,0 +1,9 @@
+# Dependencias y estado local; nunca forman parte de la web.
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+*.log

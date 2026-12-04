@@ -1,0 +1,15 @@
+{
+  "name": "master-maui-herramientas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generación local de documentos del MASTER; sin librerías en las páginas.",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "publicar": "node publicar.js",
+    "test": "node --test prueba-publicar.js"
+  },
+  "devDependencies": {
+    "marked": "15.0.12"
+  }
+}
