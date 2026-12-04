@@ -215,8 +215,11 @@ a.marco-dia:hover { background: var(--tiza-2); }
 .marco-guia-contenido a { color: #1f5a78; text-underline-offset: 3px; }
 .marco-guia-contenido li { margin: 3px 0; }
 .marco-guia-contenido code { font: .92em ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--tiza-2); padding: 0 3px; }
-.marco-guia-contenido pre { background: var(--grafito); color: var(--tiza); padding: 12px 14px; overflow: auto; }
-.marco-guia-contenido pre code { background: none; padding: 0; color: inherit; overflow-wrap: normal; }
+.marco-guia-contenido pre {
+  background: var(--grafito); color: var(--tiza); padding: 12px 14px;
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4;
+}
+.marco-guia-contenido pre code { background: none; padding: 0; color: inherit; white-space: inherit; overflow-wrap: inherit; }
 .marco-guia-contenido table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 13px; margin: 10px 0; overflow-wrap: normal; }
 .marco-guia-contenido th, .marco-guia-contenido td { border: 0; border-bottom: 1px solid var(--linea); padding: 6px 10px 6px 0; text-align: left; vertical-align: top; }
 .marco-guia-contenido th { border-bottom-color: var(--grafito); font-weight: 600; }

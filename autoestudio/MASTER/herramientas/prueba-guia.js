@@ -109,6 +109,48 @@ test('ampliaciones: pestaña y enlaces HTML, apagado desde la pestaña activa si
   assert.ok(await page.evaluate(() => document.activeElement && !document.activeElement.closest('[hidden]')));
 });
 
+test('lectura: código completo en la guía sin scroll horizontal, sin alterar el texto ni el ancho de la app', async t => {
+  for (const width of [900, 1448, 1600, 1920]) {
+    const page = await abrir(t, `talleres/${dias[2]}/modulo.html`, width);
+    const app = await page.locator('.app-ventana').boundingBox();
+    await abrirPanel(page);
+    await page.getByRole('switch').check();
+    const panel = page.locator('#marco-guia');
+    await panel.getByRole('tab', { name: 'Ampliaciones', exact: true }).click();
+    for (const tema of ['claro', 'oscuro']) {
+      if (tema === 'oscuro') await page.locator('button.marco-tema').click();
+      const medidas = await panel.getByRole('tabpanel').evaluate(contenido => {
+        const fuente = document.createElement('template');
+        fuente.innerHTML = window.MASTER_GUIA.secciones[5].html;
+        const bloques = [...contenido.querySelectorAll('pre')];
+        contenido.scrollTop = contenido.scrollHeight;
+        return { fuente: [...fuente.content.querySelectorAll('pre')].map(e => e.textContent),
+          texto: bloques.map(e => e.textContent),
+          anchos: bloques.map(e => e.scrollWidth <= e.clientWidth + 1),
+          overflow: bloques.map(e => getComputedStyle(e).overflowX),
+          panel: contenido.scrollWidth <= contenido.clientWidth + 1,
+          pagina: document.scrollingElement.scrollHeight <= innerHeight,
+          final: contenido.lastElementChild.getBoundingClientRect().bottom <= contenido.getBoundingClientRect().bottom + 1 };
+      });
+      const contexto = `${width}px · ${tema}`;
+      assert.ok(medidas.texto.length >= 2, contexto + ': XAML y C# reales de D03');
+      assert.deepEqual(medidas.texto, medidas.fuente, contexto + ': código copiable intacto');
+      assert.ok(medidas.anchos.every(Boolean), contexto + ': líneas largas ajustadas');
+      assert.ok(medidas.overflow.every(v => v === 'visible'), contexto + ': no ocultar ni recortar el código');
+      assert.equal(medidas.panel, true, contexto + ': sin desplazamiento horizontal del panel');
+      assert.equal(medidas.pagina, true, contexto + ': solo scroll vertical interior');
+      assert.equal(medidas.final, true, contexto + ': final alcanzable');
+      assert.equal((await page.locator('.app-ventana').boundingBox()).width, app.width, contexto);
+      assert.ok(await panel.getByRole('button', { name: 'Cerrar', exact: true }).isVisible());
+    }
+    // También se ajustan identificadores sin espacios; el texto no se modifica al presentarlo.
+    const largo = 'IdentificadorLargo'.repeat(30);
+    await panel.locator('pre code').first().evaluate((e, largo) => { e.textContent += '\n' + largo; }, largo);
+    assert.ok((await panel.locator('pre').first().textContent()).endsWith('\n' + largo));
+    assert.ok(await panel.locator('pre').first().evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+  }
+});
+
 test('pestañas accesibles con flechas/Home/End; Escape respeta primero la alerta y no bloquea la app', async t => {
   const page = await abrir(t); await abrirPanel(page);
   assert.equal(await page.locator(':focus').textContent(), 'Enunciado');
