@@ -225,7 +225,7 @@ test('main falla enumerando enlaces rotos, también desde CLI', t => {
   assert.match(resultado.stderr, /roto.html → no.html/);
 });
 
-test('portada y dos README se leen por file:// offline, sin librerías, con estilo A y scroll propio de tablas', async t => {
+test('portada y dos README se leen por file:// offline, sin librerías, con estilo A y tablas sin scroll horizontal', async t => {
   const { chromium } = require('playwright-core');
   const { pathToFileURL } = require('node:url');
   const dir = temporal(t); generar(dir);
@@ -250,7 +250,7 @@ test('portada y dos README se leen por file:// offline, sin librerías, con esti
         desborde: document.documentElement.scrollWidth > innerWidth };
     });
     assert.deepEqual(estilos, { fuente: '14px', alto: '22.4px', h1: '24px', h2: '18px',
-      papel: 'rgb(251, 252, 251)', enlace: 'rgb(31, 90, 120)', tabla: 'auto', bordeVertical: '0px', desborde: false });
+      papel: 'rgb(251, 252, 251)', enlace: 'rgb(31, 90, 120)', tabla: 'visible', bordeVertical: '0px', desborde: false });
     if (nombre !== 'index.html') {
       const enlace = page.getByRole('link', { name: /← Volver al día/ });
       assert.equal(await enlace.getAttribute('href'), 'modulo.html');
@@ -258,6 +258,61 @@ test('portada y dos README se leen por file:// offline, sin librerías, con esti
   }
   assert.deepEqual(errores, []);
   assert.deepEqual(red, []);
+});
+
+test('lectura: README amplio, tablas y código completos sin desplazamiento horizontal', async t => {
+  const { chromium } = require('playwright-core');
+  const { pathToFileURL } = require('node:url');
+  const dir = temporal(t); generar(dir);
+  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true });
+  const errores = [];
+  page.on('pageerror', e => errores.push(e.message));
+  page.on('requestfailed', r => errores.push(r.url()));
+  const nombres = ['index.html', 'MAPA-VIDEOS.html',
+    ...dias.map(dia => `talleres/${dia}/README.html`),
+    'apuntes/RA2/DI - RA2 5 — Eventos y controladores.html',
+    'apuntes/Tema 1/Controles/DI - Picker.html',
+    'practicas/05-diario-bienestar/solucion-profesor/RegistroPage.xaml.cs.html'];
+  for (const width of [1920, 1280, 900, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const nombre of nombres) {
+      await page.goto(pathToFileURL(path.join(dir, 'sitio', nombre)).href);
+      const medidas = await page.evaluate(() => {
+        const doc = document.querySelector('.documento');
+        const ruta = document.querySelector('.doc-ruta');
+        return { ancho: doc.getBoundingClientRect().width,
+          ruta: ruta?.getBoundingClientRect().width,
+          pagina: document.documentElement.scrollWidth > innerWidth,
+          desbordes: [...doc.querySelectorAll('pre, table')]
+            .filter(e => e.scrollWidth > e.clientWidth + 1)
+            .map(e => `${e.tagName}: ${e.scrollWidth} > ${e.clientWidth}`),
+          ocultos: [...doc.querySelectorAll('pre, table')]
+            .filter(e => ['hidden', 'clip', 'scroll', 'auto'].includes(getComputedStyle(e).overflowX))
+            .map(e => e.tagName) };
+      });
+      const contexto = `${width}px · ${nombre}`;
+      if (width >= 1280) assert.ok(medidas.ancho >= 1100 && medidas.ancho <= 1280, contexto);
+      if (width === 900) assert.ok(medidas.ancho >= 800, contexto);
+      if (medidas.ruta) assert.equal(medidas.ruta, medidas.ancho, contexto);
+      assert.equal(medidas.pagina, false, contexto);
+      assert.deepEqual(medidas.desbordes, [], contexto);
+      assert.deepEqual(medidas.ocultos, [], contexto);
+      if (nombre === `talleres/${dias[0]}/README.html` && width >= 900) {
+        const columnas = await page.locator('table').first().locator('th').evaluateAll(celdas =>
+          celdas.map(e => e.getBoundingClientRect().width));
+        assert.ok(columnas[0] >= (width === 900 ? 180 : 280), `columna de vídeo estrecha: ${contexto}`);
+      }
+    }
+    // Un identificador sin espacios también debe ajustarse sin alterar el código copiable.
+    const literal = 'IdentificadorLargo'.repeat(30);
+    const antes = await page.locator('pre').first().textContent();
+    await page.locator('pre code').first().evaluate((e, literal) => { e.textContent += '\n' + literal; }, literal);
+    assert.equal(await page.locator('pre').first().textContent(), antes + '\n' + literal);
+    assert.equal(await page.locator('pre').first().evaluate(e => e.scrollWidth <= e.clientWidth + 1), true);
+  }
+  assert.deepEqual(errores, []);
 });
 
 test('tablas: Día, Tramo y los intervalos mm:ss–mm:ss no se parten en letras sueltas', async t => {
