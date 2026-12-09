@@ -1,0 +1,2043 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuleta de .NET MAUI</title>
+<style>
+pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+.hljs {
+  color: #c9d1d9;
+  background: #0d1117
+}
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-template-variable,
+.hljs-type,
+.hljs-variable.language_ {
+  /* prettylights-syntax-keyword */
+  color: #ff7b72
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-title.function_ {
+  /* prettylights-syntax-entity */
+  color: #d2a8ff
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-literal,
+.hljs-meta,
+.hljs-number,
+.hljs-operator,
+.hljs-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+  /* prettylights-syntax-constant */
+  color: #79c0ff
+}
+.hljs-regexp,
+.hljs-string,
+.hljs-meta .hljs-string {
+  /* prettylights-syntax-string */
+  color: #a5d6ff
+}
+.hljs-built_in,
+.hljs-symbol {
+  /* prettylights-syntax-variable */
+  color: #ffa657
+}
+.hljs-comment,
+.hljs-code,
+.hljs-formula {
+  /* prettylights-syntax-comment */
+  color: #8b949e
+}
+.hljs-name,
+.hljs-quote,
+.hljs-selector-tag,
+.hljs-selector-pseudo {
+  /* prettylights-syntax-entity-tag */
+  color: #7ee787
+}
+.hljs-subst {
+  /* prettylights-syntax-storage-modifier-import */
+  color: #c9d1d9
+}
+.hljs-section {
+  /* prettylights-syntax-markup-heading */
+  color: #1f6feb;
+  font-weight: bold
+}
+.hljs-bullet {
+  /* prettylights-syntax-markup-list */
+  color: #f2cc60
+}
+.hljs-emphasis {
+  /* prettylights-syntax-markup-italic */
+  color: #c9d1d9;
+  font-style: italic
+}
+.hljs-strong {
+  /* prettylights-syntax-markup-bold */
+  color: #c9d1d9;
+  font-weight: bold
+}
+.hljs-addition {
+  /* prettylights-syntax-markup-inserted */
+  color: #aff5b4;
+  background-color: #033a16
+}
+.hljs-deletion {
+  /* prettylights-syntax-markup-deleted */
+  color: #ffdcd7;
+  background-color: #67060c
+}
+.hljs-char.escape_,
+.hljs-link,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+  
+}
+:root {
+  color-scheme: light;
+  --paper: #f9faf8;
+  --chalk: #eef0ee;
+  --ink: #1d2125;
+  --muted: #4a5056;
+  --rule: #c8ccc9;
+  --blue: #255974;
+  --blue-wash: #e2edf2;
+  --mono: Consolas, "Liberation Mono", monospace;
+  font: 100%/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scrollbar-color: #9da8ac var(--paper);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+::selection { color: #172f3d; background: #c7e0ec; }
+a { color: var(--blue); text-underline-offset: .17em; }
+a:hover { text-decoration-thickness: .12em; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.skip {
+  position: fixed;
+  z-index: 3;
+  inset: .5rem auto auto .5rem;
+  padding: .5rem .85rem;
+  background: var(--paper);
+  transform: translateY(-160%);
+}
+.skip:focus { transform: none; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 19rem) minmax(0, 51rem);
+  gap: clamp(2.5rem, 5vw, 5.5rem);
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 3rem clamp(1.25rem, 4vw, 4.5rem) 5rem;
+}
+.rail {
+  position: sticky;
+  top: 1.5rem;
+  align-self: start;
+  min-width: 0;
+  background: var(--chalk);
+  border-top: 2px solid var(--ink);
+}
+.rail-heading {
+  padding: .7rem .95rem .6rem;
+  margin: 0;
+  font-size: .96rem;
+  font-weight: 720;
+  border-bottom: 1px solid var(--rule);
+}
+.contents {
+  max-height: calc(100dvh - 7rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .4rem .8rem .75rem;
+  scrollbar-color: #a7b0b0 var(--chalk);
+  scrollbar-width: thin;
+  font-size: .87rem;
+  line-height: 1.35;
+}
+.contents details + details { border-top: 1px solid #d8ddda; }
+.contents summary {
+  cursor: pointer;
+  padding: .55rem .25rem;
+  font-weight: 650;
+}
+.contents summary:hover, .contents a:hover { background: #dce5e7; }
+.contents summary[data-current] { color: var(--blue); background: var(--blue-wash); }
+.contents ul { list-style: none; padding: 0; margin: 0 0 .45rem .65rem; }
+.contents ul ul { margin: .15rem 0 .2rem .55rem; border-inline-start: 1px solid var(--rule); padding-inline-start: .22rem; }
+.contents a {
+  display: block;
+  padding: .34rem .45rem;
+  text-decoration: none;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.contents a[aria-current="location"] {
+  color: var(--blue);
+  font-weight: 700;
+  background: var(--blue-wash);
+  box-shadow: inset 1px 0 var(--blue);
+}
+.contents > a { font-weight: 700; color: var(--ink); margin-bottom: .35rem; }
+.menu-toggle { display: none; }
+main { min-width: 0; }
+article { overflow-wrap: anywhere; }
+article h1, article h2, article h3, article h4, article h5 {
+  margin: 2.1em 0 .35em;
+  line-height: 1.23;
+  text-wrap: balance;
+  scroll-margin-top: 1.35rem;
+}
+article h1 {
+  margin: .08em 0 .25em;
+  font-size: clamp(2rem, 4.7vw, 3.65rem);
+  letter-spacing: -.038em;
+}
+article h1 + p {
+  font-size: clamp(1rem, 1.8vw, 1.16rem);
+  color: var(--muted);
+  max-width: 62ch;
+  margin-bottom: 0;
+}
+article h2 {
+  border-top: 1px solid var(--rule);
+  padding-top: .6em;
+  font-size: clamp(1.55rem, 3.25vw, 2.12rem);
+  letter-spacing: -.027em;
+}
+article h3 { font-size: clamp(1.22rem, 2.5vw, 1.49rem); letter-spacing: -.02em; }
+article h4 { font-size: 1.16rem; }
+article h5 { font-size: 1.05rem; }
+article :target { text-decoration: underline .09em var(--blue); text-underline-offset: .18em; }
+article p, article li { max-width: 74ch; }
+article li + li { margin-top: .25em; }
+article p { margin: .7em 0 1em; }
+article .back { font-size: .82rem; margin: 0 0 1rem; }
+.back a { color: var(--muted); }
+#indice + ul { padding-inline-start: 1.15rem; columns: 2 17rem; column-gap: 2.15rem; }
+#indice + ul > li {
+  break-inside: avoid-column;
+  margin-block: 0 .65rem;
+  font-weight: 680;
+}
+#indice + ul ul { padding-inline-start: 1.1rem; font-size: .92em; font-weight: 450; margin-top: .25em; }
+code { font-family: var(--mono); font-size: .9em; }
+:not(pre) > code { background: #e9eeeb; padding: .09em .25em; }
+.snippet, .table-scroll { margin: 1.05rem 0 1.4rem; }
+.snippet { background: #0d1117; color: #e6edf3; }
+.snippet figcaption {
+  font-size: .76rem;
+  font-weight: 650;
+  letter-spacing: .025em;
+  color: #c3ceda;
+  padding: .4rem .85rem;
+  border-bottom: 1px solid #373e47;
+  background: #161b22;
+}
+.snippet pre {
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-color: #6a7583 #0d1117;
+  padding: .85rem 1rem 1rem;
+  font: .9rem/1.55 var(--mono);
+}
+.snippet code.hljs { display: block; padding: 0; font-size: inherit; }
+.snippet :focus-visible { outline-color: #85c9f0; outline-offset: -3px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+th, td { border-bottom: 1px solid var(--rule); padding: .55rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--chalk); }
+td > code { white-space: normal; }
+.reference-note { color: var(--muted); font-size: .9rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (max-width: 56rem) {
+  .layout { display: block; padding: 0 1.25rem 3rem; }
+  .rail { position: static; margin: 0 -1.25rem 1.65rem; }
+  .js .rail { position: sticky; top: 0; z-index: 2; border-top: 0; border-bottom: 1px solid var(--rule); }
+  .js .rail-heading { display: none; }
+  .js .menu-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 3rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: .5rem 1.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 700 .94rem/1.25 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .menu-toggle:focus-visible { outline-offset: -4px; }
+  .menu-toggle svg { width: 1rem; height: 1rem; }
+  .menu-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .js .rail:not(.open) .contents { display: none; }
+  .contents { max-height: 58dvh; padding-inline: 1rem; }
+  article h1, article h2, article h3, article h4, article h5 { scroll-margin-top: 4.25rem; }
+  .snippet pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media print {
+  .rail, .skip, .back { display: none; }
+  .layout { display: block; margin: 0; padding: 0; }
+  .snippet pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .snippet { print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="layout">
+  <aside class="rail">
+    <p class="rail-heading">En esta chuleta</p>
+    <button class="menu-toggle" type="button" aria-controls="navegacion" aria-expanded="false">
+      En esta chuleta
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <nav id="navegacion" class="contents" aria-label="En esta chuleta">
+      <a href="#indice">Índice general</a>
+      <details><summary>Estructura y navegación</summary>
+    <ul><li><a href="#estructura-navegacion">Inicio del bloque</a></li><li><a href="#paginas-arranque">Páginas, arranque y Shell</a><ul><li><a href="#qué-va-en-cada-sitio">Qué va en cada sitio</a></li><li><a href="#paso-1--crear-la-página">Paso 1 · Crear la página</a></li><li><a href="#paso-2--mostrar-la-página-desde-appshell">Paso 2 · Mostrar la página desde <code>AppShell</code></a></li><li><a href="#paso-3--mantener-el-arranque-en-app">Paso 3 · Mantener el arranque en <code>App</code></a></li><li><a href="#añadir-más-pantallas">Añadir más pantallas</a></li></ul></li><li><a href="#glosario-xaml">Glosario de XAML y Shell</a></li><li><a href="#diagnostico-xaml">Diagnóstico: namespaces y alias</a><ul><li><a href="#confundir-una-clase-con-una-ruta-de-carpetas">Confundir una clase con una ruta de carpetas</a></li><li><a href="#usar-un-alias-sin-declararlo">Usar un alias sin declararlo</a></li></ul></li><li><a href="#chuleta-tabs">Pestañas de Shell</a></li><li><a href="#chuleta-titulos">Títulos y barra de navegación</a><ul><li><a href="#por-qué-aparece-carnedelclub-si-no-tengo-un-label-con-ese-texto">Por qué aparece «CarneDelClub» si no tengo un <code>Label</code> con ese texto</a></li><li><a href="#cambiar-el-título-u-ocultar-la-barra">Cambiar el título u ocultar la barra</a></li></ul></li></ul>
+  </details>
+<details><summary>Formularios y C#</summary>
+    <ul><li><a href="#formularios-csharp">Inicio del bloque</a></li><li><a href="#contador-caracteres">TextChanged y contador de caracteres</a><ul><li><a href="#conectar-xaml-con-c">Conectar XAML con C#</a></li></ul></li><li><a href="#valores-nulos">Valores nulos y operadores de C#</a><ul><li><a href="#primero-null-no-es-lo-mismo-que-texto-vacío">Primero: <code>null</code> no es lo mismo que texto vacío</a></li><li><a href="#--acceder-solo-si-no-es-null"><code>?.</code> · Acceder solo si no es <code>null</code></a></li><li><a href="#--elegir-un-valor-alternativo-si-hay-null"><code>??</code> · Elegir un valor alternativo si hay <code>null</code></a></li><li><a href="#otros-usos-habituales">Otros usos habituales</a></li><li><a href="#no-todos-los-interrogantes-significan-lo-mismo">No todos los interrogantes significan lo mismo</a></li></ul></li><li><a href="#conversion-texto">Conversión y validación de texto</a><ul><li><a href="#tryparse-intentar-sin-lanzar-una-excepción-por-texto-inválido"><code>TryParse</code>: intentar sin lanzar una excepción por texto inválido</a></li><li><a href="#parse-convertir-directamente-sin-devolver-un-booleano"><code>Parse</code>: convertir directamente, sin devolver un booleano</a></li><li><a href="#recordatorios-por-tipo">Recordatorios por tipo</a></li></ul></li><li><a href="#chuleta-texto-condicional">Ternario e interpolación de texto</a></li></ul>
+  </details>
+<details><summary>Controles y diseño</summary>
+    <ul><li><a href="#controles-diseno">Inicio del bloque</a></li><li><a href="#chuleta-border">Border y propiedades de objeto</a></li><li><a href="#chuleta-fill">Alineación: Fill y Center</a><ul><li><a href="#caso-dos-label-junto-a-un-botón-en-un-horizontalstacklayout">Caso: dos <code>Label</code> junto a un botón en un <code>HorizontalStackLayout</code></a></li><li><a href="#en-qué-otros-casos-ocurre">En qué otros casos ocurre</a></li></ul></li><li><a href="#chuleta-trigger">Trigger: apariencia según el estado</a><ul><li><a href="#caso-poner-el-entry-gris-cuando-se-bloquea-la-edición">Caso: poner el <code>Entry</code> gris cuando se bloquea la edición</a></li><li><a href="#alternar-el-estado-desde-el-botón">Alternar el estado desde el botón</a></li><li><a href="#otros-usos-del-mismo-patrón">Otros usos del mismo patrón</a></li></ul></li></ul>
+  </details>
+<details><summary>Recursos, estilos y temas</summary>
+    <ul><li><a href="#estilos-temas">Inicio del bloque</a></li><li><a href="#chuleta-recursos">Diccionarios, estilos y Setter.Value</a><ul><li><a href="#dónde-declarar-recursos">Dónde declarar recursos</a></li><li><a href="#estilo-de-borde-reutilizable">Estilo de borde reutilizable</a></li></ul></li><li><a href="#chuleta-tema">Tema de la aplicación</a><ul><li><a href="#elegir-el-tema-al-arrancar">Elegir el tema al arrancar</a></li><li><a href="#chuleta-alternar-tema">Alternar el tema desde una página</a></li><li><a href="#qué-cambia-y-qué-no">Qué cambia y qué no</a></li></ul></li><li><a href="#chuleta-estilos-tema">Estilos heredados y variante VIP</a><ul><li><a href="#declarar-una-base-y-una-variante-vip">Declarar una base y una variante VIP</a></li><li><a href="#aplicarlo-al-borde">Aplicarlo al borde</a></li><li><a href="#intercambiar-estilos-desde-c">Intercambiar estilos desde C#</a></li></ul></li></ul>
+  </details>
+<details><summary>Colecciones y enlaces de datos</summary>
+    <ul><li><a href="#colecciones-datos">Inicio del bloque</a></li><li><a href="#chuleta-colecciones">CollectionView: datos, plantillas y selección</a><ul><li><a href="#las-piezas-y-su-función">Las piezas y su función</a></li><li><a href="#lista-socios">Lista de socios y plantilla de fila</a></li><li><a href="#seleccion-socio">Guardar el socio seleccionado con <code>CurrentSelection</code></a></li><li><a href="#distribucion-coleccion">Lista y cuadrícula: <code>ItemsLayout</code></a><ul><li><a href="#linearitemslayout-una-lista"><code>LinearItemsLayout</code>: una lista</a></li><li><a href="#griditemslayout-varias-columnas-o-filas"><code>GridItemsLayout</code>: varias columnas o filas</a></li></ul></li><li><a href="#tablas-multiplicar">Ejemplo: diez tablas, cinco columnas y dos filas</a></li><li><a href="#desplazamiento-coleccion">Contenedor y desplazamiento</a></li></ul></li></ul>
+  </details>
+<details><summary>Repaso del Día 1: código completo</summary>
+    <ul><li><a href="#repaso-dia-1">Inicio del bloque</a></li><li><a href="#índice-del-día-1">Índice del día 1</a></li><li><a href="#d01-shell">1. <code>AppShell.xaml</code></a></li><li><a href="#d01-xaml">2. <code>Pages/AltaDeSocios.xaml</code></a></li><li><a href="#d01-modelo">3. <code>Models/Socio.cs</code></a></li><li><a href="#d01-csharp">4. <code>Pages/AltaDeSocios.xaml.cs</code></a></li><li><a href="#d01-recordatorios">5. Puntos que nos costaron y cómo reconocerlos</a></li></ul>
+  </details>
+<details><summary>Proyectos y talleres</summary>
+    <ul><li><a href="#proyectos-talleres">Inicio del bloque</a></li></ul>
+  </details>
+    </nav>
+  </aside>
+  <main>
+    <article>
+      <h1 id="contenido" tabindex="-1">Chuleta de .NET MAUI</h1>
+<p>Patrones reutilizables de XAML y C#, organizados por tarea. Los fragmentos usan los nombres de los proyectos de ejemplo: adapta el namespace, los <code>x:Name</code> y los manejadores al proyecto en el que estés trabajando.</p>
+
+<h2 id="indice" tabindex="-1">Índice</h2>
+<ul>
+<li><a href="#estructura-navegacion">Estructura y navegación</a><ul>
+<li><a href="#paginas-arranque">Páginas, arranque y Shell</a></li>
+<li><a href="#glosario-xaml">Glosario de XAML y Shell</a></li>
+<li><a href="#diagnostico-xaml">Diagnóstico: namespaces y alias</a></li>
+<li><a href="#chuleta-tabs">Pestañas de Shell</a></li>
+<li><a href="#chuleta-titulos">Títulos y barra de navegación</a></li>
+</ul>
+</li>
+<li><a href="#formularios-csharp">Formularios y C#</a><ul>
+<li><a href="#contador-caracteres">TextChanged y contador de caracteres</a></li>
+<li><a href="#valores-nulos">Valores nulos y operadores de C#</a></li>
+<li><a href="#conversion-texto">Conversión y validación de texto</a></li>
+<li><a href="#chuleta-texto-condicional">Ternario e interpolación de texto</a></li>
+</ul>
+</li>
+<li><a href="#controles-diseno">Controles y diseño</a><ul>
+<li><a href="#chuleta-border">Border y propiedades de objeto</a></li>
+<li><a href="#chuleta-fill">Alineación: Fill y Center</a></li>
+<li><a href="#chuleta-trigger">Trigger: apariencia según el estado</a></li>
+</ul>
+</li>
+<li><a href="#estilos-temas">Recursos, estilos y temas</a><ul>
+<li><a href="#chuleta-recursos">Diccionarios, estilos y Setter.Value</a></li>
+<li><a href="#chuleta-tema">Tema de la aplicación</a><ul>
+<li><a href="#chuleta-alternar-tema">Alternar claro y oscuro desde una página</a></li>
+</ul>
+</li>
+<li><a href="#chuleta-estilos-tema">Estilos heredados y variante VIP</a></li>
+</ul>
+</li>
+<li><a href="#colecciones-datos">Colecciones y enlaces de datos</a><ul>
+<li><a href="#chuleta-colecciones">CollectionView: datos, plantillas y selección</a><ul>
+<li><a href="#lista-socios">Lista de socios y plantilla de fila</a></li>
+<li><a href="#seleccion-socio">Guardar la selección</a></li>
+<li><a href="#distribucion-coleccion">Lista y cuadrícula</a></li>
+<li><a href="#tablas-multiplicar">Ejemplo: tarjetas de multiplicar</a></li>
+<li><a href="#desplazamiento-coleccion">Contenedor y desplazamiento</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#repaso-dia-1">Repaso del Día 1: código completo</a></li>
+<li><a href="#proyectos-talleres">Proyectos y talleres</a></li>
+</ul>
+<h2 id="estructura-navegacion" tabindex="-1">Estructura y navegación</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h3 id="paginas-arranque" tabindex="-1">Páginas, arranque y Shell</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="qué-va-en-cada-sitio" tabindex="-1">Qué va en cada sitio</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>Texto</figcaption><pre><code class="hljs">D01-AltaSocios/
+├── App.xaml                  Recursos globales de la aplicación
+├── App.xaml.cs               Arranque de la aplicación y creación de la ventana
+├── AppShell.xaml             Estructura de navegación y pantalla inicial
+├── AppShell.xaml.cs          Lógica de Shell y registro de rutas adicionales
+└── Pages/
+    ├── AltaDeSocios.xaml     Diseño de una pantalla
+    ├── AltaDeSocios.xaml.cs  Eventos y lógica de esa pantalla
+    ├── ListaSocios.xaml
+    └── ListaSocios.xaml.cs
+</code></pre></figure>
+<p><strong>Idea clave:</strong> cada pantalla tiene su propio par <code>.xaml</code> / <code>.xaml.cs</code>. <code>MainPage</code> es una página de ejemplo de la plantilla y puede quedarse sin usar.</p>
+<h4 id="paso-1--crear-la-página" tabindex="-1">Paso 1 · Crear la página</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En Visual Studio, crea la carpeta <code>Pages</code> y añade dentro una <strong>ContentPage de .NET MAUI con XAML</strong>, por ejemplo <code>AltaDeSocios.xaml</code>.</p>
+<p>Comprueba que el nombre completo de la clase coincide en ambos archivos.</p>
+<p><strong><code>Pages/AltaDeSocios.xaml</code>:</strong></p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">&quot;1.0&quot;</span> encoding=<span class="hljs-string">&quot;utf-8&quot;</span> ?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">ContentPage</span>
+    <span class="hljs-attr">x:Class</span>=<span class="hljs-string">&quot;D01_AltaSocios.Pages.AltaDeSocios&quot;</span>
+    <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;</span>
+    <span class="hljs-attr">xmlns:x</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;</span>
+    <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Alta de socios&quot;</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Nuevo socio&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">ContentPage</span>&gt;</span>
+</code></pre></figure>
+<p><strong><code>Pages/AltaDeSocios.xaml.cs</code>:</strong></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> <span class="hljs-title">D01_AltaSocios.Pages</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">partial</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AltaDeSocios</span> : <span class="hljs-title">ContentPage</span>
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">AltaDeSocios</span>()</span>
+    {
+        InitializeComponent();
+    }
+}
+</code></pre></figure>
+<p><strong>Comprobación:</strong> <code>x:Class</code> debe ser exactamente <code>namespace</code> + <code>.</code> + nombre de clase.
+La carpeta ayuda a organizar, pero el namespace que cuenta es el declarado en C#.</p>
+<h4 id="paso-2--mostrar-la-página-desde-appshell" tabindex="-1">Paso 2 · Mostrar la página desde <code>AppShell</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En la raíz <code>&lt;Shell&gt;</code> de <code>AppShell.xaml</code>, declara <code>xmlns:pages=&quot;clr-namespace:D01_AltaSocios.Pages&quot;</code>. Luego sustituye la entrada de <code>MainPage</code> por:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ShellContent</span> <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Alta de socios&quot;</span>
+              <span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:AltaDeSocios}&quot;</span>
+              <span class="hljs-attr">Route</span>=<span class="hljs-string">&quot;AltaDeSocios&quot;</span> /&gt;</span>
+</code></pre></figure>
+<p>Con esta única entrada, <code>AltaDeSocios</code> será la pantalla inicial. Consulta <a href="#d01-shell">el <code>AppShell.xaml</code> completo</a> si necesitas ver dónde va el alias.</p>
+<h4 id="paso-3--mantener-el-arranque-en-app" tabindex="-1">Paso 3 · Mantener el arranque en <code>App</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En este proyecto de .NET 9, <code>App.xaml.cs</code> ya crea la ventana con <code>AppShell</code>:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> Window <span class="hljs-title">CreateWindow</span>(<span class="hljs-params">IActivationState? activationState</span>)</span>
+{
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> Window(<span class="hljs-keyword">new</span> AppShell());
+}
+</code></pre></figure>
+<p>No necesitas cambiarlo para añadir páginas a <code>Pages</code>.
+Tampoco necesitas registrar una ruta en C# para mostrar la página inicial declarada en el <code>ShellContent</code>.</p>
+<h4 id="añadir-más-pantallas" tabindex="-1">Añadir más pantallas</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Repite el paso 1 para cada pantalla: un par de archivos y una clase propia.
+Después decide cómo se abrirá desde Shell: como pestaña, entrada de menú o página de detalle.
+Crear una página en <code>Pages</code> no la añade automáticamente a la navegación.</p>
+<h3 id="glosario-xaml" tabindex="-1">Glosario de XAML y Shell</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Qué significa</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ContentPage</code></td>
+<td>Una pantalla de la aplicación.</td>
+<td><code>AltaDeSocios</code></td>
+</tr>
+<tr>
+<td>Code-behind</td>
+<td>Archivo C# asociado al XAML; contiene constructor y eventos.</td>
+<td><code>AltaDeSocios.xaml.cs</code></td>
+</tr>
+<tr>
+<td><code>namespace</code></td>
+<td>Nombre lógico que agrupa clases en C#.</td>
+<td><code>D01_AltaSocios.Pages</code></td>
+</tr>
+<tr>
+<td><code>x:Class</code></td>
+<td>Clase C# asociada al archivo XAML.</td>
+<td><code>D01_AltaSocios.Pages.AltaDeSocios</code></td>
+</tr>
+<tr>
+<td><code>xmlns:pages</code></td>
+<td>Alias XAML para un namespace; <code>pages</code> es un nombre elegido por ti.</td>
+<td><code>xmlns:pages=&quot;clr-namespace:D01_AltaSocios.Pages&quot;</code></td>
+</tr>
+<tr>
+<td><code>pages:AltaDeSocios</code></td>
+<td>Referencia a una clase dentro del namespace del alias.</td>
+<td>Se usa dentro de <code>DataTemplate</code>.</td>
+</tr>
+<tr>
+<td><code>DataTemplate</code></td>
+<td>Plantilla que indica cómo crear el contenido. Aquí crea la página indicada.</td>
+<td><code>{DataTemplate pages:AltaDeSocios}</code></td>
+</tr>
+<tr>
+<td><code>ShellContent</code></td>
+<td>Declara contenido dentro de la estructura de Shell.</td>
+<td>La pantalla inicial del ejemplo.</td>
+</tr>
+<tr>
+<td><code>Route</code></td>
+<td>Identificador de navegación; no es una ruta del disco.</td>
+<td><code>Route=&quot;AltaDeSocios&quot;</code></td>
+</tr>
+<tr>
+<td><code>InitializeComponent()</code></td>
+<td>Carga el XAML de la clase y conecta sus elementos.</td>
+<td>Se llama en el constructor.</td>
+</tr>
+</tbody></table></div>
+<h3 id="diagnostico-xaml" tabindex="-1">Diagnóstico: namespaces y alias</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="confundir-una-clase-con-una-ruta-de-carpetas" tabindex="-1">Confundir una clase con una ruta de carpetas</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-comment">&lt;!-- Incorrecto: DataTemplate no recibe rutas de archivos. --&gt;</span>
+ContentTemplate=&quot;{DataTemplate local:Pages/AltaDeSocios}&quot;
+
+<span class="hljs-comment">&lt;!-- Correcto, si has declarado el alias pages. --&gt;</span>
+ContentTemplate=&quot;{DataTemplate pages:AltaDeSocios}&quot;
+</code></pre></figure>
+<p>La carpeta se expresa en el namespace como <code>.Pages</code>, no como <code>/Pages</code> dentro del <code>DataTemplate</code>.</p>
+<h4 id="usar-un-alias-sin-declararlo" tabindex="-1">Usar un alias sin declararlo</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Si aparece un error como <code>XC0066: Invalid Xaml &quot;pages:AltaDeSocios&quot;</code>, comprueba:</p>
+<ol>
+<li>¿Está declarado <code>xmlns:pages</code> en el elemento raíz de <code>AppShell.xaml</code>?</li>
+<li>¿Apunta al namespace exacto de <code>AltaDeSocios.xaml.cs</code>?</li>
+<li>¿La clase se llama <code>AltaDeSocios</code> y es <code>public</code>?</li>
+<li>¿El <code>x:Class</code> de la página coincide con su namespace y clase C#?</li>
+<li>¿Has guardado ambos archivos antes de compilar?</li>
+</ol>
+<p><strong>Regla para memorizar:</strong> carpeta para organizar, namespace para localizar la clase, alias para usarla en XAML y ruta para navegar.</p>
+<h3 id="chuleta-tabs" tabindex="-1">Pestañas de Shell</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Añade una <strong>ContentPage con XAML</strong> llamada <code>Repaso</code> dentro de <code>Pages</code>.
+Su <code>x:Class</code> debe coincidir con <code>D01_AltaSocios.Pages.Repaso</code> en C#.</p>
+<p>En <code>AppShell.xaml</code>, conserva <code>xmlns:pages=&quot;clr-namespace:D01_AltaSocios.Pages&quot;</code> y sustituye el <code>ShellContent</code> único por:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">TabBar</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ShellContent</span> <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Alta de socios&quot;</span>
+                  <span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:AltaDeSocios}&quot;</span>
+                  <span class="hljs-attr">Route</span>=<span class="hljs-string">&quot;AltaDeSocios&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ShellContent</span> <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Repaso&quot;</span>
+                  <span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:Repaso}&quot;</span>
+                  <span class="hljs-attr">Route</span>=<span class="hljs-string">&quot;Repaso&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">TabBar</span>&gt;</span>
+</code></pre></figure>
+<p>Shell cambia de página al seleccionar una pestaña, sin <code>Clicked</code> ni registro adicional de estas rutas en C#.
+La posición depende de la plataforma: en Windows se presenta arriba; no presupongas la misma ubicación en móvil.
+La barra de pestañas no es la barra de navegación del título y el botón de volver.</p>
+<p><strong>Para practicar:</strong> <span class="repo-link" title="Ruta en el repositorio: ../talleres/D04-navegacion/README.md">Día 4 · Navegación con Shell</span>.</p>
+<h3 id="chuleta-titulos" tabindex="-1">Títulos y barra de navegación</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="por-qué-aparece-carnedelclub-si-no-tengo-un-label-con-ese-texto" tabindex="-1">Por qué aparece «CarneDelClub» si no tengo un <code>Label</code> con ese texto</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Shell dibuja automáticamente una <strong>barra de navegación</strong> sobre el contenido de la página. El título que muestra procede de <code>Title</code> en el <code>&lt;ContentPage&gt;</code>: no necesitas haber creado un <code>Label</code>.</p>
+<p>No confundas estos elementos:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Dónde se configura</th>
+<th>Qué representa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Title</code> del <code>Shell</code></td>
+<td>En este proyecto, el título «Club Deportivo» de la ventana.</td>
+</tr>
+<tr>
+<td><code>Title</code> del <code>ShellContent</code></td>
+<td>Título de la entrada de navegación, por ejemplo una pestaña o un elemento del menú.</td>
+</tr>
+<tr>
+<td><code>Title</code> del <code>ContentPage</code></td>
+<td>Título de la página que muestra la barra de navegación de Shell.</td>
+</tr>
+<tr>
+<td><code>Text</code> de un <code>Label</code></td>
+<td>Texto dentro del contenido que has diseñado, por ejemplo «Carné del club».</td>
+</tr>
+</tbody></table></div>
+<h4 id="cambiar-el-título-u-ocultar-la-barra" tabindex="-1">Cambiar el título u ocultar la barra</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En <strong><code>Pages/CarneDelClub.xaml</code></strong>, cambia el <code>Title</code> del <code>&lt;ContentPage&gt;</code> para renombrar la barra de navegación. Para ocultarla, añade también <code>Shell.NavBarIsVisible=&quot;False&quot;</code>:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ContentPage</span>
+    <span class="hljs-attr">x:Class</span>=<span class="hljs-string">&quot;D02_FichaDeSocio.Pages.CarneDelClub&quot;</span>
+    <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;</span>
+    <span class="hljs-attr">xmlns:x</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;</span>
+    <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Ficha de socio&quot;</span>
+    <span class="hljs-attr">Shell.NavBarIsVisible</span>=<span class="hljs-string">&quot;False&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Carné del club&quot;</span>
+               <span class="hljs-attr">FontSize</span>=<span class="hljs-string">&quot;Header&quot;</span>
+               <span class="hljs-attr">HorizontalOptions</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">ContentPage</span>&gt;</span>
+</code></pre></figure>
+<p>No necesitas renombrar el archivo, la clase ni <code>Route=&quot;CarneDelClub&quot;</code>. <code>Shell.NavBarIsVisible=&quot;False&quot;</code> oculta toda la barra de esa página, incluidos sus botones, y conserva el título de la ventana y el <code>Label</code>. Para mostrarla de nuevo, usa <code>True</code> o quita el atributo.</p>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h2 id="formularios-csharp" tabindex="-1">Formularios y C#</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h3 id="contador-caracteres" tabindex="-1">TextChanged y contador de caracteres</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><code>TextChanged</code> es el evento del <code>Entry</code> que se dispara cuando cambia su texto:
+al escribir, borrar, pegar o modificar su propiedad <code>Text</code> desde C#.</p>
+<h4 id="conectar-xaml-con-c" tabindex="-1">Conectar XAML con C#</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En <code>Pages/AltaDeSocios.xaml</code>, el campo se llama <code>nombre</code> y el contador se llama <code>numCaracteres</code>:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Entry</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;nombre&quot;</span>
+       <span class="hljs-attr">TextChanged</span>=<span class="hljs-string">&quot;nombre_TextChanged&quot;</span>
+       <span class="hljs-attr">MaxLength</span>=<span class="hljs-string">&quot;40&quot;</span>
+       <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Nombre y apellidos&quot;</span> /&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;numCaracteres&quot;</span>
+       <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;0 / 40 caracteres&quot;</span> /&gt;</span>
+</code></pre></figure>
+<p>Estos fragmentos muestran las propiedades relevantes; conserva también los atributos <code>Grid.Row</code> y <code>Grid.Column</code> de tu formulario.</p>
+<p>En <code>Pages/AltaDeSocios.xaml.cs</code>, dentro de la clase de la página:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">nombre_TextChanged</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, TextChangedEventArgs e</span>)</span>
+{
+    <span class="hljs-built_in">int</span> cantidad = e.NewTextValue?.Length ?? <span class="hljs-number">0</span>;
+    numCaracteres.Text = <span class="hljs-string">$&quot;<span class="hljs-subst">{cantidad}</span> / 40 caracteres&quot;</span>;
+}
+</code></pre></figure>
+<ul>
+<li><code>sender</code>: el control que ha generado el evento.</li>
+<li><code>e</code>: información del cambio, de tipo <code>TextChangedEventArgs</code>.</li>
+<li><code>e.OldTextValue</code>: texto completo anterior al cambio.</li>
+<li><code>e.NewTextValue</code>: texto completo después del cambio, no solo el carácter añadido.</li>
+<li><code>numCaracteres.Text</code>: propiedad del <code>Label</code> que modificamos desde C# gracias a su <code>x:Name</code>.</li>
+<li><code>$&quot;{cantidad} / 40 caracteres&quot;</code>: interpolación; introduce el valor de la variable en el texto.</li>
+</ul>
+<p><strong>Ejemplo:</strong> si el campo contenía <code>An</code> y escribes una <code>a</code>:</p>
+<figure class="snippet"><figcaption>Texto</figcaption><pre><code class="hljs">OldTextValue → &quot;An&quot;
+NewTextValue → &quot;Ana&quot;
+Length       → 3
+Label        → &quot;3 / 40 caracteres&quot;
+</code></pre></figure>
+<p>Para contar lo que hay ahora usamos <code>NewTextValue</code>.
+<code>OldTextValue</code> sirve si necesitamos comparar el antes y el después, por ejemplo para saber si aumentó o disminuyó la longitud del texto. No indica por sí solo si se escribió, pegó o reemplazó una selección.</p>
+<p><strong>Comprobación:</strong> escribe <code>Ana</code>, borra todo e intenta superar 40 caracteres.
+El contador debe mostrar 3, después 0, y el campo no debe admitir más de 40.</p>
+<p><strong>Para practicar:</strong> <span class="repo-link" title="Ruta en el repositorio: ../talleres/D01-alta-socios/README.md">Día 1 · Alta de socios</span> · <a href="#d01-xaml">Formulario completo y manejadores</a>.</p>
+<h3 id="valores-nulos" tabindex="-1">Valores nulos y operadores de C#</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="primero-null-no-es-lo-mismo-que-texto-vacío" tabindex="-1">Primero: <code>null</code> no es lo mismo que texto vacío</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<ul>
+<li><code>null</code>: no hay un valor de texto.</li>
+<li><code>&quot;&quot;</code>: sí hay un texto, pero tiene cero caracteres.</li>
+<li><code>&quot; &quot;</code>: hay un texto con un espacio; su longitud es 1.</li>
+</ul>
+<p>Acceder a <code>.Length</code> sobre <code>null</code> produce una excepción. Acceder a <code>.Length</code> sobre <code>&quot;&quot;</code> devuelve 0.</p>
+<h4 id="--acceder-solo-si-no-es-null" tabindex="-1"><code>?.</code> · Acceder solo si no es <code>null</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs">e.NewTextValue?.Length
+</code></pre></figure>
+<p>Se lee: «Si el texto no es <code>null</code>, obtén su longitud; si es <code>null</code>, devuelve <code>null</code> sin acceder a <code>Length</code>».
+En este caso el resultado es un <code>int?</code>: un entero que también puede representar <code>null</code>.</p>
+<h4 id="--elegir-un-valor-alternativo-si-hay-null" tabindex="-1"><code>??</code> · Elegir un valor alternativo si hay <code>null</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">int</span> cantidad = e.NewTextValue?.Length ?? <span class="hljs-number">0</span>;
+</code></pre></figure>
+<p>Se lee: «Obtén la longitud si hay texto; si el resultado es <code>null</code>, usa 0».</p>
+<p>Equivale a:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">int</span> cantidad;
+
+<span class="hljs-keyword">if</span> (e.NewTextValue != <span class="hljs-literal">null</span>)
+{
+    cantidad = e.NewTextValue.Length;
+}
+<span class="hljs-keyword">else</span>
+{
+    cantidad = <span class="hljs-number">0</span>;
+}
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th><code>NewTextValue</code></th>
+<th>Resultado de <code>?.Length</code></th>
+<th>Resultado final con <code>?? 0</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;Ana&quot;</code></td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>&quot;&quot;</code></td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>null</code></td>
+<td><code>null</code></td>
+<td>0</td>
+</tr>
+</tbody></table></div>
+<p><strong>Importante:</strong> <code>??</code> solo sustituye <code>null</code>. No sustituye una cadena vacía, espacios, el número 0 ni <code>false</code>.</p>
+<h4 id="otros-usos-habituales" tabindex="-1">Otros usos habituales</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><strong>Leer un campo que todavía puede no tener texto:</strong></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">string</span> textoEdad = edad.Text ?? <span class="hljs-string">&quot;&quot;</span>;
+</code></pre></figure>
+<p>Si <code>edad.Text</code> es <code>null</code>, usamos una cadena vacía. Esto no comprueba que la edad sea válida: para eso se utiliza <code>int.TryParse</code> y después se comprueba el rango.</p>
+<p><strong>Recortar espacios exteriores si hay texto:</strong></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">string</span> nombreLimpio = nombre.Text?.Trim() ?? <span class="hljs-string">&quot;&quot;</span>;
+</code></pre></figure>
+<p>Si existe el texto, <code>Trim()</code> elimina los espacios de sus extremos. Si no existe, usamos <code>&quot;&quot;</code>.
+Para comprobar después si falta el nombre, usa <code>string.IsNullOrWhiteSpace</code>.</p>
+<p><strong>Mostrar una propiedad de un objeto que podría no existir todavía:</strong></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-comment">// Supone una variable Socio? ultimoSocio y su propiedad Nombre.</span>
+<span class="hljs-built_in">string</span> resumen = ultimoSocio?.Nombre ?? <span class="hljs-string">&quot;Todavía no hay ningún socio&quot;</span>;
+</code></pre></figure>
+<p>Si <code>ultimoSocio</code> es <code>null</code>, no se intenta acceder a <code>Nombre</code>.
+El mensaje alternativo también se usa si <code>Nombre</code> resulta ser <code>null</code>, pero no si es <code>&quot;&quot;</code>.</p>
+<h4 id="no-todos-los-interrogantes-significan-lo-mismo" tabindex="-1">No todos los interrogantes significan lo mismo</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Sintaxis</th>
+<th>Significado</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>?.</code></td>
+<td>Acceso a un miembro condicionado a que el objeto no sea <code>null</code>.</td>
+<td><code>nombre.Text?.Trim()</code></td>
+</tr>
+<tr>
+<td><code>??</code></td>
+<td>Valor alternativo cuando el de la izquierda es <code>null</code>.</td>
+<td><code>edad.Text ?? &quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>int?</code></td>
+<td>Tipo valor anulable: acepta un entero o <code>null</code>.</td>
+<td><code>int? edadOpcional = null;</code></td>
+</tr>
+<tr>
+<td><code>string?</code></td>
+<td>Con referencias anulables habilitadas, indica que el texto puede ser <code>null</code>.</td>
+<td><code>string? texto = null;</code></td>
+</tr>
+<tr>
+<td><code>condicion ? valorSiVerdadero : valorSiFalso</code></td>
+<td>Operador condicional: elige entre dos valores según una condición.</td>
+<td><a href="#chuleta-texto-condicional">Ternario e interpolación</a></td>
+</tr>
+</tbody></table></div>
+<p><strong>Regla para memorizar:</strong> <code>?.</code> evita acceder sobre <code>null</code>; <code>??</code> proporciona el valor que usar cuando falta.
+No sustituyen la validación ni corrigen errores distintos de la ausencia de valor.</p>
+<h3 id="conversion-texto" tabindex="-1">Conversión y validación de texto</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="tryparse-intentar-sin-lanzar-una-excepción-por-texto-inválido" tabindex="-1"><code>TryParse</code>: intentar sin lanzar una excepción por texto inválido</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Firmas habituales (hay más sobrecargas):</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">bool</span> <span class="hljs-built_in">int</span>.TryParse(<span class="hljs-built_in">string</span>? s, <span class="hljs-keyword">out</span> <span class="hljs-built_in">int</span> result)
+<span class="hljs-built_in">bool</span> <span class="hljs-built_in">double</span>.TryParse(<span class="hljs-built_in">string</span>? s, <span class="hljs-keyword">out</span> <span class="hljs-built_in">double</span> result)
+<span class="hljs-built_in">bool</span> <span class="hljs-built_in">bool</span>.TryParse(<span class="hljs-built_in">string</span>? <span class="hljs-keyword">value</span>, <span class="hljs-keyword">out</span> <span class="hljs-built_in">bool</span> result)
+</code></pre></figure>
+<p>Son firmas de consulta, no código para pegar. Se llaman desde el tipo porque son métodos <code>static</code>.</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">bool</span> correcto = <span class="hljs-built_in">int</span>.TryParse(edad.Text, <span class="hljs-keyword">out</span> <span class="hljs-built_in">int</span> edadSocio);
+</code></pre></figure>
+<ul>
+<li>Devuelve <code>true</code> si puede convertir; <code>out</code> entrega el valor y permite declarar la variable en la llamada.</li>
+<li>Si falla, devuelve <code>false</code> y deja <code>0</code> para <code>int</code>/<code>double</code> o <code>false</code> para <code>bool</code>. Comprueba el resultado de la conversión, no ese valor.</li>
+<li><code>!</code> niega el resultado: el siguiente bloque entra si la conversión falla.</li>
+</ul>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">if</span> (!<span class="hljs-built_in">int</span>.TryParse(edad.Text, <span class="hljs-keyword">out</span> <span class="hljs-built_in">int</span> edadSocio))
+{
+    mensajeError.Text = <span class="hljs-string">&quot;La edad debe ser un número entero&quot;</span>;
+    mensajeError.IsVisible = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">return</span>;
+}
+<span class="hljs-comment">// Aquí edadSocio ya contiene un entero; falta comprobar el rango.</span>
+</code></pre></figure>
+<h4 id="parse-convertir-directamente-sin-devolver-un-booleano" tabindex="-1"><code>Parse</code>: convertir directamente, sin devolver un booleano</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">int</span> numero = <span class="hljs-built_in">int</span>.Parse(<span class="hljs-string">&quot;25&quot;</span>);
+<span class="hljs-built_in">double</span> medida = <span class="hljs-built_in">double</span>.Parse(<span class="hljs-string">&quot;3.5&quot;</span>, System.Globalization.CultureInfo.InvariantCulture);
+<span class="hljs-built_in">bool</span> activo = <span class="hljs-built_in">bool</span>.Parse(<span class="hljs-string">&quot;true&quot;</span>);
+
+<span class="hljs-comment">// Con el Entry, solo si tienes garantías de que contiene un entero válido:</span>
+<span class="hljs-built_in">int</span> edadSocio = <span class="hljs-built_in">int</span>.Parse(edad.Text!);
+</code></pre></figure>
+<p><strong>Atención:</strong> <code>Parse</code> devuelve el valor convertido, pero puede lanzar excepciones si el texto es inválido, es <code>null</code> o el número está fuera del rango del tipo.
+El <code>!</code> de <code>edad.Text!</code> solo silencia el aviso de posible <code>null</code> del compilador: <strong>no valida ni evita errores en ejecución</strong>. Para entradas del usuario, prefiere <code>TryParse</code>.</p>
+<p>Otra opción directa:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">int</span> numero = Convert.ToInt32(<span class="hljs-string">&quot;25&quot;</span>);
+<span class="hljs-built_in">double</span> medida = Convert.ToDouble(<span class="hljs-string">&quot;3.5&quot;</span>, System.Globalization.CultureInfo.InvariantCulture);
+<span class="hljs-built_in">bool</span> activo = Convert.ToBoolean(<span class="hljs-string">&quot;true&quot;</span>);
+</code></pre></figure>
+<p><code>Convert</code> también puede lanzar excepciones con texto inválido. En estas sobrecargas de texto, <code>null</code> se convierte en <code>0</code> o <code>false</code>, a diferencia de <code>Parse</code>.</p>
+<h4 id="recordatorios-por-tipo" tabindex="-1">Recordatorios por tipo</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Recordatorio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>int</code></td>
+<td><code>&quot;25&quot;</code> es válido; <code>&quot;25.5&quot;</code> no. Convertir no comprueba reglas como edad entre 16 y 99.</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td>Sin cultura explícita usa la configuración regional actual; el separador decimal puede ser coma o punto. <code>InvariantCulture</code> usa punto decimal.</td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td>Acepta <code>&quot;true&quot;</code> / <code>&quot;false&quot;</code> sin distinguir mayúsculas; no <code>&quot;sí&quot;</code>, <code>&quot;no&quot;</code>, <code>&quot;1&quot;</code> ni <code>&quot;0&quot;</code>. Convertir <code>&quot;false&quot;</code> con <code>TryParse</code> devuelve éxito (<code>true</code>) y entrega el valor <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>string</code></td>
+<td>El <code>Entry.Text</code> ya es texto; no existe <code>string.TryParse</code>. Usa <code>nombre.Text ?? &quot;&quot;</code> para tener una alternativa a <code>null</code>.</td>
+</tr>
+</tbody></table></div>
+<p>Para transformar un valor en texto:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">string</span> textoEdad = edadSocio.ToString();
+<span class="hljs-built_in">string</span> mensaje = <span class="hljs-string">$&quot;Edad: <span class="hljs-subst">{edadSocio}</span>&quot;</span>;
+</code></pre></figure>
+<p><strong>Regla rápida:</strong> <code>TryParse</code> para texto que puede fallar; <code>Parse</code> para conversión directa con formato conocido; <code>ToString()</code> para obtener texto.</p>
+<h3 id="chuleta-texto-condicional" tabindex="-1">Ternario e interpolación de texto</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Puedes usar un ternario dentro de <code>$&quot;...&quot;</code> para elegir una parte del texto. Como <code>esVIP</code> ya es un booleano, no hace falta compararlo con <code>true</code> o <code>false</code>:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs">tipoDeSocio.Text = <span class="hljs-string">$&quot;Socio <span class="hljs-subst">{(socios[<span class="hljs-number">0</span>].esVIP ? <span class="hljs-string">&quot;VIP&quot;</span> : <span class="hljs-string">&quot;normal&quot;</span>)}</span>&quot;</span>;
+</code></pre></figure>
+<p><strong>Los paréntesis alrededor del ternario son necesarios dentro de la interpolación:</strong> sin ellos, <code>:</code> se interpreta como el separador de formato de la expresión interpolada.
+Las comillas de <code>&quot;VIP&quot;</code> y <code>&quot;normal&quot;</code> no necesitan escaparse porque están dentro de la expresión entre llaves.</p>
+<p>Otro ejemplo:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-built_in">string</span> resumen = <span class="hljs-string">$&quot;Edición <span class="hljs-subst">{(nombreDelCarne.IsEnabled ? <span class="hljs-string">&quot;habilitada&quot;</span> : <span class="hljs-string">&quot;bloqueada&quot;</span>)}</span>&quot;</span>;
+</code></pre></figure>
+<p>Si prefieres elegir el texto completo, puedes usar el ternario sin interpolación:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs">tipoDeSocio.Text = socios[<span class="hljs-number">0</span>].esVIP ? <span class="hljs-string">&quot;Socio VIP&quot;</span> : <span class="hljs-string">&quot;Socio normal&quot;</span>;
+</code></pre></figure>
+<p><strong>Importante:</strong> este código calcula el texto cuando se ejecuta; no crea un binding ni observa cambios futuros. Si después cambia <code>esVIP</code>, vuelve a ejecutar la asignación o llama al método que actualiza el carné.</p>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h2 id="controles-diseno" tabindex="-1">Controles y diseño</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h3 id="chuleta-border" tabindex="-1">Border y propiedades de objeto</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><code>Entry</code> no tiene una propiedad MAUI <code>Stroke</code>. Para añadir un contorno exterior permanente, envuélvelo en un <code>Border</code>:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Border</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span>
+        <span class="hljs-attr">Stroke</span>=<span class="hljs-string">&quot;Gray&quot;</span>
+        <span class="hljs-attr">StrokeThickness</span>=<span class="hljs-string">&quot;1&quot;</span>
+        <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;4,0&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Border.StrokeShape</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">RoundRectangle</span> <span class="hljs-attr">CornerRadius</span>=<span class="hljs-string">&quot;4&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Border.StrokeShape</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">Entry</span> <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Nombre y apellidos&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Border</span>&gt;</span>
+</code></pre></figure>
+<ul>
+<li><code>Stroke</code>: color; <code>StrokeThickness</code>: grosor; <code>Padding</code>: espacio interior.</li>
+<li><code>Border.StrokeShape</code> es una <strong>etiqueta de propiedad</strong>: recibe un objeto que define la forma.</li>
+<li>Equivalente abreviado: <code>StrokeShape=&quot;RoundRectangle 4&quot;</code>. MAUI convierte ese texto en la forma; no todas las propiedades admiten abreviaturas así.</li>
+<li>Si el <code>Entry</code> estaba dentro de un <code>Grid</code>, mueve <code>Grid.Row</code> y <code>Grid.Column</code> al <code>Border</code>, ahora hijo directo del <code>Grid</code>.</li>
+<li>Conserva <code>x:Name</code> y eventos en el <code>Entry</code>. El borde exterior no sustituye el indicador de foco nativo.</li>
+</ul>
+<h3 id="chuleta-fill" tabindex="-1">Alineación: Fill y Center</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="caso-dos-label-junto-a-un-botón-en-un-horizontalstacklayout" tabindex="-1">Caso: dos <code>Label</code> junto a un botón en un <code>HorizontalStackLayout</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>El botón suele necesitar más altura que los textos. Por defecto, los controles usan <code>VerticalOptions=&quot;Fill&quot;</code>: los <code>Label</code> se estiran verticalmente para ocupar la altura disponible en la fila. Si tienen un fondo de color, se aprecia que el rectángulo es más alto que el texto.</p>
+<p><strong>Solución:</strong> pon <code>VerticalOptions=&quot;Center&quot;</code> en <strong>cada <code>Label</code></strong>, no solo en el <code>HorizontalStackLayout</code>. Así conservan la altura que necesitan y quedan centrados respecto al botón.</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">HorizontalStackLayout</span> <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;10&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Color fijo al abrir&quot;</span>
+           <span class="hljs-attr">BackgroundColor</span>=<span class="hljs-string">&quot;{StaticResource Primary}&quot;</span>
+           <span class="hljs-attr">TextColor</span>=<span class="hljs-string">&quot;White&quot;</span>
+           <span class="hljs-attr">VerticalOptions</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Color actual del club&quot;</span>
+           <span class="hljs-attr">BackgroundColor</span>=<span class="hljs-string">&quot;{StaticResource Primary}&quot;</span>
+           <span class="hljs-attr">TextColor</span>=<span class="hljs-string">&quot;White&quot;</span>
+           <span class="hljs-attr">VerticalOptions</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Cambiar color del club&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">HorizontalStackLayout</span>&gt;</span>
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Resultado en el espacio vertical disponible</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Fill</code></td>
+<td>Estira el control; es el valor predeterminado.</td>
+</tr>
+<tr>
+<td><code>Start</code></td>
+<td>Conserva la altura necesaria y lo coloca arriba.</td>
+</tr>
+<tr>
+<td><code>Center</code></td>
+<td>Conserva la altura necesaria y lo centra.</td>
+</tr>
+<tr>
+<td><code>End</code></td>
+<td>Conserva la altura necesaria y lo coloca abajo.</td>
+</tr>
+</tbody></table></div>
+<p><strong>No confundir:</strong> <code>VerticalTextAlignment=&quot;Center&quot;</code> centra el texto <strong>dentro</strong> del <code>Label</code>, pero no reduce la altura del control. <code>VerticalOptions=&quot;Center&quot;</code> alinea el <strong>control completo</strong> dentro del espacio que le da su contenedor.</p>
+<h4 id="en-qué-otros-casos-ocurre" tabindex="-1">En qué otros casos ocurre</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Contenedor</th>
+<th>Estiramiento habitual con <code>Fill</code></th>
+<th>Cómo evitarlo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HorizontalStackLayout</code></td>
+<td>Los hijos pueden ocupar toda la <strong>altura</strong> disponible.</td>
+<td><code>VerticalOptions=&quot;Start&quot;</code>, <code>&quot;Center&quot;</code> o <code>&quot;End&quot;</code> en los hijos.</td>
+</tr>
+<tr>
+<td><code>VerticalStackLayout</code></td>
+<td>Los hijos pueden ocupar toda la <strong>anchura</strong> disponible.</td>
+<td><code>HorizontalOptions=&quot;Start&quot;</code>, <code>&quot;Center&quot;</code> o <code>&quot;End&quot;</code> en los hijos.</td>
+</tr>
+<tr>
+<td><code>StackLayout</code> clásico</td>
+<td>Depende de su <code>Orientation</code>: ocurre en el eje perpendicular al apilado.</td>
+<td>Orientación horizontal: <code>VerticalOptions</code>; vertical: <code>HorizontalOptions</code>.</td>
+</tr>
+<tr>
+<td><code>Grid</code></td>
+<td>El control puede llenar su celda en ambas direcciones; se nota especialmente en filas o columnas <code>*</code>, o de tamaño fijo.</td>
+<td><code>VerticalOptions</code> para la altura y <code>HorizontalOptions</code> para la anchura del hijo.</td>
+</tr>
+<tr>
+<td><code>Border</code> o <code>ContentView</code></td>
+<td>El contenido puede llenar el espacio interior si el contenedor es mayor que él.</td>
+<td>Cambia las opciones de alineación del contenido en el eje que quieras.</td>
+</tr>
+</tbody></table></div>
+<p>Esto no es exclusivo de <code>Label</code>: también puede ocurrir con otros controles y con layouts anidados.
+En un <code>Grid</code>, una fila <code>Auto</code> se ajusta al contenido más alto de esa fila; los demás hijos con <code>Fill</code> pueden estirarse hasta esa altura.</p>
+<p><strong>Límites:</strong> las opciones de alineación no eliminan un <code>HeightRequest</code>, <code>WidthRequest</code>, tamaño mínimo o <code>Padding</code> que hayas definido. La altura necesaria también incluye el espacio propio del control, no solo los píxeles de las letras.</p>
+<p><strong>Regla para memorizar:</strong> en una pila horizontal, revisa <code>VerticalOptions</code>; en una pila vertical, revisa <code>HorizontalOptions</code>. No uses una altura fija solo para corregir un estiramiento.</p>
+<h3 id="chuleta-trigger" tabindex="-1">Trigger: apariencia según el estado</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="caso-poner-el-entry-gris-cuando-se-bloquea-la-edición" tabindex="-1">Caso: poner el <code>Entry</code> gris cuando se bloquea la edición</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Un <code>Trigger</code> observa una propiedad del propio control y aplica uno o varios <code>Setter</code> mientras se cumple la condición. No necesitas un evento para vigilar el cambio ni un binding al modelo.</p>
+<p>En el XAML de la página, añade el trigger <strong>dentro del <code>Entry</code> existente</strong>, conservando sus otros atributos:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Entry</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;nombreDelCarne&quot;</span>
+       <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Ej: Ana Ruiz&quot;</span>
+       <span class="hljs-attr">BackgroundColor</span>=<span class="hljs-string">&quot;White&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Entry.Triggers</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Trigger</span> <span class="hljs-attr">TargetType</span>=<span class="hljs-string">&quot;Entry&quot;</span>
+                 <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;IsEnabled&quot;</span>
+                 <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;False&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;BackgroundColor&quot;</span>
+                    <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;LightGray&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">Trigger</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Entry.Triggers</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Entry</span>&gt;</span>
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Función</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Entry.Triggers</code></td>
+<td>Contiene los triggers de ese campo.</td>
+</tr>
+<tr>
+<td><code>TargetType=&quot;Entry&quot;</code></td>
+<td>Tipo de control al que se aplica.</td>
+</tr>
+<tr>
+<td><code>Property=&quot;IsEnabled&quot;</code></td>
+<td>Propiedad del control que se observa.</td>
+</tr>
+<tr>
+<td><code>Value=&quot;False&quot;</code></td>
+<td>Valor que activa el trigger.</td>
+</tr>
+<tr>
+<td><code>Setter</code></td>
+<td>Cambio visual que se aplica mientras la condición se cumple.</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Campo habilitado: fondo blanco, definido como apariencia base en este ejemplo.</li>
+<li>Campo deshabilitado: fondo gris.</li>
+<li>Al habilitarlo otra vez: se retira el cambio del trigger y se recupera el valor base; no necesitas otro trigger para <code>True</code>.</li>
+</ul>
+<p>El blanco es una elección del ejemplo, no una obligación: puedes definir el fondo base con un recurso o <code>AppThemeBinding</code> si quieres adaptarlo al tema.</p>
+<h4 id="alternar-el-estado-desde-el-botón" tabindex="-1">Alternar el estado desde el botón</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En el code-behind, dentro de la clase de la página:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">BloquearEdicion_Clicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+{
+    nombreDelCarne.IsEnabled = !nombreDelCarne.IsEnabled;
+    aplicarCambios.IsEnabled = nombreDelCarne.IsEnabled;
+}
+</code></pre></figure>
+<p>El botón de bloqueo debe tener conectado <code>Clicked=&quot;BloquearEdicion_Clicked&quot;</code> y el botón de aplicar debe llamarse <code>x:Name=&quot;aplicarCambios&quot;</code>.</p>
+<ul>
+<li><code>!</code> invierte el booleano: <code>true</code> → <code>false</code> → <code>true</code>.</li>
+<li>El botón de aplicar <strong>copia el estado del campo</strong>, en vez de invertir su propio estado por separado. Así ambos quedan sincronizados.</li>
+<li>Mantén habilitado el botón de bloqueo para poder volver a activar la edición.</li>
+</ul>
+<p><strong>No confundir:</strong> <code>IsEnabled=&quot;False&quot;</code> impide interactuar con el campo; cambiar solo <code>BackgroundColor</code> no bloquea la edición. <code>IsReadOnly</code> impide modificar el texto, pero no es el mismo estado y no activa un trigger que observa <code>IsEnabled</code>.</p>
+<h4 id="otros-usos-del-mismo-patrón" tabindex="-1">Otros usos del mismo patrón</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<ul>
+<li>Observar <code>IsFocused=&quot;True&quot;</code> para destacar un campo mientras tiene el foco.</li>
+<li>Observar <code>IsEnabled=&quot;False&quot;</code> en un <code>Button</code> para personalizar su aspecto deshabilitado, cambiando también el <code>TargetType</code> y la colección de triggers al tipo correspondiente.</li>
+<li>Aplicar varios <code>Setter</code> dentro del mismo trigger, por ejemplo fondo y color del texto.</li>
+</ul>
+<p><strong>Comprobación:</strong> pulsa bloquear: el campo no admite edición, se vuelve gris y el botón de aplicar se deshabilita. Pulsa de nuevo: ambos se habilitan y el campo recupera su fondo base.</p>
+<p><strong>Regla para memorizar:</strong> C# cambia el estado; el <code>Trigger</code> adapta la apariencia.</p>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h2 id="estilos-temas" tabindex="-1">Recursos, estilos y temas</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h3 id="chuleta-recursos" tabindex="-1">Diccionarios, estilos y Setter.Value</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="dónde-declarar-recursos" tabindex="-1">Dónde declarar recursos</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En una página, antes del contenido visual:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ContentPage.Resources</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ResourceDictionary</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- Coloca aquí los recursos de la página. --&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ResourceDictionary</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">ContentPage.Resources</span>&gt;</span>
+</code></pre></figure>
+<p>Este bloque va dentro de <code>ContentPage</code>, al mismo nivel que el layout o <code>ScrollView</code>, no dentro de ellos.
+En <code>App.xaml</code>, usa <code>Application.Resources</code> para recursos de toda la aplicación.
+Si el diccionario ya existe, añade los recursos dentro del existente.</p>
+<h4 id="estilo-de-borde-reutilizable" tabindex="-1">Estilo de borde reutilizable</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Dentro del <code>ResourceDictionary</code>:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Style</span> <span class="hljs-attr">x:Key</span>=<span class="hljs-string">&quot;BordeFormulario&quot;</span>
+       <span class="hljs-attr">TargetType</span>=<span class="hljs-string">&quot;Border&quot;</span>&gt;</span><span class="language-xml">
+    <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;Stroke&quot;</span>
+            <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;Gray&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;StrokeThickness&quot;</span>
+            <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;1&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;Padding&quot;</span>
+            <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;4,0&quot;</span> /&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;StrokeShape&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Setter.Value</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">RoundRectangle</span> <span class="hljs-attr">CornerRadius</span>=<span class="hljs-string">&quot;4&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">Setter.Value</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Setter</span>&gt;</span>
+</span><span class="hljs-tag">&lt;/<span class="hljs-name">Style</span>&gt;</span>
+</code></pre></figure>
+<p>Aplicación en el contenido visual:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Border</span> <span class="hljs-attr">Style</span>=<span class="hljs-string">&quot;{StaticResource BordeFormulario}&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Entry</span> <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Escribe tu nombre&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Border</span>&gt;</span>
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Función</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ResourceDictionary</code></td>
+<td>Almacena recursos reutilizables; no es un layout visual.</td>
+</tr>
+<tr>
+<td><code>x:Key</code></td>
+<td>Clave con la que se busca el recurso.</td>
+</tr>
+<tr>
+<td><code>TargetType</code></td>
+<td>Tipo de control al que se dirige el estilo.</td>
+</tr>
+<tr>
+<td><code>Setter Property=&quot;...&quot;</code></td>
+<td>Propiedad del control que se quiere configurar.</td>
+</tr>
+<tr>
+<td><code>Value=&quot;...&quot;</code></td>
+<td>Valor expresado como atributo.</td>
+</tr>
+<tr>
+<td><code>Setter.Value</code></td>
+<td>La misma propiedad expresada como etiqueta; permite indicar un objeto como <code>RoundRectangle</code>.</td>
+</tr>
+<tr>
+<td><code>{StaticResource BordeFormulario}</code></td>
+<td>Busca el recurso por su clave y lo aplica.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Diferencia:</strong> directamente en un <code>Border</code> usamos <code>Border.StrokeShape</code>; dentro del estilo usamos <code>Setter Property=&quot;StrokeShape&quot;</code> y proporcionamos el objeto mediante <code>Setter.Value</code>.</p>
+<p><strong>Para practicar:</strong> <span class="repo-link" title="Ruta en el repositorio: ../talleres/D02-ficha-estilo/README.md">Día 2 · Ficha y estilos</span>.</p>
+<h3 id="chuleta-tema" tabindex="-1">Tema de la aplicación</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="elegir-el-tema-al-arrancar" tabindex="-1">Elegir el tema al arrancar</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Por defecto, la aplicación puede seguir el tema de Windows o del móvil. Para trabajar siempre en claro, abre <strong><code>App.xaml.cs</code></strong> y añade <code>UserAppTheme = AppTheme.Light;</code> <strong>dentro del constructor <code>App()</code>, justo después de <code>InitializeComponent();</code></strong>:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">App</span>()</span>
+{
+    InitializeComponent();
+    UserAppTheme = AppTheme.Light;
+}
+</code></pre></figure>
+<p><code>UserAppTheme</code> pertenece a <code>Application</code>. <code>App</code> hereda de esa clase, por eso puedes asignar la propiedad directamente en su constructor sin modificar <code>CreateWindow</code>.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Valor de <code>UserAppTheme</code></th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AppTheme.Light</code></td>
+<td>Fuerza el tema claro aunque el sistema esté en oscuro.</td>
+</tr>
+<tr>
+<td><code>AppTheme.Dark</code></td>
+<td>Fuerza el tema oscuro.</td>
+</tr>
+<tr>
+<td><code>AppTheme.Unspecified</code></td>
+<td>Vuelve a seguir el tema del sistema.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Comprobación:</strong> guarda, detén la ejecución y vuelve a iniciar la app. No necesitas cambiar el tema de Windows ni el de Visual Studio.</p>
+<h4 id="chuleta-alternar-tema" tabindex="-1">Alternar el tema desde una página</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Desde el code-behind de una página, accede a la aplicación mediante <code>Application.Current</code>.</p>
+<p>En el XAML de la página:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Alternar tema claro/oscuro&quot;</span>
+        <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;colorSistema_Clicked&quot;</span> /&gt;</span>
+</code></pre></figure>
+<p>Dentro de la clase de la página, en su <code>.xaml.cs</code>:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">colorSistema_Clicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+{
+    <span class="hljs-keyword">var</span> app = Application.Current;
+
+    <span class="hljs-keyword">if</span> (app == <span class="hljs-literal">null</span>)
+        <span class="hljs-keyword">return</span>;
+
+    app.UserAppTheme = app.UserAppTheme == AppTheme.Light
+        ? AppTheme.Dark
+        : AppTheme.Light;
+}
+</code></pre></figure>
+<ul>
+<li><code>Application.Current</code>: obtiene la aplicación que está ejecutándose.</li>
+<li><code>var</code>: el compilador deduce el tipo de la variable; no significa que pueda guardar cualquier tipo.</li>
+<li>La comprobación de <code>null</code> evita acceder a una aplicación inexistente.</li>
+<li>El ternario se lee: «Si el tema elegido es claro, pon oscuro; si no, pon claro».</li>
+</ul>
+<p><strong>Este ejemplo supone que partes de un tema explícito</strong>, como <code>UserAppTheme = AppTheme.Light;</code> en el constructor de <code>App</code>. Si partes de <code>AppTheme.Unspecified</code>, la primera pulsación selecciona claro, independientemente del tema del sistema: <code>Unspecified</code> no es lo mismo que <code>Light</code>.</p>
+<h4 id="qué-cambia-y-qué-no" tabindex="-1">Qué cambia y qué no</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<ul>
+<li>Cambia el tema <strong>de la aplicación</strong>, no la configuración de Windows.</li>
+<li>Los colores que usan <code>AppThemeBinding</code> pasan a su variante clara u oscura.</li>
+<li>Los colores fijos, como <code>BackgroundColor=&quot;#512BD4&quot;</code>, no cambian automáticamente.</li>
+<li>Un texto fijo del XAML como «Tema del sistema simulado: claro» tampoco cambia solo. Necesita un <code>x:Name</code> y actualizar su <code>Text</code> desde el evento si quieres que informe del tema seleccionado.</li>
+</ul>
+<p>Ejemplo de un color que sí responde al tema:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Texto adaptado al tema&quot;</span>
+       <span class="hljs-attr">TextColor</span>=<span class="hljs-string">&quot;{AppThemeBinding Light=Black, Dark=White}&quot;</span> /&gt;</span>
+</code></pre></figure>
+<p>Para dejar de forzar un tema y volver a seguir el sistema:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">if</span> (Application.Current != <span class="hljs-literal">null</span>)
+{
+    Application.Current.UserAppTheme = AppTheme.Unspecified;
+}
+</code></pre></figure>
+<h3 id="chuleta-estilos-tema" tabindex="-1">Estilos heredados y variante VIP</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="declarar-una-base-y-una-variante-vip" tabindex="-1">Declarar una base y una variante VIP</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En el XAML de la página, dentro de <code>ContentPage</code> y antes de <code>ScrollView</code>, añade estos recursos. Si ya hay un diccionario, añade los estilos dentro del existente:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ContentPage.Resources</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ResourceDictionary</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Style</span> <span class="hljs-attr">x:Key</span>=<span class="hljs-string">&quot;FichaBase&quot;</span>
+               <span class="hljs-attr">TargetType</span>=<span class="hljs-string">&quot;Border&quot;</span>&gt;</span><span class="language-xml">
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;Padding&quot;</span> <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;20&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;StrokeThickness&quot;</span> <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;2&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;StrokeShape&quot;</span>
+                    <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;RoundRectangle 12&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;Stroke&quot;</span> <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;#512BD4&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;BackgroundColor&quot;</span>
+                    <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;{AppThemeBinding Light=White,
+                                            Dark=#212121}&quot;</span> /&gt;</span>
+        </span><span class="hljs-tag">&lt;/<span class="hljs-name">Style</span>&gt;</span>
+
+        <span class="hljs-tag">&lt;<span class="hljs-name">Style</span> <span class="hljs-attr">x:Key</span>=<span class="hljs-string">&quot;FichaVIP&quot;</span>
+               <span class="hljs-attr">TargetType</span>=<span class="hljs-string">&quot;Border&quot;</span>
+               <span class="hljs-attr">BasedOn</span>=<span class="hljs-string">&quot;{StaticResource FichaBase}&quot;</span>&gt;</span><span class="language-xml">
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;BackgroundColor&quot;</span>
+                    <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;{AppThemeBinding Light=#FFF4CF,
+                                            Dark=#3B310F}&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Setter</span> <span class="hljs-attr">Property</span>=<span class="hljs-string">&quot;Stroke&quot;</span>
+                    <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;{AppThemeBinding Light=#8A6500,
+                                            Dark=#E2C265}&quot;</span> /&gt;</span>
+        </span><span class="hljs-tag">&lt;/<span class="hljs-name">Style</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ResourceDictionary</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">ContentPage.Resources</span>&gt;</span>
+</code></pre></figure>
+<ul>
+<li><code>BasedOn</code>: hereda los setters de la base; declara la base antes de su variante.</li>
+<li><code>FichaVIP</code> cambia solo fondo y trazo. Conserva relleno, grosor y esquinas de <code>FichaBase</code>.</li>
+<li>El estilo se busca con <code>StaticResource</code>, pero sus <code>AppThemeBinding</code> siguen respondiendo al <a href="#chuleta-tema">tema de la aplicación</a>.</li>
+</ul>
+<h4 id="aplicarlo-al-borde" tabindex="-1">Aplicarlo al borde</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Border</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;carta&quot;</span>
+        <span class="hljs-attr">Style</span>=<span class="hljs-string">&quot;{StaticResource FichaBase}&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span> <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;12&quot;</span>&gt;</span>
+        <span class="hljs-comment">&lt;!-- Conserva aquí los Label del carné. --&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Border</span>&gt;</span>
+</code></pre></figure>
+<p>Quita del borde los valores locales de las propiedades que ahora gestiona el estilo, como <code>Stroke</code>, <code>StrokeThickness</code>, <code>Border.StrokeShape</code> y <code>BackgroundColor</code>. Quita también las asignaciones directas de esas propiedades desde C#: un valor local puede tener prioridad sobre un setter y ocultar su efecto.</p>
+<p>El relleno 20 ahora está en el borde: quítalo de la pila interior si no quieres duplicarlo.</p>
+<h4 id="intercambiar-estilos-desde-c" tabindex="-1">Intercambiar estilos desde C#</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Dentro del método que refresca el carné:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs">carta.Style = socios[<span class="hljs-number">0</span>].esVIP
+    ? (Style)Resources[<span class="hljs-string">&quot;FichaVIP&quot;</span>]
+    : (Style)Resources[<span class="hljs-string">&quot;FichaBase&quot;</span>];
+</code></pre></figure>
+<p><code>Resources[&quot;FichaVIP&quot;]</code> obtiene el recurso por su clave y <code>(Style)</code> lo convierte al tipo esperado. Las claves deben existir y coincidir exactamente con las declaradas en XAML.</p>
+<p>El botón cambia el dato y vuelve a actualizar la presentación:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">ActivarVIP_Clicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+{
+    socios[<span class="hljs-number">0</span>].esVIP = !socios[<span class="hljs-number">0</span>].esVIP;
+    start();
+}
+</code></pre></figure>
+<p><code>start()</code> es tu método de actualización: no se ejecuta automáticamente al cambiar <code>esVIP</code>.</p>
+<p><strong>Comprobación:</strong> normal → VIP → normal debe cambiar fondo y trazo sin perder nombre, edad ni borrador. El texto también necesita colores adaptativos para ser legible en ambos temas.</p>
+<p><strong>Regla para memorizar:</strong> XAML define la apariencia; C# elige el estilo. <code>BasedOn</code> evita repetir los valores comunes.</p>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h2 id="colecciones-datos" tabindex="-1">Colecciones y enlaces de datos</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h3 id="chuleta-colecciones" tabindex="-1">CollectionView: datos, plantillas y selección</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h4 id="las-piezas-y-su-función" tabindex="-1">Las piezas y su función</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ObservableCollection&lt;T&gt;</code></td>
+<td>Guarda datos y notifica adiciones/eliminaciones a la interfaz.</td>
+</tr>
+<tr>
+<td><code>ItemsSource</code></td>
+<td>Colección que mostrará la <code>CollectionView</code>.</td>
+</tr>
+<tr>
+<td><code>ItemTemplate</code> / <code>DataTemplate</code></td>
+<td>Diseño que se repite por cada elemento.</td>
+</tr>
+<tr>
+<td><code>ItemsLayout</code></td>
+<td>Distribución de los elementos, no su contenido.</td>
+</tr>
+<tr>
+<td><code>EmptyView</code></td>
+<td>Contenido que se muestra cuando no hay elementos.</td>
+</tr>
+</tbody></table></div>
+<p><code>ObservableCollection</code> no notifica por sí sola cambios en las propiedades de sus objetos: para eso se suele usar <code>INotifyPropertyChanged</code>.
+Una <code>List&lt;T&gt;</code> también sirve para mostrar datos iniciales, pero no notifica cambios de la colección.</p>
+<p><strong>Qué lee cada fila.</strong> Una vez asignado <code>ItemsSource</code>, la lista da a cada plantilla su propio elemento como <code>BindingContext</code>. No hace falta asignar la colección como contexto de la página:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-comment">&lt;!-- Si cada elemento es un string, mostramos el propio elemento. --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding .}&quot;</span> /&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Si cada elemento es un objeto, leemos una propiedad pública. --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Nombre}&quot;</span> /&gt;</span>
+</code></pre></figure>
+<h4 id="lista-socios" tabindex="-1">Lista de socios y plantilla de fila</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En <code>Pages/ListaDeSocios.xaml.cs</code>, la colección es un campo para poder usarla desde los eventos:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">using</span> System.Collections.ObjectModel;
+<span class="hljs-keyword">using</span> D03_ListaDeSocios.Clases;
+
+<span class="hljs-comment">// Dentro de la clase ListaDeSocios:</span>
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> ObservableCollection&lt;Socio&gt; listaSocios = <span class="hljs-keyword">new</span>();
+
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">ListaDeSocios</span>()</span>
+{
+    InitializeComponent();
+    listaDinamica.ItemsSource = listaSocios;
+}
+
+<span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">cargarEjemplos_Clicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+{
+    <span class="hljs-keyword">if</span> (listaSocios.Count &gt; <span class="hljs-number">0</span>)
+        <span class="hljs-keyword">return</span>;
+
+    listaSocios.Add(<span class="hljs-keyword">new</span> Socio(<span class="hljs-string">&quot;Ana Ruiz&quot;</span>, <span class="hljs-number">28</span>));
+    listaSocios.Add(<span class="hljs-keyword">new</span> Socio(<span class="hljs-string">&quot;Bruno Díaz&quot;</span>, <span class="hljs-number">37</span>) { EsVIP = <span class="hljs-literal">true</span> });
+}
+</code></pre></figure>
+<p>Este ejemplo conserva el constructor <code>Socio(string Nombre, int Edad)</code>. Para representar el tipo, añade estas propiedades <strong>dentro de tu clase <code>Socio</code> existente</strong>, sin borrar las demás:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> EsVIP { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; }
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Tipo =&gt; EsVIP ? <span class="hljs-string">&quot;VIP&quot;</span> : <span class="hljs-string">&quot;Normal&quot;</span>;
+</code></pre></figure>
+<p><code>EsVIP</code> empieza en <code>false</code> por defecto. <code>Tipo</code> es una propiedad calculada de solo lectura: devuelve un texto según el valor actual de <code>EsVIP</code>. No usa converter.
+El modelo completo del taller también necesita un <code>SocioId</code> estable y una foto local opcional; estas dos propiedades no sustituyen esos requisitos.</p>
+<p>El botón debe tener <code>Clicked=&quot;cargarEjemplos_Clicked&quot;</code>. Asigna <code>ItemsSource</code> <strong>una sola vez</strong>, después de <code>InitializeComponent()</code>: <code>Add</code>, <code>Remove</code> y el reemplazo mediante <code>listaSocios[indice] = nuevoSocio</code> notifican los cambios sin volver a conectar la lista.
+<code>readonly</code> impide sustituir el campo por otra colección; no impide añadir, quitar o reemplazar elementos.</p>
+<p>Dentro de <code>CollectionView.ItemTemplate</code>, sustituye la plantilla que solo mostraba el nombre por esta base de texto:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Grid</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;8&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">VerticalOptions</span>=<span class="hljs-string">&quot;Center&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label.FormattedText</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">FormattedString</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Span</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Nombre}&quot;</span> <span class="hljs-attr">FontAttributes</span>=<span class="hljs-string">&quot;Bold&quot;</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Span</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot; · &quot;</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Span</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Edad, StringFormat=&#x27;{0} años&#x27;}&quot;</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Span</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot; · &quot;</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Span</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Tipo}&quot;</span> /&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">FormattedString</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">Label.FormattedText</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">Label</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">Grid</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+</code></pre></figure>
+<p><strong>Cómo se obtiene «Paco · 26 años · Normal»:</strong></p>
+<ul>
+<li><code>new Socio(&quot;Paco&quot;, 26)</code> proporciona <code>Nombre = &quot;Paco&quot;</code> y <code>Edad = 26</code>; si no asignas <code>EsVIP</code>, vale <code>false</code> y <code>Tipo</code> devuelve <code>&quot;Normal&quot;</code>.</li>
+<li>Cada <code>Span</code> muestra una parte del mismo texto. Los separadores <code>·</code> son texto fijo; solo el nombre lleva negrita.</li>
+<li>En <code>Text=&quot;{Binding Edad, StringFormat=&#39;{0} años&#39;}&quot;</code>, el binding obtiene <code>Edad</code> y <code>StringFormat</code> indica cómo presentarla. <code>{0}</code> se sustituye por ese valor: <code>26</code> produce <code>26 años</code>. El cero no es un índice de socio ni de fila.</li>
+<li>El resultado equivale a <code>string.Format(&quot;{0} años&quot;, socio.Edad)</code> o <code>$&quot;{socio.Edad} años&quot;</code> en C#, pero en XAML no llamas directamente a ese método: configuras la propiedad que se lee y su formato. Por eso se escribe primero <code>Binding Edad</code> y después <code>StringFormat</code>.</li>
+<li>Un binding normal proporciona un solo valor al formato: aquí se usa <code>{0}</code>; escribir <code>{1}</code> no obtiene otra propiedad del socio.</li>
+</ul>
+<p><strong>Por qué Grid y no varios Label en una pila horizontal:</strong> <code>HorizontalStackLayout</code> también puede colocar nombre, edad y tipo uno al lado del otro. Sin embargo, D03 pide un Grid para organizar foto/texto en columnas y un único Label con <code>FormattedString</code>/<code>Span</code> para mezclar negrita y texto normal. La columna de texto <code>*</code> aprovecha el espacio restante y permite limitar su anchura. No confundas este Grid de cada fila con el Grid principal que da altura disponible a toda la lista.</p>
+<p>Esta plantilla es el paso de texto; para completar el taller añade después la imagen opcional de 48×48 a otra columna del Grid y el doble toque a la raíz de la fila. El espaciado solicitado es <code>ItemSpacing=&quot;4&quot;</code> en <code>LinearItemsLayout</code>.</p>
+<p><strong>Al editar:</strong> en D03 se reemplaza el objeto en la colección por otro con el mismo <code>SocioId</code> para refrescar la fila. Para ubicar la lista dentro de la página, consulta <a href="#desplazamiento-coleccion">contenedor y desplazamiento</a>.</p>
+<p><strong>Prueba:</strong> al iniciar aparece <code>EmptyView</code>; al cargar ejemplos aparecen Ana Ruiz / 28 años / Normal y Bruno Díaz / 37 años / VIP; una segunda pulsación no añade duplicados.</p>
+<h4 id="seleccion-socio" tabindex="-1">Guardar el socio seleccionado con <code>CurrentSelection</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>En el <code>CollectionView</code> existente, conserva su contenido y conecta el evento una sola vez:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-attr">SelectionMode</span>=<span class="hljs-string">&quot;Single&quot;</span>
+<span class="hljs-attr">SelectionChanged</span>=<span class="hljs-string">&quot;listaDinamica_SelectionChanged&quot;</span>
+</code></pre></figure>
+<p>En <code>Pages/ListaDeSocios.xaml.cs</code>, declara un campo <strong>dentro de la clase de la página, pero fuera del constructor y de los métodos</strong>:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> Socio? socioSeleccionado;
+</code></pre></figure>
+<p>Este campo guarda la referencia al socio elegido para poder usarlo después desde Abrir ficha, Editar o Borrar. No crea un socio nuevo ni una copia: apunta al objeto seleccionado. El <code>?</code> indica que puede ser <code>null</code>, porque al iniciar o al limpiar la selección no hay ningún socio elegido.</p>
+<p>Añade el manejador dentro de la misma clase:</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">listaDinamica_SelectionChanged</span>(<span class="hljs-params">
+    <span class="hljs-built_in">object</span> sender, SelectionChangedEventArgs e</span>)</span>
+{
+    socioSeleccionado = e.CurrentSelection.FirstOrDefault() <span class="hljs-keyword">as</span> Socio;
+
+    seleccion.Text = socioSeleccionado == <span class="hljs-literal">null</span>
+        ? <span class="hljs-string">&quot;Ningún socio seleccionado.&quot;</span>
+        : <span class="hljs-string">$&quot;Seleccionado: <span class="hljs-subst">{socioSeleccionado.Nombre}</span>&quot;</span>;
+
+    <span class="hljs-built_in">bool</span> haySeleccion = socioSeleccionado != <span class="hljs-literal">null</span>;
+
+    abrirFicha.IsEnabled = haySeleccion;
+    editarSeleccionado.IsEnabled = haySeleccion;
+    borrarSeleccionado.IsEnabled = haySeleccion;
+}
+</code></pre></figure>
+<p>Los nombres <code>seleccion</code>, <code>abrirFicha</code>, <code>editarSeleccionado</code> y <code>borrarSeleccionado</code> corresponden a los <code>x:Name</code> de los controles de tu página. Si <code>FirstOrDefault</code> no se reconoce, añade <code>using System.Linq;</code> al archivo.</p>
+<p><strong>Desglose de la asignación:</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Fragmento</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>e.CurrentSelection</code></td>
+<td>Lista de objetos seleccionados después del cambio; puede estar vacía incluso con selección única.</td>
+</tr>
+<tr>
+<td><code>.FirstOrDefault()</code></td>
+<td>Obtiene el primero o devuelve <code>null</code> si no hay ninguno. Evita acceder a <code>[0]</code> sin comprobar antes <code>Count</code>.</td>
+</tr>
+<tr>
+<td><code>as Socio</code></td>
+<td>Intenta tratar ese objeto como <code>Socio</code>; devuelve <code>null</code> si no es compatible.</td>
+</tr>
+<tr>
+<td><code>socioSeleccionado = ...</code></td>
+<td>Conserva esa referencia en el campo de la página para otros eventos.</td>
+</tr>
+</tbody></table></div>
+<p>Los paréntesis <code>()</code> llaman al método. <code>FirstOrDefault</code> es genérico, pero aquí C# deduce el tipo <code>object</code> de los elementos de <code>CurrentSelection</code>; no hace falta escribir <code>FirstOrDefault&lt;object&gt;()</code>. Escribir <code>&lt;Socio&gt;</code> no convierte esos elementos: para obtener el socio usamos <code>as Socio</code>.</p>
+<p><strong>Qué se consigue:</strong> al seleccionar Paco, el campo guarda a Paco, el Label muestra su nombre y los tres botones se habilitan. Si la selección queda vacía, el campo pasa a <code>null</code>, se restaura el mensaje y los botones se deshabilitan. Los botones empiezan deshabilitados en XAML con <code>IsEnabled=&quot;False&quot;</code>.</p>
+<p><code>e.PreviousSelection</code> permite consultar la selección anterior. Este patrón usa la selección para los botones; el futuro doble toque debe obtener el socio del <code>BindingContext</code> de la fila tocada, no reutilizar a ciegas este campo.</p>
+<h4 id="distribucion-coleccion" tabindex="-1">Lista y cuadrícula: <code>ItemsLayout</code></h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h5 id="linearitemslayout-una-lista" tabindex="-1"><code>LinearItemsLayout</code>: una lista</h5>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Dentro de la <code>CollectionView</code>:</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemsLayout</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">LinearItemsLayout</span> <span class="hljs-attr">Orientation</span>=<span class="hljs-string">&quot;Vertical&quot;</span>
+                       <span class="hljs-attr">ItemSpacing</span>=<span class="hljs-string">&quot;8&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemsLayout</span>&gt;</span>
+</code></pre></figure>
+<ul>
+<li><code>Vertical</code>: una columna de arriba abajo.</li>
+<li><code>Horizontal</code>: una fila de izquierda a derecha.</li>
+<li><code>ItemSpacing</code>: separación entre elementos. <code>CollectionView</code> no tiene <code>Spacing</code> directamente.</li>
+<li>Sin <code>ItemsLayout</code> explícito, se usa una lista vertical por defecto.</li>
+</ul>
+<h5 id="griditemslayout-varias-columnas-o-filas" tabindex="-1"><code>GridItemsLayout</code>: varias columnas o filas</h5>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemsLayout</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">GridItemsLayout</span> <span class="hljs-attr">Orientation</span>=<span class="hljs-string">&quot;Vertical&quot;</span>
+                     <span class="hljs-attr">Span</span>=<span class="hljs-string">&quot;5&quot;</span>
+                     <span class="hljs-attr">HorizontalItemSpacing</span>=<span class="hljs-string">&quot;10&quot;</span>
+                     <span class="hljs-attr">VerticalItemSpacing</span>=<span class="hljs-string">&quot;10&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemsLayout</span>&gt;</span>
+</code></pre></figure>
+<p><strong><code>Span</code> es el número de elementos en la dirección perpendicular al desplazamiento:</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Orientación</th>
+<th><code>Span=&quot;5&quot;</code> significa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Vertical</code></td>
+<td>5 columnas; se van creando filas.</td>
+</tr>
+<tr>
+<td><code>Horizontal</code></td>
+<td>5 filas; se van creando columnas.</td>
+</tr>
+</tbody></table></div>
+<p>Con <strong>10 elementos, orientación vertical y <code>Span=&quot;5&quot;</code></strong>, obtenemos cinco columnas y dos filas.
+No se declara <code>RowDefinitions</code>: las filas se generan según los datos.
+<code>Span</code> no es <code>Grid.ColumnSpan</code> ni indica cuántas columnas ocupa una tarjeta.</p>
+<h4 id="tablas-multiplicar" tabindex="-1">Ejemplo: diez tablas, cinco columnas y dos filas</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><strong>1. Modelo · <code>Models/TablaMultiplicar.cs</code></strong></p>
+<p>Cada objeto representa una tarjeta completa, no una operación individual.</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> <span class="hljs-title">D01_AltaSocios.Models</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">TablaMultiplicar</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Titulo { <span class="hljs-keyword">get</span>; }
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Operaciones { <span class="hljs-keyword">get</span>; }
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">TablaMultiplicar</span>(<span class="hljs-params"><span class="hljs-built_in">int</span> numero</span>)</span>
+    {
+        Titulo = <span class="hljs-string">$&quot;Tabla del <span class="hljs-subst">{numero}</span>&quot;</span>;
+        List&lt;<span class="hljs-built_in">string</span>&gt; lineas = <span class="hljs-keyword">new</span> List&lt;<span class="hljs-built_in">string</span>&gt;();
+
+        <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> multiplicador = <span class="hljs-number">1</span>; multiplicador &lt;= <span class="hljs-number">10</span>; multiplicador++)
+        {
+            lineas.Add(<span class="hljs-string">$&quot;<span class="hljs-subst">{numero}</span> × <span class="hljs-subst">{multiplicador}</span> = <span class="hljs-subst">{numero * multiplicador}</span>&quot;</span>);
+        }
+
+        Operaciones = <span class="hljs-built_in">string</span>.Join(<span class="hljs-string">&quot;\n&quot;</span>, lineas);
+    }
+}
+</code></pre></figure>
+<p><code>string.Join(&quot;\n&quot;, lineas)</code> une las operaciones con saltos de línea.
+Estas propiedades solo tienen <code>get</code>: se asignan en el constructor y se consultan desde la plantilla.</p>
+<p><strong>2. Datos · dentro del constructor de <code>Repaso</code>, después de <code>InitializeComponent()</code></strong></p>
+<p>Añade al archivo los <code>using</code> de <code>System.Collections.ObjectModel</code> y <code>D01_AltaSocios.Models</code>.</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs">ObservableCollection&lt;TablaMultiplicar&gt; tablas =
+    <span class="hljs-keyword">new</span> ObservableCollection&lt;TablaMultiplicar&gt;();
+
+<span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> numero = <span class="hljs-number">1</span>; numero &lt;= <span class="hljs-number">10</span>; numero++)
+{
+    tablas.Add(<span class="hljs-keyword">new</span> TablaMultiplicar(numero));
+}
+
+operaciones.ItemsSource = tablas;
+</code></pre></figure>
+<p>El bucle de la página crea diez tarjetas; el constructor de cada tarjeta genera sus diez operaciones.
+Si más adelante quieres modificar <code>tablas</code> desde otros métodos, declárala como campo de la página.</p>
+<p><strong>3. Interfaz · <code>CollectionView</code> dentro de la fila <code>*</code> del Grid principal</strong></p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">CollectionView</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;1&quot;</span>
+                <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;operaciones&quot;</span>
+                <span class="hljs-attr">SelectionMode</span>=<span class="hljs-string">&quot;None&quot;</span>
+                <span class="hljs-attr">VerticalScrollBarVisibility</span>=<span class="hljs-string">&quot;Always&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemsLayout</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">GridItemsLayout</span> <span class="hljs-attr">Orientation</span>=<span class="hljs-string">&quot;Vertical&quot;</span>
+                         <span class="hljs-attr">Span</span>=<span class="hljs-string">&quot;5&quot;</span>
+                         <span class="hljs-attr">HorizontalItemSpacing</span>=<span class="hljs-string">&quot;10&quot;</span>
+                         <span class="hljs-attr">VerticalItemSpacing</span>=<span class="hljs-string">&quot;10&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemsLayout</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Border</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;10&quot;</span>
+                    <span class="hljs-attr">Stroke</span>=<span class="hljs-string">&quot;Gray&quot;</span>
+                    <span class="hljs-attr">StrokeThickness</span>=<span class="hljs-string">&quot;1&quot;</span>
+                    <span class="hljs-attr">StrokeShape</span>=<span class="hljs-string">&quot;RoundRectangle 6&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span> <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;8&quot;</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Titulo}&quot;</span>
+                           <span class="hljs-attr">FontAttributes</span>=<span class="hljs-string">&quot;Bold&quot;</span>
+                           <span class="hljs-attr">HorizontalTextAlignment</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Operaciones}&quot;</span> /&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">Border</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView</span>&gt;</span>
+</code></pre></figure>
+<p>La página debe tener un Grid principal con <code>RowDefinitions=&quot;Auto,*&quot;</code>: título en fila 0, lista en fila 1. Conserva los recursos fuera de ese Grid, en <code>ContentPage.Resources</code>.</p>
+<figure class="snippet"><figcaption>Texto</figcaption><pre><code class="hljs">CollectionView → coloca diez tarjetas en cinco columnas
+DataTemplate  → dibuja una tarjeta
+Stack vertical dentro de la tarjeta → título encima de operaciones
+</code></pre></figure>
+<p>No uses <code>IsGrouped</code> ni <code>GroupHeaderTemplate</code> en este ejemplo: cada tabla es un elemento, no un grupo.
+Las cinco columnas se mantienen aunque estreches la ventana; no se adaptan automáticamente.</p>
+<h4 id="desplazamiento-coleccion" tabindex="-1">Contenedor y desplazamiento</h4>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<ul>
+<li><code>CollectionView</code> ya tiene desplazamiento: no necesita un <code>ScrollView</code> alrededor.</li>
+<li>Usa un <code>Grid</code> principal que ocupe la página: filas <code>Auto</code> para la cabecera y los botones, y una fila <code>*</code> para la lista. Evita la pila vertical exterior. <code>HeightRequest</code> puede servir para diagnosticar un problema de altura.</li>
+<li><code>VerticalScrollBarVisibility</code>: <code>Default</code> depende de la plataforma, <code>Always</code> solicita mostrar la barra, <code>Never</code> la oculta sin quitar el desplazamiento.</li>
+<li><code>ContentView</code> es un contenedor de un único contenido; no genera una lista automáticamente.</li>
+<li><code>BindableLayout</code> permite repetir plantillas dentro de un layout existente; no tiene scroll ni virtualización propios. Es útil para colecciones pequeñas.</li>
+<li><code>CollectionView</code> está diseñada para listas/cuadrículas desplazables y puede virtualizar elementos.</li>
+</ul>
+<p><strong>Para practicar:</strong> <span class="repo-link" title="Ruta en el repositorio: ../talleres/D03-lista-socios/README.md">Día 3 · Lista de socios</span>.</p>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<h2 id="repaso-dia-1" tabindex="-1">Repaso del Día 1: código completo</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Versión de repaso del proyecto <code>proyectos/D01-AltaSocios</code>, con la ampliación de teclado.
+Se han ordenado la indentación y los espacios y corregido una errata del texto informativo; la lógica es la del proyecto.
+Estos bloques son documentación, no se sincronizan automáticamente con los archivos.</p>
+<h3 id="índice-del-día-1" tabindex="-1">Índice del día 1</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<ol>
+<li><a href="#d01-shell">AppShell.xaml · Abrir la página de Pages</a></li>
+<li><a href="#d01-xaml">AltaDeSocios.xaml · Interfaz y conexiones</a></li>
+<li><a href="#d01-modelo">Socio.cs · Datos y constructor</a></li>
+<li><a href="#d01-csharp">AltaDeSocios.xaml.cs · Eventos y lógica</a></li>
+<li><a href="#d01-recordatorios">Mapa de conceptos y pruebas</a></li>
+</ol>
+<p><strong>Recorrido:</strong> <code>App</code> crea una ventana con <code>AppShell</code> → Shell abre <code>AltaDeSocios</code> → los eventos llaman a C# → C# crea objetos <code>Socio</code> y los añade a la lista.</p>
+<h3 id="d01-shell" tabindex="-1">1. <code>AppShell.xaml</code></h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><code>pages</code> es un alias de namespace, no una carpeta escrita como ruta. Hay que declarar el alias <strong>y</strong> usarlo en el <code>DataTemplate</code>.</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">&quot;1.0&quot;</span> encoding=<span class="hljs-string">&quot;UTF-8&quot;</span> ?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Shell</span> <span class="hljs-attr">x:Class</span>=<span class="hljs-string">&quot;D01_AltaSocios.AppShell&quot;</span>
+       <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;</span>
+       <span class="hljs-attr">xmlns:x</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;</span>
+       <span class="hljs-attr">xmlns:pages</span>=<span class="hljs-string">&quot;clr-namespace:D01_AltaSocios.Pages&quot;</span>
+       <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Club Deportivo&quot;</span>&gt;</span>
+
+    <span class="hljs-tag">&lt;<span class="hljs-name">ShellContent</span> <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Alta de socios&quot;</span>
+                  <span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:AltaDeSocios}&quot;</span>
+                  <span class="hljs-attr">Route</span>=<span class="hljs-string">&quot;AltaDeSocios&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Shell</span>&gt;</span>
+</code></pre></figure>
+<p><strong>Recordatorio:</strong> <code>DataTemplate</code> referencia una clase; <code>Route</code> identifica un destino de navegación. Ninguno es una ruta del disco. <code>MainPage</code> ya no interviene en este arranque.</p>
+<p><a href="#repaso-dia-1">Volver al índice del día 1</a></p>
+<h3 id="d01-xaml" tabindex="-1">2. <code>Pages/AltaDeSocios.xaml</code></h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><strong>Estructura:</strong> <code>ScrollView</code> para desplazarse → pila vertical para los bloques → <code>Grid</code> para alinear campos → pila horizontal para los botones.</p>
+<figure class="snippet"><figcaption>XAML</figcaption><pre><code class="hljs"><span class="hljs-meta">&lt;?xml version=<span class="hljs-string">&quot;1.0&quot;</span> encoding=<span class="hljs-string">&quot;utf-8&quot;</span> ?&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">ContentPage</span> <span class="hljs-attr">x:Class</span>=<span class="hljs-string">&quot;D01_AltaSocios.Pages.AltaDeSocios&quot;</span>
+             <span class="hljs-attr">xmlns</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;</span>
+             <span class="hljs-attr">xmlns:x</span>=<span class="hljs-string">&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;</span>
+             <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;AltaDeSocios&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ScrollView</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;30,0&quot;</span>
+                             <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;20&quot;</span>
+                             <span class="hljs-attr">MaximumWidthRequest</span>=<span class="hljs-string">&quot;800&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">FontSize</span>=<span class="hljs-string">&quot;28&quot;</span>
+                   <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Nuevo socio&quot;</span>
+                   <span class="hljs-attr">HorizontalTextAlignment</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Introduce el nombre y la edad para inscribir a un socio en el club.&quot;</span> /&gt;</span>
+
+            <span class="hljs-comment">&lt;!-- Auto: tamaño del contenido. *: espacio restante. --&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Grid</span> <span class="hljs-attr">RowDefinitions</span>=<span class="hljs-string">&quot;Auto,Auto,Auto,Auto&quot;</span>
+                  <span class="hljs-attr">RowSpacing</span>=<span class="hljs-string">&quot;10&quot;</span>
+                  <span class="hljs-attr">ColumnDefinitions</span>=<span class="hljs-string">&quot;Auto,*&quot;</span>
+                  <span class="hljs-attr">ColumnSpacing</span>=<span class="hljs-string">&quot;20&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;0&quot;</span>
+                       <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Nombre&quot;</span>
+                       <span class="hljs-attr">VerticalOptions</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Entry</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span>
+                       <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;nombre&quot;</span>
+                       <span class="hljs-attr">TextChanged</span>=<span class="hljs-string">&quot;nombre_TextChanged&quot;</span>
+                       <span class="hljs-attr">MaxLength</span>=<span class="hljs-string">&quot;40&quot;</span>
+                       <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Nombre y apellidos&quot;</span>
+                       <span class="hljs-attr">ReturnType</span>=<span class="hljs-string">&quot;Next&quot;</span>
+                       <span class="hljs-attr">Completed</span>=<span class="hljs-string">&quot;nombre_Completed&quot;</span> /&gt;</span>
+
+                <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span>
+                       <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;1&quot;</span>
+                       <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;0 / 40 caracteres&quot;</span>
+                       <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;numCaracteres&quot;</span> /&gt;</span>
+
+                <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;0&quot;</span>
+                       <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;2&quot;</span>
+                       <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Edad&quot;</span>
+                       <span class="hljs-attr">VerticalOptions</span>=<span class="hljs-string">&quot;Center&quot;</span> /&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Entry</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span>
+                       <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;2&quot;</span>
+                       <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;edad&quot;</span>
+                       <span class="hljs-attr">Keyboard</span>=<span class="hljs-string">&quot;Numeric&quot;</span>
+                       <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Entre 16 y 99 años&quot;</span>
+                       <span class="hljs-attr">ReturnType</span>=<span class="hljs-string">&quot;Done&quot;</span>
+                       <span class="hljs-attr">Completed</span>=<span class="hljs-string">&quot;edad_Completed&quot;</span> /&gt;</span>
+
+                <span class="hljs-comment">&lt;!-- IsVisible oculta; IsEnabled solo deshabilita. --&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;0&quot;</span>
+                       <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;3&quot;</span>
+                       <span class="hljs-attr">Grid.ColumnSpan</span>=<span class="hljs-string">&quot;2&quot;</span>
+                       <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;mensajeError&quot;</span>
+                       <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;La edad debe ser un número entero entre 16 y 99 años&quot;</span>
+                       <span class="hljs-attr">TextColor</span>=<span class="hljs-string">&quot;Red&quot;</span>
+                       <span class="hljs-attr">IsVisible</span>=<span class="hljs-string">&quot;False&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">Grid</span>&gt;</span>
+
+            <span class="hljs-tag">&lt;<span class="hljs-name">HorizontalStackLayout</span> <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;10&quot;</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Dar de alta&quot;</span>
+                        <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;darDeAlta&quot;</span>
+                        <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;darDeAlta_Clicked&quot;</span> /&gt;</span>
+                <span class="hljs-comment">&lt;!-- Limpiar se conecta con += en el constructor. --&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Limpiar&quot;</span>
+                        <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;limpiar&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">HorizontalStackLayout</span>&gt;</span>
+
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Altas de esta sesión: 0&quot;</span>
+                   <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;totalAltas&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Todavía no has dado de alta a ningún socio.&quot;</span>
+                   <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;ultimoSocio&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Datos de ejemplo, solo en memoria. Al reiniciar la app se reinician las altas.&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ScrollView</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">ContentPage</span>&gt;</span>
+</code></pre></figure>
+<p><strong>Puntos clave:</strong></p>
+<ul>
+<li><code>x:Name</code> permite acceder al control desde C#; <code>Text</code> es el contenido, no el identificador.</li>
+<li>Las filas y columnas empiezan en 0. Si omites <code>Grid.Row</code>, vale 0.</li>
+<li><code>ColumnSpacing</code> separa columnas; <code>ColumnDefinition</code> no tiene <code>Margin</code>.</li>
+<li>Si defines columnas con etiquetas, usa <code>ColumnDefinition Width=&quot;...&quot;</code>, no <code>RowDefinition Height=&quot;...&quot;</code>.</li>
+<li><code>ReturnType</code> orienta en el teclado virtual; <code>Completed</code> conecta el método que hace el trabajo.</li>
+<li><code>Keyboard=&quot;Numeric&quot;</code> no garantiza que el contenido sea un entero válido.</li>
+</ul>
+<p><a href="#d01-csharp">Ver su C#</a> · <a href="#repaso-dia-1">Volver al índice del día 1</a></p>
+<h3 id="d01-modelo" tabindex="-1">3. <code>Models/Socio.cs</code></h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p>Esta versión usa el constructor con parámetros que añadiste al proyecto.</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> <span class="hljs-title">D01_AltaSocios.Models</span>
+{
+    <span class="hljs-keyword">internal</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Socio</span>
+    {
+        <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Nombre { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; } = <span class="hljs-built_in">string</span>.Empty;
+        <span class="hljs-keyword">public</span> <span class="hljs-built_in">int</span> Edad { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; }
+
+        <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">Socio</span>(<span class="hljs-params"><span class="hljs-built_in">string</span> Nombre, <span class="hljs-built_in">int</span> Edad</span>)</span>
+        {
+            <span class="hljs-keyword">this</span>.Nombre = Nombre;
+            <span class="hljs-keyword">this</span>.Edad = Edad;
+        }
+    }
+}
+</code></pre></figure>
+<ul>
+<li>Las propiedades van <strong>dentro de la clase</strong> y guardan datos, no controles.</li>
+<li><code>this.Nombre</code> es la propiedad del objeto; <code>Nombre</code> es el parámetro recibido.</li>
+<li><code>internal</code> permite usar esta clase dentro del mismo ensamblado; basta para este proyecto.</li>
+<li>Al declarar este constructor, ya no se genera automáticamente uno vacío: aquí usamos <code>new Socio(nombreSocio, edadSocio)</code>.</li>
+<li>Sin ningún constructor declarado, C# proporcionaría uno sin parámetros. El inicializador <code>{ Nombre = ..., Edad = ... }</code> asigna propiedades después de construir el objeto.</li>
+</ul>
+<p><a href="#repaso-dia-1">Volver al índice del día 1</a></p>
+<h3 id="d01-csharp" tabindex="-1">4. <code>Pages/AltaDeSocios.xaml.cs</code></h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p><strong>Lectura recomendada:</strong> constructor → eventos pequeños → <code>IntentarAltaAsync</code>.
+La lista es un campo de la página: no se crea de nuevo en cada pulsación.</p>
+<figure class="snippet"><figcaption>C#</figcaption><pre><code class="hljs"><span class="hljs-keyword">using</span> D01_AltaSocios.Models;
+<span class="hljs-keyword">using</span> System.Threading.Tasks;
+
+<span class="hljs-keyword">namespace</span> <span class="hljs-title">D01_AltaSocios.Pages</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">partial</span> <span class="hljs-keyword">class</span> <span class="hljs-title">AltaDeSocios</span> : <span class="hljs-title">ContentPage</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;Socio&gt; socios = <span class="hljs-keyword">new</span> List&lt;Socio&gt;();
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-title">AltaDeSocios</span>()</span>
+    {
+        InitializeComponent();
+
+        <span class="hljs-comment">// Una sola conexión: no repetir también Clicked en XAML.</span>
+        limpiar.Clicked += Limpiar_Clicked;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Limpiar_Clicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span>? sender, EventArgs e</span>)</span>
+    {
+        nombre.Text = <span class="hljs-built_in">string</span>.Empty;
+        edad.Text = <span class="hljs-built_in">string</span>.Empty;
+        mensajeError.IsVisible = <span class="hljs-literal">false</span>;
+        nombre.Focus();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">void</span> <span class="hljs-title">darDeAlta_Clicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+    {
+        <span class="hljs-keyword">await</span> IntentarAltaAsync();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> Task <span class="hljs-title">IntentarAltaAsync</span>()</span>
+    {
+        <span class="hljs-comment">// Impedir otro intento mientras esperamos la confirmación.</span>
+        <span class="hljs-keyword">if</span> (!darDeAlta.IsEnabled)
+        {
+            <span class="hljs-keyword">return</span>;
+        }
+
+        <span class="hljs-comment">// Comprobar el Entry, no el Text del botón.</span>
+        <span class="hljs-keyword">if</span> (<span class="hljs-built_in">string</span>.IsNullOrWhiteSpace(nombre.Text))
+        {
+            mensajeError.Text = <span class="hljs-string">&quot;Escribe el nombre del socio&quot;</span>;
+            mensajeError.IsVisible = <span class="hljs-literal">true</span>;
+            <span class="hljs-keyword">return</span>;
+        }
+
+        <span class="hljs-comment">// El bool indica éxito; out entrega el entero convertido.</span>
+        <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">int</span>.TryParse(edad.Text, <span class="hljs-keyword">out</span> <span class="hljs-built_in">int</span> edadSocio))
+        {
+            mensajeError.Text = <span class="hljs-string">&quot;La edad debe ser un número entero&quot;</span>;
+            mensajeError.IsVisible = <span class="hljs-literal">true</span>;
+            <span class="hljs-keyword">return</span>;
+        }
+        <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (edadSocio &lt; <span class="hljs-number">16</span> || edadSocio &gt; <span class="hljs-number">99</span>)
+        {
+            mensajeError.Text = <span class="hljs-string">&quot;La edad debe estar entre 16 y 99 años&quot;</span>;
+            mensajeError.IsVisible = <span class="hljs-literal">true</span>;
+            <span class="hljs-keyword">return</span>;
+        }
+
+        <span class="hljs-built_in">string</span> nombreSocio = nombre.Text.Trim();
+
+        <span class="hljs-keyword">foreach</span> (Socio socio <span class="hljs-keyword">in</span> socios)
+        {
+            <span class="hljs-keyword">if</span> (<span class="hljs-built_in">string</span>.Equals(socio.Nombre, nombreSocio,
+                              StringComparison.OrdinalIgnoreCase))
+            {
+                mensajeError.Text = <span class="hljs-string">&quot;Ese socio ya está dado de alta&quot;</span>;
+                mensajeError.IsVisible = <span class="hljs-literal">true</span>;
+                <span class="hljs-keyword">return</span>;
+            }
+        }
+
+        mensajeError.IsVisible = <span class="hljs-literal">false</span>;
+        darDeAlta.IsEnabled = <span class="hljs-literal">false</span>;
+
+        <span class="hljs-keyword">try</span>
+        {
+            <span class="hljs-built_in">bool</span> confirmado = <span class="hljs-keyword">await</span> DisplayAlert(
+                <span class="hljs-string">&quot;Confirmar alta&quot;</span>,
+                <span class="hljs-string">$&quot;Nombre: <span class="hljs-subst">{nombreSocio}</span>\nEdad: <span class="hljs-subst">{edadSocio}</span>&quot;</span>,
+                <span class="hljs-string">&quot;Sí, dar de alta&quot;</span>,
+                <span class="hljs-string">&quot;Cancelar&quot;</span>);
+
+            <span class="hljs-keyword">if</span> (!confirmado)
+            {
+                <span class="hljs-keyword">return</span>;
+            }
+
+            <span class="hljs-comment">// Crear y guardar solo después de aceptar.</span>
+            Socio nuevoSocio = <span class="hljs-keyword">new</span> Socio(nombreSocio, edadSocio);
+            socios.Add(nuevoSocio);
+
+            totalAltas.Text = <span class="hljs-string">$&quot;Altas de esta sesión: <span class="hljs-subst">{socios.Count}</span>&quot;</span>;
+            ultimoSocio.Text = <span class="hljs-string">$&quot;Último socio: <span class="hljs-subst">{nuevoSocio.Nombre}</span>, <span class="hljs-subst">{nuevoSocio.Edad}</span>&quot;</span>;
+        }
+        <span class="hljs-keyword">finally</span>
+        {
+            <span class="hljs-comment">// También se ejecuta al cancelar mediante return.</span>
+            darDeAlta.IsEnabled = <span class="hljs-literal">true</span>;
+        }
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">nombre_TextChanged</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, TextChangedEventArgs e</span>)</span>
+    {
+        <span class="hljs-built_in">int</span> cantidad = e.NewTextValue?.Length ?? <span class="hljs-number">0</span>;
+        numCaracteres.Text = <span class="hljs-string">$&quot;<span class="hljs-subst">{cantidad}</span> / 40 caracteres&quot;</span>;
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> <span class="hljs-title">nombre_Completed</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+    {
+        edad.Focus();
+    }
+
+    <span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">void</span> <span class="hljs-title">edad_Completed</span>(<span class="hljs-params"><span class="hljs-built_in">object</span> sender, EventArgs e</span>)</span>
+    {
+        <span class="hljs-keyword">await</span> IntentarAltaAsync();
+    }
+}
+</code></pre></figure>
+<p><strong>Notas sobre las conexiones:</strong> esta es tu versión final guardada: Limpiar está conectado con <code>+=</code>, mientras Dar de alta está conectado en XAML. Si prefieres conectar Limpiar en XAML, añade <code>Clicked=&quot;Limpiar_Clicked&quot;</code> al botón y elimina el <code>+=</code>. Nunca mantengas las dos conexiones para el mismo manejador.</p>
+<p><a href="#d01-xaml">Volver a la interfaz XAML</a> · <a href="#repaso-dia-1">Volver al índice del día 1</a></p>
+<h3 id="d01-recordatorios" tabindex="-1">5. Puntos que nos costaron y cómo reconocerlos</h3>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Punto</th>
+<th>Recordatorio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>partial</code></td>
+<td>Tu C# y el código generado a partir del XAML forman una misma clase. No declares otra clase para añadir la lista.</td>
+</tr>
+<tr>
+<td><code>: ContentPage</code></td>
+<td>La clase hereda las capacidades de una página MAUI. <code>Socio</code> no es una página.</td>
+</tr>
+<tr>
+<td>Lista fuera de los métodos</td>
+<td>Conserva las altas mientras vive esta página. <code>readonly</code> impide sustituir la lista, no añadir socios.</td>
+</tr>
+<tr>
+<td><code>IsEnabled</code> frente a <code>IsVisible</code></td>
+<td>El primero permite interacción; el segundo controla si se muestra el control.</td>
+</tr>
+<tr>
+<td><code>return</code></td>
+<td>Sale del método; evita confirmar o guardar cuando falla una validación.</td>
+</tr>
+<tr>
+<td><code>TryParse</code> y <code>out</code></td>
+<td>Convertir con éxito no significa cumplir el rango de edad. Son dos comprobaciones.</td>
+</tr>
+<tr>
+<td><code>?.Length ?? 0</code></td>
+<td>Longitud del nuevo texto; si falta el texto, usa 0. <code>OldTextValue</code> contiene el texto anterior completo.</td>
+</tr>
+<tr>
+<td><code>Trim</code> y comparación</td>
+<td>Quitar espacios exteriores y comparar con <code>OrdinalIgnoreCase</code> permite detectar <code>&quot; Ana &quot;</code> como duplicado de <code>&quot;ANA&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>async void</code></td>
+<td>Para manejadores de eventos como <code>Clicked</code> y <code>Completed</code>. Usar <code>Task</code> en su firma provocó el error de compilación.</td>
+</tr>
+<tr>
+<td><code>async Task</code></td>
+<td>Para el método reutilizable <code>IntentarAltaAsync</code>; botón y Edad esperan el mismo trabajo con <code>await</code>.</td>
+</tr>
+<tr>
+<td><code>await</code></td>
+<td>Espera la respuesta de la confirmación sin bloquear la interfaz.</td>
+</tr>
+<tr>
+<td><code>try</code> / <code>finally</code></td>
+<td>Restablece el botón incluso al salir con <code>return</code>. No es un <code>catch</code>: no está capturando excepciones.</td>
+</tr>
+<tr>
+<td>Objeto frente a formulario</td>
+<td><code>nuevoSocio</code> guarda los datos validados; editar los Entry no modifica automáticamente ese objeto ni el resumen.</td>
+</tr>
+<tr>
+<td><code>Add</code> / <code>Count</code></td>
+<td>Añadir a la lista / obtener cuántos socios contiene. Cerrar la app pierde estos datos en memoria.</td>
+</tr>
+<tr>
+<td>Limpiar</td>
+<td>Al vaciar Nombre se dispara <code>TextChanged</code>; no hay que poner a cero el contador manualmente. No borra altas ni resumen.</td>
+</tr>
+<tr>
+<td><code>NotImplementedException</code></td>
+<td>Un manejador autogenerado con <code>throw new NotImplementedException()</code> falla al ejecutarse: sustituye ese marcador por la lógica.</td>
+</tr>
+<tr>
+<td><code>ReturnType</code> / <code>Completed</code></td>
+<td>Intención visual de la tecla / evento para ejecutar código. En Windows, Tab también puede disparar <code>Completed</code>.</td>
+</tr>
+</tbody></table></div>
+<p><strong>Prueba de repaso:</strong> alta válida → cancelar → aceptar → duplicado con otras mayúsculas → editar sin guardar → limpiar → Intro en Nombre y Edad → reiniciar.</p>
+<p><strong>Tema claro (opcional):</strong> consulta <a href="#chuleta-tema">Forzar el tema claro al arrancar</a> para ver dónde colocar <code>UserAppTheme = AppTheme.Light;</code> y cómo volver al tema del sistema.</p>
+<p><a href="#repaso-dia-1">Volver al índice del día 1</a> · <a href="#indice">Volver al índice general</a></p>
+<h2 id="proyectos-talleres" tabindex="-1">Proyectos y talleres</h2>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+<p class="reference-note">Los nombres de proyectos y talleres se incluyen como referencia. Sus archivos forman parte del repositorio y no se adjuntan a esta chuleta.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Día</th>
+<th>Tema</th>
+<th>Recursos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Alta de socios</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../proyectos/D01-AltaSocios/D01-AltaSocios.sln">Proyecto</span> · <span class="repo-link" title="Ruta en el repositorio: ../talleres/D01-alta-socios/README.md">Taller</span> · <a href="#repaso-dia-1">Código comentado</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ficha, estilos y tema</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../proyectos/D02-FichaDeSocio/D02-FichaDeSocio.sln">Proyecto</span> · <span class="repo-link" title="Ruta en el repositorio: ../talleres/D02-ficha-estilo/README.md">Taller</span></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lista de socios y selección</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../proyectos/D03-ListaDeSocios/D03-ListaDeSocios.sln">Proyecto</span> · <span class="repo-link" title="Ruta en el repositorio: ../talleres/D03-lista-socios/README.md">Taller</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Navegación</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../talleres/D04-navegacion/README.md">Taller</span></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Registro de bienestar</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../talleres/D05-registro-bienestar/README.md">Taller</span></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Persistencia</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../talleres/D06-persistencia/README.md">Taller</span></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Simulacro</td>
+<td><span class="repo-link" title="Ruta en el repositorio: ../talleres/D07-simulacro/README.md">Taller</span></td>
+</tr>
+</tbody></table></div>
+<p class="back"><a href="#indice">Volver al índice</a></p>
+
+    </article>
+  </main>
+</div>
+<script>
+(() => {
+  document.documentElement.classList.add('js');
+  const rail = document.querySelector('.rail');
+  const button = rail.querySelector('.menu-toggle');
+  const nav = rail.querySelector('nav');
+  const mobile = matchMedia('(max-width: 56rem)');
+  const sections = Array.from(nav.querySelectorAll('a[href^="#"]'), link => ({
+    link, heading: document.getElementById(link.getAttribute('href').slice(1))
+  }));
+  let active;
+  let queued = false;
+
+  function showMenu(open) {
+    rail.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', String(open));
+  }
+
+  function updateSection() {
+    queued = false;
+    const line = mobile.matches ? 88 : 48;
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const current = atEnd ? sections.at(-1)
+      : sections.findLast(section => section.heading.getBoundingClientRect().top <= line) || sections[0];
+    if (active === current) return;
+    active?.link.removeAttribute('aria-current');
+    active?.link.closest('details')?.querySelector('summary').removeAttribute('data-current');
+    active = current;
+    active.link.setAttribute('aria-current', 'location');
+    const group = active.link.closest('details');
+    if (group) {
+      group.open = true;
+      group.querySelector('summary').setAttribute('data-current', '');
+    }
+    if (nav.clientHeight) {
+      const bounds = nav.getBoundingClientRect();
+      const item = active.link.getBoundingClientRect();
+      if (item.top < bounds.top) nav.scrollTop += item.top - bounds.top - 10;
+      else if (item.bottom > bounds.bottom) nav.scrollTop += item.bottom - bounds.bottom + 10;
+    }
+  }
+
+  function scheduleUpdate() {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(updateSection);
+    }
+  }
+
+  button.addEventListener('click', () => showMenu(!rail.classList.contains('open')));
+  nav.addEventListener('click', event => {
+    if (mobile.matches && event.target.closest('a')) showMenu(false);
+  });
+  rail.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && rail.classList.contains('open')) {
+      showMenu(false);
+      button.focus();
+    }
+  });
+  addEventListener('scroll', scheduleUpdate, { passive: true });
+  addEventListener('resize', scheduleUpdate);
+  addEventListener('load', scheduleUpdate);
+  scheduleUpdate();
+})();
+</script>
+</body>
+</html>
