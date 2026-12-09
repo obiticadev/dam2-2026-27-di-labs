@@ -1,0 +1,20 @@
+{
+    "IndentSize": 4,
+    "IndentWithTabs": false,
+    "FormatOnSave": true,
+    "AttributesTolerance": 1,
+    "KeepFirstAttributeOnSameLine": true,
+    "MaxAttributesPerLine": 1,
+    "AttributeIndentation": 0,
+    "AttributeIndentationStyle": 1,
+    "EnableAttributeReordering": false,
+    "OrderAttributesByName": false,
+    "PutAttributeOrderRuleGroupsOnSeparateLines": false,
+    "PutEndingBracketOnNewLine": false,
+    "SpaceBeforeClosingSlash": true,
+    "RemoveDesignTimeReferences": false,
+    "ReorderVSM": 0,
+    "ReorderGridChildren": false,
+    "ReorderCanvasChildren": false,
+    "ReorderSetters": 0
+}
