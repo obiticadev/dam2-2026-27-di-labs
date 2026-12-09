@@ -2733,6 +2733,13 @@ let active = null, lockUntil = 0;
 let collapsedCur = false;
 const manual = new Set();
 const isOpen = b => (active && b === active.block) ? !collapsedCur : manual.has(b.id);
+// Solo un bloque desplegado a la vez: abrir uno pliega los demás.
+function setOpen(b, open) {
+  const cur = active && b === active.block;
+  manual.clear();
+  if (open) { collapsedCur = !cur; if (!cur) manual.add(b.id); }
+  else if (cur) collapsedCur = true;
+}
 const link = n => `<a href="${href(n.id)}" data-id="${esc(n.id)}">${n.num ? `<span class="n">${esc(n.num)}</span>` : ''}<span>${n.html}</span></a>`;
 function drawToc() {
   const f = document.activeElement;
@@ -2852,8 +2859,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('.tg');
   if (t) {
     const b = byId[t.dataset.t];
-    if (active && b === active.block) collapsedCur = !collapsedCur;
-    else manual.has(b.id) ? manual.delete(b.id) : manual.add(b.id);
+    setOpen(b, !isOpen(b));
     drawToc(); return;
   }
   const a = e.target.closest('a[href^="#"]');
@@ -3068,7 +3074,7 @@ pbody.addEventListener('keydown', e => {
   const focusId = id => pbody.querySelector(`a[data-id="${CSS.escape(id)}"]`)?.focus();
   const toggle = open => {
     if (isOpen(b) === open) return false;
-    if (active && b === active.block) collapsedCur = !open; else open ? manual.add(b.id) : manual.delete(b.id);
+    setOpen(b, open);
     drawToc(); return true;
   };
   let done = true;
