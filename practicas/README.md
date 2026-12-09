@@ -11,6 +11,7 @@ Una carpeta por actividad del aula. Cada una contiene el enunciado (`README.md`)
 | 3 — Biblioteca | [`03-biblioteca/`](03-biblioteca/README.md) | `Biblioteca` | `BibliotecaRF6` |
 | 4 — TienDaApp | [`04-tienda/`](04-tienda/README.md) | `Ej4_Tienda` | `TiendaApp` |
 | 5 — Mi Diario de Bienestar | [`05-diario-bienestar/`](05-diario-bienestar/README.md) | — (sin entrega todavía) | `DiarioBienestar` |
+| 6 — Examen: Gestión de Incidencias | [`06-examen-gestion-incidencias/`](06-examen-gestion-incidencias/README.md) | `GestionIncidencias` | — |
 
 ## Otros ejercicios
 
