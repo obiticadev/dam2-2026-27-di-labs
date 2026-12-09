@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="GestionIncidencias.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <ContentPage.Resources>
+        <Style x:Key="BotonPrimero" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#3b82f6" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="0,12" />
+        </Style>
+    </ContentPage.Resources>
+    <VerticalStackLayout Padding="24" Spacing="12">
+        <!--<Grid
+            Padding="24"
+            ColumnDefinitions="*"
+            RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+            RowSpacing="12">-->
+
+        <Label
+            Grid.Row="0"
+            FontAttributes="Bold"
+            FontSize="24"
+            Text="Alta de incidencia" />
+
+        <Entry
+            x:Name="TituloEntry"
+            Grid.Row="1"
+            Placeholder="Título de la incidencia" />
+
+        <Editor
+            x:Name="DescripcionEditor"
+            Grid.Row="2"
+            AutoSize="Disabled"
+            HeightRequest="120"
+            Placeholder="Descripción" />
+
+        <Picker
+            x:Name="PrioridadPicker"
+            Title="Prioridad"
+            Grid.Row="3">
+            <Picker.ItemsSource>
+                <x:Array Type="{x:Type x:String}">
+                    <x:String>Baja</x:String>
+                    <x:String>Media</x:String>
+                    <x:String>Alta</x:String>
+                </x:Array>
+            </Picker.ItemsSource>
+        </Picker>
+
+        <Button
+            x:Name="GuardarButton"
+            Grid.Row="4"
+            Clicked="OnGuardarClicked"
+            Style="{StaticResource BotonPrimero}"
+            Text="Guardar incidencia" />
+        <!--  TextColor="White"  -->
+        <!--  BackgroundColor="#3b82f6"  -->
+
+        <!--</Grid>-->
+
+    </VerticalStackLayout>
+
+</ContentPage>
