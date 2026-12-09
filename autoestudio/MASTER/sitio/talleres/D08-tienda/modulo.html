@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 8 · TienDaApp: gestión de clientes de una tienda</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="practica.css">
+<link rel="stylesheet" href="tienda.css">
+</head>
+<body data-dia="8" data-tipo="modulo">
+<div class="app-ventana" data-titulo="TienDaApp">
+  <div class="m-shell m-tienda" data-modo="tabbar" id="shell">
+    <div class="m-contenido">
+
+      <section class="pantalla" id="bienvenida" data-pantalla="bienvenida" data-nombre="Bienvenida · logo, nombre y reloj">
+        <div class="m-barra"><span class="m-barra-titulo">Bienvenida</span></div>
+        <nav class="m-nav" data-pestanas aria-label="Pestañas"></nav>
+        <div class="m-pagina">
+          <svg class="m-logo-tienda" viewBox="0 0 160 160" role="img" aria-label="Logo de la tienda">
+            <rect x="24" y="64" width="112" height="76" rx="6" fill="#0b6e8a"/>
+            <path d="M16 64 L32 24 H128 L144 64 Z" fill="#f2b705"/>
+            <path d="M16 64 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0 q12 14 24 0" fill="#e05a2a"/>
+            <rect x="44" y="92" width="32" height="48" rx="3" fill="#fff"/>
+            <rect x="88" y="92" width="32" height="26" rx="3" fill="#d6ebf3"/>
+          </svg>
+          <h1 class="m-nombre-tienda">Ultramarinos La Esquina</h1>
+          <p class="m-label" id="reloj" aria-live="off"></p>
+        </div>
+      </section>
+
+      <section class="pantalla" id="altas" data-pantalla="altas" data-nombre="Altas · ToolbarItems y validaciones">
+        <div class="m-barra">
+          <span class="m-barra-titulo">Altas de clientes</span>
+          <div class="m-toolbar">
+            <button class="m-toolbar-item" type="button" id="anadir">Añadir</button>
+            <button class="m-toolbar-item" type="button" id="modificar">Modificar</button>
+            <button class="m-toolbar-item" type="button" id="borrar">Borrar</button>
+            <button class="m-toolbar-item" type="button" id="limpiar">Limpiar</button>
+            <button class="m-toolbar-item" type="button" id="guardar">Guardar clientes</button>
+          </div>
+        </div>
+        <nav class="m-nav" data-pestanas aria-label="Pestañas"></nav>
+        <div class="m-pagina">
+          <p class="m-label" id="altas-ampliacion" data-ampliacion="confirmar antes de borrar" data-ancla="#confirmar-antes-de-borrar">Borrar pregunta antes de borrar; si cancelas, el cliente se queda.</p>
+          <div class="m-altas">
+            <div class="m-pila">
+              <p class="m-label" id="altas-lista-titulo"><strong>Clientes:</strong></p>
+              <div class="m-lista" id="altas-lista" role="listbox" aria-labelledby="altas-lista-titulo"></div>
+              <p class="m-vacio" id="altas-vacio" hidden>No hay clientes.</p>
+            </div>
+            <div class="m-formulario-tienda">
+              <label class="m-label" for="alta-nombre">Nombre:</label>
+              <input class="m-entry" id="alta-nombre" placeholder="Ingrese el nombre" autocomplete="off">
+              <label class="m-label" for="alta-apellidos">Apellidos:</label>
+              <input class="m-entry" id="alta-apellidos" placeholder="Ingrese los apellidos" autocomplete="off">
+              <label class="m-label" for="alta-ciudad">Ciudad:</label>
+              <input class="m-entry" id="alta-ciudad" placeholder="Ingrese la ciudad" autocomplete="off">
+              <label class="m-label" for="alta-correo">Correo Electrónico:</label>
+              <input class="m-entry" id="alta-correo" type="email" placeholder="Ingrese el correo" autocomplete="off">
+              <label class="m-label" for="alta-comentarios">Comentarios:</label>
+              <input class="m-entry" id="alta-comentarios" placeholder="Ingrese comentarios" autocomplete="off">
+              <label class="m-vip"><input class="m-check" type="checkbox" id="alta-vip"> VIP</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pantalla" id="lista" data-pantalla="lista" data-nombre="Consulta Lista · filtros ciudad y VIP">
+        <div class="m-barra"><span class="m-barra-titulo">Consulta de clientes en Lista</span></div>
+        <nav class="m-nav" data-pestanas aria-label="Pestañas"></nav>
+        <div class="m-pagina">
+          <div class="m-filtros-tienda">
+            <div class="m-filtro">
+              <label class="m-label" for="lista-ciudad">Seleccione una ciudad</label>
+              <select class="m-picker" id="lista-ciudad"></select>
+            </div>
+            <div class="m-filtro">
+              <label class="m-label" for="lista-tipo">VIP/No VIP</label>
+              <select class="m-picker" id="lista-tipo">
+                <option>Todos</option><option>VIP</option><option>No VIP</option>
+              </select>
+            </div>
+          </div>
+          <div class="m-pila">
+            <div class="m-columnas cabecera" aria-hidden="true">
+              <span>Apellidos</span><span>Nombre</span><span>Ciudad</span><span>Correo Electrónico</span><span>Comentarios</span><span>VIP</span>
+            </div>
+            <div class="m-lista" id="lista-filas" role="table" aria-label="Clientes"></div>
+            <p class="m-vacio" id="lista-vacio" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="pantalla" id="individual" data-pantalla="individual" data-nombre="Consulta individual · búsqueda y Anterior/Siguiente">
+        <div class="m-barra"><span class="m-barra-titulo">Consulta individual</span></div>
+        <nav class="m-nav" data-pestanas aria-label="Pestañas"></nav>
+        <div class="m-pagina">
+          <input class="m-entry m-busqueda" id="buscar" placeholder="Buscar cliente..." aria-label="Buscar cliente" autocomplete="off">
+          <div class="m-fila m-navegacion">
+            <button class="m-button" type="button" id="anterior">Anterior</button>
+            <button class="m-button" type="button" id="siguiente">Siguiente</button>
+          </div>
+          <div class="m-lista" id="individual-lista" role="listbox" aria-label="Clientes encontrados"></div>
+          <p class="m-vacio" id="individual-vacio" hidden></p>
+        </div>
+      </section>
+
+      <section class="pantalla" id="simulador" data-pantalla="simulador" data-nombre="Simulador del archivo (solo HTML)">
+        <div class="m-barra"><span class="m-barra-titulo">Simulador del archivo</span></div>
+        <div class="m-pagina m-simulador">
+          <p class="m-label"><strong>Solo HTML, no se programa.</strong> El navegador hace de disco. En tu app, el archivo está en la carpeta de datos de la aplicación (copiado la primera vez desde el que incluye el proyecto).</p>
+          <label class="m-label" for="sim-archivo">Contenido actual de <strong>datosClientes.txt</strong></label>
+          <textarea class="m-editor" id="sim-archivo" readonly></textarea>
+          <div class="m-fila m-acciones">
+            <button class="m-button" type="button" id="sim-restaurar">Restaurar el archivo del aula</button>
+            <button class="m-button" type="button" id="sim-borrar">Borrar el archivo</button>
+          </div>
+          <p class="m-label" id="sim-estado" aria-live="polite"></p>
+          <p class="m-label m-tenue">Recargar la página equivale a cerrar la app y volver a abrirla: lo guardado se vuelve a leer y lo no guardado se pierde. El logo, el nombre de la tienda y los colores son de ejemplo: en tu app pon los tuyos.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia8.js"></script>
+</body>
+</html>

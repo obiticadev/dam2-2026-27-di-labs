@@ -7,8 +7,8 @@ const { pathToFileURL, fileURLToPath } = require('node:url');
 const { spawnSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
 const raiz = path.resolve(__dirname, '..');
-const dias = fs.readdirSync(path.join(raiz, 'talleres')).filter(d => /^D0[1-7]-/.test(d)).sort();
-const paginas = dias.flatMap((d, i) => (i ? ['modulo', 'fusion'] : ['modulo']).map(tipo => ({ d, n: i + 1, tipo })));
+const dias = fs.readdirSync(path.join(raiz, 'talleres')).filter(d => /^D0[1-9]-/.test(d)).sort();
+const paginas = dias.flatMap((d, i) => (fs.existsSync(path.join(raiz, 'talleres', d, 'fusion.html')) && i ? ['modulo', 'fusion'] : ['modulo']).map(tipo => ({ d, n: i + 1, tipo })));
 const nombres = ['Enunciado', 'Vídeos', 'Qué hacer y lógica', 'Documentación', 'Comprobar'];
 let salida, browser;
 before(async () => {
@@ -18,7 +18,7 @@ before(async () => {
     env: { ...process.env, PUBLICAR_SALIDA: salida }, encoding: 'utf8',
   });
   assert.equal(generado.status, 0, generado.stderr);
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
 });
 after(async () => { await browser?.close(); if (salida) fs.rmSync(salida, { recursive: true, force: true }); });
 
@@ -175,7 +175,7 @@ test('pestañas accesibles con flechas/Home/End; Escape respeta primero la alert
   await page.keyboard.press('Escape'); assert.equal(await page.locator('#marco-guia').isVisible(), false);
 });
 
-test('900×700: contenido con scroll propio, cierre y pie visibles; días ≥60 px y mandos enteros', async t => {
+test('900×700: contenido con scroll propio, cierre y pie visibles; días ≥50 px y mandos enteros', async t => {
   const page = await abrir(t); await abrirPanel(page);
   await page.getByRole('tab', { name: 'Documentación', exact: true }).click();
   const medidas = await page.evaluate(() => {
@@ -192,7 +192,8 @@ test('900×700: contenido con scroll propio, cierre y pie visibles; días ≥60 
       }) };
   });
   assert.equal(medidas.pagina, true); assert.equal(medidas.scroll, true); assert.equal(medidas.final, true);
-  assert.ok(medidas.dias.every(d => d.ancho >= 60 && d.entero)); assert.equal(medidas.mandos, true);
+  // Con nueve días (D08–D09) cada uno mide ~52 px a 900 px; antes, con siete, ≥60. «Día N» sigue entero.
+  assert.equal(medidas.dias.length, 9); assert.ok(medidas.dias.every(d => d.ancho >= 50 && d.entero)); assert.equal(medidas.mandos, true);
   for (const selector of ['.marco-guia-cerrar', '.marco-guia-pie']) {
     const r = await page.locator(selector).boundingBox();
     assert.ok(r.y >= 64 && r.y + r.height <= 700, selector);

@@ -10,7 +10,7 @@ let browser, context, page, errores, red;
 const carpeta = resolve(__dirname, '../talleres/D05-registro-bienestar');
 const capturas = process.env.MASTER_CAPTURAS;
 before(async () => {
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   if (capturas) mkdirSync(capturas, { recursive: true });
 });
 after(async () => { await browser?.close(); });
@@ -189,7 +189,7 @@ test('interruptor: ProgressTo como única ampliación; A/B, días pendientes y h
   await page.locator('.marco-ab a').click(); assert.match(page.url(), /modulo\.html/);
   assert.equal(await page.locator('.marco-dia.pendiente').count(), 0);
   assert.deepEqual(await page.locator('a.marco-dia').evaluateAll(as => as.map(a => a.getAttribute('href'))),
-    ['../D01-alta-socios/modulo.html', '../D02-ficha-estilo/modulo.html', '../D03-lista-socios/modulo.html', '../D04-navegacion/modulo.html', '../D06-persistencia/modulo.html', '../D07-simulacro/modulo.html']);
+    ['../D01-alta-socios/modulo.html', '../D02-ficha-estilo/modulo.html', '../D03-lista-socios/modulo.html', '../D04-navegacion/modulo.html', '../D06-persistencia/modulo.html', '../D07-simulacro/modulo.html', '../D08-tienda/modulo.html', '../D09-diario-bienestar/modulo.html']);
   await page.goto(pathToFileURL(`${carpeta}/modulo.html`).href + '#registros'); await page.reload();
   assert.equal(await activa(), 'registros'); assert.equal(await registros().count(), 0, 'todo se reinicia al recargar');
 });

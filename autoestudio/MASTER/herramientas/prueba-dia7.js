@@ -13,7 +13,7 @@ const capturas = process.env.MASTER_CAPTURAS;
 // PNG de 1×1 para el FilePicker simulado.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 before(async () => {
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   if (capturas) mkdirSync(capturas, { recursive: true });
 });
 after(async () => { await browser?.close(); });
@@ -316,7 +316,7 @@ test('enunciado sin solución (interruptor apagado), dos ampliaciones marcadas, 
   assert.equal(await page.locator('.marco-dia.pendiente').count(), 0);
   assert.deepEqual(await page.locator('a.marco-dia').evaluateAll(as => as.map(a => a.getAttribute('href'))),
     ['../D01-alta-socios/modulo.html', '../D02-ficha-estilo/modulo.html', '../D03-lista-socios/modulo.html',
-      '../D04-navegacion/modulo.html', '../D05-registro-bienestar/modulo.html', '../D06-persistencia/modulo.html']);
+      '../D04-navegacion/modulo.html', '../D05-registro-bienestar/modulo.html', '../D06-persistencia/modulo.html', '../D08-tienda/modulo.html', '../D09-diario-bienestar/modulo.html']);
   assert.equal(await page.locator('.marco-enlace').getAttribute('href'), 'README.html');
   await fila('Lucía Torres').click();
   for (const [width, height] of [[1920, 1080], [1280, 800], [900, 700]]) {
@@ -426,7 +426,7 @@ test('fusión D07 = fusión D06: mismas pantallas y mismo disco', async () => {
   assert.equal(await page.locator('.marco-dia.pendiente').count(), 0);
   assert.deepEqual(await page.locator('a.marco-dia').evaluateAll(as => as.map(a => a.getAttribute('href'))),
     ['../D01-alta-socios/modulo.html', '../D02-ficha-estilo/fusion.html', '../D03-lista-socios/fusion.html',
-      '../D04-navegacion/fusion.html', '../D05-registro-bienestar/fusion.html', '../D06-persistencia/fusion.html']);
+      '../D04-navegacion/fusion.html', '../D05-registro-bienestar/fusion.html', '../D06-persistencia/fusion.html', '../D08-tienda/modulo.html', '../D09-diario-bienestar/modulo.html']); // D08–D09 sin fusión: abren su módulo
   await page.goto(pathToFileURL(resolve(carpeta, '../D06-persistencia/fusion.html')).href);
   assert.deepEqual(await ids(), d07, 'mismas pantallas que la fusión de D06');
   await flyout('Club').click(); await tab('Socios').click();

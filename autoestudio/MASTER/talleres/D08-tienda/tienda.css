@@ -1,0 +1,43 @@
+/* D08 · TienDaApp. Colores «propios» de ejemplo: barra azul claro como en toolbaritems.png del aula. */
+.app-ventana { --tienda: #d6ebf3; --tienda-tinta: #0b3b4c; --estrella: #f2b705; --estrella-no: #000; }
+.app-ventana[data-tema="oscuro"] { --tienda: #183844; --tienda-tinta: #e6f4f9; --estrella-no: #000; }
+/* Windows: la barra con título y ToolbarItems va arriba y las pestañas del TabBar debajo. */
+.app-ventana .m-tienda .m-barra { background: var(--tienda); color: var(--tienda-tinta); }
+.app-ventana .m-tienda .m-barra-titulo { font-size: 26px; }
+.app-ventana .m-tienda .m-toolbar { flex-wrap: wrap; justify-content: flex-end; }
+.app-ventana .m-tienda .m-toolbar-item { color: inherit; }
+
+/* Bienvenida: logo y nombre centrados, reloj abajo a la izquierda. */
+.app-ventana #bienvenida .m-pagina { flex: 1; justify-content: center; align-items: center; position: relative; min-height: 360px; }
+.app-ventana .m-logo-tienda { width: 160px; height: 160px; display: block; }
+.app-ventana .m-nombre-tienda { margin: 0; font-size: 32px; font-weight: 700; text-align: center; color: var(--midnight); }
+.app-ventana #reloj { position: absolute; left: 16px; bottom: 12px; margin: 0; font-size: 18px; }
+
+/* Altas: lista a la izquierda (1*) y formulario a la derecha (2*). */
+.app-ventana .m-altas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.app-ventana #altas-lista { --item-spacing: 2px; max-height: 420px; min-height: 160px; border: 1px solid var(--gray200); background: var(--superficie); }
+.app-ventana #altas-lista .m-item.seleccionado,
+.app-ventana #individual-lista .m-item.seleccionado { background: var(--resalte); }
+.app-ventana .m-formulario-tienda { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-width: 520px; }
+.app-ventana .m-formulario-tienda .m-label { margin-top: 6px; }
+.app-ventana .m-vip { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.app-ventana #altas-ampliacion { align-self: start; }
+
+/* Consulta Lista: Label encima de cada Picker y columnas 2*,2*,2*,3*,2*,1.5*. */
+.app-ventana .m-filtros-tienda { display: flex; flex-wrap: wrap; gap: 16px 48px; justify-content: center; }
+.app-ventana .m-filtro { display: grid; gap: 4px; min-width: 200px; }
+.app-ventana .m-columnas { display: grid; grid-template-columns: 2fr 2fr 2fr 3fr 2fr 1.5fr; gap: 10px; padding: 6px 12px; align-items: start; }
+.app-ventana .m-columnas.cabecera { font-weight: 700; border-bottom: 1px solid var(--gray200); }
+.app-ventana #lista-filas { --item-spacing: 0; max-height: 420px; }
+.app-ventana #lista-filas .m-columnas { cursor: default; }
+
+/* Consulta individual: tarjetas centradas, estrella según VIP y seleccionado en gris. */
+.app-ventana .m-busqueda { max-width: 640px; width: 100%; align-self: center; }
+.app-ventana .m-navegacion { justify-content: center; --spacing: 20px; }
+.app-ventana #individual-lista { --item-spacing: 4px; max-height: 420px; width: 100%; max-width: 520px; align-self: center; }
+.app-ventana .m-tarjeta { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 12px; text-align: center; }
+.app-ventana .m-tarjeta .m-estrella { width: 40px; height: 40px; }
+.app-ventana .m-tarjeta strong { font-size: 22px; font-weight: 400; }
+.app-ventana .m-tarjeta .m-apellidos { font-size: 18px; }
+.app-ventana .m-estrella path { stroke: #000; stroke-width: 1; }
+.app-ventana[data-tema="oscuro"] .m-estrella path { stroke: #fff; }

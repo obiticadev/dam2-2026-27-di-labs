@@ -1,0 +1,40 @@
+/* D09 · Mi Diario de Bienestar. Usa ../D08-tienda/practica.css para los controles en claro y oscuro. */
+.app-ventana { --verde: #3d6650; --roja: #c62828; --azul: #1565c0; }
+.app-ventana[data-tema="oscuro"] { --verde: #9cc9ae; }
+/* Flyout de Shell en Windows: panel lateral plegable con cabecera. */
+.app-ventana .m-shell.plegado #flyout-cabecera { display: none; }
+.app-ventana #flyout-cabecera { margin: 4px 12px 8px; padding-bottom: 8px; border-bottom: 1px solid var(--gray200); font-weight: 600; }
+
+/* Inicio: recuadro (Border) con el saludo y las instrucciones, e imagen. */
+.app-ventana .m-recuadro { border-radius: 10px; padding: 20px; max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
+.app-ventana #inicio .m-recuadro { border: 2px solid var(--verde); }
+.app-ventana #saludo { font-weight: 700; }
+.app-ventana .m-motivacion { font-size: 18px; }
+.app-ventana .m-instrucciones { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.app-ventana .m-ilustracion { width: 200px; height: 160px; align-self: center; }
+
+/* Registro: controles apilados, energía con su Stepper en fila. */
+.app-ventana .m-registro-form { max-width: 560px; }
+.app-ventana .m-registro-form .m-label { margin-top: 6px; }
+.app-ventana .m-registro-form .m-editor { min-height: 96px; }
+.app-ventana .m-energia { --spacing: 16px; margin-top: 8px; }
+.app-ventana #reg-barra { height: 10px; }
+
+/* Estadísticas: rango centrado y resultados con barra roja (actividad / 10) y azul (energía / 5). */
+.app-ventana .m-rango { justify-content: center; --spacing: 20px; flex-wrap: wrap; }
+.app-ventana .m-rango .m-datepicker { width: 170px; }
+.app-ventana .m-centro { justify-content: center; }
+.app-ventana .m-resultados { align-self: center; width: 100%; background: color-mix(in srgb, var(--verde) 10%, var(--superficie)); border-color: var(--verde); }
+.app-ventana .m-resultados .m-progress { height: 12px; }
+.app-ventana .m-progress.roja::-webkit-progress-value { background: var(--roja); }
+.app-ventana .m-progress.roja::-moz-progress-bar { background: var(--roja); }
+.app-ventana .m-progress.azul::-webkit-progress-value { background: var(--azul); }
+.app-ventana .m-progress.azul::-moz-progress-bar { background: var(--azul); }
+.app-ventana #est-ampliacion { align-self: center; width: 100%; max-width: 640px; }
+
+/* Registros: fila con datos a la izquierda y botón Eliminar a la derecha. */
+.app-ventana #lista-registros { --item-spacing: 6px; max-width: 760px; }
+.app-ventana .m-registro { display: flex; align-items: center; gap: 16px; cursor: default; border: 1px solid var(--gray200); }
+.app-ventana .m-registro .m-datos { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.app-ventana .m-registro .m-button { min-height: 32px; padding: 4px 12px; }
+.app-ventana[data-tema="oscuro"] .m-registro { border-color: #444; }

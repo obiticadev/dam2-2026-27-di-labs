@@ -8,6 +8,8 @@ La app completa reúne lo construido durante la semana. Dentro puedes cambiar de
 
 Siete mañanas de dos horas para repasar todo el temario de DI con .NET MAUI y llegar al examen sabiendo construir desde cero, a partir de imágenes de pantallas, una app que mezcle la TienDaApp y el Diario de Bienestar. La app de la semana es un **club deportivo**: socios (con VIP) y registros diarios de entrenamiento y bienestar.
 
+Los días 8 y 9 son una ampliación: las prácticas 4 (TienDaApp) y 5 (Mi Diario de Bienestar) de clase, completas e independientes del club, para rehacerlas de principio a fin. Cada una dura unas 3–4 h y se reparte en dos sesiones de hasta 2 h; no tienen fusión.
+
 Diseño completo en [DISEÑO.md](DISEÑO.md); vídeos, tramos y documentación oficial en [MAPA-VIDEOS.md](MAPA-VIDEOS.md).
 
 ## La semana
@@ -21,6 +23,8 @@ Diseño completo en [DISEÑO.md](DISEÑO.md); vídeos, tramos y documentación o
 | 5 | [Registro y filtros](talleres/D05-registro-bienestar/modulo.html) · [Guía](talleres/D05-registro-bienestar/README.md) | Registro de bienestar con Picker, DatePicker, Slider, Stepper y Editor; filtros con LINQ | 36 · 65 · 15 min |
 | 6 | [Persistencia](talleres/D06-persistencia/modulo.html) · [Guía](talleres/D06-persistencia/README.md) | Archivo de texto, JSON, Preferences, async, medias y binding con converter | 40 · 65 · 15 min |
 | 7 | [Simulacro](talleres/D07-simulacro/modulo.html) · [Guía](talleres/D07-simulacro/README.md) | App nueva desde imágenes de pantallas, en 2 h | — · 105 · 15 min |
+| 8 | [TienDaApp](talleres/D08-tienda/modulo.html) · [Guía](talleres/D08-tienda/README.md) | Práctica 4 completa: pestañas, ToolbarItems, archivo de clientes, filtros con Picker y búsqueda | 43 · 170 · 25 min · 2 sesiones |
+| 9 | [Mi Diario de Bienestar](talleres/D09-diario-bienestar/modulo.html) · [Guía](talleres/D09-diario-bienestar/README.md) | Práctica 5 completa: Flyout, registro con Slider y Stepper, JSON en Preferences, estadísticas por fechas | 41 · 135 · 20 min · 2 sesiones |
 
 ## Cómo se trabaja cada día
 
@@ -31,12 +35,12 @@ Diseño completo en [DISEÑO.md](DISEÑO.md); vídeos, tramos y documentación o
 
 ## Las páginas HTML
 
-- **Franja superior:** los siete días, cada uno con su color y su carga (vídeo, construcción y comprobación en proporción a los minutos previstos para el día; el vídeo real de cada README puede ser algo menor). Los siete días están construidos; un día tachado indicaría que aún no lo está.
-- **A · Módulo / B · Fusión:** cambia entre el módulo del día y la fusión con un clic.
+- **Franja superior:** los nueve días, cada uno con su color y su carga (vídeo, construcción y comprobación en proporción a los minutos previstos para el día; el vídeo real de cada README puede ser algo menor). En los días 8 y 9 la barra cuenta sus dos sesiones. Los nueve días están construidos; un día tachado indicaría que aún no lo está.
+- **A · Módulo / B · Fusión:** cambia entre el módulo del día y la fusión con un clic. Los días 8 y 9 no tienen fusión: el botón B aparece tachado.
 - **Carril de pantallas:** a la izquierda, cada pantalla de la app. La app también navega sola con sus propios botones.
 - **Ver con ampliaciones:** apagado, la página muestra **solo el temario**, que es lo que entra en el examen. La cuenta junto al interruptor indica cuántas ampliaciones tiene esa ventana, incluso apagado (se oculta por debajo de 1400 px). Encendido, aparecen las ampliaciones profesionales, cada una con la etiqueta `Ampliación: <concepto>` que lleva a su sección del README. Al pie del carril, **Ampliaciones de hoy** lista sus nombres y pantallas: pulsar una entrada abre su pantalla y resalta brevemente el elemento. La marca **amp.** identifica las pantallas que contienen alguna ampliación. La lista y las marcas desaparecen al apagar; el interruptor se recuerda entre páginas. Los días sin ampliaciones muestran cuenta 0 y no tienen lista ni marcas.
 - **Modo noche:** las páginas abren en modo día; el botón Modo noche cambia la ventana de la app y la elección se mantiene al cambiar de día.
-- **La ventana de la app** imita .NET MAUI en Windows con la plantilla por defecto (botones morados `#512BD4`, controles de WinUI). Todo lo que ves se puede hacer en MAUI con lo del temario o con la ampliación marcada. Los datos son ficticios y viven en memoria: al recargar vuelven al estado inicial. Excepción: D06 y D07 simulan archivos con el almacenamiento del navegador, así que lo que guardes sigue ahí al recargar (las fusiones de D06 y D07 comparten ese almacenamiento).
+- **La ventana de la app** imita .NET MAUI en Windows con la plantilla por defecto (botones morados `#512BD4`, controles de WinUI). Todo lo que ves se puede hacer en MAUI con lo del temario o con la ampliación marcada. Los datos son ficticios y viven en memoria: al recargar vuelven al estado inicial. Excepción: D06, D07, D08 y D09 simulan archivos o `Preferences` con el almacenamiento del navegador, así que lo que guardes sigue ahí al recargar (las fusiones de D06 y D07 comparten ese almacenamiento; D08 y D09 tienen el suyo y una pantalla «Simulador» que solo existe en el HTML).
 
 Las páginas funcionan sin conexión, abiertas directamente desde el explorador de archivos. Por eso no incluyen Open Sans, la fuente de la plantilla MAUI: usan Segoe UI o la del sistema, y el texto de tu app puede verse algo distinto.
 

@@ -8,7 +8,7 @@ let browser, context, page, errores, red;
 const url = p => pathToFileURL(resolve(__dirname, '../talleres', p + '.html')).href;
 const paginas = ['D04-navegacion/modulo', 'D04-navegacion/fusion',
   'D05-registro-bienestar/modulo', 'D05-registro-bienestar/fusion', '_marco/ejemplo'];
-before(async () => { browser = await chromium.launch({ executablePath: '/usr/bin/chromium' }); });
+before(async () => { browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' }); });
 after(async () => { await browser?.close(); });
 beforeEach(async () => {
   context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, offline: true });

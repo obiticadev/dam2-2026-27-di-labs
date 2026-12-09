@@ -20,6 +20,10 @@ Minutos de la lista más los externos (ver «Vídeos externos») con decisión D
 | 4 | 006, 007, 059 + Shell (externos) | ≈ 39 | El 008 (TabbedPage) pasa a complementario: en clase las pestañas se hacen con Shell. Se quita la intro del 006 |
 | 5 | 028, 031, 032, 033, 036, 039, 042 + LINQ (externos) | ≈ 36 | — |
 | 6 | 091, 092, 093, 094, 095, 096 + almacenamiento y async (externos) | ≈ 40 | El vídeo de JSON queda complementario: el de almacenamiento ya hace `Serialize`/`Deserialize` |
+| 8 | 016, 059, 049, 051, 058, 042, 037, 024, 096 + almacenamiento y LINQ (externos) | ≈ 43 | Práctica completa de clase (TienDaApp) en dos sesiones: solo reutiliza tramos ya verificados |
+| 9 | 016, 031, 036, 032, 039, 033, 049, 058 + Flyout, almacenamiento y LINQ (externos) | ≈ 41 | Práctica completa de clase (Mi Diario de Bienestar) en dos sesiones: solo reutiliza tramos ya verificados |
+
+El día 7 (simulacro) no lleva vídeos. Los días 8 y 9 son las prácticas completas 4 y 5 de clase, independientes del club; sus tramos están en la sección 2 de cada README.
 
 ## Día 1 · Formulario de alta → objeto, eventos
 
@@ -109,6 +113,39 @@ Minutos de la lista más los externos (ver «Vídeos externos») con decisión D
 | [096 · Value Converters](https://www.youtube.com/watch?v=gIYZykdCWok) (13:09) | Converter · `DI/Tema 1/Código del aula/04 - TienDaApp/DI - TienDaApp - VIPImageConverter.cs.md`, `DI/Tema 1/Prácticas/DI - Actividad 4 - Controles y directivas.md` | Clase `IValueConverter`, registro en Resources y uso en un binding | `00:50–07:18` · «normalmente cuando requerimos transferir datos en maule» (audio distorsionado entre 03:50 y 05:15) · `09:41–10:23` · «primero realizamos el enlace con la palabra bang» · `11:14–11:59` demostración | D |
 
 **Huecos del día 6 (necesitan vídeo externo, B2):** archivo de texto (`File.WriteAllText`/`ReadAllText`, `FileSystem.AppDataDirectory`), JSON (`JsonSerializer`), `Preferences`, `async`/`await` en entrada y salida, medias con `Average()` y validaciones con `DisplayAlert`. Notas: `DI/RA2/Persistencia/DI - Archivos y JSON.md`, `DI/RA2/Persistencia/DI - Paso a paso JSON.md`, `DI/Tema 1/Fundamentos de CSharp/CSharp desde Cero/DI - CSharp desde Cero - 10 - Archivos Locales.md`, `… - 11 - Serialización JSON.md`, `… - 12 - Programación Asíncrona.md`, `… - 13 - Consultas con LINQ.md` y `DI/Tema 1/Navegación y asincronía/DI - Asincronía y estado de interfaz.md`.
+
+## Día 8 · TienDaApp (práctica completa de clase)
+
+Taller: [D08 · TienDaApp](talleres/D08-tienda/README.md) · Práctica: [04 · TienDaApp](../../practicas/04-tienda/README.md). **No hay vídeos nuevos:** todos los tramos son de los días 1–6 y de los externos de B2, ya verificados con subtítulos; no se han vuelto a ver. La sección 2 del README los reparte por sesión (sesión 1: 1724 s; sesión 2: 856 s; total 2580 s ≈ 43 min) y dice para qué requisito sirve cada uno.
+
+| Necesidad de la práctica | Tramos reutilizados | Día de origen |
+|---|---|---|
+| Logo en Bienvenida | 016 · Image `04:10–05:12` | 3 |
+| `ToolbarItems` en Altas | 059 · `03:35–06:20` y `07:45–10:51` | 4 |
+| Lista de clientes y selección | 049 · `04:55–10:37` · 051 · `01:10–08:25` | 3 |
+| Avisos de validación | 058 · `05:56–08:21` | 1 |
+| Leer y guardar el archivo | Humberto Jaimes 37 · `02:48–09:17` | 6 (externo) |
+| Pickers de ciudad y VIP | 042 · `08:49–09:30` y `11:12–12:54` | 5 |
+| Filtros con LINQ | ImEdDev · `00:00–02:49` | 5 (externo) |
+| Estrella VIP con converter | 096 · `00:50–07:18` y `09:41–10:23` | 6 |
+| Búsqueda y Anterior/Siguiente | 037 · `21:15–22:07` · 024 · `11:20–12:22` | 1 |
+
+**Huecos sin vídeo verificado** (Learn, en el README): `CheckBox` y `Switch` (030 y 034 sin analizar), el reloj que se actualiza cada segundo, `File.ReadAllLines`/`Split('#')` y `ThenBy`.
+
+## Día 9 · Mi Diario de Bienestar (práctica completa de clase)
+
+Taller: [D09 · Mi Diario de Bienestar](talleres/D09-diario-bienestar/README.md) · Práctica: [05 · Diario de Bienestar](../../practicas/05-diario-bienestar/README.md). **No hay vídeos nuevos:** tramos de los días 3–6 y externos de B2 ya verificados (sesión 1: 1686 s; sesión 2: 788 s; total 2474 s ≈ 41 min).
+
+| Necesidad de la práctica | Tramos reutilizados | Día de origen |
+|---|---|---|
+| Menú lateral (Flyout) | El Camino Dev parte 2 · `06:45–09:52` · Humberto Jaimes 27 · `02:52–04:17` | 4 (externos) |
+| Ilustración de Inicio | 016 · `04:10–05:12` | 3 |
+| Fecha, nota, actividad y energía | 031 · `10:21–12:07` · 036 · `04:23–06:49` · 032 · `05:45–07:09` y `08:51–12:13` · 039 · `06:03–08:10` · 033 · `04:43–07:14` y `08:17–10:44` | 5 |
+| JSON en `Preferences` | Humberto Jaimes 37 · `02:48–09:17` | 6 (externo) |
+| Filtro por fechas y medias | ImEdDev · `00:00–02:49` · Felipe Gavilán · `00:55–02:46` | 5–6 (externos) |
+| Lista y borrar con confirmación | 049 · `04:55–10:37` · 058 · `08:21–11:07` | 3 y 1 |
+
+**Huecos sin vídeo verificado** (Learn, en el README): `Environment.UserName`, `OnAppearing` y obtener el registro de la fila desde el botón pulsado.
 
 ## Otros vídeos de la lista relevantes
 
@@ -234,3 +271,7 @@ Enlaces comprobados el 2026-12-03: todas las páginas responden, las anclas `#�
 | [Formato de cadena](https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/string-formatting) | `StringFormat` |
 | [Ruta de enlace](https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/binding-path) | rutas con punto (`Path=Text.Length`) |
 | [Convertidores](https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/converters) | [IValueConverter](https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/converters#binding-value-converters-1) (`Convert`, `ConvertBack`), [parámetros](https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/converters#binding-converter-parameters) (`ConverterParameter`) |
+
+### Días 8 y 9
+
+Cada README de práctica completa trae su propia tabla «Microsoft Learn · apartados y miembros», con enlaces comprobados el 2026-12-09 (página y ancla): [D08 · TienDaApp](talleres/D08-tienda/README.md#microsoft-learn--apartados-y-miembros) y [D09 · Mi Diario de Bienestar](talleres/D09-diario-bienestar/README.md#microsoft-learn--apartados-y-miembros). Reutilizan sobre todo las páginas de los días 1, 3, 4, 5 y 6; las nuevas son `IDispatcherTimer`, `CheckBox`, `CollectionView.ScrollTo`, `File.ReadAllLines`, `Environment.UserName`, `Border` frente a `Frame` y `Page.OnAppearing`.

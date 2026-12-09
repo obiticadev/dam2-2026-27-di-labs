@@ -164,7 +164,7 @@ El texto de `TotalSocios` se actualiza desde el code-behind al volver de la moda
 | Eva Soto / 24, Guardar, Cancelar el diálogo; Intro en edad | Modal abierta con lo escrito; un solo diálogo. |
 | Confirmar | La modal se cierra, Socios muestra cuatro filas y Eva abre con id = 4. |
 | Interruptor de ampliaciones | Apagado: título «Socios». Encendido: TitleView con «3 socios» (o 4) y etiqueta que lleva a la sección 5. Se recuerda al recargar. |
-| A/B, días y recarga con `#detalle` | Módulo y fusión enlazados; los siete días enlazan. La ficha sin parámetro muestra el aviso, no un socio. |
+| A/B, días y recarga con `#detalle` | Módulo y fusión enlazados; los nueve días enlazan. La ficha sin parámetro muestra el aviso, no un socio. |
 | `file://`, sin conexión, a 1920×1080, 1280×800 y 900×700 | Navegable, sin desbordamiento horizontal; a poca altura se desplaza la página interior. Consola limpia y cero peticiones externas. |
 
 **Sobre tu proyecto MAUI:** revisa que `AppShell.xaml` no tenga `<TabBar>` junto al flyout, que `RegisterRoute` solo registre la ficha, que el id se lea en `ApplyQueryAttributes`/`[QueryProperty]` y que la modal se cierre con `PopModalAsync` (`PopAsync` no la cierra). No envuelvas ninguna página de Shell en `NavigationPage`. El HTML demuestra comportamientos, **no certifica** tu XAML ni ejecuta una app MAUI.

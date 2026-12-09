@@ -169,7 +169,7 @@ void OnBorrarSwipeInvoked(object sender, EventArgs e)
 | Borrar el último socio | Regresa EmptyView. Si era el último alta, resumen indica eliminado y no queda una ficha fantasma. |
 | Activar/desactivar ampliaciones y recargar | Solo aparecen la etiqueta «Ampliación: SwipeView» y el deslizamiento; el temario no cambia. Interruptor recordado. Datos/fotos reiniciados, hash conserva pantalla con estado vacío coherente. |
 | **Ampliación** · Con el interruptor encendido, deslizar una fila hacia la izquierda (en el HTML también Flecha izquierda) y pulsar Borrar; cancelar; repetir con Editar | Aparecen Editar y Borrar solo en esa fila; Borrar muestra la misma confirmación que el botón y cancelar conserva al socio; Editar abre su edición. Sin el interruptor la fila no se desliza. En Windows con ratón no se desliza: compruébalo con pantalla táctil o en Android. |
-| Navegar por botones/carril y A/B | Cada pantalla abre; A/B enlaza los dos HTML de D03. Los siete días enlazan. |
+| Navegar por botones/carril y A/B | Cada pantalla abre; A/B enlaza los dos HTML de D03. Los nueve días enlazan. |
 | `file://`, sin conexión, a 1920×1080, 1280×800 y 900×700 | Lista/formularios/ficha operables, sin desbordamiento horizontal; a poca altura se desplaza el interior. Consola limpia, cero peticiones externas, foto sin subidas. |
 
 **Sobre tu proyecto MAUI:** identifica ObservableCollection como ItemsSource, DataTemplate con Label/Span (no TextCell), EmptyView, selección única y evento conectado una vez. Explica el contexto de fila frente al de ficha, el reemplazo por ID y `NumberOfTapsRequired=2`. Comprueba que CollectionView no está dentro de ScrollView. El HTML demuestra comportamientos, **no certifica** tu estructura XAML ni ejecuta una app MAUI.

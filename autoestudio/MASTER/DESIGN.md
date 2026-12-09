@@ -15,6 +15,8 @@ colors:
   sesion-5: "#a03d4a"
   sesion-6: "#586a2a"
   sesion-7: "#3b3f46"
+  sesion-8: "#1f6f78"
+  sesion-9: "#8a4f6b"
 typography:
   body:
     fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, sans-serif"
@@ -105,7 +107,7 @@ components:
 
 **Creative North Star: "La hoja de microciclo del entrenador"**
 
-El marco de los HTML del MASTER es la hoja semanal de un entrenador: siete sesiones, cada una con su color y su carga exacta en minutos, impresas en grafito sobre tiza. Todo lo que no es la ventana de la app es esa hoja: una franja superior de 64px con los siete días, un carril izquierdo de pantallas numeradas y un campo neutro donde se apoya la ventana. Es denso (13px), plano, sin radios y sin sombras; los estados se marcan como en una hoja de entrenamiento: lo activo se rellena, lo que aún no existe se tacha y se trama, y el foco es un trazo de tinta.
+El marco de los HTML del MASTER es la hoja semanal de un entrenador: siete sesiones del club y dos prácticas completas de clase, cada una con su color y su carga exacta en minutos, impresas en grafito sobre tiza. Todo lo que no es la ventana de la app es esa hoja: una franja superior de 64px con los nueve días, un carril izquierdo de pantallas numeradas y un campo neutro donde se apoya la ventana. Es denso (13px), plano, sin radios y sin sombras; los estados se marcan como en una hoja de entrenamiento: lo activo se rellena, lo que aún no existe se tacha y se trama, y el foco es un trazo de tinta.
 
 El sistema tiene dos capas y solo la primera es mundo visual. El **marco** (este documento, tokens incluidos) es la hoja de microciclo. La **capa de imitación** (la ventana `.app-ventana` y sus clases `.m-*`) reproduce .NET MAUI en Windows con la plantilla por defecto; no hereda ningún token del marco y sus colores no son colores de marca. El marco sirve a la ventana: nunca compite con ella en color ni en altura.
 
@@ -114,7 +116,7 @@ Rechaza el patrón de sitio de documentación (barra con logo, lateral gris, tar
 **Key Characteristics:**
 - Grafito sobre tiza, filetes de 1px, radio cero, sin sombras.
 - Pila de sistema a 13px con cifras tabulares; jerarquía por peso, no por tamaño.
-- Siete colores de sesión, uno por día, usados solo como rellenos pequeños y sólidos.
+- Nueve colores de sesión, uno por día, usados solo como rellenos pequeños y sólidos.
 - Barras de carga cuya longitud es la duración exacta (vídeo, construcción, comprobación).
 - Estados como marcas: relleno = activo, trama + tachado = no disponible, contorno de tinta = foco.
 
@@ -123,7 +125,7 @@ Rechaza el patrón de sitio de documentación (barra con logo, lateral gris, tar
 Una tinta fría de grafito sobre fondo de tiza, con un solo color de sesión vivo por página.
 
 ### Primary
-- **Color de sesión** (`--sesion`, uno de los siete): el único acento de cada página, fijado por `body[data-dia="N"]`. Rellena el día activo, la cara activa del conmutador A|B, el interruptor encendido, la etiqueta de ampliación, la marca «amp.» del carril, el contorno discontinuo de los elementos ampliados y el tono de la selección de texto (30% sobre transparente).
+- **Color de sesión** (`--sesion`, uno de los nueve): el único acento de cada página, fijado por `body[data-dia="N"]`. Rellena el día activo, la cara activa del conmutador A|B, el interruptor encendido, la etiqueta de ampliación, la marca «amp.» del carril, el contorno discontinuo de los elementos ampliados y el tono de la selección de texto (30% sobre transparente).
   - **Azul de pizarra** (sesion-1): día 1.
   - **Ciruela** (sesion-2): día 2.
   - **Verde de pista** (sesion-3): día 3.
@@ -131,6 +133,8 @@ Una tinta fría de grafito sobre fondo de tiza, con un solo color de sesión viv
   - **Granate** (sesion-5): día 5.
   - **Oliva** (sesion-6): día 6.
   - **Grafito de simulacro** (sesion-7): día 7, el simulacro, casi tinta.
+  - **Petróleo** (sesion-8): día 8, práctica completa TienDaApp.
+  - **Malva** (sesion-9): día 9, práctica completa Mi Diario de Bienestar.
 
 Todos los colores de sesión sostienen texto blanco (5,1:1 o más) en sus rellenos.
 
@@ -166,7 +170,7 @@ Todos los colores de sesión sostienen texto blanco (5,1:1 o más) en sus rellen
 
 Rejilla de página fija a toda la ventana del navegador, sin desplazamiento del documento: dos filas (franja de 64px y resto) por dos columnas (carril de 168px y campo). La franja ocupa todo el ancho; el carril se desplaza por su cuenta; el campo centra la ventana con 24px de margen y se desplaza si hace falta.
 
-En la franja, los siete días se reparten a partes iguales (padding 8px 10px, separación interna de 2px); el día activo crece a 1,8 veces. A la derecha, los mandos (A|B, interruptor, README) van en fila con 14px de separación. La barra de carga de cada día mide 6px de alto y su anchura es proporcional a los minutos sobre una escala fija de 120 minutos, de modo que días distintos se comparan a simple vista.
+En la franja, los nueve días se reparten a partes iguales (padding 8px 10px, separación interna de 2px); el día activo crece a 1,8 veces. A la derecha, los mandos (A|B, interruptor, README) van en fila con 14px de separación. La barra de carga de cada día mide 6px de alto y su anchura es proporcional a los minutos sobre una escala fija de 120 minutos por sesión (240 en los días 8 y 9, que tienen dos), de modo que días distintos se comparan a simple vista.
 
 El carril lista las pantallas como teclas numeradas (columna de 22px para el número, 6px de hueco, padding 6px 12px).
 

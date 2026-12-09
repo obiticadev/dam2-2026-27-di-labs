@@ -10,7 +10,7 @@ let browser, context, page, errores, red;
 const carpeta = resolve(__dirname, '../talleres/D04-navegacion');
 const capturas = process.env.MASTER_CAPTURAS;
 before(async () => {
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   if (capturas) mkdirSync(capturas, { recursive: true });
 });
 after(async () => { await browser?.close(); });

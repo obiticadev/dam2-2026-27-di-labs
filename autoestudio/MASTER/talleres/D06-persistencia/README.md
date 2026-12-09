@@ -190,7 +190,7 @@ En el HTML, **recargar la página = cerrar la app y volver a abrirla**. El «dis
 | Desde cero (Simulador → Borrar datos guardados y recargar): añadir Ana Ruiz, ánimo 8, notas «Pista»; Exportar resumen; recargar; Leer resumen | «Resumen exportado en resumen.txt…»; tras recargar se lee el mismo texto («… · Ana Ruiz · ánimo 8 · Pista», «Media general: 8,0 / 10»). Leer sin haber exportado: «Todavía no has exportado el resumen…». |
 | Tema oscuro de Windows | El borde VIP sigue dorado y el normal gris: el converter devuelve los mismos colores con los dos temas. |
 | **Ampliación** · Ver con ampliaciones; seleccionar Carla Gil; Cambiar VIP | Carla pasa a borde dorado y «Socio VIP» **en la misma fila**, que sigue seleccionada sin código que la vuelva a elegir. Datos: «Hay cambios sin guardar.». Apagado, el objeto se sustituye y la fila se vuelve a crear (en el HTML se ve igual; la diferencia está en el código). En la fusión, Activar VIP desde la ficha deja la fila de la lista seleccionada. |
-| Interruptor, A/B, días y recarga | Una ampliación (cuenta 1 y entrada «INotifyPropertyChanged» en «Ampliaciones de hoy»), en módulo y fusión. Módulo y fusión enlazados; los siete días enlazan. El hash conserva la pantalla al recargar. |
+| Interruptor, A/B, días y recarga | Una ampliación (cuenta 1 y entrada «INotifyPropertyChanged» en «Ampliaciones de hoy»), en módulo y fusión. Módulo y fusión enlazados; los nueve días enlazan. El hash conserva la pantalla al recargar. |
 | `file://`, sin conexión, a 1920×1080, 1280×800 y 900×700 | Sin desbordamiento horizontal; a poca altura se desplaza la página interior hasta los últimos botones. Consola limpia y cero peticiones externas. |
 
 **Sobre tu proyecto MAUI:**

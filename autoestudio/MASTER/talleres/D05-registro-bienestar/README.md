@@ -157,7 +157,7 @@ await BarraMedia.ProgressTo(destino, 500, Easing.Linear);
 | Limpiar filtros | Búsqueda vacía, Picker con «Todos los socios», cuatro registros y media 7,0. |
 | Volver a Registrar | Lo que estuviera escrito sigue ahí: filtrar no toca el formulario ni los registros. |
 | Interruptor de ampliaciones | Apagado: barra normal. Encendido: barra con etiqueta **Ampliación: ProgressTo** que se desliza a la nueva media; la etiqueta lleva a la sección 5. Se recuerda al recargar. |
-| A/B, días y recarga | Módulo y fusión enlazados; los siete días enlazan. Al recargar, todo vuelve a empezar (sin persistencia). |
+| A/B, días y recarga | Módulo y fusión enlazados; los nueve días enlazan. Al recargar, todo vuelve a empezar (sin persistencia). |
 | `file://`, sin conexión, a 1920×1080, 1280×800 y 900×700 | Sin desbordamiento horizontal; a poca altura se desplaza la página interior y se llega al botón Guardar y a la lista. Consola limpia y cero peticiones externas. |
 
 **Sobre tu proyecto MAUI:** revisa que `Maximum` vaya antes que `Minimum`, que no haya `Average` sin un `Any()` (o `Count > 0`) delante, que `Progress` reciba un valor entre 0 y 1, que el registro guarde `SocioId` y que cada evento se conecte una sola vez. El HTML demuestra comportamientos, **no certifica** tu XAML ni ejecuta una app MAUI.

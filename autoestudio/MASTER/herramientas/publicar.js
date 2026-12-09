@@ -253,8 +253,9 @@ function leerCodigo(archivo) {
 
 function main() {
   const salida = validarSalida(process.env.PUBLICAR_SALIDA || RAIZ);
-  const dias = fs.readdirSync(path.join(RAIZ, 'talleres')).filter(d => /^D0[1-7]-/.test(d)).sort();
-  if (dias.length !== 7) throw new Error('Se esperaban siete directorios de días');
+  // D01–D07: la semana del club; D08–D09: prácticas completas de clase (tienda y diario).
+  const dias = fs.readdirSync(path.join(RAIZ, 'talleres')).filter(d => /^D0[1-9]-/.test(d)).sort();
+  if (dias.length !== 9) throw new Error('Se esperaban nueve directorios de días (D01–D09)');
   const documentos = [['README.md', 'index.html'], ['MAPA-VIDEOS.md', 'MAPA-VIDEOS.html'], ['DISEÑO.md', 'DISEÑO.html'],
     ...dias.map(d => [`talleres/${d}/README.md`, `talleres/${d}/README.html`])];
   const indice = new Map(documentos.map(([f, d]) => [path.join(RAIZ, f), d]));
@@ -348,7 +349,7 @@ function main() {
   for (const [fuente, relativa] of documentos) {
     const origen = path.join(RAIZ, fuente);
     const html = convertir(fs.readFileSync(origen, 'utf8'), origen, relativa);
-    const dia = fuente.match(/talleres\/D0([1-7])-/)?.[1];
+    const dia = fuente.match(/talleres\/D0([1-9])-/)?.[1];
     escribir(relativa, envolver(html, relativa, dia));
     if (dia) {
       const partes = secciones(html);

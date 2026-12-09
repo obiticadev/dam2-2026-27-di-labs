@@ -14,7 +14,8 @@
   --franja: 64px;
   --carril: 168px;
 }
-:root { --s1: #2f6f8f; --s2: #7d4f93; --s3: #2c7556; --s4: #9a5320; --s5: #a03d4a; --s6: #586a2a; --s7: #3b3f46; }
+:root { --s1: #2f6f8f; --s2: #7d4f93; --s3: #2c7556; --s4: #9a5320; --s5: #a03d4a; --s6: #586a2a; --s7: #3b3f46;
+  --s8: #1f6f78; --s9: #8a4f6b; } /* 8 y 9: prácticas completas de clase (tienda y diario) */
 body[data-dia="1"] { --sesion: var(--s1); }
 body[data-dia="2"] { --sesion: var(--s2); }
 body[data-dia="3"] { --sesion: var(--s3); }
@@ -22,6 +23,8 @@ body[data-dia="4"] { --sesion: var(--s4); }
 body[data-dia="5"] { --sesion: var(--s5); }
 body[data-dia="6"] { --sesion: var(--s6); }
 body[data-dia="7"] { --sesion: var(--s7); }
+body[data-dia="8"] { --sesion: var(--s8); }
+body[data-dia="9"] { --sesion: var(--s9); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }

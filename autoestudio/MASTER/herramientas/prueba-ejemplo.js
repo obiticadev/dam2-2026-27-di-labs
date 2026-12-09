@@ -3,7 +3,7 @@ const assert = require('assert');
 const url = 'file://' + process.argv[2];
 const out = process.argv[3];
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, offline: true });
   const page = await ctx.newPage();
   const errores = [], red = [];
@@ -18,7 +18,7 @@ const out = process.argv[3];
   assert.equal(await page.locator('.marco-amp-cuenta').textContent(), '2');
   assert.equal(await vis('.marco-amps'), false);
   assert.equal(await page.locator('.marco-amp-marca:visible').count(), 0);
-  assert.equal(await page.locator('.marco-dia').count(), 7);
+  assert.equal(await page.locator('.marco-dia').count(), 9);
   assert.ok(await vis('[data-pantalla="alta"]'));
   assert.ok(await page.locator('.m-nav-item[data-ir="alta"]').evaluate(e => e.classList.contains('seleccionado')), 'el Flyout marca la pantalla inicial');
   // Ampliaciones ocultas por defecto
@@ -87,6 +87,8 @@ const out = process.argv[3];
     '../D05-registro-bienestar/modulo.html',
     '../D06-persistencia/modulo.html',
     '../D07-simulacro/modulo.html',
+    '../D08-tienda/modulo.html',
+    '../D09-diario-bienestar/modulo.html',
   ]);
   assert.equal(await page.locator('.marco-dia.pendiente').count(), 0);
   assert.equal(await page.locator('.marco-ab [aria-current="page"]').textContent(), 'A · Módulo');

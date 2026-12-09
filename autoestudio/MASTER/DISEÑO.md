@@ -85,6 +85,20 @@ Los números de vídeo salen de los títulos. Se verifican antes de cerrar cada 
 
 `modulo.html` del día 7 es un **enunciado de examen**: imágenes de pantallas de una app **con otra temática** (ni club ni tienda), que mezcla clientes y registros, para construirla desde cero en 2 h. Al terminar, el alumno la revisa con la IA. `fusion.html` del día 7 es la app del club completa, opcional y fuera de las 2 h.
 
+## Días 8 y 9 · Prácticas completas de clase (ampliación del 2026-12-09)
+
+A petición del alumno, el máster añade dos días que **no siguen el club**: el día 8 rehace entera la **actividad 4 (TienDaApp)** y el día 9 la **actividad 5 (Mi Diario de Bienestar)**, las dos que se espera que mezcle el examen. No son una continuación del club ni tienen fusión (el botón B sale tachado); la app de la semana sigue terminando en la fusión del día 7.
+
+| Día | Práctica | Temario que practica | Duración |
+|---|---|---|---|
+| 8 | TienDaApp: Shell con TabBar, `ToolbarItems`, archivo de clientes `#`, Pickers con LINQ, búsqueda y Anterior/Siguiente, converter VIP | Días 1, 3, 4, 5 y 6 | ≈ 3 h 58 min en dos sesiones |
+| 9 | Diario: Flyout, `Environment.UserName`, registro con Slider/ProgressBar/Stepper, JSON en `Preferences`, medias por fechas, borrar con confirmación | Días 2, 4, 5 y 6 | ≈ 3 h 16 min en dos sesiones |
+
+- **Fuente de requisitos:** solo los PDF del aula y sus recursos (`practicas/04-tienda`, `practicas/05-diario-bienestar`). Las soluciones del profesor se leen para entender, no se copian. Cada README separa **requisitos de clase (R)**, **decisiones del taller (DT)** donde el PDF no fija el comportamiento, **ayudas del simulador** (solo HTML) y **ampliaciones** (sección 5, tras el interruptor).
+- **Más de 2 h:** no se recortan requisitos; se reparten en dos sesiones de hasta 2 h, con fases y minutos. En la franja, la barra del día se mide sobre dos sesiones.
+- **Vídeos:** solo se reutilizan tramos ya verificados en B1/B2; no se han buscado vídeos nuevos.
+- **Persistencia en el HTML:** como en D06–D07, con el almacenamiento del navegador y claves propias (`master-d08-modulo/`, `master-d09-modulo/`); una pantalla «Simulador» que solo existe en el HTML permite restaurar o borrar los datos.
+
 ## Decisiones tomadas por mí (corregibles)
 
 - **Biblioteca (actividad 3):** entra por ser una de las actividades del tipo de examen; se practica su FilePicker (foto del socio) y el doble toque (abrir ficha) en el día 3, con vídeos externos porque la lista no los tiene.

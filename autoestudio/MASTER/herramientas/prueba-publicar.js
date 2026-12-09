@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { slug, renderizar, reescribir, secciones, comprobarEnlaces, main, obsidian } = require('./publicar.js');
 const raiz = path.resolve(__dirname, '..');
-const dias = fs.readdirSync(path.join(raiz, 'talleres')).filter(d => /^D0[1-7]-/.test(d)).sort();
+const dias = fs.readdirSync(path.join(raiz, 'talleres')).filter(d => /^D0[1-9]-/.test(d)).sort();
 const origen = path.join(raiz, 'talleres', dias[3], 'README.md');
 const opciones = { origen, destino: origen.replace(/\.md$/, '.html'), reescribir };
 
@@ -32,7 +32,7 @@ function generar(dir) {
   }
 }
 
-test('portada permite abrir la app completa y los siete módulos sin escribir URLs', () => {
+test('portada permite abrir la app completa y los nueve módulos sin escribir URLs', () => {
   const md = fs.readFileSync(path.join(raiz, 'README.md'), 'utf8');
   assert.match(md, /\[Abrir la app completa\]\(talleres\/D07-simulacro\/fusion\.html\)/);
   for (const dia of dias) {
@@ -177,11 +177,11 @@ test('importar publicar.js no genera nada ni ejecuta main', t => {
   assert.deepEqual(fs.readdirSync(dir), []);
 });
 
-test('main genera los diez documentos y las siete guías reales; enlaces internos sin rotos', t => {
+test('main genera los doce documentos y las nueve guías reales; enlaces internos sin rotos', t => {
   const dir = temporal(t);
   const resultado = generar(dir);
-  assert.equal(resultado.documentos, 10);
-  assert.equal(resultado.guias, 7);
+  assert.equal(resultado.documentos, 12);
+  assert.equal(resultado.guias, 9);
   for (const nombre of ['index.html', 'MAPA-VIDEOS.html', 'DISEÑO.html', ...dias.map(d => `talleres/${d}/README.html`)]) {
     const html = fs.readFileSync(path.join(dir, nombre), 'utf8');
     assert.match(html, /^<!DOCTYPE html>/i);
@@ -229,7 +229,7 @@ test('portada y dos README se leen por file:// offline, sin librerías, con esti
   const { chromium } = require('playwright-core');
   const { pathToFileURL } = require('node:url');
   const dir = temporal(t); generar(dir);
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   t.after(() => browser.close());
   const ctx = await browser.newContext({ viewport: { width: 900, height: 700 }, offline: true, colorScheme: 'dark' });
   const page = await ctx.newPage();
@@ -264,7 +264,7 @@ test('lectura: README amplio, tablas y código completos sin desplazamiento hori
   const { chromium } = require('playwright-core');
   const { pathToFileURL } = require('node:url');
   const dir = temporal(t); generar(dir);
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   t.after(() => browser.close());
   const page = await browser.newPage({ offline: true });
   const errores = [];
@@ -319,7 +319,7 @@ test('tablas: Día, Tramo y los intervalos mm:ss–mm:ss no se parten en letras 
   const { chromium } = require('playwright-core');
   const { pathToFileURL } = require('node:url');
   const dir = temporal(t); generar(dir);
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 900, height: 700 }, offline: true });
   for (const nombre of ['index.html', `talleres/${dias[3]}/README.html`, `talleres/${dias[5]}/README.html`]) {
@@ -437,7 +437,7 @@ test('B15 navegador: notas, fuentes e imágenes y código inerte por file:// off
   const { pathToFileURL } = require('node:url');
   const dir = temporal(t); generar(dir);
   const sitio = path.join(dir, 'sitio');
-  const browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  const browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   t.after(() => browser.close());
   const page = await browser.newPage({ offline: true, viewport: { width: 900, height: 700 } });
   const errores = [], red = [];

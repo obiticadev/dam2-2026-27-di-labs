@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 9 · Mi Diario de Bienestar</title>
+<link rel="stylesheet" href="../_marco/documento.css">
+</head>
+<body>
+<nav class="doc-ruta" aria-label="Volver al taller"><a href="modulo.html">← Volver al día 9</a></nav>
+<main class="documento">
+<h1 id="día-9--mi-diario-de-bienestar">Día 9 · Mi Diario de Bienestar</h1>
+<p><a href="../../index.html">MASTER</a> · <a href="modulo.html">Módulo interactivo</a> · <a href="../../practicas/05-diario-bienestar/README.html">Práctica 05 de clase</a> · <a href="../../MAPA-VIDEOS.html#día-9--mi-diario-de-bienestar-práctica-completa-de-clase">Mapa del día</a></p>
+<h2 id="1-objetivo-y-qué-aprenderás">1. Objetivo y qué aprenderás</h2>
+<p><strong>Enunciado.</strong> Rehaces de principio a fin la actividad 5 de clase: un diario personal con menú lateral y cuatro páginas. Inicio saluda por su nombre al usuario del sistema; Registro diario guarda la fecha, cómo te sientes, la actividad física de 0 a 10 con su barra y la energía de 1 a 5; Estadísticas calcula las medias entre dos fechas; y Registros lista todo, del más reciente al más antiguo, y borra con confirmación. Los registros siguen ahí al cerrar la app.</p>
+<p>Es una <strong>práctica completa e independiente</strong>: no es el registro de bienestar del club (D05–D06) ni lo continúa, aunque usa controles parecidos. Crea un proyecto MAUI <strong>nuevo, desde cero</strong>, y escribe tú el código. La referencia de pantallas y comportamientos es <a href="modulo.html">modulo.html</a>. La solución del profesor está en la <a href="../../practicas/05-diario-bienestar/README.html">práctica 05</a> para entender el ejercicio, <strong>no</strong> para copiarla.</p>
+<p>Practicarás: Flyout de Shell con <code>FlyoutItem</code>, <code>Environment.UserName</code>, <code>Border</code> (el <code>Frame</code> que sugiere el PDF está obsoleto), <code>DatePicker</code>, <code>Editor</code>, <code>Slider</code> enlazado en tiempo real a una <code>ProgressBar</code>, <code>Stepper</code>, persistencia de una lista con <code>System.Text.Json</code> y <code>Preferences</code>, <code>OnAppearing</code>, LINQ (<code>Where</code>, <code>Average</code>, <code>OrderByDescending</code>) y un botón dentro de cada fila de un <code>CollectionView</code> con confirmación.</p>
+<p><strong>Duración estimada: 3 h 16 min, en dos sesiones.</strong> No cabe en dos horas sin recortar requisitos, así que se divide (sección 4):</p>
+<table>
+<thead>
+<tr>
+<th>Sesión</th>
+<th>Vídeos</th>
+<th>Construcción</th>
+<th>Comprobación</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · Proyecto, Flyout, Inicio y Registro con persistencia</td>
+<td>28 min 6 s</td>
+<td>85 min</td>
+<td>5 min</td>
+<td>≈ 1 h 58 min</td>
+</tr>
+<tr>
+<td>2 · Estadísticas y Registros</td>
+<td>13 min 8 s</td>
+<td>50 min</td>
+<td>15 min</td>
+<td>≈ 1 h 18 min</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>41 min 14 s</strong></td>
+<td><strong>135 min</strong></td>
+<td><strong>20 min</strong></td>
+<td><strong>≈ 3 h 16 min</strong></td>
+</tr>
+</tbody></table>
+<p>Los minutos de construcción son una estimación razonada, no una construcción nativa cronometrada. Si una fase se alarga, no recortes requisitos: termina la fase en la sesión siguiente.</p>
+<p><strong>Cómo leer este taller.</strong> Distingue siempre tres cosas:</p>
+<ul>
+<li><strong>Requisito de clase (R1–R20):</strong> sale del PDF del aula. Es lo que hay que hacer.</li>
+<li><strong>Decisión del taller (DT1–DT8):</strong> el enunciado no lo fija; el módulo HTML necesita un comportamiento concreto y aquí se explica cuál y por qué. Puedes resolverlo de otra forma razonable.</li>
+<li><strong>Ayuda del simulador HTML:</strong> solo existe en la página (pantalla «Simulador de Preferences»). No se programa en MAUI.</li>
+<li><strong>Ampliación opcional (sección 5):</strong> fuera del enunciado; se ve con «Ver con ampliaciones».</li>
+</ul>
+<h2 id="2-vídeos">2. Vídeos</h2>
+<h3 id="principales--repaso-dirigido-por-sesión">Principales · repaso dirigido por sesión</h3>
+<p>Todos los tramos ya estaban verificados con subtítulos en <a href="../../MAPA-VIDEOS.html">MAPA-VIDEOS.md</a> (bloques B1/B2); <strong>no se han vuelto a ver para este taller</strong>. Muchos los viste en D04–D06: velos a 1,25× y fíjate solo en lo que pide la columna «Para qué te sirve». Sáltate los ViewModel; en clase todo va en code-behind.</p>
+<p><strong>Sesión 1</strong> · 1686 s = 28 min 6 s</p>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Qué explica</th>
+<th>Para qué te sirve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>El Camino Dev · Jerarquía en Shell (parte 2)</td>
+<td><a href="https://www.youtube.com/watch?v=a4x-z6xDmiA&amp;t=405s" class="doc-tramo">06:45–09:52</a></td>
+<td><code>FlyoutItem</code> agrupando <code>ShellContent</code>. Demo en Android.</td>
+<td>Menú lateral con las cuatro páginas (R1).</td>
+</tr>
+<tr>
+<td>Humberto Jaimes · 27 Navegación flotante</td>
+<td><a href="https://www.youtube.com/watch?v=7lpka8iEj0Q&amp;t=172s" class="doc-tramo">02:52–04:17</a></td>
+<td><code>FlyoutItem</code> con título e icono.</td>
+<td>Títulos e iconos del menú (R1).</td>
+</tr>
+<tr>
+<td>016 · Image</td>
+<td><a href="https://www.youtube.com/watch?v=SVeZV1mexW8&amp;t=250s" class="doc-tramo">04:10–05:12</a></td>
+<td><code>Source</code> de una imagen local y su tamaño.</td>
+<td>Ilustración de Inicio (R4).</td>
+</tr>
+<tr>
+<td>031 · DatePicker</td>
+<td><a href="https://www.youtube.com/watch?v=zzTpSE_EMYg&amp;t=621s" class="doc-tramo">10:21–12:07</a></td>
+<td><code>MinimumDate</code>, <code>MaximumDate</code> y <code>Format</code>.</td>
+<td>Fecha del registro y rango de Estadísticas (R5, R13).</td>
+</tr>
+<tr>
+<td>036 · Editor</td>
+<td><a href="https://www.youtube.com/watch?v=GUcbzrhajE0&amp;t=263s" class="doc-tramo">04:23–06:49</a></td>
+<td>Primeras propiedades del Editor. <code>Placeholder</code> está en Learn.</td>
+<td>«¿Cómo te sientes hoy?» (R6).</td>
+</tr>
+<tr>
+<td>032 · Slider</td>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI&amp;t=345s" class="doc-tramo">05:45–07:09</a></td>
+<td><code>Maximum</code>, <code>Minimum</code> y <code>Value</code>.</td>
+<td>Actividad 0–10 (R7).</td>
+</tr>
+<tr>
+<td>032 · Slider</td>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI&amp;t=531s" class="doc-tramo">08:51–12:13</a></td>
+<td><code>ValueChanged</code> y <code>e.NewValue</code>.</td>
+<td>Barra en tiempo real (R8).</td>
+</tr>
+<tr>
+<td>039 · ProgressBar</td>
+<td><a href="https://www.youtube.com/watch?v=7HQlTZD4wzs&amp;t=363s" class="doc-tramo">06:03–08:10</a></td>
+<td><code>Progress</code> de 0 a 1 y <code>ProgressColor</code>.</td>
+<td>Barra del registro y las dos de Estadísticas (R8, R15).</td>
+</tr>
+<tr>
+<td>033 · Stepper</td>
+<td><a href="https://www.youtube.com/watch?v=iZnRRncsnDw&amp;t=283s" class="doc-tramo">04:43–07:14</a></td>
+<td>El Stepper y el <code>Label</code> que muestra su valor.</td>
+<td>Energía 1–5 (R9).</td>
+</tr>
+<tr>
+<td>033 · Stepper</td>
+<td><a href="https://www.youtube.com/watch?v=iZnRRncsnDw&amp;t=497s" class="doc-tramo">08:17–10:44</a></td>
+<td>Manejador de <code>ValueChanged</code>.</td>
+<td>Mostrar la energía elegida.</td>
+</tr>
+<tr>
+<td>Humberto Jaimes · 37 Opciones de almacenamiento</td>
+<td><a href="https://www.youtube.com/watch?v=HwI68ks4DYA&amp;t=168s" class="doc-tramo">02:48–09:17</a></td>
+<td><code>Preferences.Get</code>/<code>Set</code> y <code>JsonSerializer.Serialize</code>/<code>Deserialize</code>.</td>
+<td>Guardar y leer la lista de registros (R10, R20).</td>
+</tr>
+</tbody></table>
+<p><strong>Sesión 2</strong> · 788 s = 13 min 8 s</p>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Qué explica</th>
+<th>Para qué te sirve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ImEdDev · LINQ en C# desde cero</td>
+<td><a href="https://www.youtube.com/watch?v=i1ZCktoYPwY&amp;t=0s" class="doc-tramo">00:00–02:49</a></td>
+<td><code>Where</code>, <code>OrderBy</code>, <code>Any</code>, <code>Count</code> y <code>ToList</code>.</td>
+<td>Filtrar por rango (R14) y ordenar la lista (R18).</td>
+</tr>
+<tr>
+<td>Felipe Gavilán · LINQ: min, max y average</td>
+<td><a href="https://www.youtube.com/watch?v=JNeFB_2YHrc&amp;t=55s" class="doc-tramo">00:55–02:46</a></td>
+<td><code>Average</code> con lambda sobre objetos. No muestra la lista vacía.</td>
+<td>Promedios (R15) y su caso vacío (R16).</td>
+</tr>
+<tr>
+<td>049 · CollectionView: datos</td>
+<td><a href="https://www.youtube.com/watch?v=EkZQGksptiA&amp;t=295s" class="doc-tramo">04:55–10:37</a></td>
+<td><code>ItemsSource</code> y <code>DataTemplate</code>. <strong>No copies</strong> el <code>ScrollView</code> que envuelve la lista.</td>
+<td>Lista de registros (R17).</td>
+</tr>
+<tr>
+<td>058 · Ventanas emergentes</td>
+<td><a href="https://www.youtube.com/watch?v=HfZaDlETahs&amp;t=501s" class="doc-tramo">08:21–11:07</a></td>
+<td><code>DisplayAlert</code> con dos botones que devuelve <code>bool</code>.</td>
+<td>Confirmar antes de borrar (R19).</td>
+</tr>
+</tbody></table>
+<p>Suma: 1686 s + 788 s = <strong>2474 s = 41 min 14 s</strong>.</p>
+<h3 id="complementarios--opcionales-fuera-de-la-estimación">Complementarios · opcionales, fuera de la estimación</h3>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>018 · Border</td>
+<td><a href="https://www.youtube.com/watch?v=K22rfMupMdw&amp;t=175s" class="doc-tramo">02:55–07:07</a></td>
+<td>Recuadro con estilo que sustituye al <code>Frame</code> del PDF. Ya lo usaste en D02.</td>
+</tr>
+<tr>
+<td>031 · DatePicker</td>
+<td><a href="https://www.youtube.com/watch?v=zzTpSE_EMYg&amp;t=894s" class="doc-tramo">14:54–17:17</a></td>
+<td>Evento <code>DateSelected</code>, si quieres recalcular al cambiar la fecha (no lo pide el PDF).</td>
+</tr>
+<tr>
+<td>032 · Slider</td>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI&amp;t=794s" class="doc-tramo">13:14–15:03</a></td>
+<td>El valor en un <code>Label</code> con <code>x:Reference</code>, sin manejador.</td>
+</tr>
+<tr>
+<td>094 · StringFormat</td>
+<td><a href="https://www.youtube.com/watch?v=ep2Uqes7Ico&amp;t=175s" class="doc-tramo">02:55–04:39</a></td>
+<td>Fecha <code>dd/MM/yyyy</code> dentro del binding de cada fila.</td>
+</tr>
+<tr>
+<td>BitByStep · JSON con System.Text.Json</td>
+<td><a href="https://www.youtube.com/watch?v=zdO1tsypWts&amp;t=41s" class="doc-tramo">00:41–03:30</a></td>
+<td><code>Deserialize&lt;List&lt;T&gt;&gt;</code> con <code>?? []</code> cuando no hay nada guardado.</td>
+</tr>
+</tbody></table>
+<p><strong>Huecos sin vídeo verificado</strong> (usa Learn, sección 3): <code>Environment.UserName</code>, <code>OnAppearing</code> y obtener el registro de la fila desde el botón pulsado.</p>
+<h2 id="3-temario-y-documentación-oficial">3. Temario y documentación oficial</h2>
+<h3 id="días-anteriores--apartados-que-reutilizas">Días anteriores · apartados que reutilizas</h3>
+<table>
+<thead>
+<tr>
+<th>Necesitas</th>
+<th>Repasa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flyout de Shell</td>
+<td><a href="../D04-navegacion/README.html#proyecto-y-pantallas">D04 · Proyecto y pantallas</a></td>
+</tr>
+<tr>
+<td>DatePicker, Slider, Stepper, Editor, ProgressBar y <code>Average</code> con lista vacía</td>
+<td><a href="../D05-registro-bienestar/README.html#lógica-c--escríbela-tú">D05 · Lógica C#</a> · <a href="../D05-registro-bienestar/README.html#microsoft-learn--apartados-y-miembros">D05 · Learn</a></td>
+</tr>
+<tr>
+<td>JSON en <code>Preferences</code> y su límite</td>
+<td><a href="../D06-persistencia/README.html#qué-va-en-archivo-y-qué-en-preferences">D06 · Qué va en archivo y qué en Preferences</a></td>
+</tr>
+<tr>
+<td><code>Border</code> en lugar de <code>Frame</code></td>
+<td><a href="../D02-ficha-estilo/README.html#apariencia-y-recursos">D02 · Apariencia y recursos</a></td>
+</tr>
+<tr>
+<td>Confirmación con <code>DisplayAlert</code> y una conexión por evento</td>
+<td><a href="../D01-alta-socios/README.html#eventos--una-conexión-por-evento">D01 · Eventos</a></td>
+</tr>
+</tbody></table>
+<h3 id="bóveda-y-prácticas--solo-lectura">Bóveda y prácticas · solo lectura</h3>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Actividad 5 · Mi Diario de Bienestar</td>
+<td>«Qué se pide», «Guía visual del bloque» (cómo viaja un registro) y «Lectura crítica de la solución del profesor».</td>
+</tr>
+<tr>
+<td>Shell con Flyout</td>
+<td><code>FlyoutItem</code> en <code>AppShell.xaml</code>.</td>
+</tr>
+<tr>
+<td>DatePicker · Editor · Slider · Stepper · ProgressBar</td>
+<td>Propiedades y eventos de los controles del registro.</td>
+</tr>
+<tr>
+<td>Border · CollectionView</td>
+<td>Recuadros de Inicio y Estadísticas; lista de registros.</td>
+</tr>
+<tr>
+<td>Archivos y JSON · Paso a paso JSON</td>
+<td>Serializar la lista y deserializarla.</td>
+</tr>
+<tr>
+<td>Consultas con LINQ</td>
+<td><code>Where</code>, <code>OrderByDescending</code>, <code>Average</code>.</td>
+</tr>
+<tr>
+<td>Práctica</td>
+<td><a href="../../practicas/05-diario-bienestar/README.html">Práctica 05 · resumen del enunciado</a>. PDF original en <code>autoestudio/MASTER/fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad 5 - …/Archivos/</code>.</td>
+</tr>
+</tbody></table>
+<p><strong>De la solución del profesor, entiende pero no copies:</strong> el manejador del Slider conectado en XAML <strong>y</strong> con <code>+=</code> (se ejecuta dos veces), <code>DisplayAlert</code> sin <code>await</code> al guardar, el <code>ListView</code> metido en un <code>ScrollView</code> (Learn lo desaconseja) y <code>Frame</code> (obsoleto en .NET MAUI 9). Ojo también con borrar: <code>Remove</code> compara referencias, así que el registro debe salir de la <strong>misma lista</strong> que muestras, no de una deserializada de nuevo (nota de la bóveda, «Guía visual del bloque»).</p>
+<h3 id="microsoft-learn--apartados-y-miembros">Microsoft Learn · apartados y miembros</h3>
+<p>Enlaces comprobados el 2026-12-09 (página y ancla).</p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Apartados</th>
+<th>Qué localizar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flyout</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-items">Elementos del flyout</a></td>
+<td><code>FlyoutItem</code>, <code>Title</code>, <code>Icon</code>, <code>ShellContent</code>.</td>
+</tr>
+<tr>
+<td>Usuario del sistema</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/system.environment.username">Environment.UserName</a></td>
+<td>«Obtiene el nombre de usuario de la persona asociada al subproceso actual». En Android no es el nombre de una persona.</td>
+</tr>
+<tr>
+<td>Recuadro</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/border#create-a-border">Crear un Border</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/frame">Frame</a></td>
+<td>Learn: «El control Frame se marca como obsoleto en .NET MAUI 9 […] El control Border debe usarse en su lugar».</td>
+</tr>
+<tr>
+<td>Imagen</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/images/images#display-an-image">Mostrar una imagen</a></td>
+<td>Imagen en <code>Resources/Images</code>, <code>Source</code>.</td>
+</tr>
+<tr>
+<td>Fecha</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/datepicker#create-a-datepicker">Crear un DatePicker</a> · <a href="https://learn.microsoft.com/es-es/dotnet/api/system.datetime.adddays">AddDays</a></td>
+<td><code>Date</code>, <code>Format</code>; <code>DateTime.Today.AddDays(-7)</code>. En .NET 10 <code>Date</code> es <code>DateTime?</code>.</td>
+</tr>
+<tr>
+<td>Registro</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#create-an-editor">Editor</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider#create-a-slider">Slider</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/stepper#create-a-stepper">Stepper</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar#create-a-progressbar">ProgressBar</a></td>
+<td><code>Placeholder</code>; <code>Maximum</code> antes que <code>Minimum</code>, <code>ValueChanged</code>; <code>Minimum=&quot;1&quot;</code> con <code>Maximum=&quot;5&quot;</code>; <code>Progress</code> de 0 a 1, <code>ProgressColor</code>.</td>
+</tr>
+<tr>
+<td>Persistencia</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#set-preferences">Guardar preferencias</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#get-preferences">Leer preferencias</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#platform-differences">Diferencias por plataforma</a> · <a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/how-to#serialization-examples">Serializar</a> · <a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/deserialization">Deserializar</a></td>
+<td><code>Preferences.Set</code>/<code>Get</code> con valor por defecto; en Windows empaquetado cada valor admite como máximo 8 KB; <code>JsonSerializer.Serialize</code>/<code>Deserialize&lt;List&lt;RegistroDiario&gt;&gt;</code>.</td>
+</tr>
+<tr>
+<td>Ciclo de la página</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/microsoft.maui.controls.page.onappearing">Page.OnAppearing</a></td>
+<td>Cargar los registros y fijar el rango cada vez que se entra.</td>
+</tr>
+<tr>
+<td>Medias</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/system.linq.enumerable.average">Enumerable.Average</a></td>
+<td>Lanza <code>InvalidOperationException</code> si la secuencia está vacía: compruébalo antes.</td>
+</tr>
+<tr>
+<td>Lista</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#define-item-appearance">Apariencia de los elementos</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview#display-a-string-when-data-is-unavailable">EmptyView</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/string-formatting">Formato de cadena</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/scrollview">ScrollView</a></td>
+<td><code>DataTemplate</code> con un <code>Button</code>; <code>StringFormat=&#39;{0:dd/MM/yyyy}&#39;</code>; no anidar un <code>CollectionView</code> dentro de un <code>ScrollView</code>.</td>
+</tr>
+<tr>
+<td>Confirmación</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pop-ups#display-an-alert">Mostrar una alerta</a></td>
+<td><code>DisplayAlert(título, mensaje, aceptar, cancelar)</code> devuelve <code>bool</code> (en .NET 10, <code>DisplayAlertAsync</code>).</td>
+</tr>
+</tbody></table>
+<h2 id="4-tarea--requisitos-y-guía-por-fases">4. Tarea · requisitos y guía por fases</h2>
+<h3 id="requisitos-de-clase">Requisitos de clase</h3>
+<p><strong>Fuente:</strong> PDF «Aplicación Mi Diario de Bienestar» (8 páginas). «Sugerido» o «recomendado» = el PDF lo propone, no lo exige.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Página</th>
+<th>Requisito</th>
+<th>Origen</th>
+<th>Vídeo · teoría</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R1</td>
+<td>General</td>
+<td>Menú lateral desplegable (Flyout) para navegar entre las cuatro páginas, definido con <code>FlyoutItem</code> en <code>AppShell.xaml</code>.</td>
+<td>Texto + notas técnicas</td>
+<td>Camino Dev · Humberto 27</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>Inicio</td>
+<td>Saludo personalizado con el nombre del usuario del sistema (ejemplo «¡Bienvenido, María!»), obtenido con <code>Environment.UserName</code>; <strong>no</strong> se pide al usuario.</td>
+<td>Texto</td>
+<td>Learn</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>Inicio</td>
+<td>Mensaje motivacional e instrucciones de uso.</td>
+<td>Texto</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Inicio</td>
+<td>Controles sugeridos: recuadro con estilo para saludo e instrucciones (<code>Frame</code>; hoy, <code>Border</code>), <code>Image</code> con una ilustración o logo y <code>Label</code> para los textos.</td>
+<td>Texto (<strong>sugerido</strong>)</td>
+<td>016 · 018</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>Registro</td>
+<td><code>DatePicker</code> para la fecha: por defecto hoy, permite días pasados.</td>
+<td>Texto</td>
+<td>031</td>
+</tr>
+<tr>
+<td>R6</td>
+<td>Registro</td>
+<td><code>Editor</code> multilínea: «¿Cómo te sientes hoy?».</td>
+<td>Texto</td>
+<td>036</td>
+</tr>
+<tr>
+<td>R7</td>
+<td>Registro</td>
+<td><code>Slider</code> de actividad física de 0 a 10.</td>
+<td>Texto</td>
+<td>032</td>
+</tr>
+<tr>
+<td>R8</td>
+<td>Registro</td>
+<td><code>ProgressBar</code> que muestra la actividad y se actualiza en tiempo real al mover el Slider.</td>
+<td>Texto</td>
+<td>032 · 039</td>
+</tr>
+<tr>
+<td>R9</td>
+<td>Registro</td>
+<td><code>Stepper</code> de energía de 1 a 5.</td>
+<td>Texto</td>
+<td>033</td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Registro</td>
+<td>Botón «Guardar Registro»: el registro se guarda de forma persistente (recomendado: JSON + <code>Preferences</code>).</td>
+<td>Texto (<strong>recomendado</strong>) + notas técnicas</td>
+<td>Humberto 37</td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Estadísticas</td>
+<td>Dos <code>DatePicker</code>, Desde y Hasta.</td>
+<td>Texto</td>
+<td>031</td>
+</tr>
+<tr>
+<td>R12</td>
+<td>Estadísticas</td>
+<td>Botón «Calcular Estadísticas» que recalcula tras cambiar las fechas.</td>
+<td>Texto</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R13</td>
+<td>Estadísticas</td>
+<td>Al entrar (<code>OnAppearing</code>): cargar los registros guardados, poner Desde = hoy − 7 días y Hasta = hoy, y calcular y mostrar los datos automáticamente.</td>
+<td>Texto</td>
+<td>Learn</td>
+</tr>
+<tr>
+<td>R14</td>
+<td>Estadísticas</td>
+<td>Al calcular: filtrar con <code>Where</code> los registros cuya fecha está dentro del rango.</td>
+<td>Texto</td>
+<td>ImEdDev</td>
+</tr>
+<tr>
+<td>R15</td>
+<td>Estadísticas</td>
+<td>Dos <code>Label</code> con las medias (<code>Average</code>; ejemplo «Promedio actividad física: 5.0») y dos <code>ProgressBar</code>: roja = actividad / 10, azul = energía / 5. Resultados dentro de un recuadro destacado (<code>Frame</code>).</td>
+<td>Texto</td>
+<td>Gavilán · 039</td>
+</tr>
+<tr>
+<td>R16</td>
+<td>Estadísticas</td>
+<td>Sin registros en el rango: «Sin datos» en los dos <code>Label</code> y las barras a 0.</td>
+<td>Texto</td>
+<td>D05</td>
+</tr>
+<tr>
+<td>R17</td>
+<td>Registros</td>
+<td><code>CollectionView</code> (o <code>ListView</code>) con el historial completo.</td>
+<td>Texto</td>
+<td>049</td>
+</tr>
+<tr>
+<td>R18</td>
+<td>Registros</td>
+<td>Ordenados por fecha, del más reciente al más antiguo.</td>
+<td>Texto</td>
+<td>ImEdDev</td>
+</tr>
+<tr>
+<td>R19</td>
+<td>Registros</td>
+<td>Un botón en cada registro para eliminarlo; antes de borrar, <code>DisplayAlert</code> pide confirmación.</td>
+<td>Texto</td>
+<td>058</td>
+</tr>
+<tr>
+<td>R20</td>
+<td>Modelo</td>
+<td>Clase <code>RegistroDiario</code> con <code>Fecha</code> (<code>DateTime</code>), <code>Nota</code> (<code>string</code>), <code>NivelActividad</code> (<code>int</code>) y <code>NivelEnergia</code> (<code>int</code>); lista serializada con <code>System.Text.Json</code> y guardada con <code>Preferences.Set</code>/<code>Get</code>.</td>
+<td>Notas técnicas</td>
+<td>Humberto 37</td>
+</tr>
+</tbody></table>
+<p><strong>Nota del PDF sobre Windows:</strong> si al pasar el ratón por encima del <code>DatePicker</code> desaparece el texto, es un fallo visual conocido de MAUI en Windows; el control sigue funcionando.</p>
+<h3 id="decisiones-del-taller--el-enunciado-no-las-fija">Decisiones del taller · el enunciado no las fija</h3>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Decisión del módulo HTML</th>
+<th>Por qué · alternativa válida</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DT1</td>
+<td>Página de lista llamada <strong>Registros</strong> en el menú (el PDF la llama <code>RegistrosPage</code>; la solución de clase, <code>ListaRegistrosPage</code>).</td>
+<td>Es el nombre del enunciado.</td>
+</tr>
+<tr>
+<td>DT2</td>
+<td>Registro muestra el valor elegido junto al Slider («Actividad física: N / 10») y al Stepper («Nivel de energía: N»). Valores iniciales: actividad 0, energía 1.</td>
+<td>Sin un <code>Label</code> no se ve qué energía has elegido. 0 y 1 son los mínimos del PDF.</td>
+</tr>
+<tr>
+<td>DT3</td>
+<td>La actividad se guarda como entero: el valor del Slider se redondea.</td>
+<td><code>NivelActividad</code> es <code>int</code> y el Slider de MAUI es continuo.</td>
+</tr>
+<tr>
+<td>DT4</td>
+<td>La nota puede quedar vacía; varios registros el mismo día están permitidos. Fechas futuras: no se bloquean.</td>
+<td>El PDF no pone validaciones. Un <code>MaximumDate</code> de hoy sería razonable, pero no se pide.</td>
+</tr>
+<tr>
+<td>DT5</td>
+<td>Tras guardar: «Registro guardado · Registro del dd/MM/aaaa guardado.» y el formulario vuelve a hoy, nota vacía, actividad 0 y energía 1.</td>
+<td>El PDF no dice qué pasa después; sin aviso no se sabe que se guardó.</td>
+</tr>
+<tr>
+<td>DT6</td>
+<td>Las medias se muestran con un decimal y coma (configuración en español: <code>5,0</code>); el ejemplo del PDF usa punto.</td>
+<td><code>ToString(&quot;F1&quot;)</code> sigue la cultura del sistema.</td>
+</tr>
+<tr>
+<td>DT7</td>
+<td>Rango con Desde posterior a Hasta: no hay registros, así que «Sin datos».</td>
+<td>El PDF no lo valida; la sección 5 propone avisarlo.</td>
+</tr>
+<tr>
+<td>DT8</td>
+<td>Registros sin elementos: «Todavía no hay registros.» (<code>EmptyView</code>). Cada fila: fecha, nota (o «Sin nota»), actividad y energía, y el botón «Eliminar».</td>
+<td>Evita una página en blanco.</td>
+</tr>
+</tbody></table>
+<h3 id="ayudas-del-simulador-html--no-se-programan">Ayudas del simulador HTML · no se programan</h3>
+<ul>
+<li>Pantalla <strong>Simulador de Preferences (solo HTML)</strong>: cambia el nombre que devolvería <code>Environment.UserName</code> (el navegador no puede leerlo), enseña el JSON guardado en la clave <code>registrosDiarios</code>, carga cinco registros de ejemplo repartidos en las últimas tres semanas o borra todas las preferencias.</li>
+<li><strong>Recargar la página = cerrar y volver a abrir la app.</strong> Los registros guardados siguen ahí.</li>
+</ul>
+<h3 id="guía-por-fases">Guía por fases</h3>
+<p><strong>Sesión 1 · proyecto, Flyout, Inicio y Registro (85 min de construcción)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Min</th>
+<th>Fase</th>
+<th>Resultado comprobable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–10</td>
+<td><strong>F1 · Proyecto y menú.</strong> Proyecto MAUI nuevo; cuatro <code>ContentPage</code> vacías; <code>AppShell</code> con cuatro <code>FlyoutItem</code> (Inicio, Registro diario, Estadísticas, Registros).</td>
+<td>El menú lateral abre las cuatro páginas (R1).</td>
+</tr>
+<tr>
+<td>10–20</td>
+<td><strong>F2 · Modelo y almacén.</strong> Clase <code>RegistroDiario</code> (R20); dos métodos compartidos: cargar (leer la cadena de <code>Preferences</code> con valor por defecto y deserializar; si no hay nada, lista vacía) y guardar (serializar la lista y <code>Preferences.Set</code> con una clave fija).</td>
+<td>Compila; cargar sin nada guardado devuelve una lista vacía.</td>
+</tr>
+<tr>
+<td>20–35</td>
+<td><strong>F3 · Inicio.</strong> <code>Border</code> con el saludo (<code>Environment.UserName</code>, R2), un mensaje motivacional y las instrucciones; una <code>Image</code> propia.</td>
+<td>Ves tu usuario de Windows en el saludo (R2–R4).</td>
+</tr>
+<tr>
+<td>35–65</td>
+<td><strong>F4 · Registro: interfaz.</strong> <code>DatePicker</code> con hoy (R5), <code>Editor</code> con placeholder (R6), <code>Slider</code> 0–10 (<code>Maximum</code> antes que <code>Minimum</code>) y su <code>Label</code>, <code>ProgressBar</code> que se actualiza en <code>ValueChanged</code> con <code>valor / 10</code> (R7, R8), <code>Stepper</code> 1–5 y su <code>Label</code> (R9). Un manejador por evento, conectado <strong>una</strong> vez.</td>
+<td>Mover el Slider llena la barra a la vez (R8).</td>
+</tr>
+<tr>
+<td>65–85</td>
+<td><strong>F5 · Guardar.</strong> Crear un <code>RegistroDiario</code> nuevo con los cuatro valores, cargar la lista, añadirlo, guardar; <code>await DisplayAlert</code>; reiniciar el formulario (DT5). Cerrar y abrir la app.</td>
+<td>El registro sobrevive al reinicio (R10).</td>
+</tr>
+</tbody></table>
+<p><strong>Sesión 2 · Estadísticas y Registros (50 min de construcción + 15 de comprobación)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Min</th>
+<th>Fase</th>
+<th>Resultado comprobable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–25</td>
+<td><strong>F6 · Estadísticas.</strong> Dos <code>DatePicker</code>, botón y un <code>Border</code> con dos <code>Label</code> y dos <code>ProgressBar</code> (roja y azul). En <code>OnAppearing</code>: cargar, poner el rango de la última semana y calcular. Un único método de cálculo: <code>Where</code> por <code>Fecha.Date</code> entre Desde y Hasta (incluidos); si hay elementos, <code>Average</code> de cada nivel, <code>F1</code> y barras <code>/ 10</code> y <code>/ 5</code>; si no, «Sin datos» y 0 <strong>sin llamar a <code>Average</code></strong>.</td>
+<td>Valores de la sección 6 (R11–R16).</td>
+</tr>
+<tr>
+<td>25–50</td>
+<td><strong>F7 · Registros.</strong> <code>CollectionView</code> (dentro de un <code>Grid</code>, no de un <code>ScrollView</code>) con <code>EmptyView</code> y plantilla con fecha, nota, niveles y un <code>Button</code> «Eliminar»; en <code>OnAppearing</code>, cargar y <code>OrderByDescending(r =&gt; r.Fecha)</code>. Al pulsar Eliminar: obtener el registro de la fila (<code>BindingContext</code> del botón o <code>CommandParameter=&quot;{Binding .}&quot;</code>), confirmar con <code>DisplayAlert</code>, quitarlo <strong>de la misma lista</strong>, guardar y refrescar.</td>
+<td>Borrar con confirmación y que no vuelva al reabrir (R17–R19).</td>
+</tr>
+<tr>
+<td>+15</td>
+<td><strong>Comprobación.</strong> Recorre la sección 6 en Windows.</td>
+<td>Todos los criterios ★ en verde.</td>
+</tr>
+</tbody></table>
+<h3 id="lógica-c--pistas-no-solución">Lógica C# · pistas, no solución</h3>
+<ul>
+<li><strong>Una clave, una lista:</strong> las tres páginas que usan registros leen y escriben la misma clave de <code>Preferences</code>. Cada una carga en <code>OnAppearing</code>, porque otra página pudo cambiarla.</li>
+<li><strong>Comparar fechas:</strong> usa <code>.Date</code> en los dos lados; si no, un registro de hoy a las 10:00 puede quedar fuera de un Hasta de hoy a las 00:00.</li>
+<li><strong>Barra del registro:</strong> <code>Progress = e.NewValue / 10</code>. Para el valor guardado, <code>(int)Math.Round(slider.Value)</code>.</li>
+<li><strong>Medias:</strong> <code>Average</code> devuelve <code>double</code>; divide entre <code>10.0</code> y <code>5.0</code>.</li>
+<li><strong>Borrar bien:</strong> si vuelves a deserializar dentro del manejador, el objeto de la fila ya no está en esa lista nueva y <code>Remove</code> devuelve <code>false</code> sin borrar nada.</li>
+</ul>
+<h2 id="5-ampliaciones-opcionales">5. Ampliaciones opcionales</h2>
+<p>No forman parte del enunciado ni de la estimación. En el HTML solo se ven con <strong>Ver con ampliaciones</strong>.</p>
+<h3 id="rango-de-fechas-válido">Rango de fechas válido</h3>
+<ul>
+<li><strong>Qué es:</strong> antes de calcular, comprobar que Desde no es posterior a Hasta. Si lo es, se muestra un <code>Label</code> rojo («La fecha Desde no puede ser posterior a Hasta.») y no se calcula: los resultados anteriores no cambian.</li>
+<li><strong>Dónde:</strong> Estadísticas, al pulsar «Calcular Estadísticas». En el HTML, con el interruptor encendido, aparece la etiqueta <strong>Ampliación: rango de fechas válido</strong>.</li>
+<li><strong>Por qué es mejor:</strong> con el rango al revés el enunciado muestra «Sin datos», que parece un diario vacío; el aviso dice qué está mal.</li>
+<li><strong>Documentación:</strong> <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/datepicker#create-a-datepicker">Crear un DatePicker</a> (<code>Date</code>). Sin vídeo: es una comparación de dos <code>DateTime</code>.</li>
+</ul>
+<p>Fragmento clave:</p>
+<pre><code class="language-csharp">if (desde.Date &gt; hasta.Date) { ErrorRango.Text = &quot;La fecha Desde no puede ser posterior a Hasta.&quot;; return; }
+</code></pre>
+<h3 id="archivo-en-lugar-de-preferences-solo-en-maui">Archivo en lugar de <code>Preferences</code> (solo en MAUI)</h3>
+<p>Learn avisa de que en Windows empaquetado cada valor de <code>Preferences</code> admite como máximo 8 KB: un diario que crece acabará superándolo. Guardar el mismo JSON en un archivo de <code>FileSystem.AppDataDirectory</code> lo evita (<a href="../D06-persistencia/README.html#qué-va-en-archivo-y-qué-en-preferences">D06 · Qué va en archivo y qué en Preferences</a>). El PDF recomienda <code>Preferences</code>: para el ejercicio de clase, quédate con eso.</p>
+<h2 id="6-criterios-de-aceptación--windows">6. Criterios de aceptación · Windows</h2>
+<p>★ = imprescindible. Recorre primero el HTML para ver el resultado y después tu app. Los valores numéricos usan los registros de ejemplo del Simulador.</p>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★ Abrir la app</td>
+<td>Página Inicio con el menú lateral (Inicio, Registro diario, Estadísticas, Registros); saludo «¡Bienvenido, <em>tu usuario</em>!» sin pedir nada, mensaje motivacional, instrucciones e imagen. En el HTML, «María» o el nombre puesto en el Simulador.</td>
+</tr>
+<tr>
+<td>★ Registro diario</td>
+<td>Fecha de hoy, Editor vacío con «¿Cómo te sientes hoy?», «Actividad física: 0 / 10» con la barra vacía, «Nivel de energía: 1».</td>
+</tr>
+<tr>
+<td>★ Mover el Slider a 7</td>
+<td>«Actividad física: 7 / 10» y la barra al 70 % <strong>mientras se mueve</strong>.</td>
+</tr>
+<tr>
+<td>★ Stepper: − en 1; + cuatro veces; + otra vez</td>
+<td>Se queda en 1; llega a 5; se queda en 5.</td>
+</tr>
+<tr>
+<td>★ Elegir una fecha pasada, escribir una nota y pulsar Guardar Registro</td>
+<td>«Registro guardado · Registro del dd/MM/aaaa guardado.»; el formulario vuelve a hoy, nota vacía, 0 y 1 (DT5).</td>
+</tr>
+<tr>
+<td>★ Cerrar y abrir la app (en el HTML, recargar) y abrir Registros</td>
+<td>El registro sigue ahí (R10).</td>
+</tr>
+<tr>
+<td>Simulador → Cargar registros de ejemplo; Registros</td>
+<td>Cinco registros, del más reciente (hoy) al más antiguo (hace 20 días).</td>
+</tr>
+<tr>
+<td>★ Estadísticas</td>
+<td>Desde = hoy − 7 días, Hasta = hoy; «Promedio actividad física: 5,7» con la barra roja al 57 % y «Promedio energía: 3,7» con la azul al 73 % (tres registros en la semana).</td>
+</tr>
+<tr>
+<td>★ Desde = hoy − 30 días y Calcular</td>
+<td>Cinco registros: «Promedio actividad física: 5,6» (56 %) y «Promedio energía: 3,4» (68 %).</td>
+</tr>
+<tr>
+<td>★ Desde = Hasta = un día sin registros y Calcular</td>
+<td>«Promedio actividad física: Sin datos», «Promedio energía: Sin datos» y las dos barras a 0; la app no falla.</td>
+</tr>
+<tr>
+<td>Salir de Estadísticas y volver</td>
+<td>El rango vuelve a la última semana y se recalcula solo (R13).</td>
+</tr>
+<tr>
+<td>★ Registros → Eliminar en una fila → «No»</td>
+<td>Pregunta de confirmación; con «No», el registro sigue.</td>
+</tr>
+<tr>
+<td>★ Eliminar → «Sí»; recargar</td>
+<td>Desaparece y no vuelve tras reabrir (R19).</td>
+</tr>
+<tr>
+<td>Simulador → Borrar todas las preferencias; recargar; Registros y Estadísticas</td>
+<td>«Todavía no hay registros.»; Estadísticas, «Sin datos» y barras a 0.</td>
+</tr>
+<tr>
+<td>Interruptor de ampliaciones · Desde posterior a Hasta</td>
+<td>Apagado: «Sin datos» (DT7). Encendido: etiqueta <strong>Ampliación: rango de fechas válido</strong> y aviso rojo; los resultados no cambian.</td>
+</tr>
+<tr>
+<td>HTML: <code>file://</code>, sin conexión, 1920×1080, 1280×800 y 900×700</td>
+<td>Sin desbordamiento horizontal; consola limpia y cero peticiones externas; los nueve días de la franja enlazan.</td>
+</tr>
+</tbody></table>
+<p><strong>Sobre tu proyecto MAUI:</strong> el HTML demuestra comportamientos, <strong>no certifica</strong> tu XAML ni ejecuta una app MAUI. Revisa tú que cada evento se conecta una sola vez, que <code>Average</code> nunca se llama sobre una lista vacía, que <code>Progress</code> recibe valores entre 0 y 1 y que borrar quita el objeto de la lista que muestras.</p>
+<p><strong>Windows frente a Android:</strong> en Windows el Flyout de Shell se ve como panel lateral que se puede plegar con el botón de hamburguesa (el HTML lo imita); en Android se abre deslizando desde el borde. <code>Environment.UserName</code> solo tiene sentido en escritorio. Ninguna app nativa se ha ejecutado para este taller.</p>
+<h2 id="7-fusión--no-aplica">7. Fusión · no aplica</h2>
+<p>Este día <strong>no tiene fusión</strong> (el botón «B · Fusión» aparece tachado): es la práctica 5 completa, independiente del club. La app completa de la semana sigue siendo la <a href="../D07-simulacro/fusion.html">fusión del día 7</a>. Junto con la <a href="../D08-tienda/README.html">tienda del día 8</a>, cubre las dos actividades que el examen previsto mezcla (DISEÑO.md).</p>
+</main>
+</body>
+</html>

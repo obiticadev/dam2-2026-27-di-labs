@@ -14,6 +14,8 @@
 
   // Una fila por día. listo/fusion: se ponen a true cuando el bloque del día termina.
   // Minutos: v vídeo (MAPA-VIDEOS.md), c construcción, k comprobación.
+  // sesiones: los días 8 y 9 son prácticas completas que no caben en una mañana; su barra
+  // se mide contra sesiones × 120 min y el texto dice cuántas sesiones son.
   const DIAS = [
     { n: 1, carpeta: 'D01-alta-socios', nombre: 'Alta de socios', v: 39.5, c: 65, k: 15, listo: true, fusion: false },
     { n: 2, carpeta: 'D02-ficha-estilo', nombre: 'Ficha con estilo', v: 35.5, c: 65, k: 15, listo: true, fusion: true },
@@ -22,6 +24,8 @@
     { n: 5, carpeta: 'D05-registro-bienestar', nombre: 'Registro y filtros', v: 36, c: 65, k: 15, listo: true, fusion: true },
     { n: 6, carpeta: 'D06-persistencia', nombre: 'Persistencia', v: 40, c: 65, k: 15, listo: true, fusion: true },
     { n: 7, carpeta: 'D07-simulacro', nombre: 'Simulacro', v: 0, c: 105, k: 15, listo: true, fusion: true },
+    { n: 8, carpeta: 'D08-tienda', nombre: 'TienDaApp', v: 43, c: 170, k: 25, sesiones: 2, listo: true, fusion: false },
+    { n: 9, carpeta: 'D09-diario-bienestar', nombre: 'Diario de Bienestar', v: 41, c: 135, k: 20, sesiones: 2, listo: true, fusion: false },
   ];
   const CLAVE = 'master-maui-ampliaciones';
   const CLAVE_TEMA = 'master-maui-tema';
@@ -45,18 +49,21 @@
   const semana = el('nav', { className: 'marco-semana', ariaLabel: 'Días del máster' });
   DIAS.forEach(d => {
     const total = d.v + d.c + d.k;
+    const sesiones = d.sesiones || 1;
     const carga = el('span', { className: 'marco-carga' });
     [['v', d.v], ['c', d.c], ['k', d.k]].forEach(([cl, m]) => {
-      if (m) carga.append(el('span', { className: cl, style: `width:${(m / MAX_MIN) * 100}%` }));
+      if (m) carga.append(el('span', { className: cl, style: `width:${(m / (MAX_MIN * sesiones)) * 100}%` }));
     });
+    const enSesiones = sesiones > 1 ? ` · ${sesiones} sesiones` : '';
     const contenido = [
       el('span', { className: 'marco-dia-cab' },
         el('span', { className: 'marco-dia-num', textContent: `Día ${d.n}` }),
         el('span', { className: 'marco-dia-nombre', textContent: d.nombre })),
-      el('span', { className: 'marco-dia-min', textContent: d.v ? `${fmt(d.v)} + ${d.c} + ${d.k} min` : `${d.c} + ${d.k} min` }),
+      el('span', { className: 'marco-dia-min', textContent: (d.v ? `${fmt(d.v)} + ${d.c} + ${d.k} min` : `${d.c} + ${d.k} min`) + enSesiones }),
       carga,
     ];
-    const titulo = `Día ${d.n}: ${fmt(d.v)} min de vídeo, ${d.c} de construcción, ${d.k} de comprobación (${fmt(total)} min)`;
+    const titulo = `Día ${d.n}: ${fmt(d.v)} min de vídeo, ${d.c} de construcción, ${d.k} de comprobación (${fmt(total)} min` +
+      (sesiones > 1 ? `, en ${sesiones} sesiones de hasta 2 h)` : ')');
     // El día que se está viendo existe aunque su bandera aún no esté puesta.
     const cel = d.listo && d.n !== diaActual
       ? el('a', { className: 'marco-dia', href: `../${d.carpeta}/${tipoActual === 'fusion' && d.fusion ? 'fusion' : 'modulo'}.html`, title: titulo })
@@ -73,11 +80,12 @@
   const dia = DIAS.find(d => d.n === diaActual);
   const ab = el('div', { className: 'marco-ab', role: 'group', ariaLabel: 'Módulo o fusión' });
   [['modulo', 'A · Módulo'], ['fusion', 'B · Fusión']].forEach(([tipo, texto]) => {
-    // El día 1 no tiene fusión: coincide con el módulo.
+    // El día 1 no tiene fusión: coincide con el módulo. Los días 8 y 9 son prácticas independientes.
     const existe = tipo === 'modulo' || (dia && dia.fusion);
     if (tipo === tipoActual) ab.append(el('span', { textContent: texto, ariaCurrent: 'page' }));
     else if (existe) ab.append(el('a', { href: `${tipo}.html`, textContent: texto }));
-    else ab.append(el('span', { className: 'no-existe', textContent: texto, title: 'Este día no tiene fusión' }));
+    else ab.append(el('span', { className: 'no-existe', textContent: texto,
+      title: dia && dia.sesiones ? 'Práctica completa e independiente: no tiene fusión' : 'Este día no tiene fusión' }));
   });
 
   const casilla = el('input', { type: 'checkbox', role: 'switch' });

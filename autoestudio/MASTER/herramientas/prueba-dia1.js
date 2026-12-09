@@ -12,7 +12,7 @@ const capturas = process.env.MASTER_CAPTURAS;
 let browser, context, page, errores, red;
 
 before(async () => {
-  browser = await chromium.launch({ executablePath: '/usr/bin/chromium' });
+  browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' });
   if (capturas) mkdirSync(capturas, { recursive: true });
 });
 after(async () => { await browser?.close(); });
@@ -46,7 +46,7 @@ async function aceptarAlta() {
 }
 
 test('inicio: formulario vacío, marco del día 1 y resumen sin altas', async () => {
-  assert.equal(await page.locator('.marco-dia').count(), 7);
+  assert.equal(await page.locator('.marco-dia').count(), 9);
   assert.equal(await page.locator('.marco-carril > ol button').count(), 1);
   assert.equal(await visible('[data-pantalla="alta"]'), true);
   assert.equal(await page.locator('#nombre').inputValue(), '');

@@ -10,9 +10,10 @@ let browser, context, page, errores, red;
 const talleres = resolve(__dirname, '../talleres');
 const PAGINAS = ['D01-alta-socios/modulo',
   ...['D02-ficha-estilo', 'D03-lista-socios', 'D04-navegacion', 'D05-registro-bienestar', 'D06-persistencia', 'D07-simulacro']
-    .flatMap(d => [`${d}/modulo`, `${d}/fusion`])];
+    .flatMap(d => [`${d}/modulo`, `${d}/fusion`]),
+  'D08-tienda/modulo', 'D09-diario-bienestar/modulo']; // prácticas completas: sin fusión
 const CON_TEMA = ['D02-ficha-estilo/modulo', ...PAGINAS.filter(p => p.endsWith('fusion'))];
-before(async () => { browser = await chromium.launch({ executablePath: '/usr/bin/chromium' }); });
+before(async () => { browser = await chromium.launch({ executablePath: process.env.MASTER_CHROMIUM || '/usr/bin/chromium' }); });
 after(async () => { await browser?.close(); });
 beforeEach(async () => {
   context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, offline: true, colorScheme: 'dark' });
@@ -86,13 +87,14 @@ for (const p of CON_TEMA) {
 }
 
 // El botón nuevo no puede comerse la franja: a 900 px cada «Día N» se lee entero.
-test('a 900×700 el botón cabe y los siete «Día N» se leen enteros en los 13 HTML', async () => {
+test('a 900×700 el botón cabe y los nueve «Día N» se leen enteros en los 15 HTML', async () => {
   await page.setViewportSize({ width: 900, height: 700 });
   for (const p of PAGINAS) {
     await abrir(p);
     const recortes = await page.$$eval('.marco-dia-num', ns => ns.filter(n =>
       n.getBoundingClientRect().right > n.closest('.marco-dia').getBoundingClientRect().right).map(n => n.textContent));
     assert.deepEqual(recortes, [], p);
+    assert.equal(await page.locator('.marco-dia').count(), 9, `${p}: nueve días en la franja`);
     const b = await boton().boundingBox();
     assert.ok(b.x + b.width <= 900, `${p}: botón fuera de la franja`);
   }
