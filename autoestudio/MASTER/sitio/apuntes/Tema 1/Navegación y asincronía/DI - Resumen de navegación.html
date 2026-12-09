@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Resumen de navegación</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--resumen-de-navegación">DI — Resumen de navegación</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Navegación y asincronía</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#2-mapa-mental-de-la-navegación">2. Mapa mental de la navegación</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#3-las-6-técnicas-de-navegación">3. Las 6 técnicas de navegación</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#4-tabla-comparativa-detallada">4. Tabla comparativa detallada</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#5-árbol-de-decisión">5. Árbol de decisión</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#6-escenarios-típicos">6. Escenarios típicos</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#7-combinaciones-posibles">7. Combinaciones posibles</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#8-cuándo-usar-cada-una-resumen">8. Cuándo usar cada una (resumen)</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#9-cheatsheet-de-código">9. Cheatsheet de código</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#10-conclusión">10. Conclusión</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Elegir la técnica de navegación (NavigationPage, modal, cambio de raíz, Shell básico, Tabs o Flyout) según la situación y recordar su código mínimo.</p>
+<ul>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#4-tabla-comparativa-detallada">4. Tabla comparativa detallada</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#5-árbol-de-decisión">5. Árbol de decisión</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#7-combinaciones-posibles">7. Combinaciones posibles</a></li>
+<li><a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#9-cheatsheet-de-código">9. Cheatsheet de código</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Tener en una sola página el criterio de elección y el código esencial de cada técnica.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">¿Proyecto nuevo? ── sí ──► Shell ──┬─ 2–5 secciones ─► Shell + Tabs
+                                   ├─ 6+ secciones  ─► Shell + Flyout
+                                   └─ solo jerarquía ► Shell básico
+               └─ no ──► ¿cambia el contexto completo? ─► Cambio de raíz (login/logout)
+                         ¿formulario temporal?          ─► Modal
+                         ¿flujo lineal con historial?   ─► NavigationPage
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Técnica</th>
+<th>Navegar</th>
+<th>Volver</th>
+<th>Datos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>NavigationPage</td>
+<td><code>PushAsync(new P())</code></td>
+<td><code>PopAsync()</code></td>
+<td>Constructor</td>
+</tr>
+<tr>
+<td>Modal</td>
+<td><code>PushModalAsync(new P())</code></td>
+<td><code>PopModalAsync()</code></td>
+<td>Constructor / callback</td>
+</tr>
+<tr>
+<td>Cambio de raíz</td>
+<td>nueva página raíz</td>
+<td>nueva raíz</td>
+<td>Constructor</td>
+</tr>
+<tr>
+<td>Shell</td>
+<td><code>GoToAsync(&quot;ruta&quot;)</code></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+<td>URI <code>?id=5</code> o diccionario</td>
+</tr>
+</tbody></table>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Las técnicas se combinan (Shell + modal, Shell + cambio de raíz), pero no son intercambiables: cada una produce una pila distinta.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Un panel de administración con siete secciones y login. ¿Qué combinación propone el resumen?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Shell con Flyout para las siete secciones (6+) y cambio de raíz para entrar y salir del login (el usuario no debe poder volver atrás al login).</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-resumen-de-navegación-en-net-maui">🧭 Resumen de Navegación en .NET MAUI</h3>
+<p>Guía comparativa final: todas las técnicas, cuándo usar cada una y tabla de decisión</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>En las guías anteriores hemos documentado en profundidad las <strong>6 técnicas de navegación</strong> de .NET MAUI. Esta guía es un <strong>resumen comparativo</strong> que consolida todo el conocimiento en un solo lugar para que puedas decidir rápidamente qué técnica usar en cada momento.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/resumen-de-navegacion/01-las-6-tecnicas-de-navegacion-en-net-maui.png" alt="🧭 Las 6 técnicas de navegación en .NET MAUI"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧭 Las 6 técnicas de navegación en .NET MAUI</p>
+<p>🧭</p>
+<h5>NavigationPage</h5>
+<p>Navegación jerárquica con pila (push/pop)</p>
+<p>🪟</p>
+<h5>Modal</h5>
+<p>Páginas superpuestas sin historial</p>
+<p>🔄</p>
+<h5>Cambio de MainPage</h5>
+<p>Reemplazar la raíz de la app</p>
+<p>🐚</p>
+<h5>Shell Básico</h5>
+<p>Navegación por rutas (GoToAsync)</p>
+<p>📑</p>
+<h5>Shell con Tabs</h5>
+<p>Pestañas dentro de Shell</p>
+<p>☰</p>
+<h5>Shell con Flyout</h5>
+<p>Menú lateral dentro de Shell</p>
+</div>
+
+
+<p><strong>📌 Cómo usar esta guía:</strong> Si ya conoces todas las técnicas, ve directamente al árbol de decisión o al cheatsheet. Si necesitas repasar, empieza por el mapa mental.</p>
+<hr>
+<h3 id="2-mapa-mental-de-la-navegación">2. Mapa mental de la navegación</h3>
+<p>La navegación en .NET MAUI se divide en <strong>dos grandes grupos</strong>:</p>
+<p>Navegación en .NET MAUI</p>
+<p>↓ 🐚 Shell</p>
+<p>Estándar moderno</p>
+<p>🧭 Clásica</p>
+<p>NavigationPage, Modal</p>
+<p>↓ Shell Básico</p>
+<p>Shell + Tabs</p>
+<p>Shell + Flyout</p>
+<p>NavigationPage</p>
+<p>Modal</p>
+<p>Cambio MainPage</p>
+<h4 id="shell-vs-clásica">Shell vs Clásica</h4>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Shell</th>
+<th>Clásica (NavigationPage, Modal)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Recomendación</strong></td>
+<td>✅ Estándar moderno</td>
+<td>⚠️ Legacy o casos concretos</td>
+</tr>
+<tr>
+<td><strong>Navegación</strong></td>
+<td>Por rutas (<code>GoToAsync</code>)</td>
+<td>Por instancias (<code>PushAsync</code>)</td>
+</tr>
+<tr>
+<td><strong>Paso de parámetros</strong></td>
+<td>Por URI (<code>?id=5</code>)</td>
+<td>Por constructor</td>
+</tr>
+<tr>
+<td><strong>Tabs y Flyout</strong></td>
+<td>✅ Integrados</td>
+<td>❌ No nativo</td>
+</tr>
+<tr>
+<td><strong>Deep linking</strong></td>
+<td>✅ Nativo</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Complejidad inicial</strong></td>
+<td>Media</td>
+<td>Baja</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Proyectos nuevos</td>
+<td>Apps muy simples, legacy, login/onboarding</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla simple:</strong> Si empiezas un proyecto nuevo hoy, usa <strong>Shell</strong>. Las técnicas clásicas solo tienen sentido si:</p>
+<ul>
+<li>Estás migrando una app existente.</li>
+<li>Necesitas un flujo muy concreto (login, onboarding) → <strong>Cambio de MainPage</strong>.</li>
+<li>Quieres una experiencia modal muy concreta → <strong>Modal</strong>.</li>
+</ul>
+<hr>
+<h3 id="3-las-6-técnicas-de-navegación">3. Las 6 técnicas de navegación</h3>
+<h4 id="1-navigationpage-clásica">1. NavigationPage Clásica</h4>
+<p>Navegación jerárquica con pila. Cada página se apila sobre la anterior y se puede volver atrás.</p>
+<h5 id="características">Características</h5>
+<p>Barra con título, botón atrás automático, historial completo.</p>
+<h5 id="api-clave">API clave</h5>
+<p><code>Navigation.PushAsync(page)</code></p>
+<p><code>Navigation.PopAsync()</code></p>
+<h5 id="cuándo-usar">Cuándo usar</h5>
+<p>Flujos lineales, listados → detalle, wizards.</p>
+<h5 id="paso-de-parámetros">Paso de parámetros</h5>
+<p>Por constructor: <code>new DetallePage(producto)</code></p>
+<h4 id="2-modal-clásica">2. Modal Clásica</h4>
+<p>Páginas superpuestas sin barra de navegación. Se cierran explícitamente.</p>
+<h5 id="características--2-modal-clásica">Características — 2. Modal Clásica</h5>
+<p>Sin botón atrás automático. Cierre explícito con botón.</p>
+<h5 id="api-clave--2-modal-clásica">API clave — 2. Modal Clásica</h5>
+<p><code>Navigation.PushModalAsync(page)</code></p>
+<p><code>Navigation.PopModalAsync()</code></p>
+<h5 id="cuándo-usar--2-modal-clásica">Cuándo usar — 2. Modal Clásica</h5>
+<p>Login, formularios, confirmaciones, vistas previas.</p>
+<h5 id="paso-de-parámetros--2-modal-clásica">Paso de parámetros — 2. Modal Clásica</h5>
+<p>Por constructor o callback.</p>
+<h4 id="3-cambio-de-mainpage-clásica">3. Cambio de MainPage Clásica</h4>
+<p>Reemplaza la raíz completa de la app. No hay vuelta atrás.</p>
+<h5 id="características--3-cambio-de-mainpage-clásica">Características — 3. Cambio de MainPage Clásica</h5>
+<p>Destruye la página anterior. Cambio de contexto completo.</p>
+<h5 id="api-clave--3-cambio-de-mainpage-clásica">API clave — 3. Cambio de MainPage Clásica</h5>
+<p><code>Application.Current.MainPage = new HomePage()</code></p>
+<p><code>Windows[0].Page = new HomePage()</code> (.NET 9+)</p>
+<h5 id="cuándo-usar--3-cambio-de-mainpage-clásica">Cuándo usar — 3. Cambio de MainPage Clásica</h5>
+<p>Login → Home, Logout → Login, Onboarding → App.</p>
+<h5 id="paso-de-parámetros--3-cambio-de-mainpage-clásica">Paso de parámetros — 3. Cambio de MainPage Clásica</h5>
+<p>Por constructor de la nueva raíz.</p>
+<h4 id="4-shell-básico-moderno">4. Shell Básico Moderno</h4>
+<p>Navegación por rutas (URI). El estándar moderno de .NET MAUI.</p>
+<h5 id="características--4-shell-básico-moderno">Características — 4. Shell Básico Moderno</h5>
+<p>Rutas con nombre, deep linking, integración con tabs y flyout.</p>
+<h5 id="api-clave--4-shell-básico-moderno">API clave — 4. Shell Básico Moderno</h5>
+<p><code>Shell.Current.GoToAsync(&quot;ruta&quot;)</code></p>
+<p><code>GoToAsync(&quot;..&quot;)</code>, <code>GoToAsync(&quot;//raiz&quot;)</code></p>
+<h5 id="cuándo-usar--4-shell-básico-moderno">Cuándo usar — 4. Shell Básico Moderno</h5>
+<p>Proyectos nuevos, apps con rutas o deep linking.</p>
+<h5 id="paso-de-parámetros--4-shell-básico-moderno">Paso de parámetros — 4. Shell Básico Moderno</h5>
+<p>Por URI: <code>?id=5</code> + <code>[QueryProperty]</code></p>
+<h4 id="5-shell-con-tabs-moderno">5. Shell con Tabs Moderno</h4>
+<p>Pestañas en la parte inferior (Android) o superior (Windows/Mac).</p>
+<h5 id="características--5-shell-con-tabs-moderno">Características — 5. Shell con Tabs Moderno</h5>
+<p>2-5 secciones principales. Cada pestaña con su propia pila.</p>
+<h5 id="api-clave--5-shell-con-tabs-moderno">API clave — 5. Shell con Tabs Moderno</h5>
+<p><code>&lt;TabBar&gt;</code> + <code>&lt;ShellContent&gt;</code></p>
+<p><code>GoToAsync(&quot;//Pestaña&quot;)</code></p>
+<h5 id="cuándo-usar--5-shell-con-tabs-moderno">Cuándo usar — 5. Shell con Tabs Moderno</h5>
+<p>Apps con 2-5 secciones de uso diario.</p>
+<h5 id="paso-de-parámetros--5-shell-con-tabs-moderno">Paso de parámetros — 5. Shell con Tabs Moderno</h5>
+<p>Igual que Shell Básico.</p>
+<h4 id="6-shell-con-flyout-moderno">6. Shell con Flyout Moderno</h4>
+<p>Menú lateral (hamburguesa) con cabecera y pie personalizables.</p>
+<h5 id="características--6-shell-con-flyout-moderno">Características — 6. Shell con Flyout Moderno</h5>
+<p>6+ secciones, perfil de usuario, acciones separadas.</p>
+<h5 id="api-clave--6-shell-con-flyout-moderno">API clave — 6. Shell con Flyout Moderno</h5>
+<p><code>&lt;FlyoutItem&gt;</code> + <code>&lt;MenuItem&gt;</code></p>
+<p><code>Shell.Current.FlyoutIsPresented</code></p>
+<h5 id="cuándo-usar--6-shell-con-flyout-moderno">Cuándo usar — 6. Shell con Flyout Moderno</h5>
+<p>Apps complejas, paneles de administración.</p>
+<h5 id="paso-de-parámetros--6-shell-con-flyout-moderno">Paso de parámetros — 6. Shell con Flyout Moderno</h5>
+<p>Igual que Shell Básico.</p>
+<hr>
+<h3 id="4-tabla-comparativa-detallada">4. Tabla comparativa detallada</h3>
+<h4 id="comparativa-general">Comparativa general</h4>
+<table>
+<thead>
+<tr>
+<th>Técnica</th>
+<th>Historial</th>
+<th>Botón atrás</th>
+<th>Barra nav.</th>
+<th>Recomendado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NavigationPage</strong></td>
+<td>✅ Pila</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+<td>⚠️ Legacy</td>
+</tr>
+<tr>
+<td><strong>Modal</strong></td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>✅ Complementario</td>
+</tr>
+<tr>
+<td><strong>Cambio de MainPage</strong></td>
+<td>❌ No</td>
+<td>❌ No</td>
+<td>Depende</td>
+<td>✅ Complementario</td>
+</tr>
+<tr>
+<td><strong>Shell Básico</strong></td>
+<td>✅ Rutas</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Shell con Tabs</strong></td>
+<td>✅ Por pestaña</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Shell con Flyout</strong></td>
+<td>✅ Por sección</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+</tbody></table>
+<h4 id="comparativa-de-api-y-parámetros">Comparativa de API y parámetros</h4>
+<table>
+<thead>
+<tr>
+<th>Técnica</th>
+<th>Navegar</th>
+<th>Volver</th>
+<th>Pasar parámetros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>NavigationPage</strong></td>
+<td><code>PushAsync(new P())</code></td>
+<td><code>PopAsync()</code></td>
+<td>Constructor</td>
+</tr>
+<tr>
+<td><strong>Modal</strong></td>
+<td><code>PushModalAsync(new P())</code></td>
+<td><code>PopModalAsync()</code></td>
+<td>Constructor / callback</td>
+</tr>
+<tr>
+<td><strong>Cambio MainPage</strong></td>
+<td><code>MainPage = new P()</code></td>
+<td><code>MainPage = new Login()</code></td>
+<td>Constructor</td>
+</tr>
+<tr>
+<td><strong>Shell Básico</strong></td>
+<td><code>GoToAsync(&quot;ruta&quot;)</code></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+<td>URI <code>?id=5</code></td>
+</tr>
+<tr>
+<td><strong>Shell Tabs</strong></td>
+<td><code>GoToAsync(&quot;//Tab&quot;)</code></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+<td>URI <code>?id=5</code></td>
+</tr>
+<tr>
+<td><strong>Shell Flyout</strong></td>
+<td><code>GoToAsync(&quot;//Secc&quot;)</code></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+<td>URI <code>?id=5</code></td>
+</tr>
+</tbody></table>
+<h4 id="comparativa-de-casos-de-uso">Comparativa de casos de uso</h4>
+<table>
+<thead>
+<tr>
+<th>Caso de uso</th>
+<th>NavigationPage</th>
+<th>Modal</th>
+<th>MainPage</th>
+<th>Shell</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login → Home</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Lista → Detalle</td>
+<td>✓</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Formulario temporal</td>
+<td>~</td>
+<td>✓</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>App con tabs</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>App con flyout</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Deep linking</td>
+<td>✗</td>
+<td>✗</td>
+<td>✗</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Onboarding</td>
+<td>~</td>
+<td>~</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="5-árbol-de-decisión">5. Árbol de decisión</h3>
+<p>Sigue este árbol para decidir qué técnica usar. Empieza por arriba y baja según tus respuestas.</p>
+<p>¿Estás empezando un proyecto nuevo?</p>
+<p>↓ SÍ</p>
+<p>→ Usa Shell</p>
+<p>NO (legacy o muy simple)</p>
+<p>→ Sigue leyendo</p>
+<p>Si usas Shell:</p>
+<p>↓ 2-5 secciones</p>
+<p>→ Shell con Tabs</p>
+<p>6+ secciones</p>
+<p>→ Shell con Flyout</p>
+<p>Solo jerarquía</p>
+<p>→ Shell Básico</p>
+<p>Si NO usas Shell (legacy o caso muy concreto):</p>
+<p>↓ ¿Cambia el contexto completo?</p>
+<p>→ Cambio de MainPage</p>
+<p>¿Es un formulario temporal?</p>
+<p>→ Modal</p>
+<p>¿Es flujo lineal con historial?</p>
+<p>→ NavigationPage</p>
+<h4 id="decisiones-por-situación-específica">Decisiones por situación específica</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Usa</th>
+<th>Razón</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login → Home</td>
+<td>Cambio MainPage</td>
+<td>El usuario no debe poder volver al login</td>
+</tr>
+<tr>
+<td>Lista → Detalle</td>
+<td>Shell</td>
+<td>Navegación natural con vuelta atrás</td>
+</tr>
+<tr>
+<td>Formulario de confirmación</td>
+<td>Modal</td>
+<td>Interrumpe el flujo, se cierra explícitamente</td>
+</tr>
+<tr>
+<td>App con 4 secciones principales</td>
+<td>Shell + Tabs</td>
+<td>Cambio rápido entre secciones</td>
+</tr>
+<tr>
+<td>Panel de administración</td>
+<td>Shell + Flyout</td>
+<td>Muchas secciones + perfil de usuario</td>
+</tr>
+<tr>
+<td>Deep linking desde email</td>
+<td>Shell Routing</td>
+<td>Solo Shell soporta deep linking</td>
+</tr>
+<tr>
+<td>Onboarding (primera vez)</td>
+<td>Cambio MainPage</td>
+<td>Cambio de contexto, no hay vuelta</td>
+</tr>
+<tr>
+<td>Wizard de varios pasos</td>
+<td>Shell + Modal</td>
+<td>Modal con navegación interna</td>
+</tr>
+<tr>
+<td>Vista previa de imagen</td>
+<td>Modal</td>
+<td>Interrumpe, se cierra con gesto</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="6-escenarios-típicos">6. Escenarios típicos</h3>
+<h4 id="escenario-1-app-de-tareas-todo-list">Escenario 1: App de tareas (TODO list)</h4>
+<h5 id="arquitectura">Arquitectura</h5>
+<p>Shell + Tabs (3 pestañas: Tareas, Calendario, Ajustes).</p>
+<h5 id="navegación--escenario-1-app-de-tareas-todo-list">Navegación — Escenario 1: App de tareas (TODO list)</h5>
+<p>Lista → detalle de tarea con <code>GoToAsync(&quot;detalle?id=5&quot;)</code>.</p>
+<h5 id="extras">Extras</h5>
+<p>Modal para crear tarea nueva. Notificación push con deep link.</p>
+<h4 id="escenario-2-red-social">Escenario 2: Red social</h4>
+<h5 id="arquitectura--escenario-2-red-social">Arquitectura — Escenario 2: Red social</h5>
+<p>Shell + Tabs (5 pestañas: Inicio, Buscar, Crear, Notificaciones, Perfil).</p>
+<h5 id="navegación--escenario-2-red-social">Navegación — Escenario 2: Red social</h5>
+<p>Feed → perfil de usuario, publicación, comentarios. Todo con rutas anidadas.</p>
+<h5 id="extras--escenario-2-red-social">Extras — Escenario 2: Red social</h5>
+<p>Deep linking para compartir publicaciones. Modal para crear contenido.</p>
+<h4 id="escenario-3-panel-de-administración">Escenario 3: Panel de administración</h4>
+<h5 id="arquitectura--escenario-3-panel-de-administración">Arquitectura — Escenario 3: Panel de administración</h5>
+<p>Shell + Flyout (secciones: Dashboard, Usuarios, Pedidos, Productos, Ajustes).</p>
+<h5 id="navegación--escenario-3-panel-de-administración">Navegación — Escenario 3: Panel de administración</h5>
+<p>Lista → detalle de usuario/pedido/producto con rutas anidadas.</p>
+<h5 id="extras--escenario-3-panel-de-administración">Extras — Escenario 3: Panel de administración</h5>
+<p>Login con cambio de MainPage. Logout con vuelta al login.</p>
+<h4 id="escenario-4-app-de-compras">Escenario 4: App de compras</h4>
+<h5 id="arquitectura--escenario-4-app-de-compras">Arquitectura — Escenario 4: App de compras</h5>
+<p>Shell + Tabs (Inicio, Buscar, Carrito, Perfil).</p>
+<h5 id="navegación--escenario-4-app-de-compras">Navegación — Escenario 4: App de compras</h5>
+<p>Producto → detalle → añadir al carrito. Checkout con rutas absolutas.</p>
+<h5 id="extras--escenario-4-app-de-compras">Extras — Escenario 4: App de compras</h5>
+<p>Login con cambio MainPage. Modal para confirmar compra.</p>
+<h4 id="escenario-5-app-de-contenido-noticias-blogs">Escenario 5: App de contenido (noticias, blogs)</h4>
+<h5 id="arquitectura--escenario-5-app-de-contenido-noticias-blogs">Arquitectura — Escenario 5: App de contenido (noticias, blogs)</h5>
+<p>Shell + Tabs (Inicio, Categorías, Guardados, Perfil).</p>
+<h5 id="navegación--escenario-5-app-de-contenido-noticias-blogs">Navegación — Escenario 5: App de contenido (noticias, blogs)</h5>
+<p>Feed → artículo → comentarios. Rutas anidadas.</p>
+<h5 id="extras--escenario-5-app-de-contenido-noticias-blogs">Extras — Escenario 5: App de contenido (noticias, blogs)</h5>
+<p>Deep linking desde enlaces externos. Modal para compartir.</p>
+<hr>
+<h3 id="7-combinaciones-posibles">7. Combinaciones posibles</h3>
+<p>Las técnicas <strong>no son excluyentes</strong>. Se pueden combinar:</p>
+<h4 id="combinación-1-shell--modal">Combinación 1: Shell + Modal</h4>
+<p>Shell para navegación principal, modal para formularios rápidos.</p>
+<pre><code class="language-csharp">// Dentro de una página de Shell
+private async void OnCrearClicked(object sender, EventArgs e)
+{
+    // Abrir un modal para el formulario
+    await Navigation.PushModalAsync(new CrearTareaPage());
+}
+</code></pre>
+<h4 id="combinación-2-shell--cambio-de-mainpage">Combinación 2: Shell + Cambio de MainPage</h4>
+<p>Shell para la app principal, cambio de MainPage para login/logout.</p>
+<pre><code class="language-csharp">// Al hacer logout (en cualquier página de Shell)
+private void OnLogoutClicked(object sender, EventArgs e)
+{
+    Preferences.Clear();
+    Application.Current.Windows[0].Page = new LoginPage();
+}
+</code></pre>
+<h4 id="combinación-3-shell-tabs--flyout">Combinación 3: Shell Tabs + Flyout</h4>
+<p>Flyout con secciones principales, tabs dentro de una sección.</p>
+<pre><code class="language-xml">&lt;FlyoutItem Title=&quot;Configuración&quot;&gt;
+    &lt;Tab Title=&quot;Cuenta&quot;&gt;
+        &lt;ShellContent Title=&quot;Perfil&quot; ... /&gt;
+        &lt;ShellContent Title=&quot;Contraseña&quot; ... /&gt;
+    &lt;/Tab&gt;
+    &lt;Tab Title=&quot;Privacidad&quot;&gt;
+        &lt;ShellContent Title=&quot;Datos&quot; ... /&gt;
+    &lt;/Tab&gt;
+&lt;/FlyoutItem&gt;
+</code></pre>
+<h4 id="combinación-4-shell--navigationpage-dentro">Combinación 4: Shell + NavigationPage dentro</h4>
+<p>Shell como contenedor principal, NavigationPage dentro de una sección concreta.</p>
+<pre><code class="language-csharp">// Navegación interna con NavigationPage
+await Navigation.PushAsync(new SubDetallePage());
+</code></pre>
+<h4 id="tabla-de-combinaciones">Tabla de combinaciones</h4>
+<table>
+<thead>
+<tr>
+<th>Combinación</th>
+<th>Cuándo usar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Shell + Modal</strong></td>
+<td>Formularios, confirmaciones dentro de una app Shell</td>
+</tr>
+<tr>
+<td><strong>Shell + Cambio MainPage</strong></td>
+<td>Login/logout en apps Shell</td>
+</tr>
+<tr>
+<td><strong>Shell Tabs + Flyout</strong></td>
+<td>Apps muy complejas con secciones + sub-secciones</td>
+</tr>
+<tr>
+<td><strong>Shell + NavigationPage</strong></td>
+<td>Casos avanzados, sub-flujos internos</td>
+</tr>
+<tr>
+<td><strong>NavigationPage + Modal</strong></td>
+<td>Apps clásicas con formularios modales</td>
+</tr>
+<tr>
+<td><strong>NavigationPage + Cambio MainPage</strong></td>
+<td>Apps clásicas con login/logout</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="8-cuándo-usar-cada-una-resumen">8. Cuándo usar cada una (resumen)</h3>
+<p>🧭</p>
+<h5 id="navigationpage--8-cuándo-usar-cada-una-resumen">NavigationPage — 8. Cuándo usar cada una (resumen)</h5>
+<p><strong>Usa cuando:</strong> flujos lineales simples, migración de Xamarin.Forms, app muy pequeña.</p>
+<p><strong>Evita cuando:</strong> necesitas tabs, flyout, deep linking o rutas.</p>
+<p>🪟</p>
+<h5 id="modal--8-cuándo-usar-cada-una-resumen">Modal — 8. Cuándo usar cada una (resumen)</h5>
+<p><strong>Usa cuando:</strong> formularios temporales, confirmaciones, login, vistas previas.</p>
+<p><strong>Evita cuando:</strong> quieres navegación jerárquica con historial.</p>
+<p>🔄</p>
+<h5 id="cambio-de-mainpage--8-cuándo-usar-cada-una-resumen">Cambio de MainPage — 8. Cuándo usar cada una (resumen)</h5>
+<p><strong>Usa cuando:</strong> login → home, logout, onboarding, cambio de rol.</p>
+<p><strong>Evita cuando:</strong> el usuario debe poder volver atrás.</p>
+<p>🐚</p>
+<h5 id="shell-básico--8-cuándo-usar-cada-una-resumen">Shell Básico — 8. Cuándo usar cada una (resumen)</h5>
+<p><strong>Usa cuando:</strong> proyecto nuevo con jerarquía simple, o cuando quieres rutas y deep linking.</p>
+<p><strong>Evita cuando:</strong> solo necesitas una sección muy simple.</p>
+<p>📑</p>
+<h5 id="shell-con-tabs--8-cuándo-usar-cada-una-resumen">Shell con Tabs — 8. Cuándo usar cada una (resumen)</h5>
+<p><strong>Usa cuando:</strong> 2-5 secciones principales de uso diario.</p>
+<p><strong>Evita cuando:</strong> hay más de 6 secciones (mejor flyout).</p>
+<p>☰</p>
+<h5 id="shell-con-flyout--8-cuándo-usar-cada-una-resumen">Shell con Flyout — 8. Cuándo usar cada una (resumen)</h5>
+<p><strong>Usa cuando:</strong> 6+ secciones, panel de administración, perfil de usuario en el menú.</p>
+<p><strong>Evita cuando:</strong> solo tienes 2-3 secciones simples.</p>
+<hr>
+<h3 id="9-cheatsheet-de-código">9. Cheatsheet de código</h3>
+<h4 id="navigationpage--9-cheatsheet-de-código">NavigationPage — 9. Cheatsheet de código</h4>
+<pre><code class="language-csharp">// Configuración inicial
+MainPage = new NavigationPage(new MainPage());
+
+// Navegar
+await Navigation.PushAsync(new DetallePage());
+
+// Volver
+await Navigation.PopAsync();
+
+// Volver a la raíz
+await Navigation.PopToRootAsync();
+</code></pre>
+<h4 id="modal--9-cheatsheet-de-código">Modal — 9. Cheatsheet de código</h4>
+<pre><code class="language-csharp">// Abrir modal
+await Navigation.PushModalAsync(new LoginPage());
+
+// Abrir modal con NavigationPage
+await Navigation.PushModalAsync(new NavigationPage(new LoginPage()));
+
+// Cerrar modal
+await Navigation.PopModalAsync();
+</code></pre>
+<h4 id="cambio-de-mainpage--9-cheatsheet-de-código">Cambio de MainPage — 9. Cheatsheet de código</h4>
+<pre><code class="language-csharp">// .NET 8 y anteriores
+Application.Current.MainPage = new HomePage();
+
+// .NET 9+
+Application.Current.Windows[0].Page = new HomePage();
+
+// Con NavigationPage
+Application.Current.MainPage = new NavigationPage(new HomePage());
+</code></pre>
+<h4 id="shell-básico--9-cheatsheet-de-código">Shell Básico — 9. Cheatsheet de código</h4>
+<pre><code class="language-csharp">// Configuración
+MainPage = new AppShell();
+// O en .NET 9+:
+protected override Window CreateWindow(IActivationState state)
+{
+    return new Window(new AppShell());
+}
+
+// Registrar rutas
+Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetallePage));
+
+// Navegar
+await Shell.Current.GoToAsync(&quot;detalle&quot;);
+
+// Volver
+await Shell.Current.GoToAsync(&quot;..&quot;);
+
+// Volver a la raíz
+await Shell.Current.GoToAsync(&quot;//MainPage&quot;);
+</code></pre>
+<h4 id="paso-de-parámetros-shell">Paso de parámetros (Shell)</h4>
+<pre><code class="language-csharp">// Pasar parámetros simples
+await Shell.Current.GoToAsync($&quot;detalle?id=5&amp;nombre=Laptop&quot;);
+
+// Pasar objetos complejos
+await Shell.Current.GoToAsync(&quot;detalle&quot;, new Dictionary&lt;string, object&gt;
+{
+    { &quot;Producto&quot;, producto }
+});
+
+// Recibir con [QueryProperty]
+[QueryProperty(nameof(Id), &quot;id&quot;)]
+public partial class DetallePage : ContentPage
+{
+    public string Id { get; set; }
+}
+
+// Recibir con IQueryAttributable
+public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+{
+    var producto = query[&quot;Producto&quot;] as Producto;
+}
+</code></pre>
+<h4 id="shell-con-tabs--9-cheatsheet-de-código">Shell con Tabs — 9. Cheatsheet de código</h4>
+<pre><code class="language-xml">&lt;TabBar&gt;
+    &lt;ShellContent Title=&quot;Inicio&quot; Icon=&quot;home.png&quot;
+                  ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                  Route=&quot;InicioPage&quot; /&gt;
+    &lt;ShellContent Title=&quot;Perfil&quot; Icon=&quot;user.png&quot;
+                  ContentTemplate=&quot;{DataTemplate local:PerfilPage}&quot;
+                  Route=&quot;PerfilPage&quot; /&gt;
+&lt;/TabBar&gt;
+</code></pre>
+<h4 id="shell-con-flyout--9-cheatsheet-de-código">Shell con Flyout — 9. Cheatsheet de código</h4>
+<pre><code class="language-xml">&lt;Shell.FlyoutHeader&gt;
+    &lt;Grid&gt;
+        &lt;Label Text=&quot;Mi App&quot; /&gt;
+    &lt;/Grid&gt;
+&lt;/Shell.FlyoutHeader&gt;
+
+&lt;FlyoutItem Title=&quot;Inicio&quot; Icon=&quot;home.png&quot;&gt;
+    &lt;ShellContent ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                  Route=&quot;InicioPage&quot; /&gt;
+&lt;/FlyoutItem&gt;
+
+&lt;MenuItem Text=&quot;Ajustes&quot; Clicked=&quot;OnAjustesClicked&quot; /&gt;
+
+&lt;Shell.FlyoutFooter&gt;
+    &lt;Label Text=&quot;Versión 1.0.0&quot; /&gt;
+&lt;/Shell.FlyoutFooter&gt;
+</code></pre>
+<h4 id="shell-routing-avanzado">Shell Routing avanzado</h4>
+<pre><code class="language-csharp">// Rutas anidadas
+Routing.RegisterRoute(&quot;producto/detalle&quot;, typeof(DetallePage));
+Routing.RegisterRoute(&quot;producto/detalle/comentarios&quot;, typeof(ComentariosPage));
+
+// Navegar a ruta anidada
+await Shell.Current.GoToAsync(&quot;producto/detalle/comentarios&quot;);
+
+// Volver N niveles
+await Shell.Current.GoToAsync(&quot;../..&quot;);
+
+// Ruta absoluta compuesta
+await Shell.Current.GoToAsync(&quot;//InicioPage/detalle&quot;);
+
+// Deep linking
+protected override async void OnAppLinkRequestReceived(Uri uri)
+{
+    if (uri.Host == &quot;producto&quot;)
+    {
+        string id = uri.AbsolutePath.TrimStart(&#39;/&#39;);
+        await Shell.Current.GoToAsync($&quot;detalle?id={id}&quot;);
+    }
+}
+</code></pre>
+<hr>
+<h3 id="10-conclusión">10. Conclusión</h3>
+<p><strong>💡 Regla de oro final:</strong></p>
+<ul>
+<li><strong>Proyecto nuevo</strong> → <code>Shell</code> (con tabs o flyout según nº de secciones).</li>
+<li><strong>Login / Onboarding / Logout</strong> → <strong>Cambio de MainPage</strong>.</li>
+<li><strong>Formulario temporal</strong> → <strong>Modal</strong>.</li>
+<li><strong>Navegación jerárquica</strong> → <code>GoToAsync(&quot;ruta&quot;)</code> (Shell) o <code>PushAsync</code> (NavigationPage).</li>
+<li><strong>Deep linking</strong> → <code>Shell Routing</code>.</li>
+<li><strong>Paso de parámetros</strong> → Por URI (Shell) o por constructor (clásica).</li>
+<li><strong>Paso de objetos complejos</strong> → Solo el ID + recuperar del servicio.</li>
+</ul>
+<h4 id="tabla-de-decisión-rápida">Tabla de decisión rápida</h4>
+<table>
+<thead>
+<tr>
+<th>Si tu app...</th>
+<th>Usa...</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Es nueva y tiene 2-5 secciones</td>
+<td>Shell + Tabs</td>
+</tr>
+<tr>
+<td>Es nueva y tiene 6+ secciones</td>
+<td>Shell + Flyout</td>
+</tr>
+<tr>
+<td>Es nueva y solo tiene jerarquía simple</td>
+<td>Shell Básico</td>
+</tr>
+<tr>
+<td>Necesita login antes de entrar</td>
+<td>Cambio MainPage</td>
+</tr>
+<tr>
+<td>Necesita deep linking</td>
+<td>Shell Routing</td>
+</tr>
+<tr>
+<td>Es una migración de Xamarin.Forms</td>
+<td>NavigationPage</td>
+</tr>
+<tr>
+<td>Es un prototipo muy simple</td>
+<td>NavigationPage</td>
+</tr>
+<tr>
+<td>Necesita formularios modales</td>
+<td>Modal (dentro de Shell)</td>
+</tr>
+</tbody></table>
+<p><strong>Conclusión:</strong> El 90% de las apps modernas en .NET MAUI se construyen con <strong>Shell</strong> (básico, con tabs o con flyout), combinado con <strong>Cambio de MainPage</strong> para login/logout y <strong>Modal</strong> para formularios temporales. Las técnicas clásicas (<code>NavigationPage</code>) solo se justifican en casos muy concretos: migraciones, prototipos o apps de una sola pantalla.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/resumen-de-navegacion/02-stack-tecnologico-recomendado.png" alt="🎯 Stack tecnológico recomendado"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎯 Stack tecnológico recomendado</p>
+<p>🐚</p>
+<p>Shell</p>
+<p>Base de la navegación</p>
+<ul>
+<li></li>
+</ul>
+<p>🔄</p>
+<p>Cambio MainPage</p>
+<p>Login / Logout</p>
+<ul>
+<li></li>
+</ul>
+<p>🪟</p>
+<p>Modal</p>
+<p>Formularios</p>
+</div>
+
+
+<p>Resumen de Navegación en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292187/mod_resource/content/1/Resumen%20de%20Navegaci%C3%B3n.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216845">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — «Shell + NavigationPage dentro»</p>
+<p>Learn no documenta envolver páginas en un <code>NavigationPage</code> dentro de un Shell; sí indica que en una app Shell se puede seguir navegando con la propiedad <code>Navigation</code> (<code>PushAsync</code>), que opera sobre la navegación del propio Shell. Trata esa combinación como no recomendada.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — «Solo Shell soporta deep linking»</p>
+<p>La recepción del enlace es de <code>Application.OnAppLinkRequestReceived</code>; Shell aporta las rutas URI con las que traducir el enlace a una página. Sin Shell se puede navegar igualmente desde ese método.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `MainPage` y .NET 9</p>
+<p>El cheatsheet usa <code>Application.Current.MainPage = …</code>. En la documentación del ciclo de vida de .NET 9 el ejemplo crea la ventana con <code>CreateWindow</code> y ya no asigna <code>MainPage</code>; el propio resumen menciona <code>Windows[0].Page</code> para .NET 9.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0">Navegación en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout?view=net-maui-9.0">Flyout en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs?view=net-maui-9.0">Pestañas en Shell</a>. Referencias de .NET MAUI 9; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Resume</strong> <a href="DI%20-%20NavigationPage.html#9-navigationpage-vs-shell-vs-modal">NavigationPage frente a Shell y modal</a>, <a href="DI%20-%20Shell%20con%20Tabs.html">Shell con Tabs</a> y <a href="DI%20-%20Shell%20con%20Flyout.html">Shell con Flyout</a>.</li>
+<li><strong>Se consulta desde</strong> Elegir una solución, como comparativa general de navegación.</li>
+<li><strong>Se amplía en</strong> <a href="DI%20-%20Shell%20Routing%20avanzado.html">Shell Routing avanzado</a> y cuándo usarlo.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Navegación entre páginas/Resumen de Navegación.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

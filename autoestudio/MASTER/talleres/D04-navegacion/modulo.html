@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 4 · Navegación profesional</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="nav.css">
+</head>
+<body data-dia="4" data-tipo="modulo">
+<div class="app-ventana" data-titulo="Club Deportivo · Navegación">
+  <div class="m-shell" data-modo="flyout" id="shell">
+    <nav class="m-nav" id="flyout" aria-label="Flyout del Shell">
+      <button class="m-hamburguesa" type="button" id="hamburguesa" aria-expanded="true" aria-label="Abrir o cerrar el menú"></button>
+      <p class="m-label" id="flyout-cabecera">Club Deportivo</p>
+      <button class="m-nav-item" type="button" data-flyout="club">Club</button>
+      <button class="m-nav-item" type="button" data-flyout="acerca">Acerca del club</button>
+      <button class="m-nav-item" type="button" id="menu-ayuda">Ayuda</button>
+    </nav>
+    <div class="m-contenido">
+      <div class="m-shell" data-modo="tabbar" id="pestanas">
+        <nav class="m-nav" aria-label="Pestañas de Club">
+          <button class="m-nav-item" type="button" data-tab="socios">Socios</button>
+          <button class="m-nav-item" type="button" data-tab="horario">Horario</button>
+        </nav>
+        <div class="m-contenido">
+
+          <section class="pantalla" data-pantalla="socios" data-nombre="Pestaña Socios · ToolbarItem">
+            <div class="m-barra">
+              <span class="m-barra-titulo" id="titulo-socios" data-solo-temario>Socios</span>
+              <div class="m-titleview" id="titleview" data-ampliacion="Shell.TitleView" data-ancla="#5-ampliación-profesional">
+                <span class="m-logo"></span>
+                <strong>Socios</strong>
+                <span class="m-label" id="titleview-total"></span>
+              </div>
+              <div class="m-toolbar">
+                <button class="m-toolbar-item" type="button" id="nuevo-socio">Nuevo socio</button>
+                <button class="m-toolbar-item m-mas" type="button" id="mas-opciones" aria-label="Más opciones" aria-expanded="false" aria-controls="menu-secundario"></button>
+                <div class="m-menu" id="menu-secundario" hidden>
+                  <button class="m-toolbar-item" type="button">Ayuda</button>
+                </div>
+              </div>
+            </div>
+            <div class="m-pagina">
+              <p class="m-label">Toca un socio para abrir su ficha. La ruta lleva su identificador.</p>
+              <div class="m-lista" id="lista" aria-label="Socios"></div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="horario" data-nombre="Pestaña Horario">
+            <div class="m-barra"><span class="m-barra-titulo">Horario</span></div>
+            <div class="m-pagina">
+              <div class="m-pila">
+                <p class="m-label"><strong>Lunes y miércoles</strong> · Fútbol sala, 18:00</p>
+                <p class="m-label"><strong>Martes</strong> · Pilates, 19:00</p>
+                <p class="m-label"><strong>Sábado</strong> · Natación, 10:00</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="detalle" data-nombre="Detalle por ruta socio?id=">
+            <div class="m-barra">
+              <button class="m-atras" type="button" aria-label="Atrás"></button>
+              <span class="m-barra-titulo">Ficha del socio</span>
+            </div>
+            <div class="m-pagina">
+              <p class="m-label" id="sin-detalle">Sin parámetro de ruta: abre un socio desde la pestaña Socios.</p>
+              <div class="m-pila" id="con-detalle" hidden>
+                <p class="m-label" id="detalle-ruta"></p>
+                <div class="m-border m-ficha" id="tarjeta">
+                  <h2 class="m-subheadline" id="detalle-nombre"></h2>
+                  <p class="m-label" id="detalle-edad"></p>
+                  <p class="m-label" id="detalle-tipo"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="acerca" data-nombre="Flyout: Acerca del club">
+            <div class="m-barra"><span class="m-barra-titulo">Acerca del club</span></div>
+            <div class="m-pagina">
+              <p class="m-label">Club Deportivo de barrio, abierto de lunes a sábado.</p>
+              <p class="m-label">Esta sección es otro FlyoutItem: no tiene pestañas.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="modal" data-nombre="Modal: nuevo socio">
+            <div class="m-pagina">
+              <h1 class="m-headline">Nuevo socio</h1>
+              <div class="m-grid m-formulario">
+                <label class="m-label" for="nombre">Nombre</label>
+                <input class="m-entry" id="nombre" maxlength="40" placeholder="Nombre y apellidos" aria-describedby="error">
+                <label class="m-label" for="edad">Edad</label>
+                <input class="m-entry" id="edad" inputmode="numeric" placeholder="Entre 16 y 99 años" aria-describedby="error">
+              </div>
+              <p class="m-error" id="error" role="alert" hidden></p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="guardar">Guardar</button>
+                <button class="m-button" type="button" id="cancelar">Cancelar</button>
+              </div>
+              <p class="m-label">Página modal: tapa el flyout y las pestañas. Cancelar la cierra sin guardar.</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia4.js"></script>
+</body>
+</html>

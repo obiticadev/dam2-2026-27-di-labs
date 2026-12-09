@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="D02_FichaDeSocio.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:D02_FichaDeSocio.Pages"
+    Title="Club Deportivo">
+
+
+    <ShellContent
+        Title="Ficha de socio"
+        ContentTemplate="{DataTemplate pages:CarneDelClub}"
+        Route="CarneDelClub" />
+
+</Shell>

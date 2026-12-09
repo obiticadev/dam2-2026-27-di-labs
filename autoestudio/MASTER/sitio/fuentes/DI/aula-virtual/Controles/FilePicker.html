@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📁 FilePicker en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-filepicker-en-net-maui">📁 FilePicker en .NET MAUI</h1>
+<p>Guía completa: selección de archivos, filtros, permisos y buenas prácticas</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#metodos">Métodos principales</a></li>
+<li><a href="#configuracion">Configuración: PickOptions y FileResult</a></li>
+<li><a href="#filtros">Filtros de archivos personalizados</a></li>
+<li><a href="#ejemplo">Ejemplo práctico: seleccionar y mostrar una imagen</a></li>
+<li><a href="#permisos">Permisos por plataforma</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>La clase <code>FilePicker</code> permite que una aplicación abra el <strong>explorador de archivos nativo</strong> del dispositivo para que el usuario seleccione archivos desde el almacenamiento local (memoria interna o tarjeta SD), tales como imágenes, PDFs, audios o documentos de texto.</p>
+<p><img src="assets/filepicker/01-representacion-visual-explorador-de-archivos-nativo.png" alt="📱 Representación Visual — Explorador de archivos nativo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Explorador de archivos nativo</p>
+<p>📂 Seleccione una imagen</p>
+<p>🖼️</p>
+<p>foto_vacaciones.jpg</p>
+<p>2.4 MB · Imagen JPEG</p>
+<p>🖼️</p>
+<p>captura_pantalla.png</p>
+<p>1.1 MB · Imagen PNG</p>
+<p>📄</p>
+<p>documento.pdf</p>
+<p>540 KB · PDF</p>
+<p>🎵</p>
+<p>cancion.mp3</p>
+<p>4.2 MB · Audio MP3</p>
+<p>El usuario selecciona el archivo desde el explorador nativo del sistema</p>
+</details>
+
+<p><strong>📌 Importante:</strong> <code>FilePicker</code> requiere el paquete NuGet <code>Microsoft.Maui.Storage</code>, que ya viene incluido en proyectos .NET MAUI por defecto. No necesitas instalar nada adicional.</p>
+<hr>
+<p><a id="metodos"></a></p>
+<h2 id="2-métodos-principales">2. Métodos principales</h2>
+<p>Ambos métodos son <strong>estáticos, asíncronos</strong> y abren la interfaz nativa del sistema operativo.</p>
+<h4 id="-pickasync-un-archivo">📄 PickAsync() Un archivo</h4>
+<p>Abre el selector y espera a que el usuario elija un único elemento. Retorna un objeto <code>FileResult</code> (o <code>null</code> si el usuario cancela la operación).</p>
+<p>public static Task&lt;FileResult&gt; PickAsync(PickOptions options = null);</p>
+<pre><code class="language-csharp">var archivo = await FilePicker.PickAsync();
+
+if (archivo != null)
+{
+    // Procesar archivo
+}
+</code></pre>
+<h4 id="-pickmultipleasync-varios-archivos">📚 PickMultipleAsync() Varios archivos</h4>
+<p>Permite al usuario marcar y devolver múltiples archivos a la vez. Retorna una colección de objetos <code>FileResult</code>.</p>
+<p>public static Task&lt;IEnumerable&lt;FileResult&gt;&gt; PickMultipleAsync(PickOptions options = null);</p>
+<pre><code class="language-csharp">var archivos = await FilePicker.PickMultipleAsync();
+
+if (archivos != null)
+{
+    foreach (var archivo in archivos)
+    {
+        // Procesar cada archivo
+    }
+}
+</code></pre>
+<p><img src="assets/filepicker/02-flujo-de-uso-de-filepicker.png" alt="🔄 Flujo de uso de FilePicker"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>🔄 Flujo de uso de FilePicker</p>
+<p>Usuario pulsa botón</p>
+<p>↓</p>
+<p>await FilePicker.PickAsync(opciones)</p>
+<p>↓</p>
+<p>FileResult != null</p>
+<p>↓</p>
+<p>Procesar archivo</p>
+<p>FileResult == null</p>
+<p>↓</p>
+<p>Usuario canceló</p>
+</details>
+
+<hr>
+<p><a id="configuracion"></a></p>
+<h2 id="3-configuración-pickoptions-y-fileresult">3. Configuración: PickOptions y FileResult</h2>
+<h3 id="clase-pickoptions-configurar-el-selector">Clase PickOptions (configurar el selector)</h3>
+<p>Permite personalizar el comportamiento del explorador antes de abrirlo mediante dos propiedades:</p>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PickerTitle</code></td>
+<td><code>string</code></td>
+<td>El título de la ventana flotante (visible principalmente en Android y Windows).</td>
+</tr>
+<tr>
+<td><code>FileTypes</code></td>
+<td><code>FilePickerFileType</code></td>
+<td>Filtro para que el usuario solo pueda elegir ciertos formatos.</td>
+</tr>
+</tbody></table>
+<p>MAUI incluye filtros por defecto como:</p>
+<ul>
+<li><code>FilePickerFileType.Images</code> — Todas las imágenes</li>
+<li><code>FilePickerFileType.Png</code> — Solo PNG</li>
+<li><code>FilePickerFileType.Jpeg</code> — Solo JPEG</li>
+<li><code>FilePickerFileType.Pdf</code> — Solo PDF</li>
+<li><code>FilePickerFileType.Videos</code> — Todos los vídeos</li>
+</ul>
+<h3 id="clase-fileresult-el-archivo-obtenido">Clase FileResult (el archivo obtenido)</h3>
+<p>Cuando el usuario selecciona un archivo con éxito, obtienes este objeto con sus datos:</p>
+<p>📝 FileName</p>
+<p>Solo el nombre del archivo con su extensión (ej. <code>&quot;foto.jpg&quot;</code>).</p>
+<p>📂 FullPath</p>
+<p>La ruta absoluta en el disco (disponible plenamente en Windows, restringida o virtualizada en Android/iOS por motivos de seguridad).</p>
+<p>📖 OpenReadAsync() Recomendado</p>
+<p>El método más importante. Devuelve un <code>Stream</code> (flujo de datos) que permite leer el contenido del archivo de forma segura sin importar la plataforma.</p>
+<p><strong>💡 Consejo:</strong> Siempre que necesites leer el contenido del archivo (imagen, PDF, texto), usa <code>OpenReadAsync()</code>. Es la forma más segura y multiplataforma.</p>
+<hr>
+<p><a id="filtros"></a></p>
+<h2 id="4-filtros-de-archivos-personalizados">4. Filtros de archivos personalizados</h2>
+<p>Si necesitas un filtro que no está entre los predefinidos, puedes crear uno personalizado:</p>
+<pre><code class="language-csharp">var opcionesPersonalizadas = new PickOptions
+{
+    PickerTitle = &quot;Seleccione un archivo de texto&quot;,
+    FileTypes = new FilePickerFileType(new Dictionary&lt;DevicePlatform, IEnumerable&lt;string&gt;&gt;
+    {
+        { DevicePlatform.Android, new[] { &quot;text/plain&quot;, &quot;application/pdf&quot; } },
+        { DevicePlatform.iOS, new[] { &quot;public.text&quot;, &quot;com.adobe.pdf&quot; } },
+        { DevicePlatform.WinUI, new[] { &quot;.txt&quot;, &quot;.pdf&quot; } },
+        { DevicePlatform.MacCatalyst, new[] { &quot;txt&quot;, &quot;pdf&quot; } }
+    })
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> Cada plataforma usa su propio sistema de tipos MIME (Android) o UTType (iOS). Es importante declarar los filtros correctos para cada plataforma para que el explorador funcione correctamente.</p>
+<h3 id="filtros-predefinidos-más-comunes">Filtros predefinidos más comunes</h3>
+<table>
+<thead>
+<tr>
+<th>Filtro</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FilePickerFileType.Images</code></td>
+<td>Todas las imágenes (JPG, PNG, GIF, BMP, etc.)</td>
+</tr>
+<tr>
+<td><code>FilePickerFileType.Png</code></td>
+<td>Solo imágenes PNG</td>
+</tr>
+<tr>
+<td><code>FilePickerFileType.Jpeg</code></td>
+<td>Solo imágenes JPEG</td>
+</tr>
+<tr>
+<td><code>FilePickerFileType.Pdf</code></td>
+<td>Solo documentos PDF</td>
+</tr>
+<tr>
+<td><code>FilePickerFileType.Videos</code></td>
+<td>Todos los vídeos (MP4, AVI, MOV, etc.)</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="5-ejemplo-práctico-seleccionar-y-mostrar-una-imagen">5. Ejemplo práctico: seleccionar y mostrar una imagen</h2>
+<p>A continuación se muestra un ejemplo limpio y optimizado para abrir el selector, filtrar solo imágenes y renderizarla en pantalla.</p>
+<p><img src="assets/filepicker/03-representacion-visual-selector-preview.png" alt="📱 Representación Visual — Selector + Preview"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Selector + Preview</p>
+<p>🖼️</p>
+<ul>
+<li>📁 Seleccionar Imagen</li>
+</ul>
+</details>
+
+<h3 id="1-interfaz-de-usuario-xaml">1. Interfaz de Usuario (XAML)</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.MostrarImagenPage&quot;
+             Title=&quot;Seleccionar Imagen&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Button Text=&quot;Seleccionar Imagen&quot;
+                Clicked=&quot;OnSeleccionarImagenClicked&quot; /&gt;
+
+        &lt;Image x:Name=&quot;ImagenSeleccionada&quot;
+               HeightRequest=&quot;300&quot;
+               WidthRequest=&quot;300&quot;
+               Aspect=&quot;AspectFit&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="2-código-subyacente-c--optimizado">2. Código Subyacente (C# — Optimizado)</h3>
+<pre><code class="language-csharp">using Microsoft.Maui.Storage;
+
+namespace MiApp;
+
+public partial class MostrarImagenPage : ContentPage
+{
+    public MostrarImagenPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnSeleccionarImagenClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            // 1. Configurar las opciones para que solo muestre imágenes
+            var opciones = new PickOptions
+            {
+                PickerTitle = &quot;Seleccione una imagen&quot;,
+                FileTypes = FilePickerFileType.Images
+            };
+
+            // 2. Abrir el selector de archivos de forma asíncrona
+            var resultado = await FilePicker.PickAsync(opciones);
+
+            if (resultado != null)
+            {
+                // 3. Asignar el flujo del archivo (Stream) directamente al control Image
+                ImagenSeleccionada.Source = ImageSource.FromStream(
+                    async token =&gt; await resultado.OpenReadAsync()
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert(&quot;Error&quot;,
+                $&quot;No se pudo cargar la imagen: {ex.Message}&quot;,
+                &quot;OK&quot;);
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Optimización clave:</strong> Se eliminaron los métodos y variables globales innecesarios para gestionar el <code>Stream</code> manualmente. El método moderno <code>ImageSource.FromStream</code> acepta una expresión lambda asíncrona que consume directamente el archivo seleccionado de forma limpia y <strong>sin fugas de memoria</strong>.</p>
+<h3 id="alternativa-guardar-el-archivo-localmente">Alternativa: guardar el archivo localmente</h3>
+<p>Si necesitas conservar el archivo seleccionado (por ejemplo, para subirlo después), puedes copiarlo a la caché de la app:</p>
+<pre><code class="language-csharp">private async void OnSeleccionarYGuardarClicked(object sender, EventArgs e)
+{
+    var resultado = await FilePicker.PickAsync(new PickOptions
+    {
+        PickerTitle = &quot;Seleccione un archivo&quot;,
+        FileTypes = FilePickerFileType.Images
+    });
+
+    if (resultado == null) return;
+
+    // Ruta segura dentro del sandbox de la app
+    var rutaDestino = Path.Combine(FileSystem.CacheDirectory, resultado.FileName);
+
+    // Copiar el contenido usando Streams (evita problemas de permisos)
+    using (var streamOrigen = await resultado.OpenReadAsync())
+    using (var streamDestino = File.Create(rutaDestino))
+    {
+        await streamOrigen.CopyToAsync(streamDestino);
+    }
+
+    await DisplayAlert(&quot;Éxito&quot;, $&quot;Archivo guardado en: {rutaDestino}&quot;, &quot;OK&quot;);
+}
+</code></pre>
+<hr>
+<p><a id="permisos"></a></p>
+<h2 id="6-permisos-por-plataforma">6. Permisos por plataforma</h2>
+<p><strong>📌 REGLA DE ORO:</strong> Aunque <code>FilePicker</code> funciona de forma automática en la mayoría de los casos de lectura, debes tener en cuenta que es el propio usuario quien concede el acceso de forma explícita al interactuar con el explorador nativo.</p>
+<p>🤖
+Android</p>
+<ul>
+<li>No requiere permisos especiales en el Manifest</li>
+<li>El usuario concede acceso al seleccionar el archivo</li>
+<li>Para acceso persistente, considera usar <code>ACTION_OPEN_DOCUMENT</code></li>
+</ul>
+<p>🍎
+iOS / MacCatalyst</p>
+<ul>
+<li>No requiere permisos en Info.plist</li>
+<li>El usuario concede acceso al seleccionar el archivo</li>
+<li>Para acceso a Fotos, puede requerir <code>NSPhotoLibraryUsageDescription</code></li>
+</ul>
+<p>🪟
+Windows</p>
+<ul>
+<li>No requiere permisos especiales</li>
+<li>Acceso completo al sistema de archivos</li>
+<li><code>FullPath</code> funciona plenamente</li>
+</ul>
+<p><strong>⚠️ Archivos grandes:</strong> Lee siempre el archivo mediante <code>OpenReadAsync()</code>. Intentar mover o copiar el archivo usando su <code>FullPath</code> directamente con la clase clásica <code>System.IO.File</code> puede arrojar errores de <strong>&quot;Acceso denegado&quot;</strong> en dispositivos móviles debido al <strong>Sandboxing</strong> (aislamiento de apps).</p>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="7-buenas-prácticas-y-errores-comunes">7. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa siempre <code>OpenReadAsync()</code> para leer el contenido.</li>
+<li>Envuelve la llamada en un bloque <code>try-catch</code> para manejar errores.</li>
+<li>Verifica que <code>resultado != null</code> antes de procesar.</li>
+<li>Usa filtros de archivo para mejorar la experiencia del usuario.</li>
+<li>Para archivos que necesites conservar, cópialos a <code>FileSystem.CacheDirectory</code> o <code>FileSystem.AppDataDirectory</code>.</li>
+<li>Muestra un indicador de carga si el archivo es grande.</li>
+<li>Usa <code>PickerTitle</code> para dar contexto al usuario.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Usar <code>FullPath</code> directamente con <code>System.IO.File</code>:</strong> Puede fallar en móvil por el sandboxing.</li>
+<li><strong>No manejar el caso <code>null</code>:</strong> El usuario puede cancelar la selección.</li>
+<li><strong>Olvidar el filtro de archivos:</strong> El usuario puede seleccionar cualquier tipo de archivo.</li>
+<li><strong>No liberar el <code>Stream</code>:</strong> Usa <code>using</code> o <code>ImageSource.FromStream</code> para evitar fugas de memoria.</li>
+<li><strong>Asumir permisos:</strong> Aunque no requiera permisos explícitos, el usuario debe conceder acceso.</li>
+</ul>
+<h3 id="tabla-de-métodos-auxiliares-útiles">Tabla de métodos auxiliares útiles</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FileSystem.CacheDirectory</code></td>
+<td>Directorio de caché de la app (se puede limpiar por el sistema).</td>
+</tr>
+<tr>
+<td><code>FileSystem.AppDataDirectory</code></td>
+<td>Directorio de datos de la app (persistente hasta desinstalar).</td>
+</tr>
+<tr>
+<td><code>FileResult.OpenReadAsync()</code></td>
+<td>Devuelve un <code>Stream</code> de lectura del archivo.</td>
+</tr>
+<tr>
+<td><code>ImageSource.FromStream()</code></td>
+<td>Crea una imagen a partir de un <code>Stream</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-subir-archivo-a-un-servidor">Ejemplo: subir archivo a un servidor</h3>
+<pre><code class="language-csharp">private async void OnSubirArchivoClicked(object sender, EventArgs e)
+{
+    var resultado = await FilePicker.PickAsync();
+
+    if (resultado == null) return;
+
+    using var stream = await resultado.OpenReadAsync();
+    using var content = new MultipartFormDataContent();
+
+    content.Add(new StreamContent(stream), &quot;file&quot;, resultado.FileName);
+
+    using var httpClient = new HttpClient();
+    var response = await httpClient.PostAsync(
+        &quot;https://tu-servidor.com/api/upload&quot;,
+        content);
+
+    if (response.IsSuccessStatusCode)
+    {
+        await DisplayAlert(&quot;Éxito&quot;, &quot;Archivo subido correctamente&quot;, &quot;OK&quot;);
+    }
+    else
+    {
+        await DisplayAlert(&quot;Error&quot;, &quot;No se pudo subir el archivo&quot;, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> Para aplicaciones que necesiten acceso recurrente a archivos o directorios, considera usar <code>FolderPicker</code> (disponible en algunas plataformas) o implementar un flujo con <code>Storage Access Framework</code> en Android.</p>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="8-resumen">8. Resumen</h2>
+<p><strong>💡 Puntos clave:</strong></p>
+<ul>
+<li><code>FilePicker.PickAsync()</code> — Selecciona un solo archivo.</li>
+<li><code>FilePicker.PickMultipleAsync()</code> — Selecciona varios archivos.</li>
+<li><code>PickOptions</code> — Configura título y filtros de tipo.</li>
+<li><code>FileResult</code> — Representa el archivo seleccionado.</li>
+<li><code>OpenReadAsync()</code> — Método seguro para leer el archivo.</li>
+<li>No requiere permisos especiales en la mayoría de casos.</li>
+<li>Usa siempre <code>Streams</code> en lugar de <code>FullPath</code>.</li>
+<li>Envuelve todo en <code>try-catch</code> y verifica <code>null</code>.</li>
+</ul>
+<p>Guía de FilePicker en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291640/mod_resource/content/1/FilePicker.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216424">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

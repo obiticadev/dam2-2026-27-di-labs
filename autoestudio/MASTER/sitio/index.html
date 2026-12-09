@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MASTER de .NET MAUI · Desarrollo de Interfaces</title>
+<link rel="stylesheet" href="talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="master-de-net-maui--desarrollo-de-interfaces">MASTER de .NET MAUI · Desarrollo de Interfaces</h1>
+<h2 id="entrar-a-los-talleres">Entrar a los talleres</h2>
+<p><strong><a href="talleres/D07-simulacro/fusion.html">Abrir la app completa</a></strong> · <a href="talleres/D01-alta-socios/modulo.html">Empezar por el día 1</a></p>
+<p>La app completa reúne lo construido durante la semana. Dentro puedes cambiar de día, alternar entre <strong>A · Módulo</strong> y <strong>B · Fusión</strong> y abrir la <strong>Guía del día</strong> sin salir de la app. Para abrir un taller concreto, pulsa su nombre en la tabla; el enlace «Guía» abre sus instrucciones.</p>
+<p>Siete mañanas de dos horas para repasar todo el temario de DI con .NET MAUI y llegar al examen sabiendo construir desde cero, a partir de imágenes de pantallas, una app que mezcle la TienDaApp y el Diario de Bienestar. La app de la semana es un <strong>club deportivo</strong>: socios (con VIP) y registros diarios de entrenamiento y bienestar.</p>
+<p>Diseño completo en <a href="DISE%C3%91O.html">DISEÑO.md</a>; vídeos, tramos y documentación oficial en <a href="MAPA-VIDEOS.html">MAPA-VIDEOS.md</a>.</p>
+<h2 id="la-semana">La semana</h2>
+<table>
+<thead>
+<tr>
+<th>Día</th>
+<th>Taller</th>
+<th>Qué se construye</th>
+<th>Vídeo · construcción · comprobación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="talleres/D01-alta-socios/modulo.html">Alta de socios</a> · <a href="talleres/D01-alta-socios/README.html">Guía</a></td>
+<td>Formulario de alta → objeto; eventos en XAML y con <code>+=</code></td>
+<td>39,5 · 65 · 15 min</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="talleres/D02-ficha-estilo/modulo.html">Ficha con estilo</a> · <a href="talleres/D02-ficha-estilo/README.html">Guía</a></td>
+<td>Ficha del socio con recursos, estilos, temas y estados visuales</td>
+<td>35,5 · 65 · 15 min</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="talleres/D03-lista-socios/modulo.html">Lista de socios</a> · <a href="talleres/D03-lista-socios/README.html">Guía</a></td>
+<td>CollectionView con selección, alta/edición/borrado, foto con FilePicker y doble toque</td>
+<td>37,5 · 65 · 15 min</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="talleres/D04-navegacion/modulo.html">Navegación</a> · <a href="talleres/D04-navegacion/README.html">Guía</a></td>
+<td>Shell (TabBar y Flyout), rutas con parámetros, ToolbarItem, TitleView y modales</td>
+<td>39 · 65 · 15 min</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="talleres/D05-registro-bienestar/modulo.html">Registro y filtros</a> · <a href="talleres/D05-registro-bienestar/README.html">Guía</a></td>
+<td>Registro de bienestar con Picker, DatePicker, Slider, Stepper y Editor; filtros con LINQ</td>
+<td>36 · 65 · 15 min</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="talleres/D06-persistencia/modulo.html">Persistencia</a> · <a href="talleres/D06-persistencia/README.html">Guía</a></td>
+<td>Archivo de texto, JSON, Preferences, async, medias y binding con converter</td>
+<td>40 · 65 · 15 min</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="talleres/D07-simulacro/modulo.html">Simulacro</a> · <a href="talleres/D07-simulacro/README.html">Guía</a></td>
+<td>App nueva desde imágenes de pantallas, en 2 h</td>
+<td>— · 105 · 15 min</td>
+</tr>
+</tbody></table>
+<h2 id="cómo-se-trabaja-cada-día">Cómo se trabaja cada día</h2>
+<ol>
+<li><strong>Vídeos (~40 min).</strong> Solo los tramos indicados en el README del día; se pueden ver a 1,25×. Fíjate en <em>cómo piensa</em> el autor y <em>dónde pone cada cosa</em>, no en copiar su ejemplo.</li>
+<li><strong>Construcción (~65 min).</strong> Proyecto MAUI <strong>nuevo</strong>, desde cero. Abre <code>modulo.html</code> en la segunda pantalla: es la referencia de lo que tiene que hacer la app. Tu versión debe diferir del vídeo en datos, textos o contexto.</li>
+<li><strong>Comprobación (~15 min).</strong> Recorre los criterios del README («acción → resultado esperado») en Windows.</li>
+<li><strong>Fusión (opcional, fuera de las 2 h).</strong> <code>fusion.html</code> reúne los módulos del día 1 al actual en una sola app, para rehacerlos juntos desde cero.</li>
+</ol>
+<h2 id="las-páginas-html">Las páginas HTML</h2>
+<ul>
+<li><strong>Franja superior:</strong> los siete días, cada uno con su color y su carga (vídeo, construcción y comprobación en proporción a los minutos previstos para el día; el vídeo real de cada README puede ser algo menor). Los siete días están construidos; un día tachado indicaría que aún no lo está.</li>
+<li><strong>A · Módulo / B · Fusión:</strong> cambia entre el módulo del día y la fusión con un clic.</li>
+<li><strong>Carril de pantallas:</strong> a la izquierda, cada pantalla de la app. La app también navega sola con sus propios botones.</li>
+<li><strong>Ver con ampliaciones:</strong> apagado, la página muestra <strong>solo el temario</strong>, que es lo que entra en el examen. La cuenta junto al interruptor indica cuántas ampliaciones tiene esa ventana, incluso apagado (se oculta por debajo de 1400 px). Encendido, aparecen las ampliaciones profesionales, cada una con la etiqueta <code>Ampliación: &lt;concepto&gt;</code> que lleva a su sección del README. Al pie del carril, <strong>Ampliaciones de hoy</strong> lista sus nombres y pantallas: pulsar una entrada abre su pantalla y resalta brevemente el elemento. La marca <strong>amp.</strong> identifica las pantallas que contienen alguna ampliación. La lista y las marcas desaparecen al apagar; el interruptor se recuerda entre páginas. Los días sin ampliaciones muestran cuenta 0 y no tienen lista ni marcas.</li>
+<li><strong>Modo noche:</strong> las páginas abren en modo día; el botón Modo noche cambia la ventana de la app y la elección se mantiene al cambiar de día.</li>
+<li><strong>La ventana de la app</strong> imita .NET MAUI en Windows con la plantilla por defecto (botones morados <code>#512BD4</code>, controles de WinUI). Todo lo que ves se puede hacer en MAUI con lo del temario o con la ampliación marcada. Los datos son ficticios y viven en memoria: al recargar vuelven al estado inicial. Excepción: D06 y D07 simulan archivos con el almacenamiento del navegador, así que lo que guardes sigue ahí al recargar (las fusiones de D06 y D07 comparten ese almacenamiento).</li>
+</ul>
+<p>Las páginas funcionan sin conexión, abiertas directamente desde el explorador de archivos. Por eso no incluyen Open Sans, la fuente de la plantilla MAUI: usan Segoe UI o la del sistema, y el texto de tu app puede verse algo distinto.</p>
+<h2 id="trabajar-con-la-ia-sin-que-te-dé-la-solución">Trabajar con la IA sin que te dé la solución</h2>
+<p>Aquí no hay código de solución: lo escribes tú. Usa la IA como compañero, no como generador:</p>
+<ul>
+<li><strong>Si te atascas:</strong> describe qué intentas, qué has escrito y qué pasa. Pide una <strong>pista</strong> o la propiedad/evento que falta, no el código completo.</li>
+<li><strong>Para revisar:</strong> pega tu XAML o tu C# y pide que lo compare con los criterios del README del día y con <code>modulo.html</code>.</li>
+<li><strong>Para entender:</strong> pregunta por qué algo funciona así y pide el enlace a la documentación oficial (están en cada README).</li>
+</ul>
+<h2 id="publicar">Publicar</h2>
+<p>El sitio es la carpeta <code>sitio/</code>, generada desde estos Markdown, las notas de la bóveda y las prácticas que enlazan. Cloudflare Pages recibe la carpeta ya generada: no hay build allí.</p>
+<ol>
+<li><strong>Edita</strong> el README o la nota que quieras cambiar.</li>
+<li><strong>Regenera</strong>, desde <code>MASTER/</code>: <code>node herramientas/publicar.js</code>. Rehace <code>sitio/</code> desde cero y falla con la lista si queda algún enlace o ancla rota.</li>
+<li><strong>Despliega</strong>: <code>npx wrangler pages deploy sitio --project-name &lt;nombre&gt; --branch main</code>. La primera vez, inicia sesión con <code>npx wrangler login</code> y, si te pregunta la rama de producción del proyecto nuevo, elige <code>main</code>: con otra rama, el despliegue saldría como vista previa y no en <code>&lt;nombre&gt;.pages.dev</code>.</li>
+</ol>
+<p>Dependencias: Node ≥ 20 y, una vez, <code>npm ci --prefix herramientas --no-audit --no-fund</code> (instala <code>marked</code>, la única dependencia, solo para el script). Las pruebas usan además <code>playwright-core</code>, instalado aparte (fuera de <code>herramientas/</code>) y pasado con <code>NODE_PATH</code>; las páginas no necesitan nada.</p>
+<h3 id="configuración-para-cloudflare-pages-desde-git">Configuración para Cloudflare Pages desde Git</h3>
+<p>La web publicada es <a href="https://master-maui.pages.dev/">https://master-maui.pages.dev/</a>. El proyecto Pages <code>master-maui</code> está conectado directamente a GitHub desde el 2026-12-04; sustituye al proyecto de subida directa conservando la misma URL. No usa un Worker independiente ni GitHub Actions.</p>
+<p>Configuración aplicada al proyecto Pages:</p>
+<ul>
+<li><strong>Repositorio:</strong> <code>obiticadev/dam2-2026-27-di-labs</code>.</li>
+<li><strong>Rama de producción:</strong> <code>main</code>.</li>
+<li><strong>Directorio raíz:</strong> <code>autoestudio/MASTER</code>.</li>
+<li><strong>Framework:</strong> ninguno.</li>
+<li><strong>Comando de compilación:</strong> vacío; el sitio ya está generado y guardado en Git.</li>
+<li><strong>Directorio de salida:</strong> <code>sitio</code> (relativo al directorio raíz).</li>
+<li><strong>Ramas de vista previa:</strong> ninguna, si solo se quiere publicar <code>main</code>.</li>
+<li><strong>Rutas de vigilancia de compilación → incluir:</strong> <code>autoestudio/MASTER/*</code> (relativa a la raíz del repositorio; incluye sus subcarpetas). Quita el patrón global <code>*</code> para que los cambios en otras carpetas no disparen despliegues.</li>
+</ul>
+<p>Después de editar las fuentes, ejecuta <code>node herramientas/publicar.js</code> <strong>en tu equipo</strong> y sube también <code>sitio/</code> en el mismo commit. El generador consulta notas de la bóveda local, que no está disponible en Cloudflare; por eso Pages sirve el resultado ya generado, sin ejecutar el generador ni compilar el resto del repositorio.</p>
+</main>
+</body>
+</html>

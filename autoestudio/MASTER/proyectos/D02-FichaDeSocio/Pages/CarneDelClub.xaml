@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="D02_FichaDeSocio.Pages.CarneDelClub"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Ficha de socio">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Style x:Key="FichaBase" TargetType="Border">
+                <Setter Property="Padding" Value="20" />
+                <Setter Property="StrokeThickness" Value="2" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+                <Setter Property="Stroke" Value="{DynamicResource ColorClub}" />
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#212121}" />
+            </Style>
+
+            <Style
+                x:Key="FichaVIP"
+                BasedOn="{StaticResource FichaBase}"
+                TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFF4CF, Dark=#3B310F}" />
+                <Setter Property="Stroke" Value="{AppThemeBinding Light=#8A6500, Dark=#E2C265}" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="10"
+            MaximumWidthRequest="600"
+            Spacing="20">
+            <Label
+                FontSize="Header"
+                HorizontalOptions="Start"
+                Text="Carné del club" />
+            <Border x:Name="carta" Style="{StaticResource FichaBase}">
+
+                <VerticalStackLayout Spacing="10">
+                    <Label
+                        x:Name="nombre"
+                        FontSize="Large"
+                        Text="Nombre" />
+                    <Label
+                        x:Name="edad"
+                        FontSize="Default"
+                        Text="Edad" />
+                    <Label
+                        x:Name="tipoDeSocio"
+                        FontSize="Default"
+                        Text="Socio normal" />
+                    <Label
+                        x:Name="acceso"
+                        FontSize="Default"
+                        Text="Acceso a la sala de entrenamiento." />
+                </VerticalStackLayout>
+            </Border>
+            <HorizontalStackLayout Spacing="10">
+                <Button Clicked="ActivarVIP_Clicked" Text="Activar VIP" />
+                <Button Clicked="BloquearEdicion_Clicked" Text="Bloquear edición" />
+            </HorizontalStackLayout>
+            <Border StrokeThickness="0">
+                <VerticalStackLayout Spacing="10">
+                    <Label FontSize="Default" Text="Nombre del carné" />
+                    <Border Stroke="Grey" StrokeThickness="1">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+                        <Entry
+                            x:Name="nombreDelCarne"
+                            MaxLength="28"
+                            Placeholder="Ej: Ana Ruiz">
+                            <Entry.Triggers>
+                                <Trigger TargetType="Entry" Property="IsEnabled" Value="False">
+                                    <Setter Property="BackgroundColor" Value="LightGrey" />
+                                    <Setter Property="PlaceholderColor" Value="White" />
+                                </Trigger>
+                            </Entry.Triggers>
+                        </Entry>
+                    </Border>
+                    <Label
+                        x:Name="mensajeErrorNombreDelCarne"
+                        FontSize="Default"
+                        IsVisible="False"
+                        Text="Escribe el nombre del carné."
+                        TextColor="red" />
+                    <Button
+                        x:Name="aplicarCambios"
+                        Clicked="aplicarCambios_Clicked"
+                        HorizontalOptions="Start"
+                        Text="Aplicar nombre" />
+                </VerticalStackLayout>
+            </Border>
+            <HorizontalStackLayout Spacing="10">
+                <Label
+                    Padding="10,5"
+                    BackgroundColor="{StaticResource ColorClub}"
+                    Text="Color fijo al abrir"
+                    TextColor="White"
+                    VerticalOptions="Center" />
+                <Label
+                    x:Name="colorACambiar"
+                    Padding="10,5"
+                    BackgroundColor="{DynamicResource ColorClub}"
+                    Text="Color actual del club"
+                    TextColor="White"
+                    VerticalOptions="Center" />
+                <Button
+                    x:Name="cambiarColor"
+                    Clicked="cambiarColor_Clicked"
+                    Text="Cambiar color del club" />
+            </HorizontalStackLayout>
+            <Label Text="El color fijo conserva el valor inicial; el actual cambia sin reconstruir la ficha." />
+            <HorizontalStackLayout Spacing="10">
+                <Button
+                    x:Name="colorSistema"
+                    Clicked="colorSistema_Clicked"
+                    HorizontalOptions="Start"
+                    Text="Simular Windows oscuro" />
+                <Label Text="Tema del sistema simulado: claro." VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Label Text="El botón de simulación sustituye aquí al ajuste de tema de Windows. Datos ficticios en memoria." />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

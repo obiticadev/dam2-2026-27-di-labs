@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Paso a paso: lectura y escritura en JSON</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--paso-a-paso-lectura-y-escritura-en-json">DI — Paso a paso: lectura y escritura en JSON</h1>
+<p>Inicio · Desarrollo de Interfaces · RA2 · Persistencia</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Seguir un recorrido completo y ordenado: JSON en <code>Resources/Raw</code> como <code>MauiAsset</code>, clase modelo, <code>OpenAppPackageFileAsync</code>, <code>DeserializeAsync</code>, guardar con <code>Serialize</code> + <code>File.WriteAllText</code> y leer con respaldo.</p>
+<ul>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#paso-1-prepara-el-terreno-el-json-y-el-proyecto">Paso 1: Prepara el terreno (El JSON y el Proyecto)</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#paso-3-abrir-el-archivo-json">Paso 3: Abrir el archivo JSON</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#paso-5-el-método-completo">Paso 5: El método completo</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#paso-7-guardar-el-json-en-el-dispositivo">Paso 7: Guardar el JSON en el dispositivo</a></li>
+<li><a href="DI%20-%20Paso%20a%20paso%20JSON.html#paso-8-leer-lo-guardado-con-fallback-a-raw">Paso 8: Leer lo guardado (con fallback a Raw)</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Reconstruir el orden de los ocho pasos y la decisión del paso 8.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">1 videojuegos.json en Resources/Raw (MauiAsset)
+2 class Videojuego { Titulo, … }        ← nombres iguales a las claves
+3 using Stream s = await FileSystem.Current.OpenAppPackageFileAsync(&quot;videojuegos.json&quot;)
+4 List&lt;Videojuego&gt; l = await JsonSerializer.DeserializeAsync&lt;List&lt;Videojuego&gt;&gt;(s)
+5 método async con try/catch y &quot;?? new List&lt;Videojuego&gt;()&quot;
+6 ruta = Path.Combine(FileSystem.AppDataDirectory, &quot;videojuegos.json&quot;)
+7 File.WriteAllText(ruta, JsonSerializer.Serialize(l))
+8 ¿File.Exists(ruta)? ── sí ─► leer lo guardado
+                      └ no ─► leer el empaquetado (y, opcionalmente, copiarlo)
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Lo empaquetado se abre con <code>OpenAppPackageFileAsync</code> (no tiene ruta de disco utilizable); lo guardado se lee con <code>File</code> y la ruta de <code>AppDataDirectory</code>.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Tu JSON tiene <code>&quot;titulo&quot;</code> y la clase <code>Titulo</code>. Tras deserializar, todos los títulos son <code>null</code>. ¿Por qué y qué opción lo resuelve?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>System.Text.Json</code> distingue mayúsculas y minúsculas por defecto, así que <code>&quot;titulo&quot;</code> no se asigna a <code>Titulo</code>. Se pasa <code>new JsonSerializerOptions { PropertyNameCaseInsensitive = true }</code> (paso 5) o se igualan los nombres.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="paso-a-paso-lectura-y-escritura-en-json">Paso a paso: lectura y escritura en JSON</h3>
+<blockquote>
+<p>Recurso del aula «¡¡¡NUEVO!!! Paso a paso lectura y escritura en JSON» (id 222315): presentación de ocho páginas HTML (<code>paso1.html</code>…<code>paso8.html</code>). Se reúnen en un documento en su orden original; cada paso conserva su H1, sus enlaces Anterior/Siguiente y su línea de procedencia.</p>
+</blockquote>
+<h3 id="paso-1-prepara-el-terreno-el-json-y-el-proyecto">Paso 1: Prepara el terreno (El JSON y el Proyecto)</h3>
+<p>Antes de escribir una sola línea de C#, necesitamos tener los datos y saber dónde ponerlos en nuestro proyecto de .NET MAUI.</p>
+<h4 id="11-crea-tu-archivo-json">1.1 Crea tu archivo JSON</h4>
+<p>Imagina que queremos cargar una lista de videojuegos. Crea un archivo llamado videojuegos.json con este contenido:</p>
+<pre><code class="language-block">[
+  {
+    &quot;Id&quot;: 1,
+    &quot;Titulo&quot;: &quot;The Legend of Zelda&quot;,
+    &quot;Genero&quot;: &quot;Aventura&quot;
+  },
+  {
+    &quot;Id&quot;: 2,
+    &quot;Titulo&quot;: &quot;God of War&quot;,
+    &quot;Genero&quot;: &quot;Acción&quot;
+  }
+]
+</code></pre>
+<h4 id="12-ubicación-crítica-resourcesraw">1.2 Ubicación Crítica: Resources/Raw</h4>
+<p>En .NET MAUI, los archivos que queremos que viajen empaquetados con la app (como imágenes o datos de solo lectura) deben ir en una carpeta específica. <strong>Si lo pones en otra carpeta, el código no lo encontrará al ejecutarse en el móvil.</strong></p>
+<p>Arrastra tu archivo videojuegos.json a la carpeta Resources/Raw de tu proyecto (si no existe, créala).</p>
+<h4 id="13-acción-de-compilación-mauiasset">1.3 Acción de Compilación: MauiAsset</h4>
+<p>Haz clic derecho sobre el archivo JSON en el Explorador de Soluciones y selecciona <strong>Propiedades</strong>. Asegúrate de que la <strong>Acción de compilación</strong> sea <strong>MauiAsset</strong>.</p>
+<p><em>¿Por qué?</em> Esto le dice a Visual Studio que incluya el archivo dentro del paquete instalable (APK/IPA) para que esté disponible en tiempo de ejecución. La documentación oficial de MAUI indica que todo lo que esté en Resources\Raw se trata automáticamente como <code>MauiAsset</code>.</p>
+<p><a href="#">Anterior</a> <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso2.html">Siguiente: El Modelo en C#</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso1.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-2-el-molde-clase-modelo">Paso 2: El Molde (Clase Modelo)</h3>
+<p>Para que C# entienda el JSON, necesitamos una clase cuyas propiedades coincidan con las claves del archivo JSON. Si el JSON tiene &quot;Titulo&quot;, la clase debe tener una propiedad &quot;Titulo&quot;.</p>
+<h4 id="21-crear-la-clase-videojuego">2.1 Crear la clase Videojuego</h4>
+<p>Crea un nuevo archivo de clase en tu proyecto (por ejemplo, en una carpeta llamada Models) llamado Videojuego.cs:</p>
+<pre><code class="language-block">namespace TuApp.Models;
+
+public class Videojuego
+{
+    public int Id { get; set; }
+    public string Titulo { get; set; }
+    public string Genero { get; set; }
+}
+</code></pre>
+<h4 id="22-por-qué-es-importante-la-coincidencia-de-nombres">2.2 ¿Por qué es importante la coincidencia de nombres?</h4>
+<p>La biblioteca <code>System.Text.Json</code> (incluida en .NET 9) es <strong>sensible a mayúsculas y minúsculas</strong> por defecto.</p>
+<ul>
+<li>Si en el JSON escribes <code>&quot;titulo&quot;</code> (minúscula) y en C# escribes <code>Titulo</code> (mayúscula), la propiedad se quedará en <code>null</code> a menos que configures opciones especiales.</li>
+<li>Para mantenerlo simple en este ejemplo, asegúrate de que las mayúsculas coincidan exactamente.</li>
+</ul>
+<p><strong>Tip para el futuro:</strong> Si no quieres preocuparte por las mayúsculas, en el Paso 5 verás cómo usar <code>PropertyNameCaseInsensitive = true</code>.</p>
+<p><a href="#paso-1-prepara-el-terreno-el-json-y-el-proyecto">Anterior: El JSON</a> <a href="#paso-3-abrir-el-archivo-json">Siguiente: Abrir el archivo</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso2.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-3-abrir-el-archivo-json">Paso 3: Abrir el archivo JSON</h3>
+<p>Antes de convertir el JSON en objetos, primero hay que <strong>abrirlo</strong>. En MAUI no se usa <code>File.ReadAllText</code> con una ruta normal, porque el archivo viaja dentro del paquete de la app (APK/IPA).</p>
+<h4 id="31-la-herramienta-correcta-filesystem">3.1 La herramienta correcta: FileSystem</h4>
+<p>MAUI nos da <code>FileSystem.Current.OpenAppPackageFileAsync</code>. Devuelve un <strong>Stream</strong> (un flujo de datos) que representa el archivo abierto.</p>
+<pre><code class="language-block">// Necesitamos este using al principio del archivo
+using Microsoft.Maui.Storage;
+
+// Abrimos el archivo y obtenemos un Stream
+using Stream archivo = await FileSystem.Current
+    .OpenAppPackageFileAsync(&quot;videojuegos.json&quot;);
+</code></pre>
+<h4 id="32-qué-es-un-stream-y-por-qué-no-un-string">3.2 ¿Qué es un Stream y por qué no un string?</h4>
+<ul>
+<li>Un <code>Stream</code> es como un tubo por el que van pasando los bytes del archivo.</li>
+<li>Es más eficiente que leer todo a un <code>string</code> gigante en memoria, sobre todo con JSON grandes.</li>
+<li>El <code>using</code> delante de <code>Stream</code> asegura que el archivo se cierre automáticamente al terminar (libera recursos).</li>
+</ul>
+<h4 id="33-el-nombre-del-archivo-debe-coincidir">3.3 El nombre del archivo debe coincidir</h4>
+<p>Fíjate que pasamos <code>&quot;videojuegos.json&quot;</code> como texto. Ese nombre debe ser <strong>exactamente</strong> el del archivo que pusiste en Resources/Raw. Ni mayúsculas de más, ni rutas raras.</p>
+<p><strong>💡 Truco para clase:</strong> si te sale una excepción <code>FileNotFoundException</code>, el 90% de las veces es porque el nombre no coincide o porque olvidaste poner el archivo en Resources/Raw.</p>
+<p><a href="#paso-2-el-molde-clase-modelo">Anterior: El Modelo</a> <a href="#paso-4-convertir-el-json-en-objetos">Siguiente: Deserializar</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso3.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-4-convertir-el-json-en-objetos">Paso 4: Convertir el JSON en objetos</h3>
+<p>Ya tenemos el archivo abierto como <code>Stream</code>. Ahora toca la conversión: pasar de texto JSON a una <code>List&lt;Videojuego&gt;</code>. Esto se llama <strong>deserializar</strong>.</p>
+<h4 id="41-la-línea-mágica">4.1 La línea mágica</h4>
+<p>Usamos <code>JsonSerializer</code>, que viene incluido en .NET 9 (no hace falta instalar nada).</p>
+<pre><code class="language-block">// Necesitamos este using al principio del archivo
+using System.Text.Json;
+
+// Convertimos el Stream a una lista de Videojuego
+List&lt;Videojuego&gt; lista = await JsonSerializer
+    .DeserializeAsync&lt;List&lt;Videojuego&gt;&gt;(archivo);
+</code></pre>
+<h4 id="42-leyendo-la-línea-de-izquierda-a-derecha">4.2 Leyendo la línea de izquierda a derecha</h4>
+<ul>
+<li><code>List&lt;Videojuego&gt; lista</code> → &quot;Quiero una lista de videojuegos&quot;.</li>
+<li><code>JsonSerializer.DeserializeAsync</code> → &quot;Convierte el JSON en objetos&quot;.</li>
+<li><code>&lt;List&lt;Videojuego&gt;&gt;</code> → &quot;Y el resultado será una lista de Videojuego&quot;.</li>
+<li><code>(archivo)</code> → &quot;Usa este stream que abrimos en el Paso 3&quot;.</li>
+</ul>
+<p>En castellano: <em>&quot;Léeme este stream como una lista de videojuegos, por favor&quot;</em>.</p>
+<h4 id="43-por-qué-el-json-es-un-array--">4.3 ¿Por qué el JSON es un array <code>( )</code>?</h4>
+<p>Fíjate que en el Paso 1 el JSON empezaba con <code>[</code>. Eso indica un array. Por eso deserializamos a <code>List&lt;T&gt;</code>. Si el JSON empezara con <code>{</code> (un objeto único), usaríamos <code>DeserializeAsync&lt;Videojuego&gt;</code> sin el <code>List</code>.</p>
+<p><strong>📌 Sobre nombres de propiedades:</strong> <code>System.Text.Json</code> distingue mayúsculas/minúsculas. Si en el JSON pones <code>&quot;titulo&quot;</code> y en C# <code>Titulo</code>, se quedará en <code>null</code>. Lo veremos en el Paso 5.</p>
+<p><a href="#paso-3-abrir-el-archivo-json">Anterior: Abrir el archivo</a> <a href="#paso-5-el-método-completo">Siguiente: Juntarlo todo</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso4.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-5-el-método-completo">Paso 5: El método completo</h3>
+<p>Ya conoces las piezas por separado. Ahora las juntamos en un método real que podrías llamar desde tu página.</p>
+<h4 id="51-el-método-completo">5.1 El método completo</h4>
+<pre><code class="language-block">using System.Text.Json;
+using Microsoft.Maui.Storage;
+using TuApp.Models;
+
+public async Task&lt;List&lt;Videojuego&gt;&gt; CargarVideojuegos()
+{
+    try
+    {
+        // 1. Abrir el archivo (Paso 3)
+        using Stream archivo = await FileSystem.Current
+            .OpenAppPackageFileAsync(&quot;videojuegos.json&quot;);
+
+        // 2. Deserializar (Paso 4)
+        List&lt;Videojuego&gt; lista = await JsonSerializer
+            .DeserializeAsync&lt;List&lt;Videojuego&gt;&gt;(archivo);
+
+        // 3. Devolver la lista (o vacía si vino null)
+        return lista ?? new List&lt;Videojuego&gt;();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($&quot;Error al leer JSON: {ex.Message}&quot;);
+        return new List&lt;Videojuego&gt;();
+    }
+}
+</code></pre>
+<h4 id="52-novedades-respecto-a-los-pasos-anteriores">5.2 Novedades respecto a los pasos anteriores</h4>
+<ul>
+<li><strong>try/catch:</strong> si el archivo no existe o el JSON está mal formado, la app no se cae. Devolvemos una lista vacía y mostramos el error por consola.</li>
+<li><strong>return lista ?? new List&lt;Videojuego&gt;():</strong> si <code>DeserializeAsync</code> devuelve <code>null</code> (JSON vacío, por ejemplo), devolvemos una lista vacía en lugar de <code>null</code>. Así quien llame al método no tiene que comprobar <code>null</code>.</li>
+<li><strong>async Task:</strong> todo el método es asíncrono, así no bloqueamos la interfaz de usuario mientras se lee el archivo.</li>
+</ul>
+<h4 id="53-cómo-usarlo-desde-tu-página">5.3 Cómo usarlo desde tu página</h4>
+<p>En el code-behind de tu página (por ejemplo en <code>OnAppearing</code>):</p>
+<pre><code class="language-block">protected override async void OnAppearing()
+{
+    base.OnAppearing();
+
+    List&lt;Videojuego&gt; juegos = await CargarVideojuegos();
+
+    // Ya tienes la lista en memoria. Por ejemplo:
+    MiCollectionView.ItemsSource = juegos;
+}
+</code></pre>
+<p><strong>⚠️ ¿Y si las mayúsculas no coinciden?</strong><br>Si tu JSON usa <code>&quot;titulo&quot;</code> y tu clase <code>Titulo</code>, añade estas opciones:</p>
+<pre><code class="language-block">var opciones = new JsonSerializerOptions
+{
+    PropertyNameCaseInsensitive = true
+};
+
+List&lt;Videojuego&gt; lista = await JsonSerializer
+    .DeserializeAsync&lt;List&lt;Videojuego&gt;&gt;(archivo, opciones);
+</code></pre>
+<h4 id="54-errores-típicos-checklist">5.4 Errores típicos (checklist)</h4>
+<ul>
+<li>❌ <code>FileNotFoundException</code> → el archivo no está en Resources/Raw o el nombre no coincide.</li>
+<li>❌ Lista con propiedades a <code>null</code> → mayúsculas/minúsculas distintas entre JSON y C#.</li>
+<li>❌ <code>JsonException</code> → el JSON tiene una coma de más, una llave sin cerrar, etc. Valídalo en <a href="https://jsonlint.com">jsonlint.com</a>.</li>
+<li>❌ La app se congela al entrar → olvidaste el <code>await</code> o el método no es <code>async</code>.</li>
+</ul>
+<p><a href="#paso-4-convertir-el-json-en-objetos">Anterior: Deserializar</a> <a href="#paso-6-dónde-guardar-el-archivo">Siguiente: Dónde guardar</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso5.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-6-dónde-guardar-el-archivo">Paso 6: Dónde guardar el archivo</h3>
+<p>Leer de <code>Resources/Raw</code> está muy bien para datos de solo lectura, pero si queremos <strong>guardar cambios</strong> necesitamos una carpeta donde la app pueda escribir. En MAUI esa carpeta es <code>FileSystem.AppDataDirectory</code>.</p>
+<h4 id="61-la-ruta-válida-en-todas-las-plataformas">6.1 La ruta válida en todas las plataformas</h4>
+<p><code>FileSystem.AppDataDirectory</code> devuelve la carpeta privada de datos de la app, adaptada automáticamente a cada sistema operativo (Android, iOS, Windows, macOS). Es la forma correcta de obtener una ruta de escritura sin poner rutas absolutas ni condicionales por plataforma.</p>
+<pre><code class="language-block">// Necesitamos este using al principio del archivo
+using Microsoft.Maui.Storage;
+using System.IO;
+
+// Carpeta base de datos de la app (válida en todas las plataformas)
+string carpeta = FileSystem.AppDataDirectory;
+
+// Ruta completa al archivo que queremos guardar
+string ruta = Path.Combine(carpeta, &quot;videojuegos.json&quot;);
+</code></pre>
+<h4 id="62-por-qué-pathcombine-y-no-concatenar-con-">6.2 ¿Por qué Path.Combine y no concatenar con &quot;+&quot;?</h4>
+<ul>
+<li><code>Path.Combine</code> usa el separador correcto en cada plataforma (<code>/</code> en Android/iOS, <code>\</code> en Windows).</li>
+<li>Evita errores tontos de dobles barras o barras que faltan.</li>
+<li>Es la forma estándar en .NET; si lo ves en cualquier proyecto, es buena señal.</li>
+</ul>
+<h4 id="63-la-regla-de-oro-no-guardes-la-ruta-reconstrúyela">6.3 La regla de oro: no guardes la ruta, reconstrúyela</h4>
+<p>En iOS la ruta absoluta incluye un identificador que <strong>cambia</strong> al reinstalar la app o al hacer una compilación limpia. Por eso, nunca guardes la ruta completa en una variable persistente ni en preferencias. Siempre que necesites la ruta, vuelve a llamar a <code>Path.Combine(FileSystem.AppDataDirectory, &quot;videojuegos.json&quot;)</code>.</p>
+<p><strong>💡 Regla mental:</strong> <code>AppDataDirectory</code> te da la carpeta; tú solo pones el nombre del archivo. Nada de rutas absolutas escritas a mano.</p>
+<p><a href="#paso-5-el-método-completo">Anterior: El método completo</a> <a href="#paso-7-guardar-el-json-en-el-dispositivo">Siguiente: Guardar el JSON</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso6.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-7-guardar-el-json-en-el-dispositivo">Paso 7: Guardar el JSON en el dispositivo</h3>
+<p>Ya tenemos la ruta. Ahora toca escribir el archivo. El patrón es: serializar la lista a <code>string</code> y escribir ese string con <code>File.WriteAllText</code>.</p>
+<h4 id="71-serializar-el-paso-inverso-al-paso-4">7.1 Serializar: el paso inverso al Paso 4</h4>
+<p>En el Paso 4 convertíamos JSON → objetos con <code>DeserializeAsync</code>. Para guardar hacemos lo contrario: objetos → JSON con <code>JsonSerializer.Serialize</code>.</p>
+<pre><code class="language-block">using System.Text.Json;
+
+// Convertimos la lista de objetos a un string JSON
+string json = JsonSerializer.Serialize(lista);
+</code></pre>
+<h4 id="72-escribir-el-archivo">7.2 Escribir el archivo</h4>
+<pre><code class="language-block">using System.IO;
+using Microsoft.Maui.Storage;
+
+public void GuardarVideojuegos(List&lt;Videojuego&gt; lista)
+{
+    try
+    {
+        // 1. Objetos → string JSON
+        string json = JsonSerializer.Serialize(lista);
+
+        // 2. Ruta válida en todas las plataformas
+        string ruta = Path.Combine(
+            FileSystem.AppDataDirectory,
+            &quot;videojuegos.json&quot;);
+
+        // 3. Escribir el archivo
+        File.WriteAllText(ruta, json);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($&quot;Error al guardar: {ex.Message}&quot;);
+    }
+}
+</code></pre>
+<h4 id="73-detalles-que-conviene-entender">7.3 Detalles que conviene entender</h4>
+<ul>
+<li><code>File.WriteAllText</code> crea el archivo si no existe, y lo sobrescribe si ya existe. No hace falta comprobar antes con <code>File.Exists</code>.</li>
+<li>Aquí no usamos <code>using</code> ni <code>Stream</code> porque <code>WriteAllText</code> abre, escribe y cierra por nosotros. Para JSON pequeños o medianos es perfectamente válido.</li>
+<li>Si la lista es muy grande, existe <code>JsonSerializer.SerializeAsync</code> con un <code>FileStream</code>, pero para este tutorial no hace falta.</li>
+</ul>
+<p><strong>⚠️ Lo que NO puedes hacer:</strong> escribir en <code>Resources/Raw</code>. Esa carpeta va dentro del paquete de la app (APK/IPA) y es de solo lectura. Cualquier intento de escribir ahí fallará. Los datos modificables siempre van a <code>AppDataDirectory</code>.</p>
+<p><a href="#paso-6-dónde-guardar-el-archivo">Anterior: Dónde guardar</a> <a href="#paso-8-leer-lo-guardado-con-fallback-a-raw">Siguiente: Leer con fallback</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso7.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<h3 id="paso-8-leer-lo-guardado-con-fallback-a-raw">Paso 8: Leer lo guardado (con fallback a Raw)</h3>
+<p>Ya sabemos guardar en <code>AppDataDirectory</code> y ya sabemos leer de <code>Resources/Raw</code>. El flujo habitual en una app real es: <strong>intentar leer lo guardado; si no existe (primera ejecución), leer el JSON empaquetado y, opcionalmente, copiarlo a <code>AppDataDirectory</code></strong>.</p>
+<h4 id="81-la-lógica-en-una-frase">8.1 La lógica en una frase</h4>
+<p>&quot;Si el archivo existe en <code>AppDataDirectory</code>, léelo de ahí. Si no existe, léelo del paquete (<code>Raw</code>).&quot;</p>
+<h4 id="82-el-método-completo">8.2 El método completo</h4>
+<pre><code class="language-block">using System.Text.Json;
+using System.IO;
+using Microsoft.Maui.Storage;
+using TuApp.Models;
+
+public async Task&lt;List&lt;Videojuego&gt;&gt; CargarVideojuegos()
+{
+    try
+    {
+        // 1. Ruta del archivo guardado en el dispositivo
+        string rutaGuardada = Path.Combine(
+            FileSystem.AppDataDirectory,
+            &quot;videojuegos.json&quot;);
+
+        // 2. ¿Existe ya un archivo guardado?
+        if (File.Exists(rutaGuardada))
+        {
+            // 2a. Sí: lo leemos del dispositivo
+            string jsonGuardado = File.ReadAllText(rutaGuardada);
+            return JsonSerializer.Deserialize&lt;List&lt;Videojuego&gt;&gt;(jsonGuardado)
+                ?? new List&lt;Videojuego&gt;();
+        }
+
+        // 3. No existe: leemos el empaquetado en Resources/Raw
+        using Stream archivo = await FileSystem.Current
+            .OpenAppPackageFileAsync(&quot;videojuegos.json&quot;);
+
+        List&lt;Videojuego&gt; lista = await JsonSerializer
+            .DeserializeAsync&lt;List&lt;Videojuego&gt;&gt;(archivo);
+
+        return lista ?? new List&lt;Videojuego&gt;();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($&quot;Error al cargar: {ex.Message}&quot;);
+        return new List&lt;Videojuego&gt;();
+    }
+}
+</code></pre>
+<h4 id="83-diferencias-con-el-método-del-paso-5">8.3 Diferencias con el método del Paso 5</h4>
+<ul>
+<li><strong>Primero comprobamos <code>File.Exists</code></strong> en <code>AppDataDirectory</code>. Si el usuario ya guardó cambios, esos son los datos &quot;buenos&quot;.</li>
+<li><strong>Si no existe</strong>, caemos al <code>Raw</code> con <code>OpenAppPackageFileAsync</code>, exactamente como en el Paso 5.</li>
+<li><strong>Dos formas de leer</strong>: lo guardado se lee con <code>File.ReadAllText</code> (ruta normal del sistema de archivos); lo empaquetado se lee con <code>OpenAppPackageFileAsync</code> (API del paquete de la app). No son intercambiables.</li>
+</ul>
+<h4 id="84-variante-copiar-el-raw-a-appdatadirectory-en-la-primera-ejecución">8.4 Variante: copiar el Raw a AppDataDirectory en la primera ejecución</h4>
+<p>Si quieres que, tras la primera lectura, el archivo ya exista en <code>AppDataDirectory</code> (para que el siguiente guardado sobrescriba sobre una base existente), puedes hacer esto:</p>
+<pre><code class="language-block">using Stream archivo = await FileSystem.Current
+    .OpenAppPackageFileAsync(&quot;videojuegos.json&quot;);
+
+using Stream destino = File.Create(rutaGuardada);
+await archivo.CopyToAsync(destino);
+</code></pre>
+<p>Con eso, la primera vez copias el JSON empaquetado a la carpeta de datos; a partir de ahí, todo son lecturas y escrituras normales con <code>File</code>.</p>
+<p><strong>🧠 Resumen para llevarse a casa:</strong><br><strong>Leer empaquetado</strong> → <code>OpenAppPackageFileAsync(&quot;nombre.json&quot;)</code> (solo lectura).<br><strong>Leer/guardar en el dispositivo</strong> → <code>Path.Combine(FileSystem.AppDataDirectory, &quot;nombre.json&quot;)</code> + <code>File.ReadAllText</code> / <code>File.WriteAllText</code>.<br><strong>Patrón real</strong> → intentar el guardado; si no existe, caer al empaquetado y (opcionalmente) copiarlo.</p>
+<p><a href="#paso-7-guardar-el-json-en-el-dispositivo">Anterior: Guardar el JSON</a> <a href="#">Fin de la presentación</a></p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/298627/mod_resource/content/1/paso8.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=222315">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Vallas `block`</p>
+<p>El original etiqueta sus bloques de código como <code>block</code>: se conservan así y no se resalta la sintaxis.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Fragmentos parciales</p>
+<p>Los fragmentos con <code>using</code> dentro de un método (pasos 3 y 4) son partes de un método <code>async</code>; no compilan solos.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Ocho páginas en un documento</p>
+<p>La fuente reúne en orden las páginas <code>paso1.html</code>…<code>paso8.html</code> del aula; cada paso conserva su título y su enlace «Fuente». Los enlaces «Anterior/Siguiente» llevan aquí al paso correspondiente de esta nota.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Revisión</p>
+<p>Revisión documental del 2026-11-30: el contenido es correcto en lo esencial y coincide con lo que Learn dice de <code>OpenAppPackageFileAsync</code> (solo lectura) y de <code>AppDataDirectory</code>.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-system-helpers?view=net-maui-9.0">Ayudantes del sistema de archivos</a> · <a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/how-to">Serializar y deserializar JSON</a>.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Concreta</strong> <a href="DI%20-%20Archivos%20y%20JSON.html#7-archivos-incluidos-en-el-proyecto-resourcesraw">los recursos de <code>Resources/Raw</code></a> y <a href="DI%20-%20Archivos%20y%20JSON.html#2-filesystemappdatadirectory"><code>AppDataDirectory</code></a> de Archivos y JSON.</li>
+<li><strong>Se relaciona con</strong> persistencia y serialización.</li>
+<li><strong>Se diferencia de</strong> la persistencia en <code>Preferences</code> de el manual del Diario.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Persistencia/Paso a paso lectura y escritura en JSON.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

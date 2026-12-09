@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 1 · Alta de socios</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="alta.css">
+</head>
+<body data-dia="1" data-tipo="modulo">
+
+<div class="app-ventana" data-titulo="Club Deportivo">
+  <section class="pantalla" data-pantalla="alta" data-nombre="Alta de socios">
+    <div class="m-barra"><span class="m-barra-titulo">Alta de socios</span></div>
+    <div class="m-pagina">
+      <h1 class="m-headline">Nuevo socio</h1>
+      <p class="m-label" data-solo-temario>Introduce el nombre y la edad para inscribir a un socio en el club.</p>
+      <p class="m-label" data-ampliacion="ReturnType y Completed" data-ancla="#5-ampliación-profesional">Introduce el nombre y la edad para inscribir a un socio en el club. Intro en el nombre pasa a la edad.</p>
+      <div class="m-grid" style="grid-template-columns: auto minmax(0, 1fr); --row-spacing: 12px; --col-spacing: 16px; align-items: center; max-width: 560px;">
+        <label class="m-label" for="nombre">Nombre</label>
+        <input class="m-entry" id="nombre" placeholder="Nombre y apellidos" maxlength="40" aria-describedby="caracteres error">
+        <p class="m-label" id="caracteres" style="grid-column: 2;">0 / 40 caracteres</p>
+        <label class="m-label" for="edad">Edad</label>
+        <input class="m-entry" id="edad" placeholder="Entre 16 y 99 años" inputmode="numeric" aria-describedby="error">
+        <p class="m-error" id="error" role="alert" style="grid-column: 1 / -1;" hidden></p>
+      </div>
+      <div class="m-fila" style="--spacing: 12px;">
+        <button class="m-button" type="button" id="guardar">Dar de alta</button>
+        <button class="m-button" type="button" id="limpiar">Limpiar</button>
+      </div>
+      <div class="m-pila" style="--spacing: 12px;" aria-live="polite" aria-atomic="true">
+        <p class="m-label" id="total">Altas de esta sesión: 0</p>
+        <p class="m-label" id="sin-altas">Todavía no has dado de alta a ningún socio.</p>
+        <div id="resumen" hidden>
+          <div class="m-pila" style="--spacing: 6px;">
+            <h2 class="m-subheadline" style="text-align: left;">Último socio dado de alta</h2>
+            <p class="m-label">Nombre: <span id="resumen-nombre"></span></p>
+            <p class="m-label">Edad: <span id="resumen-edad"></span></p>
+          </div>
+        </div>
+      </div>
+      <p class="m-label">Datos de ejemplo, solo en memoria. Al recargar se reinician las altas.</p>
+    </div>
+  </section>
+</div>
+
+<script src="../_marco/marco.js"></script>
+<script>
+(() => {
+  'use strict';
+  const socios = [];
+  const nombre = document.getElementById('nombre');
+  const edad = document.getElementById('edad');
+  const error = document.getElementById('error');
+  const guardar = document.getElementById('guardar');
+  const caracteres = document.getElementById('caracteres');
+
+  nombre.addEventListener('input', () => {
+    caracteres.textContent = `${nombre.value.length} / 40 caracteres`;
+  });
+  nombre.addEventListener('keydown', e => { // ampliación: ReturnType="Next" + Completed → Edad.Focus()
+    if (e.key === 'Enter' && !e.isComposing && document.body.classList.contains('con-ampliaciones')) {
+      e.preventDefault();
+      edad.focus();
+    }
+  });
+  edad.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      darDeAlta();
+    }
+  });
+  guardar.addEventListener('click', darDeAlta);
+  document.getElementById('limpiar').addEventListener('click', () => {
+    nombre.value = edad.value = '';
+    caracteres.textContent = '0 / 40 caracteres';
+    error.textContent = '';
+    error.hidden = true;
+    nombre.focus();
+  });
+
+  async function darDeAlta() {
+    if (guardar.disabled) return;
+    const textoNombre = nombre.value.trim();
+    const textoEdad = edad.value.trim();
+    const numeroEdad = Number(textoEdad);
+    let mensaje = '';
+    if (!textoNombre) mensaje = 'Escribe el nombre del socio.';
+    else if (!/^[+-]?\d+$/.test(textoEdad) || !Number.isInteger(numeroEdad) || numeroEdad < 16 || numeroEdad > 99) {
+      mensaje = 'La edad debe ser un número entero entre 16 y 99 años.';
+    } else if (socios.some(s => s.nombre.toLowerCase() === textoNombre.toLowerCase())) {
+      mensaje = 'Ya existe un socio con ese nombre.';
+    }
+    error.textContent = mensaje;
+    error.hidden = !mensaje;
+    if (mensaje) return;
+
+    const focoPrevio = document.activeElement;
+    guardar.disabled = true;
+    try {
+      const confirmado = await Marco.alerta('Confirmar alta', `¿Dar de alta a ${textoNombre}, de ${numeroEdad} años?`, 'Sí, dar de alta', 'Cancelar');
+      if (!confirmado) return;
+      const socio = { nombre: textoNombre, edad: numeroEdad };
+      socios.push(socio);
+      document.getElementById('resumen-nombre').textContent = socio.nombre;
+      document.getElementById('resumen-edad').textContent = `${socio.edad} años`;
+      document.getElementById('total').textContent = `Altas de esta sesión: ${socios.length}`;
+      document.getElementById('sin-altas').hidden = true;
+      document.getElementById('resumen').hidden = false;
+    } finally {
+      guardar.disabled = false;
+      focoPrevio.focus();
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actividad 4 — Aplicación de Gestión de Tienda (TienDaApp)</title>
+<link rel="stylesheet" href="../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="actividad-4--aplicación-de-gestión-de-tienda-tiendaapp">Actividad 4 — Aplicación de Gestión de Tienda (TienDaApp)</h1>
+<p>Tarea del aula de Desarrollo de Interfaces (id 220353). Apertura: 4 de noviembre de 2026 · Cierre: 15 de noviembre de 2026.
+Adjuntos: enunciado PDF (9 páginas), <code>datosClientes.txt</code> y <code>toolbaritems.png</code>. Material de apoyo del aula: «Manual Completo: Aplicación de Gestión de Tienda (TienDaApp)» y «Controles y directivas de TiendaApp».</p>
+<h2 id="enunciado-resumen-fiel-del-pdf">Enunciado (resumen fiel del PDF)</h2>
+<p>Aplicación de escritorio .NET MAUI para gestionar los clientes de una tienda: lee los datos iniciales de <code>datosClientes.txt</code> (campos separados por <code>#</code>), permite altas, bajas y modificaciones y guarda los cambios en el archivo. Logo, nombre y colores son personales. El campo VIP se guarda como <code>True</code>/<code>False</code>, pero se recomienda mostrar «Sí»/«No» con un <code>IValueConverter</code>.</p>
+<ol>
+<li><strong>Bienvenida</strong>: logo, nombre de la tienda y reloj en tiempo real abajo a la izquierda. Al arrancar se cargan los clientes en memoria.</li>
+<li><strong>Altas</strong>: <code>ToolbarItems</code> (Añadir, Modificar, Borrar, Limpiar), <code>CollectionView</code> de clientes a la izquierda, formulario con <code>Entry</code> y <code>CheckBox</code>/<code>Switch</code> VIP a la derecha, y un botón Guardar. Validaciones: campos vacíos, duplicados (el correo es la clave), borrar sin selección y confirmación de borrado, con <code>DisplayAlert</code>.</li>
+<li><strong>Consulta en lista</strong>: <code>CollectionView</code> con todos los campos, ordenada por apellidos y nombre; dos <code>Picker</code> con su <code>Label</code>: ciudad (solo ciudades con clientes) y tipo (Todos, VIP, No VIP).</li>
+<li><strong>Consulta individual con búsqueda</strong>: <code>CollectionView</code> con scroll, <code>Entry</code> que filtra en tiempo real con <code>TextChanged</code>, icono distinto para VIP y no VIP, y botones Anterior/Siguiente que recorren la lista resaltando el cliente seleccionado.</li>
+</ol>
+<h2 id="contenido-de-esta-carpeta">Contenido de esta carpeta</h2>
+<table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mi-solucion/</code></td>
+<td>Mi proyecto <code>Ej4_Tienda</code></td>
+</tr>
+<tr>
+<td><code>solucion-profesor/</code></td>
+<td>Solución del profesor (<code>TiendaApp</code>), copiada sin modificar desde el aula (2026-11-30)</td>
+</tr>
+</tbody></table>
+<p>Enunciado con facsímil, manual, lectura de la solución y aclaraciones: nota «DI — Actividad 4 — TienDaApp» de la bóveda.</p>
+</main>
+</body>
+</html>

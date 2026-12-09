@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Styles.xaml</title>
+<link rel="stylesheet" href="../../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1>Styles.xaml</h1>
+<pre><code>﻿&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;
+&lt;?xaml-comp compile=&quot;true&quot; ?&gt;
+&lt;ResourceDictionary 
+    xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+    xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;&gt;
+
+    &lt;Style TargetType=&quot;ActivityIndicator&quot;&gt;
+        &lt;Setter Property=&quot;Color&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;IndicatorView&quot;&gt;
+        &lt;Setter Property=&quot;IndicatorColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}&quot;/&gt;
+        &lt;Setter Property=&quot;SelectedIndicatorColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray100}}&quot;/&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Border&quot;&gt;
+        &lt;Setter Property=&quot;Stroke&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}&quot; /&gt;
+        &lt;Setter Property=&quot;StrokeShape&quot; Value=&quot;Rectangle&quot;/&gt;
+        &lt;Setter Property=&quot;StrokeThickness&quot; Value=&quot;1&quot;/&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;BoxView&quot;&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Button&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource PrimaryDarkText}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot;/&gt;
+        &lt;Setter Property=&quot;BorderWidth&quot; Value=&quot;0&quot;/&gt;
+        &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;8&quot;/&gt;
+        &lt;Setter Property=&quot;Padding&quot; Value=&quot;14,10&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}&quot; /&gt;
+                            &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                    &lt;VisualState x:Name=&quot;PointerOver&quot; /&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;CheckBox&quot;&gt;
+        &lt;Setter Property=&quot;Color&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;Color&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;DatePicker&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Editor&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot; /&gt;
+        &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}&quot; /&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Entry&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot; /&gt;
+        &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}&quot; /&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Frame&quot;&gt;
+        &lt;Setter Property=&quot;HasShadow&quot; Value=&quot;False&quot; /&gt;
+        &lt;Setter Property=&quot;BorderColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}&quot; /&gt;
+        &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;8&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;ImageButton&quot;&gt;
+        &lt;Setter Property=&quot;Opacity&quot; Value=&quot;1&quot; /&gt;
+        &lt;Setter Property=&quot;BorderColor&quot; Value=&quot;Transparent&quot;/&gt;
+        &lt;Setter Property=&quot;BorderWidth&quot; Value=&quot;0&quot;/&gt;
+        &lt;Setter Property=&quot;CornerRadius&quot; Value=&quot;0&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;Opacity&quot; Value=&quot;0.5&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                    &lt;VisualState x:Name=&quot;PointerOver&quot; /&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Label&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot; /&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot; /&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Span&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Label&quot; x:Key=&quot;Headline&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;32&quot; /&gt;
+        &lt;Setter Property=&quot;HorizontalOptions&quot; Value=&quot;Center&quot; /&gt;
+        &lt;Setter Property=&quot;HorizontalTextAlignment&quot; Value=&quot;Center&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Label&quot; x:Key=&quot;SubHeadline&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource MidnightBlue}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;24&quot; /&gt;
+        &lt;Setter Property=&quot;HorizontalOptions&quot; Value=&quot;Center&quot; /&gt;
+        &lt;Setter Property=&quot;HorizontalTextAlignment&quot; Value=&quot;Center&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;ListView&quot;&gt;
+        &lt;Setter Property=&quot;SeparatorColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}&quot; /&gt;
+        &lt;Setter Property=&quot;RefreshControlColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Picker&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;TitleColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                            &lt;Setter Property=&quot;TitleColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;ProgressBar&quot;&gt;
+        &lt;Setter Property=&quot;ProgressColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;ProgressColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;RadioButton&quot;&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot;/&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;RefreshView&quot;&gt;
+        &lt;Setter Property=&quot;RefreshColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;SearchBar&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;{StaticResource Gray500}&quot; /&gt;
+        &lt;Setter Property=&quot;CancelButtonColor&quot; Value=&quot;{StaticResource Gray500}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot; /&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot; /&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                            &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;SearchHandler&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;{StaticResource Gray500}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot; /&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot; /&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot; /&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                            &lt;Setter Property=&quot;PlaceholderColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Shadow&quot;&gt;
+        &lt;Setter Property=&quot;Radius&quot; Value=&quot;15&quot; /&gt;
+        &lt;Setter Property=&quot;Opacity&quot; Value=&quot;0.5&quot; /&gt;
+        &lt;Setter Property=&quot;Brush&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;Offset&quot; Value=&quot;10,10&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Slider&quot;&gt;
+        &lt;Setter Property=&quot;MinimumTrackColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;MaximumTrackColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}&quot; /&gt;
+        &lt;Setter Property=&quot;ThumbColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;MinimumTrackColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot;/&gt;
+                            &lt;Setter Property=&quot;MaximumTrackColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot;/&gt;
+                            &lt;Setter Property=&quot;ThumbColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot;/&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;SwipeItem&quot;&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Switch&quot;&gt;
+        &lt;Setter Property=&quot;OnColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;ThumbColor&quot; Value=&quot;{StaticResource White}&quot; /&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;OnColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                            &lt;Setter Property=&quot;ThumbColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                    &lt;VisualState x:Name=&quot;On&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;OnColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray200}}&quot; /&gt;
+                            &lt;Setter Property=&quot;ThumbColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource White}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                    &lt;VisualState x:Name=&quot;Off&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;ThumbColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;TimePicker&quot;&gt;
+        &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;Transparent&quot;/&gt;
+        &lt;Setter Property=&quot;FontFamily&quot; Value=&quot;OpenSansRegular&quot;/&gt;
+        &lt;Setter Property=&quot;FontSize&quot; Value=&quot;14&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumHeightRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;MinimumWidthRequest&quot; Value=&quot;44&quot;/&gt;
+        &lt;Setter Property=&quot;VisualStateManager.VisualStateGroups&quot;&gt;
+            &lt;VisualStateGroupList&gt;
+                &lt;VisualStateGroup x:Name=&quot;CommonStates&quot;&gt;
+                    &lt;VisualState x:Name=&quot;Normal&quot; /&gt;
+                    &lt;VisualState x:Name=&quot;Disabled&quot;&gt;
+                        &lt;VisualState.Setters&gt;
+                            &lt;Setter Property=&quot;TextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}&quot; /&gt;
+                        &lt;/VisualState.Setters&gt;
+                    &lt;/VisualState&gt;
+                &lt;/VisualStateGroup&gt;
+            &lt;/VisualStateGroupList&gt;
+        &lt;/Setter&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Page&quot; ApplyToDerivedTypes=&quot;True&quot;&gt;
+        &lt;Setter Property=&quot;Padding&quot; Value=&quot;0&quot;/&gt;
+        &lt;Setter Property=&quot;BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;Shell&quot; ApplyToDerivedTypes=&quot;True&quot;&gt;
+        &lt;Setter Property=&quot;Shell.BackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.ForegroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.TitleColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource SecondaryDarkText}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.DisabledColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.UnselectedColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray200}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.NavBarHasShadow&quot; Value=&quot;False&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.TabBarBackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Black}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.TabBarForegroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.TabBarTitleColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;Shell.TabBarUnselectedColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;NavigationPage&quot;&gt;
+        &lt;Setter Property=&quot;BarBackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource OffBlack}}&quot; /&gt;
+        &lt;Setter Property=&quot;BarTextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;IconColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource White}}&quot; /&gt;
+    &lt;/Style&gt;
+
+    &lt;Style TargetType=&quot;TabbedPage&quot;&gt;
+        &lt;Setter Property=&quot;BarBackgroundColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray950}}&quot; /&gt;
+        &lt;Setter Property=&quot;BarTextColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Magenta}, Dark={StaticResource White}}&quot; /&gt;
+        &lt;Setter Property=&quot;UnselectedTabColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray950}}&quot; /&gt;
+        &lt;Setter Property=&quot;SelectedTabColor&quot; Value=&quot;{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource Gray200}}&quot; /&gt;
+    &lt;/Style&gt;
+
+&lt;/ResourceDictionary&gt;
+</code></pre>
+</main>
+</body>
+</html>

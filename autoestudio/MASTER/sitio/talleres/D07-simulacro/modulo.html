@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 7 · Simulacro: Escuela de Música Allegro</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="../D06-persistencia/persistencia.css">
+<link rel="stylesheet" href="simulacro.css">
+</head>
+<body data-dia="7" data-tipo="modulo">
+<div class="app-ventana" data-titulo="Escuela de Música Allegro">
+  <div class="m-shell" data-modo="flyout" id="shell">
+    <nav class="m-nav" id="flyout" aria-label="Menú lateral">
+      <button class="m-hamburguesa" type="button" id="hamburguesa" aria-expanded="true" aria-label="Abrir o cerrar el menú"></button>
+      <p class="m-label" id="flyout-cabecera">Escuela Allegro</p>
+      <button class="m-nav-item" type="button" data-flyout="escuela">Escuela</button>
+      <button class="m-nav-item" type="button" data-flyout="datos">Datos</button>
+      <button class="m-nav-item" type="button" id="menu-acerca">Acerca de</button>
+    </nav>
+    <div class="m-contenido">
+      <div class="m-shell" data-modo="tabbar" id="pestanas">
+        <nav class="m-nav" aria-label="Pestañas de Escuela">
+          <button class="m-nav-item" type="button" data-tab="alumnos">Alumnos</button>
+          <button class="m-nav-item" type="button" data-tab="registrar">Registrar</button>
+          <button class="m-nav-item" type="button" data-tab="practicas">Prácticas</button>
+        </nav>
+        <div class="m-contenido">
+
+          <section class="pantalla" data-pantalla="alumnos" data-nombre="Alumnos · vacío, con datos y selección">
+            <div class="m-barra">
+              <span class="m-barra-titulo">Alumnos</span>
+              <div class="m-toolbar"><button class="m-toolbar-item" type="button" id="nuevo-alumno">Nuevo alumno</button></div>
+            </div>
+            <div class="m-pagina">
+              <p class="m-label" data-solo-temario>Un toque selecciona; doble toque abre la ficha. El borde dorado indica matrícula Premium.</p>
+              <p class="m-label" data-ampliacion="SwipeView" data-ancla="#5-ampliación-profesional">Un toque selecciona; doble toque abre la ficha. El borde dorado indica matrícula Premium. Desliza una fila hacia la izquierda para Editar o Borrar.</p>
+              <div class="m-lista" id="lista-alumnos" role="listbox" aria-label="Alumnos"></div>
+              <p class="m-vacio" id="vacio-alumnos">Todavía no hay alumnos. Pulsa «Nuevo alumno» para dar de alta el primero.</p>
+              <p class="m-label" id="seleccion" aria-live="polite">Ningún alumno seleccionado.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="editar" disabled>Editar</button>
+                <button class="m-button" type="button" id="borrar" disabled>Borrar</button>
+              </div>
+              <p class="m-label" id="alumnos-estado" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="alumno" data-nombre="Modal Alumno · validación y confirmación">
+            <div class="m-pagina">
+              <h1 class="m-headline" id="modal-titulo">Nuevo alumno</h1>
+              <div class="m-grid m-formulario">
+                <label class="m-label" for="nombre" data-solo-temario>Nombre</label>
+                <label class="m-label" for="nombre" data-ampliacion="VisualStateManager.GoToState" data-ancla="#5-ampliación-profesional">Nombre</label>
+                <input class="m-entry" id="nombre" maxlength="40" placeholder="Nombre y apellidos" aria-describedby="error">
+                <label class="m-label" for="edad">Edad</label>
+                <input class="m-entry" id="edad" inputmode="numeric" placeholder="Entre 6 y 90 años" aria-describedby="error">
+                <label class="m-label" for="instrumento">Instrumento</label>
+                <select class="m-picker" id="instrumento" aria-describedby="error">
+                  <option value="" disabled selected>Elige un instrumento</option>
+                  <option>Piano</option><option>Guitarra</option><option>Violín</option><option>Batería</option><option>Canto</option>
+                </select>
+                <span class="m-label">Matrícula</span>
+                <label class="m-label"><input class="m-check" type="checkbox" id="premium"> Premium (clases extra y sala de ensayo)</label>
+                <span class="m-label">Foto</span>
+                <div class="m-fila m-foto-fila">
+                  <img class="m-imagen m-foto" id="foto-previa" alt="Foto elegida" hidden>
+                  <span class="m-label" id="sin-foto">Sin foto</span>
+                  <button class="m-button" type="button" id="elegir-foto">Elegir foto…</button>
+                  <input type="file" id="archivo-foto" accept="image/png,image/jpeg" hidden>
+                </div>
+              </div>
+              <p class="m-error" id="error" role="alert" hidden></p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="guardar">Guardar</button>
+                <button class="m-button" type="button" id="cancelar">Cancelar</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="ficha" data-nombre="Ficha por ruta · doble toque">
+            <div class="m-barra">
+              <button class="m-atras" type="button" aria-label="Atrás"></button>
+              <span class="m-barra-titulo">Ficha del alumno</span>
+            </div>
+            <div class="m-pagina">
+              <p class="m-label" id="sin-ficha">Abre un alumno con doble toque desde la lista.</p>
+              <div id="con-ficha" hidden><div class="m-border m-ficha" id="tarjeta">
+                <div class="m-fila m-ficha-cab">
+                  <img class="m-imagen m-foto" id="foto-ficha" alt="Foto del alumno" hidden>
+                  <span class="m-label m-sin-foto" id="sin-foto-ficha">Sin foto</span>
+                  <div class="m-pila">
+                    <h2 class="m-subheadline" id="ficha-nombre"></h2>
+                    <p class="m-label" id="ficha-numero"></p>
+                  </div>
+                </div>
+                <p class="m-label" id="ficha-datos"></p>
+                <p class="m-label m-matricula" id="ficha-matricula"></p>
+                <p class="m-label" id="ficha-practicas"></p>
+              </div></div>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="registrar" data-nombre="Registrar práctica · validación">
+            <div class="m-barra"><span class="m-barra-titulo">Registrar práctica</span></div>
+            <div class="m-pagina">
+              <div class="m-grid m-formulario">
+                <label class="m-label" for="reg-alumno">Alumno</label>
+                <select class="m-picker" id="reg-alumno" aria-describedby="reg-error"><option value="" disabled selected>Elige un alumno</option></select>
+                <label class="m-label" for="reg-fecha">Fecha</label>
+                <input class="m-datepicker" type="date" id="reg-fecha" aria-describedby="reg-error">
+                <span class="m-label" id="reg-valoracion-texto">Valoración: 5 / 10</span>
+                <input class="m-slider" type="range" id="reg-valoracion" min="1" max="10" step="1" value="5" aria-labelledby="reg-valoracion-texto">
+                <span class="m-label" id="reg-horas-texto">Horas: 1,0 h</span>
+                <div class="m-stepper"><button type="button" id="horas-menos" aria-label="Restar media hora"></button><button class="mas" type="button" id="horas-mas" aria-label="Sumar media hora"></button></div>
+                <label class="m-label" for="reg-notas">Notas</label>
+                <textarea class="m-editor" id="reg-notas" maxlength="200" placeholder="Qué has practicado…" aria-describedby="reg-notas-cuenta"></textarea>
+                <p class="m-label m-columna" id="reg-notas-cuenta">0 / 200</p>
+              </div>
+              <p class="m-error" id="reg-error" role="alert" hidden></p>
+              <div class="m-fila m-acciones"><button class="m-button" type="button" id="reg-registrar">Registrar práctica</button></div>
+              <p class="m-label" id="reg-estado" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="practicas" data-nombre="Prácticas · filtros y media">
+            <div class="m-barra"><span class="m-barra-titulo">Prácticas</span></div>
+            <div class="m-pagina">
+              <div class="m-filtros">
+                <div class="m-searchbar"><input type="search" id="buscar" placeholder="Buscar en las notas" aria-label="Buscar en las notas"></div>
+                <select class="m-picker" id="filtro-alumno" aria-label="Filtrar por alumno"><option value="" disabled selected>Todos los alumnos</option></select>
+                <button class="m-button" type="button" id="limpiar">Limpiar filtros</button>
+              </div>
+              <div class="m-pila m-media">
+                <p class="m-label" id="media-texto">Media de valoración: sin datos</p>
+                <progress class="m-progress" id="media-barra" value="0" max="1" aria-labelledby="media-texto"></progress>
+              </div>
+              <div class="m-lista" id="lista-practicas" aria-label="Prácticas"></div>
+              <p class="m-vacio" id="vacio-practicas">Todavía no hay prácticas.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="datos" data-nombre="Datos · guardar, cargar y fallo de carga">
+            <div class="m-barra"><span class="m-barra-titulo">Datos</span></div>
+            <div class="m-pagina m-datos">
+              <p class="m-label">Archivos alumnos.json, practicas.json y resumen.txt, en la carpeta de datos de la app.</p>
+              <p class="m-label" id="ultimo-guardado">Último guardado: nunca</p>
+              <p class="m-label" id="cambios">Sin cambios pendientes.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="guardar-json">Guardar</button>
+                <button class="m-button" type="button" id="cargar-json">Cargar</button>
+                <button class="m-button" type="button" id="exportar-txt">Exportar resumen (.txt)</button>
+                <button class="m-button" type="button" id="leer-txt">Leer resumen</button>
+              </div>
+              <p class="m-label" id="datos-estado" aria-live="polite"></p>
+              <p class="m-error" id="datos-error" role="alert" hidden></p>
+              <p class="m-label m-texto-archivo" id="resumen-txt" hidden></p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="archivos" data-nombre="Simulador de archivos (solo HTML)">
+            <div class="m-barra"><span class="m-barra-titulo">Simulador de archivos</span></div>
+            <div class="m-pagina m-datos">
+              <p class="m-label">Solo HTML, no forma parte del enunciado: el navegador hace de disco. Recargar la página equivale a cerrar y abrir la app.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="sim-ejemplos">Escribir archivos de ejemplo y cargarlos</button>
+                <button class="m-button" type="button" id="sim-borrar">Borrar datos guardados</button>
+                <button class="m-button" type="button" id="sim-vaciar">Vaciar practicas.json</button>
+                <button class="m-button" type="button" id="sim-corromper">Corromper practicas.json</button>
+              </div>
+              <p class="m-label">alumnos.json</p><pre class="m-archivo" id="archivo-alumnos"></pre>
+              <p class="m-label">practicas.json</p><pre class="m-archivo" id="archivo-practicas"></pre>
+              <p class="m-label">resumen.txt</p><pre class="m-archivo" id="archivo-resumen"></pre>
+              <p class="m-label">Preferencias</p><pre class="m-archivo" id="archivo-prefs"></pre>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia7.js"></script>
+</body>
+</html>

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAPA DE VÍDEOS · MASTER de .NET MAUI</title>
+<link rel="stylesheet" href="talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="mapa-de-vídeos--master-de-net-maui">MAPA DE VÍDEOS · MASTER de .NET MAUI</h1>
+<p>Vídeos de la lista <a href="https://www.youtube.com/playlist?list=PLA6V-IrRGAMjpeCI8aKxD8zO4d_yubG_j">Curso .NET MAUI — Programar Es Vivir</a>, elegidos para el temario según <a href="DISE%C3%91O.html">DISEÑO.md</a>. Los vídeos externos para los huecos se añaden en el bloque B2.</p>
+<p><strong>Cómo se verificó (2026-12-03):</strong> subtítulos automáticos en castellano descargados con <code>yt-dlp</code> y leídos con marcas cada ~20 s. Cada tramo lleva al inicio una frase literal de la transcripción. Se comprobaron al azar 7 frases contra su minuto (083, 059, 096, 007, 012, 089 y 042) y todas cuadran a ±20 s. Los tramos están verificados <strong>con el texto, no con la imagen</strong>: en los vídeos 093, 094 y 096 parte del código solo se ve en pantalla.</p>
+<p><strong>Abreviaturas:</strong> <code>DI/</code> = <code>Asignaturas/DI - Desarrollo de Interfaces/</code> (ruta desde la raíz de la bóveda). Decisión: <strong>D</strong> = encaje directo · <strong>A</strong> = ampliación · <strong>F</strong> = fuera de alcance · <strong>P</strong> = pendiente.</p>
+<p><strong>Avisos generales:</strong> el autor usa .NET 6 y Visual Studio en Windows, y fija la página de inicio con <code>MainPage =</code> en <code>App.xaml.cs</code>, que hoy es un patrón antiguo. Varios vídeos usan un ViewModel con <code>INotifyPropertyChanged</code>: esa parte es MVVM y queda fuera de alcance. Ningún vídeo usa Shell.</p>
+<h2 id="resumen-por-día">Resumen por día</h2>
+<p>Minutos de la lista más los externos (ver «Vídeos externos») con decisión D:</p>
+<table>
+<thead>
+<tr>
+<th>Día</th>
+<th>Vídeos (D)</th>
+<th>Minutos D</th>
+<th>Ajuste</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>004, 005, 010, 012, 013, 024, 037, 058</td>
+<td>≈ 39,5</td>
+<td>Se quitan la creación del proyecto con .NET 6 (005) y la forma corta del Grid (012). El externo de eventos <code>+=</code> queda como complementario</td>
+</tr>
+<tr>
+<td>2</td>
+<td>018, 083, 084, 086, 087, 089</td>
+<td>≈ 35,5</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>015, 016, 049, 050, 051, 052, 007 (BindingContext) + FilePicker y gestos (externos)</td>
+<td>≈ 37,5</td>
+<td>El tramo de paso de datos del 007 se traslada del día 4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>006, 007, 059 + Shell (externos)</td>
+<td>≈ 39</td>
+<td>El 008 (TabbedPage) pasa a complementario: en clase las pestañas se hacen con Shell. Se quita la intro del 006</td>
+</tr>
+<tr>
+<td>5</td>
+<td>028, 031, 032, 033, 036, 039, 042 + LINQ (externos)</td>
+<td>≈ 36</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>091, 092, 093, 094, 095, 096 + almacenamiento y async (externos)</td>
+<td>≈ 40</td>
+<td>El vídeo de JSON queda complementario: el de almacenamiento ya hace <code>Serialize</code>/<code>Deserialize</code></td>
+</tr>
+</tbody></table>
+<h2 id="día-1--formulario-de-alta--objeto-eventos">Día 1 · Formulario de alta → objeto, eventos</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Concepto · nota</th>
+<th>Qué demuestra</th>
+<th>Tramos (qué mirar · «frase de inicio»)</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=dFNTZgG4nEg">004 · Qué es XAML</a> (9:50)</td>
+<td>XML/XAML · <code>DI/RA2/DI - RA2 1 — Por qué XML para interfaces.md</code>, <code>DI/RA2/DI - RA2 3 — Anatomía del documento XAML.md</code></td>
+<td>Teoría con diapositiva: las reglas XML que hereda XAML y la separación entre interfaz y lógica</td>
+<td><code>03:36–06:04</code> raíz única, cierre de etiquetas, mayúsculas, atributos · «pero para entender esto vamos a ver un ejemplo» · <code>06:47–08:47</code> XAML frente a C# · «Pues bueno samel como decíamos fue creado por Microsoft»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=haws0yvIGVg">005 · ContentPage</a> (14:23)</td>
+<td>Proyecto y página · <code>DI/Tema 1/Proyecto MAUI/DI - RA1d - Analizar el código generado.md</code></td>
+<td>Añade una ContentPage (.xaml + .cs); la página solo admite un hijo</td>
+<td><code>07:05–09:54</code> regla de un solo hijo · «Y es que solo debe tener un hijo raíz». Se descarta <code>04:17–06:45</code> (crear el proyecto con .NET 6, plantilla desfasada)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=CdsqflXkN2Q">010 · StackLayout</a> (20:54)</td>
+<td>Layouts · <code>DI/Tema 1/Layouts/DI - Elegir un layout.md</code></td>
+<td>Apila vistas con <code>Margin</code>, <code>Spacing</code> y <code>Orientation</code>; posicionamiento con <code>HorizontalOptions</code></td>
+<td><code>03:13–07:28</code> Margin y Spacing · «que vamos a hacer para poder conocer el stacklayout» · <code>10:41–14:12</code> Start/Center/End/Fill · «vamos a hacer un ejemplo para ver un poco más a detalle el tema del posicionamiento». Sobra el ejemplo con <code>Frame</code> (obsoleto, hoy es <code>Border</code>)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=3320JCk2Kis">012 · Grid</a> (27:57)</td>
+<td>Grid · <code>DI/Tema 1/Layouts/DI - Grid.md</code></td>
+<td>Cuadrícula 3×2 con medidas fijas, <code>*</code> y <code>Auto</code>; colocación con <code>Grid.Row</code>/<code>Column</code>/<code>ColumnSpan</code></td>
+<td><code>03:53–06:40</code> definiciones de filas y columnas · «lo primero que vamos a hacer para construir un grid layout» · <code>12:41–15:30</code> Row, Column y ColumnSpan desde 0 · «Ahora lo único que nos resta es usar o aprender a cómo ubicarlos» · <code>21:23–22:04</code> RowSpacing/ColumnSpacing · «también podemos colocar dentro del diseño del grid un espaciado»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=LITI7KNDky4">013 · Vertical/HorizontalStackLayout</a> (9:14)</td>
+<td>Layouts · <code>DI/Tema 1/Layouts/DI - Elegir un layout.md</code></td>
+<td>Por qué usar las variantes especializadas; anidado</td>
+<td><code>00:50–02:31</code> concepto · «vamos a ver dos controles muy similares» · <code>06:00–07:21</code> anidado · «horizontal está clavado lo que hace es crear como un stack layout»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=I0HMMEXR9os">024 · Button</a> (24:13)</td>
+<td>Eventos · <code>DI/Tema 1/Eventos e interacción/DI - RA1f - Eventos y controladores de acciones.md</code>, <code>DI/RA2/DI - RA2 5 — Eventos y controladores.md</code></td>
+<td><code>Clicked</code>/<code>Pressed</code>/<code>Released</code> desde XAML y un Label con <code>x:Name</code> modificado en el manejador</td>
+<td><code>11:20–12:22</code> IsEnabled y Clicked · «vamos a ver otra propiedad que se llama Easy enable» · <code>14:06–15:09</code> x:Name · «vamos a ver cómo sería lo que vamos a hacer para poder ver en funcionamiento estos eventos» · <code>17:37–18:18</code> manejador async (quitar <code>private</code> no hace falta) · «yo voy a quitar acá el private le voy a colocar easync». <strong>A:</strong> estados del botón con VSM <code>21:04–23:27</code> · «vamos a ver algo que se llaman los estados del botón». Sobran Command/MVVM, Dispatcher y timer</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=zYqIYxebjoU">037 · Entry</a> (26:11)</td>
+<td>Entry · <code>DI/Tema 1/Controles/DI - Entry.md</code></td>
+<td>Propiedades del Entry; <code>TextChanged</code>/<code>Completed</code> en el code-behind</td>
+<td><code>03:57–07:04</code> x:Name, Placeholder, MaxLength · «Entonces sería entry y cerramos la etiqueta» · <code>07:46–08:48</code> TextTransform y Keyboard (email, teléfono) · «vamos a usar una propiedad llamada text transform» · <code>10:15–11:18</code> eventos en XAML · «veremos un evento que también se comparte con el editor» · <code>11:38–12:40</code> ClearButtonVisibility e IsPassword · «la primer propiedad sería la propiedad Clear Button visibility» · <code>21:15–22:07</code> <code>e.NewTextValue</code> · «ahora vamos a ir a nuestro código adyacente». Sobra <code>ReturnCommand</code> + ViewModel (MVVM)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=HfZaDlETahs">058 · Ventanas emergentes</a> (25:34)</td>
+<td>DisplayAlert · <code>DI/Tema 1/Navegación y asincronía/DI - Asincronía y estado de interfaz.md</code>, <code>DI/Tema 1/Navegación y asincronía/DI - Modal.md</code></td>
+<td><code>await DisplayAlert</code> con y sin respuesta; por qué el manejador es <code>async</code></td>
+<td><code>05:56–08:21</code> DisplayAlert · «se nos creó nuestro evento clic» · <code>08:21–11:07</code> confirmación con <code>bool</code> · «ahora vamos a ver qué más podemos hacer con este display aller». <strong>A:</strong> <code>DisplayActionSheet</code> <code>11:28–15:59</code> y <code>DisplayPromptAsync</code> <code>16:00–21:45</code>. Contraejemplo: <code>Convert.ToInt32</code> sin validar (19:03)</td>
+<td>D</td>
+</tr>
+</tbody></table>
+<p><strong>Huecos del día 1:</strong> suscribir eventos con <code>+=</code> (solo aparece de pasada con un temporizador en el 024), la clase <code>Socio</code> y construir el objeto, validar con <code>string.IsNullOrWhiteSpace</code>/<code>int.TryParse</code>, la firma <code>(object sender, EventArgs e)</code> y la anatomía de la plantilla actual (<code>x:Class</code>, <code>InitializeComponent</code>, MauiProgram, App, AppShell). Se cubren con la bóveda: <code>DI/RA2/DI - RA2 5 — Eventos y controladores.md</code>, <code>DI/Tema 1/Fundamentos de CSharp/DI - POO en CSharp - Conceptos básicos y diseño de clases.md</code>, <code>DI/Tema 1/Fundamentos de CSharp/DI - Leer métodos y manejadores.md</code> y <code>DI/Tema 1/Proyecto MAUI/DI - RA1a - Crear un proyecto con asistentes.md</code>.</p>
+<h2 id="día-2--ficha-visual-con-estilo-propio">Día 2 · Ficha visual con estilo propio</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Concepto · nota</th>
+<th>Qué demuestra</th>
+<th>Tramos</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=K22rfMupMdw">018 · Border</a> (11:57)</td>
+<td>Border · <code>DI/Tema 1/Controles/DI - Border.md</code></td>
+<td><code>Border</code> con <code>Stroke</code>, <code>StrokeThickness</code>, <code>StrokeShape=&quot;RoundRectangle …&quot;</code> y <code>Padding</code></td>
+<td><code>02:55–07:07</code> propiedades y ejecución · «Ahora sí cómo agregamos la etiqueta Border». <strong>A:</strong> <code>07:27–10:16</code> borde con degradado <code>LinearGradientBrush</code> (para la ficha VIP) · «aquí la vamos a usar para darle un gradiente»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=UYBBd9WCcmY">083 · Estilos XAML 1</a> (16:21)</td>
+<td>Estilos · <code>DI/Tema 1/Recursos y estilos/DI - Estilos locales globales e implícitos.md</code>, <code>DI/Tema 1/Recursos y estilos/DI - Gestión de estilos.md</code></td>
+<td>Estilo explícito con <code>x:Key</code>, implícito con <code>TargetType</code>, global en App.xaml y herencia con <code>BasedOn</code></td>
+<td><code>02:27–07:16</code> explícito y StaticResource · «recursos de esta página de ido vamos a crear un diccionario de recursos» · <code>07:16–10:02</code> implícito · «ahora vamos a ver un ejemplo de los estilos implícitos» · <code>10:42–11:45</code> global · «si yo los corto aquí y voy al» · <code>11:45–14:33</code> BasedOn (VIP a partir del estilo base) · «lo que es es la herencia de estilo»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=RYPUsaA50YQ">084 · Estilos XAML 2</a> (17:39)</td>
+<td>DynamicResource · <code>DI/Tema 1/Recursos y estilos/DI - Gestión de estilos.md</code></td>
+<td><code>DynamicResource</code> cambiado en ejecución reasignando <code>Resources[&quot;clave&quot;]</code></td>
+<td><code>04:35–07:41</code> Dynamic frente a Static · «dynamic resource y Aquí vamos a colocar Blue». <strong>A:</strong> <code>07:41–10:12</code> BaseResourceKey · <code>10:12–16:49</code> StyleClass · «qué son las clases de estilo»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=gQ7pk7UmMA0">086 · Temas personalizados</a> (15:36)</td>
+<td>Temas · <code>DI/Tema 1/Recursos y estilos/DI - Gestión de estilos.md</code></td>
+<td>Dos <code>ResourceDictionary</code> (claro y oscuro) con las mismas claves, cargados en App.xaml</td>
+<td><code>02:05–05:53</code> diccionarios y carga global · «propios temas pues Es lógico que debamos crear primero las configuraciones». <strong>A:</strong> <code>11:07–13:51</code> cambiar de tema con <code>MergedDictionaries.Clear()/Add()</code> · «hasta aquí todo va bien podemos nosotros crear nuestros temas»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=isrGjDo8_QU">087 · Tema del sistema</a> (17:54)</td>
+<td>AppThemeBinding · <code>DI/Tema 1/Recursos y estilos/DI - Aplicar recursos en una página.md</code></td>
+<td><code>AppThemeBinding Light/Dark</code> en colores e imágenes, probado cambiando el tema de Windows</td>
+<td><code>02:04–06:37</code> · «lo primero que vamos a hacer es definir unos recursos los cuales trabajarán dependiendo del tema». <strong>A:</strong> <code>12:51–14:13</code> forzar <code>UserAppTheme</code> · «desde el código colocar Cuál es el tema que queremos». Sobra crear controles desde C# y <code>MainPage.DisplayAlert</code> (obsoleto)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=tzO4JR-iXS0">089 · Estados visuales 1</a> (14:48)</td>
+<td>VisualStateManager · <code>DI/Tema 1/RA1 - Guía interactiva/DI - RA1 CE e — Modificación del código generado.md</code> (solo lo menciona; no hay nota propia)</td>
+<td>VSM dentro de un <code>Style</code> de Entry: Normal (obligatorio), Focused, Disabled y PointerOver</td>
+<td><code>02:08–10:29</code> · «nuestros estados visuales para eso lo vamos a hacer de la forma más común que es dentro de los recursos de la página». <strong>A:</strong> <code>10:29–13:20</code> <code>Setter TargetName</code> · «Cómo podemos aplicar a varios controles visuales desde un mismo grupo». PointerOver solo se ve en escritorio</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=kZKjlj-Zk5I">090 · Estados visuales 2</a> (17:31)</td>
+<td>Estados propios · sin nota</td>
+<td>Estados «Válido/Inválido» activados con <code>VisualStateManager.GoToState</code> desde TextChanged</td>
+<td><strong>A:</strong> <code>01:29–05:14</code> VSM en la vista · «Esta es una forma de crear estados visuales directamente en la vista» · <code>12:08–14:12</code> GoToState · «método go to State que es el que nos brinda la opción». Sobra la Regex</td>
+<td>A</td>
+</tr>
+</tbody></table>
+<p><strong>Huecos del día 2:</strong> estilo de <code>Border</code> con variante VIP por <code>BasedOn</code>, <code>AppThemeBinding</code> dentro de un <code>Setter</code> global, recursos que no son colores (<code>x:Double</code>, <code>Thickness</code>), el estado <code>Pressed</code> y los <code>Colors.xaml</code>/<code>Styles.xaml</code> de la plantilla. Se cubren con la bóveda y con la tarea del día; no necesitan vídeo.</p>
+<p><strong>Decisión de B18:</strong> el tramo <strong>A</strong> del 090 pasa a la sección 5 del README de D02 como única ampliación (estados <code>Valido</code>/<code>Invalido</code> con <code>GoToState</code> desde <code>TextChanged</code>): <a href="https://www.youtube.com/watch?v=kZKjlj-Zk5I&amp;t=89s">01:29</a> y <a href="https://www.youtube.com/watch?v=kZKjlj-Zk5I&amp;t=728s">12:08</a>, verificados de nuevo el 2026-12-04 con subtítulos y oEmbed (200). Opcional, fuera de los minutos D del día.</p>
+<h2 id="día-3--lista-de-socios-selección-crud-y-foto">Día 3 · Lista de socios, selección, CRUD y foto</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Concepto · nota</th>
+<th>Qué demuestra</th>
+<th>Tramos</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=iZz2JzRQaxg">015 · Label</a> (19:10)</td>
+<td>FormattedString/Span · <code>DI/Tema 1/Controles/DI - Catálogo de controles.md</code></td>
+<td>Label con <code>FormattedText</code>, <code>FormattedString</code> y <code>Span</code></td>
+<td><code>14:59–16:42</code> · «lo último que vamos a hacer aquí es colocar un formato a nuestra etiqueta de texto» · opcional <code>09:23–11:48</code> TextColor, MaxLines, LineHeight</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=SVeZV1mexW8">016 · Image</a> (18:28)</td>
+<td>Image · <code>DI/Tema 1/Controles/DI - RA1c - Propiedades de los componentes.md</code>, <code>DI/Tema 1/Controles/DI - FilePicker.md</code></td>
+<td>Source local, tamaño y <code>Aspect</code></td>
+<td><code>04:10–05:12</code> Source y tamaño · «instanciando la etiqueta emails vamos a agregar cada uno de nuestras imágenes» · <code>15:37–17:23</code> Aspect · «también las imágenes nos permiten usar esta propiedad». <strong>A:</strong> <code>12:22–13:30</code> <code>Source = ImageSource.From…</code> desde code-behind (el patrón del FilePicker)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=EkZQGksptiA">049 · CollectionView: datos</a> (25:18)</td>
+<td>CollectionView · <code>DI/Tema 1/Controles/DI - CollectionView.md</code>, <code>DI/Tema 1/Colecciones y binding/DI - Colecciones y su presentación.md</code></td>
+<td>ItemsSource, ItemTemplate y DataTemplate con Grid, Image y Labels</td>
+<td><code>04:55–10:37</code> · «vamos a cambiar el layout por un scroll View». <strong>Ojo:</strong> mete el CollectionView en un ScrollView, que es mala práctica y no se copia. <strong>A:</strong> <code>17:55–20:41</code> SwipeView para borrar · «vamos a ver cómo le agregamos a cada elemento de nuestra colección un menú contextual» · <code>10:37–17:55</code> DataTemplateSelector. Sobra el BindingContext al ViewModel</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=GnUJRrtBGW8">050 · CollectionView: layout</a> (17:20)</td>
+<td>ItemsLayout · <code>DI/Tema 1/Controles/DI - CollectionView.md</code></td>
+<td>Lista vertical u horizontal, rejilla y espaciado</td>
+<td><code>00:42–02:07</code> ItemsLayout · «la propiedad de la que vamos a hablar es la propiedad ítems layout» · <code>10:29–11:32</code> espaciado (en lista lineal es <code>ItemSpacing</code>). <strong>A:</strong> <code>03:53–07:22</code> Header/Footer · <code>02:51–03:53</code> GridItemsLayout en tarjetas</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=4UFjYwH_ITs">051 · CollectionView: selección</a> (25:15)</td>
+<td>Selección · <code>DI/Tema 1/Colecciones y binding/DI - Colecciones y su presentación.md</code></td>
+<td>SelectionMode y <code>SelectionChanged</code> en code-behind con <code>e.CurrentSelection</code></td>
+<td><code>01:10–08:25</code> · «empezar a ver es Qué tipos de selección tenemos disponibles». <strong>A:</strong> <code>19:15–23:42</code> color de selección con VSM «Selected» · «Qué pasaría si de pronto necesitamos persona el color de la selección». Sobran la selección múltiple y la preselección (MVVM, falla en Windows)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=CEAEYoZz8Pc">052 · CollectionView: EmptyView</a> (23:36)</td>
+<td>EmptyView · <code>DI/Tema 1/Controles/DI - CollectionView.md</code></td>
+<td>EmptyView como texto o como vista</td>
+<td><code>01:04–04:34</code> · «hay ocasiones en las que nosotros necesitamos comunicarle al usuario». Lo presenta como «error al cargar»: aquí se usa como «no hay socios». <strong>A:</strong> <code>16:00–21:37</code> cambiar EmptyView desde Resources («sin socios» frente a «sin resultados»)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ">007 · NavigationPage</a> (27:58), tramos del día 3</td>
+<td>Paso de datos · <code>DI/Tema 1/Colecciones y binding/DI - Data Binding.md</code></td>
+<td>Abrir otra página pasando el objeto por <code>BindingContext</code></td>
+<td><code>16:42–20:28</code> · «Entonces vamos a crear una variable que va a ser de tipo del modelo de datos» · <code>22:13–23:37</code> recibirlo con <code>{Binding …}</code></td>
+<td>D</td>
+</tr>
+</tbody></table>
+<p><strong>Huecos del día 3:</strong> FilePicker (<code>FilePicker.PickAsync</code> y después <code>ImageSource.FromFile</code>), doble toque (<code>TapGestureRecognizer NumberOfTapsRequired=&quot;2&quot;</code>, <code>DI/Tema 1/RA1 - Guía interactiva/DI - RA1 CE f — Asociación de eventos.md</code>), <code>ObservableCollection</code> con Add/Remove en vivo, refrescar una fila editada y Span dentro de un DataTemplate. <strong>Necesitan vídeo externo (B2):</strong> FilePicker y doble toque.</p>
+<p><strong>Decisión de B18:</strong> la ampliación de D03 es <code>SwipeView</code>, documentada solo con Learn (SwipeView y «Menús contextuales» de CollectionView, anclas comprobadas el 2026-12-04). El tramo <strong>A</strong> del 049 (17:55–20:41) no se ha vuelto a analizar y no se usa.</p>
+<h2 id="día-4--navegación">Día 4 · Navegación</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Concepto · nota</th>
+<th>Qué demuestra</th>
+<th>Tramos</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=jOsH9s8RcEc">006 · FlyoutPage</a> (26:24)</td>
+<td>Flyout · <code>DI/Tema 1/Navegación y asincronía/DI - Shell con Flyout.md</code> (para contrastar con Shell)</td>
+<td>FlyoutPage con Flyout (menú) y Detail (NavigationPage); <code>SelectionChanged</code> cambia Detail e <code>IsPresented = false</code></td>
+<td>(opcional, quitado en B2 por tiempo) <code>01:08–02:34</code> qué es y que no es compatible con Shell · «vamos a hablar de una página muy común» · <code>11:06–14:19</code> XAML · «vamos a proceder ahora con configurar una página flotante» · <code>22:24–24:16</code> cambio de Detail · «página flotante entonces aquí ya no variar de contemplace» · <code>25:21–26:01</code> demostración. El audio es flojo; sobra el menú con <code>x:Array</code></td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ">007 · NavigationPage</a> (27:58)</td>
+<td>Pila de navegación y modal · <code>DI/Tema 1/Navegación y asincronía/DI - NavigationPage.md</code>, <code>DI/Tema 1/Navegación y asincronía/DI - Modal.md</code>, <code>DI/Tema 1/Navegación y asincronía/DI - Cambio de MainPage.md</code></td>
+<td>NavigationPage raíz, <code>PushAsync</code>/<code>PopAsync</code>, <code>PushModalAsync</code> y TitleView</td>
+<td><code>00:43–01:25</code> pila LIFO · «las páginas de navegación o páginas con navegación» · <code>04:16–05:40</code> raíz · «y vamos a establecer el uso de la navegación de páginas» · <code>06:44–08:52</code> PushAsync · «Entonces lo primero que vamos a hacer aquí es usar un método» · <code>10:19–13:52</code> modal frente a push · «es importante darnos cuenta de algo» (no enseña <code>PopModalAsync</code>). <strong>A:</strong> <code>23:57–26:47</code> <code>NavigationPage.TitleView</code> (barra personalizada; no tiene nota) · «aquí les voy a regalar un pequeño Plus»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=ZVDYrwxz0iw">008 · TabbedPage</a> (14:59)</td>
+<td>Pestañas · <code>DI/Tema 1/Navegación y asincronía/DI - Shell con Tabs.md</code> (para contrastar)</td>
+<td>TabbedPage en XAML con páginas hijas, Title e IconImageSource</td>
+<td><code>00:43–03:10</code> concepto, plataformas, «Más» a partir de 5, sin iconos en Windows · «las tablet page o páginas con pestañas» · <code>05:36–11:17</code> creación · «contemplace le damos el nombre en este caso vamos a llamarlo tablet page» · <code>13:00–13:42</code> demostración. <strong>Complementario desde B2:</strong> en clase las pestañas se hacen con Shell <code>TabBar</code></td>
+<td>A</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=0pGmktKXg9M">059 · ToolbarItem</a> (13:56)</td>
+<td>ToolbarItem · <code>DI/Tema 1/Navegación y asincronía/DI - ToolbarItem.md</code></td>
+<td><code>ContentPage.ToolbarItems</code>, Clicked con <code>(ToolbarItem)sender</code> y Order Primary/Secondary</td>
+<td><code>00:51–01:31</code> · «El tool item o elemento en barra de herramientas es un control» · <code>03:35–06:20</code> XAML · <code>07:45–10:51</code> manejador y NavigationPage raíz · <code>10:51–12:54</code> Order · «tres puntitos listo finalmente vamos a ver algo adicional»</td>
+<td>D</td>
+</tr>
+</tbody></table>
+<p><strong>Decisión de B7:</strong> <code>Shell.TitleView</code> no tiene nota en la bóveda, así que en D04 es la única ampliación: el tramo de Abhay 03:54–05:44 pasa a la sección 5 del README y sale de los 28 min 49 s obligatorios.</p>
+<p><strong>Huecos del día 4 (necesitan vídeo externo, B2):</strong> Shell completo (TabBar, FlyoutItem, <code>Routing.RegisterRoute</code>, <code>GoToAsync</code> con parámetros), <code>Shell.TitleView</code> y cerrar una página modal con <code>PopModalAsync</code>. La bóveda no tiene nota de TitleView.</p>
+<h2 id="día-5--registro-de-bienestar-con-filtros">Día 5 · Registro de bienestar con filtros</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Concepto · nota</th>
+<th>Qué demuestra</th>
+<th>Tramos</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=_zZww21jcFk">028 · SearchBar</a> (17:43)</td>
+<td>SearchBar + LINQ · <code>DI/Tema 1/Controles/DI - SearchBar.md</code>, <code>DI/Tema 1/Fundamentos de CSharp/CSharp desde Cero/DI - CSharp desde Cero - 13 - Consultas con LINQ.md</code></td>
+<td>Filtra en vivo con <code>Where(...Contains...)</code> en <code>TextChanged</code> (code-behind)</td>
+<td><code>09:18–14:32</code> · «vamos a crear dentro de nuestro proyecto una carpeta la cual vamos a llamar service». Filtra <code>string</code>, no objetos</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=zzTpSE_EMYg">031 · DatePicker</a> (18:07)</td>
+<td>DatePicker · <code>DI/Tema 1/Controles/DI - DatePicker.md</code></td>
+<td>Fecha mínima, máxima, <code>Format</code> y evento <code>DateSelected</code></td>
+<td><code>10:21–12:07</code> · «para el primer Day picket le vamos a dar una fecha mínima» · <code>14:54–17:17</code> DateSelected · «vamos a agregar un evento donde podamos interactuar». Sobra el ViewModel</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=fd6h1x-SoBI">032 · Slider</a> (17:32)</td>
+<td>Slider · <code>DI/Tema 1/Controles/DI - Slider.md</code></td>
+<td><code>ValueChanged</code> con <code>e.NewValue</code>; después el mismo efecto con <code>x:Reference</code> + <code>StringFormat</code></td>
+<td><code>05:45–07:09</code> Maximum/Minimum/Value · «vamos a usar una propiedad llamada esta propiedad de Máximo» · <code>08:51–12:13</code> ValueChanged · «para eso vamos a usar un evento llamado exchange» · <code>13:14–15:03</code> x:Reference · «forma de manipulación con enlaces»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=iZnRRncsnDw">033 · Stepper</a> (15:05)</td>
+<td>Stepper · <code>DI/Tema 1/Controles/DI - Stepper.md</code></td>
+<td>Minimum, Maximum, Increment y ValueChanged</td>
+<td><code>04:43–07:14</code> · «escribimos en una etiqueta sumel stiper» · <code>08:17–10:44</code> · «lo único que nos quedaría en este caso sería colocar nuestro código de funcionalidad»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=GUcbzrhajE0">036 · Editor</a> (18:42)</td>
+<td>Editor · <code>DI/Tema 1/Controles/DI - Editor.md</code></td>
+<td>Placeholder, <code>AutoSize</code>, MaxLength y eventos TextChanged/Completed</td>
+<td><code>04:23–06:49</code> · «la primer propiedad va a ser la propiedad Tex» · <code>10:38–11:00</code> MaxLength · <code>14:10–16:55</code> eventos · «el primero es un evento llamado text change»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=7HQlTZD4wzs">039 · ProgressBar</a> (13:43)</td>
+<td>ProgressBar · <code>DI/Tema 1/Controles/DI - ProgressBar.md</code></td>
+<td><code>Progress</code> de 0 a 1 y <code>ProgressColor</code></td>
+<td><code>06:03–08:10</code> · «cerrando la inmediatamente tenemos la implementación del control». <strong>A:</strong> <code>08:52–11:20</code> <code>await ProgressTo(...)</code> animado · «hay un método que nos brinda el control llamado Progreso»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=WcbusGztLVU">042 · Picker</a> (22:22)</td>
+<td>Picker · <code>DI/Tema 1/Controles/DI - Picker.md</code></td>
+<td>Title, <code>ItemsSource</code> + <code>ItemDisplayBinding</code> con objetos; índice -1 sin selección</td>
+<td><code>08:49–09:30</code> Title · «lo primero que vamos a ver en nuestros selectores» · <code>11:12–12:54</code> ItemsSource + ItemDisplayBinding · «vimos en la lista que es para enlazar una fuente de elementos» · <code>19:28–20:10</code> índice -1 · «el valor por defecto el índice es menos 1» (frase en ~19:49). Sobra el ViewModel</td>
+<td>D</td>
+</tr>
+</tbody></table>
+<p><strong>Decisiones de B8:</strong> el tramo <code>13:14–15:03</code> del 032 (<code>x:Reference</code> + <code>StringFormat</code>) pasa a complementario porque es binding (día 6); el tramo A del 039 (<code>ProgressTo</code>) es la única ampliación del taller. 030, 034 y 022 siguen sin analizar: el día 5 no los usa. Obligatorio: 2072 s = 34 min 32 s.</p>
+<p><strong>Huecos del día 5:</strong> Picker desde el code-behind (<code>ItemsSource</code> en código, <code>SelectedIndexChanged</code>, <code>(Socio)picker.SelectedItem</code>), filtro combinado SearchBar + Picker sobre objetos y <code>Average()</code> para la ProgressBar. Se cubren con la bóveda (LINQ) y con el vídeo externo de LINQ (B2).</p>
+<h2 id="día-6--persistencia-lógica-y-binding">Día 6 · Persistencia, lógica y binding</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Concepto · nota</th>
+<th>Qué demuestra</th>
+<th>Tramos</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.youtube.com/watch?v=NMQPbfIWQXA">091 · Enlace de datos: intro</a> (5:11)</td>
+<td>Binding · <code>DI/Tema 1/Colecciones y binding/DI - Data Binding.md</code></td>
+<td>Por qué el binding sustituye a muchos manejadores de eventos</td>
+<td><code>00:50–03:41</code> · «lo primero que vamos a ver para poder entender que es el enlace de datos»</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=3EFBQUgwNpE">092 · BindingContext</a> (27:15)</td>
+<td>BindingContext · <code>DI/Tema 1/Colecciones y binding/DI - Data Binding.md</code></td>
+<td>Origen y destino; <code>BindingContext</code> + <code>SetBinding</code> en el code-behind y después solo XAML con <code>x:Reference</code></td>
+<td><code>05:12–06:37</code> · «partiendo de que hay siempre en un enlace de datos un objeto destino y un origen» · <code>12:42–16:19</code> · «enlace siempre se establece en el objeto destino» · <code>21:41–23:48</code> versión XAML. Tiene mucho relleno y el audio es flojo</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=3z-IpztV9rM">093 · BindingMode</a> (11:59)</td>
+<td>Modos · <code>DI/Tema 1/Colecciones y binding/DI - Data Binding.md</code></td>
+<td>Los cinco modos; sobrescribir <code>Mode</code></td>
+<td><code>00:46–03:43</code> teoría · «el modo en la cee opinión es fundamental» · <code>07:15–10:23</code> · «los diferentes tipos de modos de enlace son importantes». <strong>P:</strong> qué modo pone en pantalla (el subtítulo lo confunde)</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=ep2Uqes7Ico">094 · StringFormat</a> (8:21)</td>
+<td>StringFormat · <code>DI/Tema 1/Colecciones y binding/DI - Data Binding.md</code>, <code>DI/Tema 1/Código del aula/05 - Mi Diario de Bienestar/DI - Diario de Bienestar - ListaRegistrosPage.xaml.md</code></td>
+<td><code>StringFormat=&#39;…{0:F2}&#39;</code> y variantes de fecha y número</td>
+<td><code>02:55–04:39</code> · «En este caso estableceríamos el enlace de esta manera» · <code>05:35–07:16</code> · «Como podemos ver en estos cinco ejemplos». El código solo se ve en pantalla</td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=WZ86f13Nrfg">095 · Binding Path</a> (8:31)</td>
+<td>Path · <code>DI/Tema 1/Colecciones y binding/DI - Data Binding.md</code></td>
+<td>Rutas con punto (<code>Text.Length</code>, <code>Socio.Nombre</code>)</td>
+<td><code>02:27–04:22</code> · «vamos a crear otra vista, pero esta vez una etiqueta label». Sobran los indexadores y <code>x:Static</code></td>
+<td>D</td>
+</tr>
+<tr>
+<td><a href="https://www.youtube.com/watch?v=gIYZykdCWok">096 · Value Converters</a> (13:09)</td>
+<td>Converter · <code>DI/Tema 1/Código del aula/04 - TienDaApp/DI - TienDaApp - VIPImageConverter.cs.md</code>, <code>DI/Tema 1/Prácticas/DI - Actividad 4 - Controles y directivas.md</code></td>
+<td>Clase <code>IValueConverter</code>, registro en Resources y uso en un binding</td>
+<td><code>00:50–07:18</code> · «normalmente cuando requerimos transferir datos en maule» (audio distorsionado entre 03:50 y 05:15) · <code>09:41–10:23</code> · «primero realizamos el enlace con la palabra bang» · <code>11:14–11:59</code> demostración</td>
+<td>D</td>
+</tr>
+</tbody></table>
+<p><strong>Huecos del día 6 (necesitan vídeo externo, B2):</strong> archivo de texto (<code>File.WriteAllText</code>/<code>ReadAllText</code>, <code>FileSystem.AppDataDirectory</code>), JSON (<code>JsonSerializer</code>), <code>Preferences</code>, <code>async</code>/<code>await</code> en entrada y salida, medias con <code>Average()</code> y validaciones con <code>DisplayAlert</code>. Notas: <code>DI/RA2/Persistencia/DI - Archivos y JSON.md</code>, <code>DI/RA2/Persistencia/DI - Paso a paso JSON.md</code>, <code>DI/Tema 1/Fundamentos de CSharp/CSharp desde Cero/DI - CSharp desde Cero - 10 - Archivos Locales.md</code>, <code>… - 11 - Serialización JSON.md</code>, <code>… - 12 - Programación Asíncrona.md</code>, <code>… - 13 - Consultas con LINQ.md</code> y <code>DI/Tema 1/Navegación y asincronía/DI - Asincronía y estado de interfaz.md</code>.</p>
+<h2 id="otros-vídeos-de-la-lista-relevantes">Otros vídeos de la lista relevantes</h2>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Decisión</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>040 y 041 · ListView</td>
+<td>P</td>
+<td>En clase se usa ListView para los registros; no se ha analizado. Decidido en B8: no hace falta, los registros se hacen con CollectionView (D05)</td>
+</tr>
+<tr>
+<td>030 · CheckBox, 034 · Switch</td>
+<td>P</td>
+<td>Temario (hay nota de Switch); no se ha analizado. D01–D06 no los usan; el simulacro (D07, R4) pide una casilla Premium (CheckBox), sin vídeo analizado: se deja así porque el enunciado no lleva tramos</td>
+</tr>
+<tr>
+<td>022 · ScrollView</td>
+<td>P</td>
+<td>Formulario largo del día 5; sin analizar. D05 no lo usa (el README solo sugiere ScrollView, sin tramo)</td>
+</tr>
+<tr>
+<td>085 · Estilos con CSS</td>
+<td>F</td>
+<td>No está en el temario</td>
+</tr>
+<tr>
+<td>100 · Comandos, 105 y 106 · MVVM</td>
+<td>F</td>
+<td>MVVM con comandos queda fuera (DISEÑO.md)</td>
+</tr>
+<tr>
+<td>019 · Frame</td>
+<td>F</td>
+<td>Obsoleto; se usa <code>Border</code> (018)</td>
+</tr>
+</tbody></table>
+<h2 id="vídeos-externos-b2">Vídeos externos (B2)</h2>
+<p>Buscados con <code>yt-dlp ytsearch</code> y verificados con subtítulos igual que los de la lista; se comprobaron 6 frases contra su minuto. Preferencia por castellano; se usa inglés (<strong>EN</strong>) solo si no hay alternativa. Decisión: <strong>D</strong> = principal · <strong>C</strong> = complementario (opcional, fuera de los ~40 min) · <strong>X</strong> = descartado.</p>
+<table>
+<thead>
+<tr>
+<th>Día</th>
+<th>Vídeo</th>
+<th>Hueco</th>
+<th>Tramos (qué mirar · «frase de inicio»)</th>
+<th>Dec.</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="https://www.youtube.com/watch?v=zbCrzhwcmMg">Humberto Jaimes · 08 Manejando eventos en XAML</a> (8:01)</td>
+<td><code>+=</code>/<code>-=</code> y firma <code>(object sender, EventArgs e)</code></td>
+<td><code>02:08–06:18</code> firma del manejador, <code>sender</code>, <code>EventArgs</code>, <code>+=</code> y <code>-=</code> (sobre diapositivas, sin ejecutar) · «a la interacción del usuario cuando hace un clic»</td>
+<td>C</td>
+</tr>
+<tr>
+<td>1</td>
+<td><a href="https://www.youtube.com/watch?v=wnr5eY1yUjI">NetMentor · Eventos en C#</a> (13:09)</td>
+<td>eventos</td>
+<td>Se va a delegados propios en consola, que no es lo de clase</td>
+<td>X</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://www.youtube.com/watch?v=Wg1fhr3iwKY">Gerald Versluis · .NET MAUI FilePicker</a> (15:24) <strong>EN</strong></td>
+<td>FilePicker</td>
+<td><code>02:02–07:54</code> <code>FilePicker.Default.PickAsync(new PickOptions{…FileTypes = FilePickerFileType.Images})</code>, comprobación de <code>null</code> e imagen en pantalla, probado en <strong>Windows</strong> · «let&#39;s start with our main page.examl». Usa <code>ImageSource.FromStream</code>; en clase basta <code>ImageSource.FromFile(resultado.FullPath)</code> (ver documentación). Opcional <code>08:35–11:21</code> <code>PickMultipleAsync</code></td>
+<td>D</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://www.youtube.com/watch?v=kVvIxdyBzH8">dotnet · Adding Interactive Gestures</a> (5:55) <strong>EN</strong></td>
+<td>doble toque</td>
+<td><code>01:03–02:47</code> bloque <code>GestureRecognizers</code> y evento en code-behind · «inside my box view I can start to add additional properties» · <code>04:09–04:51</code> <code>TapGestureRecognizer</code> con <code>Tapped</code> · «I could add a tap gesture recognizer». Dice que se puede cambiar el número de toques, pero no pone <code>NumberOfTapsRequired=&quot;2&quot;</code>: se completa con la documentación</td>
+<td>D</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="https://www.youtube.com/watch?v=H9Aq2_wUpU8">Codigo 369 · Reconocedor de gestos</a> (11:20)</td>
+<td>gestos</td>
+<td>Xamarin.Forms con MVVM y swipe; no hay doble toque</td>
+<td>X</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=a4x-z6xDmiA">El Camino Dev · Jerarquía en Shell (parte 2)</a> (12:08)</td>
+<td>Flyout y pestañas de Shell</td>
+<td><code>06:45–09:52</code> <code>FlyoutItem</code> agrupando <code>ShellContent</code> · «con esta jerarquía que tenemos actualmente» · <code>09:52–11:58</code> <code>Tab</code> anidado · «tenemos que crear elementos tipo tab explícitamente». Demo en Android</td>
+<td>D</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=qUJherSsyxM">Humberto Jaimes · 29 Páginas con pestañas y pila de navegación</a> (12:07)</td>
+<td>rutas y parámetros</td>
+<td><code>01:07–05:15</code> <code>Routing.RegisterRoute</code> + <code>Shell.Current.GoToAsync</code> en <code>Clicked</code> · «vamos a registrar una ruta» · <code>06:17–08:43</code> <code>?nombre=…</code> y <code>[QueryProperty]</code> · «lo vamos a hacer como si fuera una ruta al estilo web con un query String» · <code>09:47–10:28</code> volver con <code>GoToAsync(&quot;..&quot;)</code> · «Considero que es importante ver cómo volver hacia atrás». Todo en code-behind, como en clase</td>
+<td>D</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=beLL3ti-rS0">Abhay Prince · TitleView</a> (18:58) <strong>EN</strong></td>
+<td><code>Shell.TitleView</code></td>
+<td><code>03:54–05:44</code> <code>Shell.TitleView</code> con Grid, Border, Image y Label · «that is called shell dot title view» (frase en ~04:35). Opcional <code>00:20–01:04</code> <code>&lt;TabBar&gt;</code> en AppShell y <code>16:35–17:55</code> TitleView global. <strong>A:</strong> límites de altura <code>11:20–12:26</code></td>
+<td>D</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=DR4k64QZ0Z8">El Camino Dev · Rutas (parte 5)</a> (5:59)</td>
+<td>rutas absolutas</td>
+<td><code>01:02–02:04</code> propiedad <code>Route</code> · <code>03:07–05:34</code> <code>GoToAsync</code> desde <code>Clicked</code> y la ambigüedad de <code>///</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=r5amLPFfshY">El Camino Dev · Pasar datos en Shell</a> (10:10)</td>
+<td>parámetros con objetos</td>
+<td><strong>A:</strong> <code>05:57–08:45</code> de <code>QueryProperty</code> a <code>IQueryAttributable</code> con diccionario · «añadimos una propiedad pública llamada Word»</td>
+<td>C</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=7lpka8iEj0Q">Humberto Jaimes · 27 Navegación flotante</a> (8:46)</td>
+<td>Flyout de Shell</td>
+<td><code>02:52–04:17</code> <code>FlyoutItem</code> + <code>FlyoutIcon</code> · <code>06:45–08:12</code> <code>Shell.FlyoutHeader</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=h5xFREqq4sg">El Camino Dev · Shell (parte 1)</a> (17:12)</td>
+<td>Shell desde cero</td>
+<td><code>08:43–10:50</code> <code>ShellContent</code> · <code>15:21–16:44</code> Title, Icon y colores. La plantilla ya trae <code>AppShell</code></td>
+<td>C</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=qE5jjBWMMso">Wguzman-cim · Flyout, barra de pestañas</a> (31:13)</td>
+<td>Flyout</td>
+<td>Lento, minutos sin narración y sin TabBar pese al título</td>
+<td>X</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="https://www.youtube.com/watch?v=pBh5SXVSwXw">Gerald Versluis · Navigation with Shell</a> (24:40) <strong>EN</strong></td>
+<td>rutas</td>
+<td>MVVM con CommunityToolkit y DI; hay alternativa en castellano</td>
+<td>X</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://www.youtube.com/watch?v=i1ZCktoYPwY">ImEdDev · LINQ en C# desde cero</a> (3:34)</td>
+<td>LINQ sobre objetos</td>
+<td><code>00:00–02:49</code> <code>Where</code>, <code>OrderBy</code>, <code>Select</code>, <code>First</code>/<code>FirstOrDefault</code>, <code>Any</code>, <code>Count</code>, <code>Sum</code> y ejecución diferida frente a <code>ToList</code> · «Esta consulta Link de C# devolvió tres compras»</td>
+<td>D</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://www.youtube.com/watch?v=JNeFB_2YHrc">Felipe Gavilán · LINQ: min, max y average</a> (2:52)</td>
+<td>medias</td>
+<td><code>00:55–02:46</code> <code>Min</code>, <code>Max</code> y <code>Average</code> con lambda sobre una lista de objetos · «también podemos utilizar mix Max y average»</td>
+<td>D</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="https://www.youtube.com/watch?v=upWCPJI1muY">hdeleon · LINQ</a> (11:09)</td>
+<td>LINQ</td>
+<td>Repite lo anterior y añade la sintaxis de consulta, que no se usa en clase</td>
+<td>X</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://www.youtube.com/watch?v=HwI68ks4DYA">Humberto Jaimes · 37 Opciones de almacenamiento</a> (13:33)</td>
+<td>Preferences, archivos y JSON</td>
+<td><code>02:48–09:17</code> en un <code>Clicked</code>: <code>Preferences.Get</code>, <code>Path.Combine(FileSystem.AppDataDirectory, &quot;….json&quot;)</code>, <code>JsonSerializer.Serialize</code> + <code>File.WriteAllText</code>, <code>Preferences.Set</code> y lectura con <code>ReadAllText</code> + <code>Deserialize</code> · «ahora vamos a comenzar a trabajar con nuestra lógica para validar si la aplicación ya se inicializo». Usa VS Code y Android; en Windows funciona igual. Opcional <code>10:40–11:21</code> resumen</td>
+<td>D</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://www.youtube.com/watch?v=zZ8cozxO22E">NetMentor · ASYNC / AWAIT en C#</a> (20:17)</td>
+<td>async/await</td>
+<td><code>00:21–01:03</code> Task no es lo mismo que hilos · <code>03:51–05:58</code> convertir a <code>async Task&lt;T&gt;</code> y <code>await</code> · «tenemos que esperar a que nuestra conexión se abra» · <code>17:43–18:44</code> cuándo usarlo. No explica <code>async void</code> en manejadores: se completa con la documentación</td>
+<td>D</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://www.youtube.com/watch?v=zdO1tsypWts">BitByStep · JSON con System.Text.Json</a> (4:38)</td>
+<td>JSON</td>
+<td><code>00:41–03:30</code> <code>Serialize</code>, <code>WriteIndented</code>, guardar una lista y <code>Deserialize&lt;List&lt;T&gt;&gt;</code> con <code>?? []</code> · «JSON es un formato de texto para datos»</td>
+<td>C</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://www.youtube.com/watch?v=tZ2MEIBN8RA">hdeleon · Serialización JSON</a> (10:19)</td>
+<td>JSON</td>
+<td>Más antiguo; incluye un fallo de .NET Core 3.1 que hoy despista</td>
+<td>X</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="https://www.youtube.com/watch?v=9a-tll-wy7M">hdeleon · Async en 15 minutos</a> (15:17)</td>
+<td>async</td>
+<td>Ejemplo confuso con <code>Thread.Sleep</code> y lenguaje vulgar</td>
+<td>X</td>
+</tr>
+</tbody></table>
+<p><strong>Huecos que quedan sin vídeo</strong> (se cubren con la documentación oficial y la bóveda): <code>NumberOfTapsRequired=&quot;2&quot;</code>, <code>ImageSource.FromFile(resultado.FullPath)</code>, <code>&lt;TabBar&gt;</code> explícito en castellano, cerrar una modal (<code>PopModalAsync</code>), <code>Shell.TitleView</code> en castellano y <code>async void</code> en manejadores de eventos. Ningún vídeo de Shell se prueba en Windows: los criterios de comprobación de B7 deben avisar de cómo se ve allí.</p>
+<h2 id="documentación-oficial-microsoft-learn">Documentación oficial (Microsoft Learn)</h2>
+<p>Enlaces comprobados el 2026-12-03: todas las páginas responden, las anclas <code>#…</code> existen y los miembros citados aparecen en la página. Los README de cada día enlazan desde aquí las secciones que usa su taller.</p>
+<h3 id="día-1">Día 1</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/fundamentals/get-started">Introducción a XAML</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/fundamentals/get-started#anatomy-of-a-xaml-file">anatomía</a> (<code>x:Class</code>, <code>InitializeComponent</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/fundamentals/get-started#xaml-and-code-interactions">XAML y código</a> (<code>x:Name</code>, <code>Clicked</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/grid">Grid</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/grid#rows-and-columns">filas y columnas</a> (<code>RowDefinitions</code>, <code>Grid.Row</code>, <code>Grid.ColumnSpan</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/grid#space-between-rows-and-columns">espaciado</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/verticalstacklayout">VerticalStackLayout</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/stacklayout">StackLayout</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/verticalstacklayout#space-between-child-views">espacio entre hijos</a> (<code>Spacing</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/layouts/verticalstacklayout#position-and-size-child-views">posición y tamaño</a> (<code>HorizontalOptions</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/entry">Entry</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/entry#create-an-entry">crear</a> (<code>Placeholder</code>, <code>TextChanged</code>, <code>Completed</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/entry#limit-input-length">longitud</a> (<code>MaxLength</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/entry#customize-the-keyboard">teclado</a> (<code>Keyboard</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/entry#display-a-clear-button">botón de borrar</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/button">Button</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/button#create-a-button">crear</a> (<code>Clicked</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/button#disable-a-button">deshabilitar</a> (<code>IsEnabled</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pop-ups">Ventanas emergentes</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pop-ups#display-an-alert">mostrar una alerta</a> (<code>DisplayAlert</code>; en .NET 10 <code>DisplayAlertAsync</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/events/how-to-subscribe-to-and-unsubscribe-from-events">Suscribir y cancelar eventos (C#)</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/events/how-to-subscribe-to-and-unsubscribe-from-events#to-subscribe-to-events-programmatically">suscribir por código</a> (<code>+=</code>), <a href="https://learn.microsoft.com/es-es/dotnet/csharp/programming-guide/events/how-to-subscribe-to-and-unsubscribe-from-events#unsubscribing">cancelar</a> (<code>-=</code>)</td>
+</tr>
+</tbody></table>
+<h3 id="día-2">Día 2</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/resource-dictionaries">Diccionarios de recursos</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/resource-dictionaries#create-resources">crear</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/resource-dictionaries#consume-resources">consumir</a> (<code>StaticResource</code>/<code>DynamicResource</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/resource-dictionaries#resource-lookup-behavior">búsqueda de recursos</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/resource-dictionaries#merge-resource-dictionaries">combinar</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/styles/xaml">Estilos con XAML</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/styles/xaml#explicit-styles">explícitos</a> (<code>x:Key</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/styles/xaml#implicit-styles">implícitos</a> (<code>TargetType</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/styles/xaml#global-styles">globales</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/styles/xaml#style-inheritance">herencia</a> (<code>BasedOn</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/styles/xaml#dynamic-styles">dinámicos</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/border">Border</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/border#create-a-border">crear</a> (<code>Stroke</code>, <code>StrokeThickness</code>, <code>StrokeShape</code>, <code>Padding</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/system-theme-changes">Cambios de tema del sistema</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/system-theme-changes#appthemebinding-markup-extension">AppThemeBinding</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/system-theme-changes#set-the-current-user-theme">tema del usuario</a> (<code>UserAppTheme</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/theming">Aplicar tema a una app</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/theming#define-themes">definir temas</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/theming#load-a-theme-at-runtime">cargar en ejecución</a> (<code>MergedDictionaries</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/visual-states">Estados visuales</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/visual-states#common-visual-states">estados comunes</a> (<code>Normal</code>, <code>Focused</code>, <code>Disabled</code>, <code>PointerOver</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/visual-states#define-visual-states-in-a-style">en un estilo</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/visual-states#set-state-on-multiple-elements">varios elementos</a> (<code>TargetName</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/visual-states#define-custom-visual-states">estados propios</a> (<code>GoToState</code>)</td>
+</tr>
+</tbody></table>
+<h3 id="día-3">Día 3</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data">CollectionView: datos</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#populate-a-collectionview-with-data-1">rellenar</a> (<code>ItemsSource</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#define-item-appearance">apariencia</a> (<code>ItemTemplate</code>, <code>DataTemplate</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#context-menus">menús contextuales</a> (SwipeView)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/layout">CollectionView: diseño</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/layout#vertical-list">lista vertical</a> (<code>ItemsLayout</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/layout#item-spacing">espaciado</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/layout#headers-and-footers">cabecera y pie</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/selection">CollectionView: selección</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/selection#single-selection">selección única</a> (<code>SelectionMode</code>, <code>SelectionChanged</code>, <code>CurrentSelection</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/selection#clear-selections">quitar selección</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/selection#change-selected-item-color">color de selección</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview">CollectionView: EmptyView</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview#display-a-string-when-data-is-unavailable">texto</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview#display-views-when-data-is-unavailable">vista</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview#choose-an-emptyview-at-runtime">elegir en ejecución</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/system.collections.objectmodel.observablecollection-1">ObservableCollection&lt;T&gt;</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/system.collections.objectmodel.observablecollection-1#remarks">observaciones</a> (por qué la lista se refresca sola con <code>Add</code>/<code>Remove</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/label">Label</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/label#use-formatted-text">texto con formato</a> (<code>FormattedText</code>, <code>FormattedString</code>, <code>Span</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/label#display-a-specific-number-of-lines">líneas</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/image">Image</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/image#load-a-local-image">imagen local</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/image#control-image-scaling">escalado</a> (<code>Aspect</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-picker">Selector de archivos</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-picker#pick-a-file">elegir un archivo</a> (<code>PickAsync</code>, <code>PickOptions</code>, <code>FilePickerFileType.Images</code>, <code>FullPath</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-picker#platform-differences">diferencias por plataforma</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/gestures/tap">Gesto de pulsación</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/gestures/tap#create-a-tapgesturerecognizer">crear</a> (<code>NumberOfTapsRequired</code>, <code>Tapped</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview">SwipeView</a> (ampliación)</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#create-a-swipeview">crear</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-items">elementos</a></td>
+</tr>
+</tbody></table>
+<h3 id="día-4">Día 4</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/">Introducción a Shell</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/#app-visual-hierarchy">jerarquía visual</a> (<code>FlyoutItem</code>/<code>TabBar</code> → <code>Tab</code> → <code>ShellContent</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs">Pestañas de Shell</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs#bottom-tabs">pestañas inferiores</a> (<code>TabBar</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs#bottom-and-top-tabs">abajo y arriba</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs#tab-appearance">apariencia</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout">Flyout de Shell</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-items">elementos</a> (<code>FlyoutItem</code>, <code>FlyoutDisplayOptions</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#menu-items">MenuItem</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-header">cabecera</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-footer">pie</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout#flyout-behavior">comportamiento</a> (<code>FlyoutBehavior</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation">Navegación en Shell</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#register-detail-page-routes">registrar rutas</a> (<code>Routing.RegisterRoute</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#perform-navigation">navegar</a> (<code>GoToAsync</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#relative-routes">rutas relativas</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#backwards-navigation">volver</a> (<code>&quot;..&quot;</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#pass-data">pasar datos</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation#receive-navigation-data">recibir datos</a> (<code>QueryProperty</code>, <code>IQueryAttributable</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/pages">Páginas de Shell</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/pages#display-views-in-the-navigation-bar">vistas en la barra</a> (<code>Shell.TitleView</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/pages#set-page-presentation-mode">modo de presentación</a> (<code>Shell.PresentationMode</code>, modales en Shell), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/pages#set-page-colors">colores</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage">NavigationPage</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#push-pages-to-the-navigation-stack">apilar</a> (<code>PushAsync</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#pop-pages-from-the-navigation-stack">desapilar</a> (<code>PopAsync</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#push-pages-to-the-modal-stack">modal</a> (<code>PushModalAsync</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#pop-pages-from-the-modal-stack">cerrar modal</a> (<code>PopModalAsync</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#pass-data-during-navigation">pasar datos</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/flyoutpage">FlyoutPage</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/tabbedpage">TabbedPage</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/flyoutpage#create-a-flyoutpage">crear FlyoutPage</a> (<code>Flyout</code>, <code>Detail</code>, <code>IsPresented</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/tabbedpage#create-a-tabbedpage">crear TabbedPage</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem">ToolbarItem</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem#create-a-toolbaritem">crear</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem#define-button-behavior">comportamiento</a> (<code>Clicked</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/toolbaritem#primary-and-secondary-toolbar-items">primario y secundario</a> (<code>Order</code>)</td>
+</tr>
+</tbody></table>
+<h3 id="día-5">Día 5</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/picker">Picker</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/picker#set-the-itemssource-property">ItemsSource</a> (<code>ItemDisplayBinding</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/picker#respond-to-item-selection">responder a la selección</a> (<code>SelectedIndexChanged</code>, <code>SelectedItem</code>, <code>SelectedIndex</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/datepicker">DatePicker</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/datepicker#create-a-datepicker">crear</a> (<code>Date</code>, <code>MinimumDate</code>, <code>MaximumDate</code>, <code>Format</code>, <code>DateSelected</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider">Slider</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider#create-a-slider">crear</a> (<code>Minimum</code>, <code>Maximum</code>, <code>Value</code>, <code>ValueChanged</code>, <code>e.NewValue</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/slider#precautions">precauciones</a> (orden de <code>Minimum</code>/<code>Maximum</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/stepper">Stepper</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/stepper#create-a-stepper">crear</a> (<code>Increment</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/stepper#precautions">precauciones</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor">Editor</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#create-an-editor">crear</a> (<code>Placeholder</code>, <code>TextChanged</code>, <code>Completed</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#limit-input-length">longitud</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/editor#auto-size-an-editor">autoajuste</a> (<code>AutoSize</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar">ProgressBar</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar#create-a-progressbar">crear</a> (<code>Progress</code> 0–1, <code>ProgressColor</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar#animate-a-progressbar">animar</a> (<code>ProgressTo</code>, ampliación)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/searchbar">SearchBar</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/searchbar#perform-a-search-with-event-handlers">búsqueda con eventos</a> (<code>TextChanged</code>, <code>SearchButtonPressed</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/linq/">LINQ (C#)</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/linq/#query-expression-overview">introducción a las consultas</a>; <a href="https://learn.microsoft.com/es-es/dotnet/api/system.linq.enumerable.average">Enumerable.Average</a></td>
+</tr>
+</tbody></table>
+<h3 id="día-6">Día 6</h3>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-system-helpers">Asistentes del sistema de archivos</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-system-helpers#app-data-directory">carpeta de datos de la app</a> (<code>FileSystem.AppDataDirectory</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-system-helpers#platform-differences">diferencias por plataforma</a> (ruta real en Windows)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/system.io.file.writealltext">File.WriteAllText</a></td>
+<td>escribir un archivo de texto (pareja de <code>File.ReadAllText</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/how-to">Serializar JSON (C#)</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/how-to#serialization-examples">ejemplos</a> (<code>JsonSerializer.Serialize</code>), <a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/how-to#serialize-to-formatted-json">JSON con formato</a> (<code>WriteIndented</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences">Preferences</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#set-preferences">guardar</a> (<code>Preferences.Default.Set</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#get-preferences">leer</a> (<code>Get</code> con valor por defecto), <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#check-for-a-key">comprobar clave</a> (<code>ContainsKey</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#remove-one-or-all-keys">borrar</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/preferences#limitations">límites</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/">Programación asincrónica (C#)</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/#dont-block-await-instead">no bloquear, usar await</a>, <a href="https://learn.microsoft.com/es-es/dotnet/csharp/asynchronous-programming/#handle-asynchronous-exceptions">excepciones</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/basic-bindings">Enlaces básicos</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/basic-bindings#bindings-with-a-binding-context">con BindingContext</a> (<code>SetBinding</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/basic-bindings#bindings-without-a-binding-context">sin BindingContext</a> (<code>x:Reference</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/basic-bindings#binding-context-inheritance">herencia</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/binding-mode">Modo de enlace</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/binding-mode#two-way-bindings">TwoWay</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/binding-mode#one-time-bindings">OneTime</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/binding-mode#overriding-the-binding-mode">sobrescribir el modo</a></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/string-formatting">Formato de cadena</a></td>
+<td><code>StringFormat</code></td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/binding-path">Ruta de enlace</a></td>
+<td>rutas con punto (<code>Path=Text.Length</code>)</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/converters">Convertidores</a></td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/converters#binding-value-converters-1">IValueConverter</a> (<code>Convert</code>, <code>ConvertBack</code>), <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/converters#binding-converter-parameters">parámetros</a> (<code>ConverterParameter</code>)</td>
+</tr>
+</tbody></table>
+</main>
+</body>
+</html>

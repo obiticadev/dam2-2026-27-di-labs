@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Entry</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--entry">DI — Entry</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Entry.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Entry.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Entry.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Entry.html#2-estructura-básica">2. Estructura básica</a></li>
+<li><a href="DI%20-%20Entry.html#3-propiedades-principales">3. Propiedades principales</a></li>
+<li><a href="DI%20-%20Entry.html#4-tipos-de-teclado">4. Tipos de teclado</a></li>
+<li><a href="DI%20-%20Entry.html#5-eventos">5. Eventos</a></li>
+<li><a href="DI%20-%20Entry.html#6-entry-para-contraseñas">6. Entry para contraseñas</a></li>
+<li><a href="DI%20-%20Entry.html#7-binding-básico">7. Binding básico</a></li>
+<li><a href="DI%20-%20Entry.html#8-validación-en-tiempo-real">8. Validación en tiempo real</a></li>
+<li><a href="DI%20-%20Entry.html#9-ejemplo-práctico-completo">9. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20Entry.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Entry.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20Entry.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Entry.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Entry.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Entry.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Pedir texto de una línea, contraseñas y validar cambios.</p>
+<ul>
+<li><a href="DI%20-%20Entry.html#ejemplo-formulario-con-diferentes-teclados">Ejemplo: formulario con diferentes teclados</a></li>
+<li><a href="DI%20-%20Entry.html#ejemplo-con-textchanged">Ejemplo con TextChanged</a></li>
+<li><a href="DI%20-%20Entry.html#ejemplo-con-completed-returntype">Ejemplo con Completed (ReturnType)</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Escritura → TextChanged
+Finalización → Completed
+Lectura de Text → validación → respuesta visible
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Placeholder no es el valor escrito. IsPassword oculta la representación, no convierte el control en almacenamiento seguro.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Elegir un teclado numérico garantiza que el dato recibido sea válido?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. El teclado facilita la entrada; el código debe validar el texto y convertirlo de forma controlada.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-entry-en-net-maui">⌨️ Entry en .NET MAUI</h3>
+<p>Guía completa: propiedades, teclados, validación, binding básico y buenas prácticas</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>El control <code>Entry</code> (campo de texto de una línea) permite al usuario <strong>introducir y editar texto corto</strong>. Es el control más utilizado en formularios: nombre, email, teléfono, contraseña, código postal, etc.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/entry/01-representacion-visual-entry.png" alt="📱 Representación Visual — Entry"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — Entry</p>
+<p>📝 Formulario de registro
+Nombre completo</p>
+<p>👤
+María García</p>
+<p>Email</p>
+<p>✉️
+<a href="mailto:tu@email.com">tu@email.com</a></p>
+<p>Contraseña</p>
+<p>🔒
+••••••••
+👁️</p>
+<p>El Entry es un campo de texto de una sola línea</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El <code>Entry</code> es <strong>de una sola línea</strong>. Si necesitas texto multilínea, usa <code>Editor</code>. El <code>Entry</code> es ideal para datos cortos y estructurados: nombre, email, teléfono, contraseña, código postal, etc.</p>
+<h4 id="cuándo-usar-entry">¿Cuándo usar Entry?</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Entry?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Formularios de registro (nombre, email, password)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Campos de búsqueda simples</td>
+<td>✅ Sí (o <code>SearchBar</code>)</td>
+</tr>
+<tr>
+<td>Datos numéricos (edad, teléfono)</td>
+<td>✅ Sí (con teclado numérico)</td>
+</tr>
+<tr>
+<td>Comentarios o texto largo</td>
+<td>❌ No (usa <code>Editor</code>)</td>
+</tr>
+<tr>
+<td>Búsqueda con icono</td>
+<td>⚠️ Considera <code>SearchBar</code></td>
+</tr>
+<tr>
+<td>Selección de fecha/hora</td>
+<td>❌ No (usa <code>DatePicker</code> / <code>TimePicker</code>)</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="2-estructura-básica">2. Estructura básica</h3>
+<h4 id="xaml">XAML</h4>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Nombre:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Entry x:Name=&quot;NombreEntry&quot;
+           Placeholder=&quot;Introduce tu nombre&quot;
+           TextChanged=&quot;OnNombreCambiado&quot; /&gt;
+
+    &lt;Label x:Name=&quot;ResultadoLabel&quot;
+           Text=&quot;&quot;
+           FontSize=&quot;14&quot; /&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h4 id="código-c-equivalente">Código C# equivalente</h4>
+<pre><code class="language-csharp">var entry = new Entry
+{
+    Placeholder = &quot;Introduce tu nombre&quot;
+};
+
+entry.TextChanged += (sender, e) =&gt;
+{
+    string texto = e.NewTextValue;
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> El <code>Entry</code> <strong>no tiene <code>Content</code></strong>. Para mostrar una etiqueta junto al campo, colócalo en un <code>VerticalStackLayout</code> junto a un <code>Label</code>.</p>
+<hr>
+<h3 id="3-propiedades-principales">3. Propiedades principales</h3>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Text</code></td>
+<td><code>string</code></td>
+<td>Texto actual del Entry</td>
+<td><code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>Placeholder</code></td>
+<td><code>string</code></td>
+<td>Texto de sugerencia cuando está vacío</td>
+<td><code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>PlaceholderColor</code></td>
+<td><code>Color</code></td>
+<td>Color del placeholder</td>
+<td>Gris por defecto</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto introducido</td>
+<td>Por defecto</td>
+</tr>
+<tr>
+<td><code>IsPassword</code></td>
+<td><code>bool</code></td>
+<td>Oculta el texto como puntos</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>Keyboard</code></td>
+<td><code>Keyboard</code></td>
+<td>Tipo de teclado a mostrar</td>
+<td><code>Keyboard.Default</code></td>
+</tr>
+<tr>
+<td><code>ReturnType</code></td>
+<td><code>ReturnType</code></td>
+<td>Texto del botón de retorno del teclado</td>
+<td><code>ReturnType.Default</code></td>
+</tr>
+<tr>
+<td><code>MaxLength</code></td>
+<td><code>int</code></td>
+<td>Longitud máxima del texto</td>
+<td><code>int.MaxValue</code></td>
+</tr>
+<tr>
+<td><code>IsSpellCheckEnabled</code></td>
+<td><code>bool</code></td>
+<td>Corrector ortográfico</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsTextPredictionEnabled</code></td>
+<td><code>bool</code></td>
+<td>Predicción de texto</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>ClearButtonVisibility</code></td>
+<td><code>ClearButtonVisibility</code></td>
+<td>Mostrar botón de limpiar: <code>Never</code> o <code>WhileEditing</code></td>
+<td><code>Never</code></td>
+</tr>
+<tr>
+<td><code>CursorPosition</code></td>
+<td><code>int</code></td>
+<td>Posición del cursor</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>SelectionLength</code></td>
+<td><code>int</code></td>
+<td>Longitud de la selección</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>FontSize</code></td>
+<td><code>double</code></td>
+<td>Tamaño de la fuente</td>
+<td>Por defecto</td>
+</tr>
+<tr>
+<td><code>FontAttributes</code></td>
+<td><code>FontAttributes</code></td>
+<td>Bold, Italic, None</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>IsReadOnly</code></td>
+<td><code>bool</code></td>
+<td>Si se puede editar</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Habilita o deshabilita el control</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Muestra u oculta el control</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> El <code>Entry</code> es <strong>de una sola línea</strong>. No puedes hacer que crezca como un <code>Editor</code>. Si el texto es muy largo, se desplaza horizontalmente dentro del campo.</p>
+<h4 id="personalización-de-colores">Personalización de colores</h4>
+<pre><code class="language-xml">&lt;Entry Placeholder=&quot;Escribe aquí...&quot;
+       TextColor=&quot;#512BD4&quot;
+       PlaceholderColor=&quot;#999999&quot;
+       FontSize=&quot;16&quot; /&gt;
+</code></pre>
+<h4 id="botón-de-limpiar-clearbuttonvisibility">Botón de limpiar (ClearButtonVisibility)</h4>
+<pre><code class="language-xml">&lt;Entry Placeholder=&quot;Buscar...&quot;
+       ClearButtonVisibility=&quot;WhileEditing&quot;
+       TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> <code>ClearButtonVisibility=&quot;WhileEditing&quot;</code> muestra una &quot;X&quot; en el campo cuando el usuario está escribiendo. Es muy útil para campos de búsqueda o donde el usuario pueda querer borrar rápidamente.</p>
+<hr>
+<h3 id="4-tipos-de-teclado">4. Tipos de teclado</h3>
+<p>La propiedad <code>Keyboard</code> permite mostrar un teclado <strong>adaptado al tipo de dato</strong> que se va a introducir. Esto mejora enormemente la experiencia de usuario.</p>
+<table>
+<thead>
+<tr>
+<th>Keyboard</th>
+<th>Descripción</th>
+<th>Caso de uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Keyboard.Default</code></td>
+<td>Teclado estándar</td>
+<td>Uso general</td>
+</tr>
+<tr>
+<td><code>Keyboard.Text</code></td>
+<td>Teclado de texto</td>
+<td>Nombres, apellidos</td>
+</tr>
+<tr>
+<td><code>Keyboard.Chat</code></td>
+<td>Teclado con emojis y autocompletado</td>
+<td>Mensajes, comentarios</td>
+</tr>
+<tr>
+<td><code>Keyboard.Email</code></td>
+<td>Teclado con @ y .com</td>
+<td>Email</td>
+</tr>
+<tr>
+<td><code>Keyboard.Numeric</code></td>
+<td>Solo números</td>
+<td>Edad, cantidad</td>
+</tr>
+<tr>
+<td><code>Keyboard.Telephone</code></td>
+<td>Teclado con números y símbolos telefónicos</td>
+<td>Teléfono</td>
+</tr>
+<tr>
+<td><code>Keyboard.Url</code></td>
+<td>Teclado con / y .com</td>
+<td>URLs, sitios web</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-formulario-con-diferentes-teclados">Ejemplo: formulario con diferentes teclados</h4>
+<pre><code class="language-xml">&lt;Entry Placeholder=&quot;Nombre&quot;
+       Keyboard=&quot;Text&quot; /&gt;
+
+&lt;Entry Placeholder=&quot;Email&quot;
+       Keyboard=&quot;Email&quot; /&gt;
+
+&lt;Entry Placeholder=&quot;Teléfono&quot;
+       Keyboard=&quot;Telephone&quot; /&gt;
+
+&lt;Entry Placeholder=&quot;Edad&quot;
+       Keyboard=&quot;Numeric&quot; /&gt;
+
+&lt;Entry Placeholder=&quot;Sitio web&quot;
+       Keyboard=&quot;Url&quot; /&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/entry/02-teclados-segun-el-tipo-de-dato.png" alt="⌨️ Teclados según el tipo de dato"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>⌨️ Teclados según el tipo de dato</p>
+<p>✉️</p>
+<h5>Keyboard.Email</h5>
+<p>Teclado con @ y .com a la vista. Ideal para emails.</p>
+<p>🔢</p>
+<h5>Keyboard.Numeric</h5>
+<p>Solo números. Ideal para edades, cantidades, precios.</p>
+<p>📞</p>
+<h5>Keyboard.Telephone</h5>
+<p>Números y símbolos telefónicos (+, -, espacio).</p>
+<p>🌐</p>
+<h5>Keyboard.Url</h5>
+<p>Teclado con /, .com y símbolos de URL.</p>
+</div>
+
+
+<hr>
+<h3 id="5-eventos">5. Eventos</h3>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TextChanged</code></td>
+<td>Se dispara cada vez que el texto cambia</td>
+</tr>
+<tr>
+<td><code>Completed</code></td>
+<td>Se dispara cuando el usuario pulsa el botón de retorno del teclado</td>
+</tr>
+<tr>
+<td><code>Focused</code></td>
+<td>Se dispara cuando el Entry recibe el foco</td>
+</tr>
+<tr>
+<td><code>Unfocused</code></td>
+<td>Se dispara cuando el Entry pierde el foco</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-con-textchanged">Ejemplo con TextChanged</h4>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;NombreEntry&quot;
+       Placeholder=&quot;Introduce tu nombre&quot;
+       TextChanged=&quot;OnNombreCambiado&quot; /&gt;
+
+&lt;Label x:Name=&quot;ResultadoLabel&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnNombreCambiado(object sender, TextChangedEventArgs e)
+{
+    // e.OldTextValue: texto anterior
+    // e.NewTextValue: texto nuevo
+    ResultadoLabel.Text = $&quot;Has escrito: {e.NewTextValue}&quot;;
+}
+</code></pre>
+<h4 id="ejemplo-con-completed-returntype">Ejemplo con Completed (ReturnType)</h4>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;BuscarEntry&quot;
+       Placeholder=&quot;Buscar...&quot;
+       ReturnType=&quot;Search&quot;
+       Completed=&quot;OnBuscarPulsado&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private async void OnBuscarPulsado(object sender, EventArgs e)
+{
+    var entry = (Entry)sender;
+
+    if (!string.IsNullOrWhiteSpace(entry.Text))
+    {
+        await DisplayAlert(&quot;Buscar&quot;, $&quot;Buscando: {entry.Text}&quot;, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<h4 id="returntype--texto-del-botón-del-teclado">ReturnType — texto del botón del teclado</h4>
+<table>
+<thead>
+<tr>
+<th>ReturnType</th>
+<th>Texto del botón</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ReturnType.Default</code></td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>ReturnType.Done</code></td>
+<td>&quot;Listo&quot; / &quot;Done&quot;</td>
+</tr>
+<tr>
+<td><code>ReturnType.Go</code></td>
+<td>&quot;Ir&quot; / &quot;Go&quot;</td>
+</tr>
+<tr>
+<td><code>ReturnType.Next</code></td>
+<td>&quot;Siguiente&quot; / &quot;Next&quot;</td>
+</tr>
+<tr>
+<td><code>ReturnType.Search</code></td>
+<td>&quot;Buscar&quot; / &quot;Search&quot;</td>
+</tr>
+<tr>
+<td><code>ReturnType.Send</code></td>
+<td>&quot;Enviar&quot; / &quot;Send&quot;</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Consejo:</strong> Usa <code>ReturnType.Next</code> cuando haya varios campos seguidos y <code>ReturnType.Done</code> en el último campo del formulario. Esto mejora la experiencia de usuario.</p>
+<hr>
+<h3 id="6-entry-para-contraseñas">6. Entry para contraseñas</h3>
+<p>El <code>Entry</code> tiene una propiedad especial <code>IsPassword</code> que <strong>oculta el texto con puntos</strong>. Es ideal para campos de contraseña, PIN, o cualquier dato sensible.</p>
+<h4 id="xaml-básico">XAML básico</h4>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;PasswordEntry&quot;
+       Placeholder=&quot;Contraseña&quot;
+       IsPassword=&quot;True&quot;
+       Keyboard=&quot;Text&quot; /&gt;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/entry/03-entry-con-ispassword.png" alt="🔒 Entry con IsPassword"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🔒 Entry con IsPassword</p>
+<p>Contraseña</p>
+<p>🔒
+••••••••••</p>
+<p>Confirmar contraseña</p>
+<p>🔒
+••••••••••</p>
+<p>Con IsPassword=&quot;True&quot;, el texto se muestra como puntos</p>
+</div>
+
+
+<h4 id="ejemplo-con-botón-de-mostrarocultar">Ejemplo con botón de mostrar/ocultar</h4>
+<pre><code class="language-xml">&lt;Grid ColumnDefinitions=&quot;*, Auto&quot;&gt;
+
+    &lt;Entry Grid.Column=&quot;0&quot;
+           x:Name=&quot;PasswordEntry&quot;
+           Placeholder=&quot;Contraseña&quot;
+           IsPassword=&quot;True&quot; /&gt;
+
+    &lt;Button Grid.Column=&quot;1&quot;
+            x:Name=&quot;TogglePasswordButton&quot;
+            Text=&quot;👁️&quot;
+            WidthRequest=&quot;50&quot;
+            Clicked=&quot;OnTogglePasswordClicked&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<pre><code class="language-csharp">private bool _passwordVisible = false;
+
+private void OnTogglePasswordClicked(object sender, EventArgs e)
+{
+    _passwordVisible = !_passwordVisible;
+
+    PasswordEntry.IsPassword = !_passwordVisible;
+    TogglePasswordButton.Text = _passwordVisible ? &quot;🙈&quot; : &quot;👁️&quot;;
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> Un botón de mostrar/ocultar contraseña es una excelente práctica de usabilidad. Permite al usuario verificar que escribió correctamente antes de enviar.</p>
+<hr>
+<h3 id="7-binding-básico">7. Binding básico</h3>
+<p>El binding permite <strong>conectar el Entry con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer el texto.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong>. No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h4 id="xaml-con-binding">XAML con Binding</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Nombre:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Entry Placeholder=&quot;Introduce tu nombre&quot;
+           Text=&quot;{Binding Nombre}&quot;
+           TextChanged=&quot;OnNombreCambiado&quot; /&gt;
+
+    &lt;Label x:Name=&quot;SaludoLabel&quot;
+           Text=&quot;&quot;
+           FontSize=&quot;16&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class SaludoPage : ContentPage
+{
+    // Propiedad normal donde se guarda el texto del Entry
+    public string Nombre { get; set; }
+
+    public SaludoPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private void OnNombreCambiado(object sender, TextChangedEventArgs e)
+    {
+        // Actualizar el saludo en tiempo real
+        if (!string.IsNullOrWhiteSpace(e.NewTextValue))
+        {
+            SaludoLabel.Text = $&quot;¡Hola, {e.NewTextValue}!&quot;;
+        }
+        else
+        {
+            SaludoLabel.Text = &quot;&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> El binding <code>Text</code> con <code>BindingContext = this</code> es <strong>TwoWay</strong> por defecto en <code>Entry</code>. Cuando el usuario escribe, la propiedad <code>Nombre</code> se actualiza automáticamente.</p>
+<hr>
+<h3 id="8-validación-en-tiempo-real">8. Validación en tiempo real</h3>
+<p>Un uso muy común del <code>Entry</code> es <strong>validar el texto mientras el usuario escribe</strong>. Esto da feedback inmediato y mejora la experiencia de usuario.</p>
+<h4 id="ejemplo-validar-email-en-tiempo-real">Ejemplo: validar email en tiempo real</h4>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;EmailEntry&quot;
+       Placeholder=&quot;tu@email.com&quot;
+       Keyboard=&quot;Email&quot;
+       TextChanged=&quot;OnEmailChanged&quot; /&gt;
+
+&lt;Label x:Name=&quot;EmailValidacionLabel&quot;
+       FontSize=&quot;12&quot;
+       IsVisible=&quot;False&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">using System.Text.RegularExpressions;
+
+private void OnEmailChanged(object sender, TextChangedEventArgs e)
+{
+    string email = e.NewTextValue ?? &quot;&quot;;
+
+    if (string.IsNullOrEmpty(email))
+    {
+        EmailValidacionLabel.IsVisible = false;
+        return;
+    }
+
+    // Validar formato del email
+    bool esValido = Regex.IsMatch(email,
+        @&quot;^[^@\s]+@[^@\s]+\.[^@\s]+$&quot;,
+        RegexOptions.IgnoreCase);
+
+    if (esValido)
+    {
+        EmailValidacionLabel.Text = &quot;✅ Email válido&quot;;
+        EmailValidacionLabel.TextColor = Colors.Green;
+    }
+    else
+    {
+        EmailValidacionLabel.Text = &quot;❌ Email no válido&quot;;
+        EmailValidacionLabel.TextColor = Colors.Red;
+    }
+
+    EmailValidacionLabel.IsVisible = true;
+}
+</code></pre>
+<h4 id="ejemplo-validar-contraseña-fuerte">Ejemplo: validar contraseña fuerte</h4>
+<pre><code class="language-csharp">private void OnPasswordChanged(object sender, TextChangedEventArgs e)
+{
+    string password = e.NewTextValue ?? &quot;&quot;;
+
+    // Reglas
+    bool tieneLongitudMinima = password.Length &gt;= 8;
+    bool tieneMayuscula = password.Any(char.IsUpper);
+    bool tieneMinuscula = password.Any(char.IsLower);
+    bool tieneNumero = password.Any(char.IsDigit);
+
+    // Mostrar cada regla con un icono
+    LongitudLabel.Text = tieneLongitudMinima ? &quot;✅ Mínimo 8 caracteres&quot; : &quot;❌ Mínimo 8 caracteres&quot;;
+    MayusculaLabel.Text = tieneMayuscula ? &quot;✅ Al menos una mayúscula&quot; : &quot;❌ Al menos una mayúscula&quot;;
+    MinusculaLabel.Text = tieneMinuscula ? &quot;✅ Al menos una minúscula&quot; : &quot;❌ Al menos una minúscula&quot;;
+    NumeroLabel.Text = tieneNumero ? &quot;✅ Al menos un número&quot; : &quot;❌ Al menos un número&quot;;
+
+    // Habilitar el botón solo si todas las reglas se cumplen
+    GuardarButton.IsEnabled = tieneLongitudMinima &amp;&amp; tieneMayuscula
+                           &amp;&amp; tieneMinuscula &amp;&amp; tieneNumero;
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> En lugar de mostrar un único mensaje de error genérico, muestra <strong>cada regla con un check</strong>. El usuario sabe exactamente qué le falta por cumplir. Esto es mucho más útil.</p>
+<hr>
+<h3 id="9-ejemplo-práctico-completo">9. Ejemplo práctico completo</h3>
+<p>Vamos a crear una pantalla de <strong>registro con validación en tiempo real</strong>: nombre, email, teléfono, contraseña y confirmación. El botón de registrarse solo se habilita cuando todo es válido.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/entry/04-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado visual del ejemplo</p>
+<p>📝 Registro
+Nombre completo</p>
+<p>👤
+María García</p>
+<p>Email</p>
+<p>✉️
+<a href="mailto:maria@email.com">maria@email.com</a></p>
+<p>✅ Email válido</p>
+<p>Contraseña</p>
+<p>🔒
+••••••••</p>
+<p>✅ Contraseña válida</p>
+<ul>
+<li>Registrarse</li>
+</ul>
+</div>
+
+
+<h4 id="xaml-completo">XAML completo</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.RegistroPage&quot;
+             Title=&quot;Registro&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+            &lt;Label Text=&quot;📝 Registro&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Nombre --&gt;
+            &lt;Label Text=&quot;Nombre completo:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+            &lt;Entry x:Name=&quot;NombreEntry&quot;
+                   Placeholder=&quot;Introduce tu nombre&quot;
+                   Keyboard=&quot;Text&quot;
+                   ReturnType=&quot;Next&quot;
+                   TextChanged=&quot;OnFormChanged&quot; /&gt;
+
+            &lt;!-- Email --&gt;
+            &lt;Label Text=&quot;Email:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+            &lt;Entry x:Name=&quot;EmailEntry&quot;
+                   Placeholder=&quot;tu@email.com&quot;
+                   Keyboard=&quot;Email&quot;
+                   ReturnType=&quot;Next&quot;
+                   TextChanged=&quot;OnFormChanged&quot; /&gt;
+            &lt;Label x:Name=&quot;EmailValidacionLabel&quot;
+                   FontSize=&quot;12&quot;
+                   IsVisible=&quot;False&quot; /&gt;
+
+            &lt;!-- Teléfono --&gt;
+            &lt;Label Text=&quot;Teléfono:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+            &lt;Entry x:Name=&quot;TelefonoEntry&quot;
+                   Placeholder=&quot;600 000 000&quot;
+                   Keyboard=&quot;Telephone&quot;
+                   ReturnType=&quot;Next&quot;
+                   TextChanged=&quot;OnFormChanged&quot; /&gt;
+
+            &lt;!-- Contraseña --&gt;
+            &lt;Label Text=&quot;Contraseña:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+            &lt;Grid ColumnDefinitions=&quot;*, Auto&quot;&gt;
+                &lt;Entry Grid.Column=&quot;0&quot;
+                       x:Name=&quot;PasswordEntry&quot;
+                       Placeholder=&quot;Contraseña&quot;
+                       IsPassword=&quot;True&quot;
+                       ReturnType=&quot;Next&quot;
+                       TextChanged=&quot;OnFormChanged&quot; /&gt;
+                &lt;Button Grid.Column=&quot;1&quot;
+                        x:Name=&quot;TogglePasswordButton&quot;
+                        Text=&quot;👁️&quot;
+                        WidthRequest=&quot;50&quot;
+                        Clicked=&quot;OnTogglePasswordClicked&quot; /&gt;
+            &lt;/Grid&gt;
+
+            &lt;!-- Requisitos de la contraseña --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;2&quot;&gt;
+                &lt;Label x:Name=&quot;LongitudLabel&quot;
+                       Text=&quot;❌ Mínimo 8 caracteres&quot;
+                       FontSize=&quot;12&quot; /&gt;
+                &lt;Label x:Name=&quot;MayusculaLabel&quot;
+                       Text=&quot;❌ Al menos una mayúscula&quot;
+                       FontSize=&quot;12&quot; /&gt;
+                &lt;Label x:Name=&quot;MinusculaLabel&quot;
+                       Text=&quot;❌ Al menos una minúscula&quot;
+                       FontSize=&quot;12&quot; /&gt;
+                &lt;Label x:Name=&quot;NumeroLabel&quot;
+                       Text=&quot;❌ Al menos un número&quot;
+                       FontSize=&quot;12&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Confirmar contraseña --&gt;
+            &lt;Label Text=&quot;Confirmar contraseña:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+            &lt;Entry x:Name=&quot;ConfirmarPasswordEntry&quot;
+                   Placeholder=&quot;Repite la contraseña&quot;
+                   IsPassword=&quot;True&quot;
+                   ReturnType=&quot;Done&quot;
+                   TextChanged=&quot;OnFormChanged&quot; /&gt;
+            &lt;Label x:Name=&quot;ConfirmarValidacionLabel&quot;
+                   FontSize=&quot;12&quot;
+                   IsVisible=&quot;False&quot; /&gt;
+
+            &lt;!-- Botón de registrarse --&gt;
+            &lt;Button x:Name=&quot;RegistrarButton&quot;
+                    Text=&quot;Registrarse&quot;
+                    IsEnabled=&quot;False&quot;
+                    Clicked=&quot;OnRegistrarClicked&quot;
+                    Margin=&quot;0,15,0,0&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="code-behind-completo">Code-Behind completo</h4>
+<pre><code class="language-csharp">using System.Text.RegularExpressions;
+
+namespace MiApp;
+
+public partial class RegistroPage : ContentPage
+{
+    private bool _passwordVisible = false;
+
+    public RegistroPage()
+    {
+        InitializeComponent();
+    }
+
+    // Un único evento para validar el formulario completo
+    private void OnFormChanged(object sender, TextChangedEventArgs e)
+    {
+        ValidarFormulario();
+    }
+
+    private void ValidarFormulario()
+    {
+        // 1. Validar nombre
+        bool nombreValido = !string.IsNullOrWhiteSpace(NombreEntry.Text)
+                            &amp;&amp; NombreEntry.Text.Trim().Length &gt;= 3;
+
+        // 2. Validar email
+        bool emailValido = ValidarEmail(EmailEntry.Text);
+        MostrarValidacion(EmailValidacionLabel, emailValido,
+            &quot;✅ Email válido&quot;, &quot;❌ Email no válido&quot;,
+            !string.IsNullOrEmpty(EmailEntry.Text));
+
+        // 3. Validar teléfono
+        bool telefonoValido = !string.IsNullOrWhiteSpace(TelefonoEntry.Text)
+                              &amp;&amp; TelefonoEntry.Text.Length &gt;= 9;
+
+        // 4. Validar contraseña
+        string password = PasswordEntry.Text ?? &quot;&quot;;
+        bool longitudValida = password.Length &gt;= 8;
+        bool tieneMayuscula = password.Any(char.IsUpper);
+        bool tieneMinuscula = password.Any(char.IsLower);
+        bool tieneNumero = password.Any(char.IsDigit);
+
+        MostrarValidacionRequisito(LongitudLabel, longitudValida, &quot;Mínimo 8 caracteres&quot;);
+        MostrarValidacionRequisito(MayusculaLabel, tieneMayuscula, &quot;Al menos una mayúscula&quot;);
+        MostrarValidacionRequisito(MinusculaLabel, tieneMinuscula, &quot;Al menos una minúscula&quot;);
+        MostrarValidacionRequisito(NumeroLabel, tieneNumero, &quot;Al menos un número&quot;);
+
+        bool passwordValida = longitudValida &amp;&amp; tieneMayuscula
+                              &amp;&amp; tieneMinuscula &amp;&amp; tieneNumero;
+
+        // 5. Validar confirmación de contraseña
+        bool confirmacionValida = password == ConfirmarPasswordEntry.Text
+                                  &amp;&amp; !string.IsNullOrEmpty(password);
+        MostrarValidacion(ConfirmarValidacionLabel, confirmacionValida,
+            &quot;✅ Las contraseñas coinciden&quot;, &quot;❌ Las contraseñas no coinciden&quot;,
+            !string.IsNullOrEmpty(ConfirmarPasswordEntry.Text));
+
+        // 6. Habilitar el botón solo si todo es válido
+        RegistrarButton.IsEnabled = nombreValido &amp;&amp; emailValido
+                                    &amp;&amp; telefonoValido &amp;&amp; passwordValida
+                                    &amp;&amp; confirmacionValida;
+    }
+
+    // Validar formato de email con regex
+    private bool ValidarEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return false;
+
+        return Regex.IsMatch(email,
+            @&quot;^[^@\s]+@[^@\s]+\.[^@\s]+$&quot;,
+            RegexOptions.IgnoreCase);
+    }
+
+    // Mostrar mensaje de validación
+    private void MostrarValidacion(Label label, bool valido,
+                                    string mensajeOk, string mensajeError,
+                                    bool mostrar)
+    {
+        label.IsVisible = mostrar;
+
+        if (!mostrar) return;
+
+        label.Text = valido ? mensajeOk : mensajeError;
+        label.TextColor = valido ? Colors.Green : Colors.Red;
+    }
+
+    // Mostrar requisito de contraseña
+    private void MostrarValidacionRequisito(Label label, bool cumple, string texto)
+    {
+        label.Text = cumple ? $&quot;✅ {texto}&quot; : $&quot;❌ {texto}&quot;;
+        label.TextColor = cumple ? Colors.Green : Colors.Red;
+    }
+
+    // Mostrar/ocultar contraseña
+    private void OnTogglePasswordClicked(object sender, EventArgs e)
+    {
+        _passwordVisible = !_passwordVisible;
+
+        PasswordEntry.IsPassword = !_passwordVisible;
+        TogglePasswordButton.Text = _passwordVisible ? &quot;🙈&quot; : &quot;👁️&quot;;
+    }
+
+    // Registrar
+    private async void OnRegistrarClicked(object sender, EventArgs e)
+    {
+        string mensaje =
+            $&quot;✅ Registro completado\n\n&quot; +
+            $&quot;👤 Nombre: {NombreEntry.Text}\n&quot; +
+            $&quot;✉️ Email: {EmailEntry.Text}\n&quot; +
+            $&quot;📞 Teléfono: {TelefonoEntry.Text}&quot;;
+
+        await DisplayAlert(&quot;Registro&quot;, mensaje, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li>Un único evento <code>OnFormChanged</code> se suscribe a todos los <code>Entry</code>.</li>
+<li>Cada campo muestra su propia validación en tiempo real.</li>
+<li>El botón &quot;Registrarse&quot; solo se habilita cuando <strong>todo</strong> es válido.</li>
+<li>Se muestra el estado de cada requisito de contraseña con iconos ✅/❌.</li>
+<li>El botón &quot;👁️&quot; permite mostrar/ocultar la contraseña.</li>
+<li>Se usa <code>ReturnType=&quot;Next&quot;</code> para pasar al siguiente campo y <code>ReturnType=&quot;Done&quot;</code> en el último.</li>
+</ul>
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <code>Keyboard</code> específico según el tipo de dato (Email, Numeric, Telephone...).</li>
+<li>Usa <code>IsPassword=&quot;True&quot;</code> para contraseñas.</li>
+<li>Añade un botón de mostrar/ocultar contraseña (👁️).</li>
+<li>Usa <code>ReturnType</code> para indicar la acción del teclado (Next, Done, Search...).</li>
+<li>Valida en tiempo real usando el evento <code>TextChanged</code>.</li>
+<li>Muestra feedback inmediato (✅/❌) por cada regla de validación.</li>
+<li>Habilita el botón de envío solo cuando todo es válido.</li>
+<li>Usa <code>ClearButtonVisibility=&quot;WhileEditing&quot;</code> en campos de búsqueda.</li>
+<li>Usa <code>MaxLength</code> para limitar la longitud del texto.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Usar Entry para texto multilínea:</strong> El Entry es de una sola línea. Usa <code>Editor</code>.</li>
+<li><strong>No usar <code>IsPassword</code> para contraseñas:</strong> El texto se ve en claro. Es un riesgo de seguridad.</li>
+<li><strong>No usar <code>Keyboard.Email</code> para emails:</strong> El usuario tendrá que buscar la @ en el teclado estándar.</li>
+<li><strong>No validar en tiempo real:</strong> El usuario descubre los errores solo al enviar el formulario.</li>
+<li><strong>No usar <code>ReturnType</code>:</strong> El usuario no sabe qué acción hace el botón del teclado.</li>
+<li><strong>Olvidar el <code>BindingContext = this</code>:</strong> Si usas <code>{Binding ...}</code> pero no asignas el contexto, el binding no funcionará.</li>
+<li><strong>Confundir <code>TextChanged</code> con <code>Completed</code>:</strong> <code>TextChanged</code> se dispara en cada pulsación, <code>Completed</code> cuando se pulsa el botón del teclado.</li>
+</ul>
+<h4 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h4>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;EmailEntry&quot;
+       Placeholder=&quot;tu@email.com&quot;
+       Keyboard=&quot;Email&quot;
+       SemanticProperties.Description=&quot;Campo de email para el registro&quot;
+       TextChanged=&quot;OnEmailChanged&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-entry-con-maxlength">Ejemplo: Entry con MaxLength</h4>
+<pre><code class="language-xml">&lt;!-- Código postal de 5 dígitos --&gt;
+&lt;Entry Placeholder=&quot;Código postal&quot;
+       Keyboard=&quot;Numeric&quot;
+       MaxLength=&quot;5&quot; /&gt;
+
+&lt;!-- DNI de 9 caracteres --&gt;
+&lt;Entry Placeholder=&quot;DNI&quot;
+       MaxLength=&quot;9&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-navegación-entre-campos">Ejemplo: navegación entre campos</h4>
+<p>Puedes usar <code>Completed</code> para saltar al siguiente campo automáticamente:</p>
+<pre><code class="language-csharp">private void OnNombreCompleted(object sender, EventArgs e)
+{
+    // Al pulsar &quot;Next&quot; en el nombre, ir al email
+    EmailEntry.Focus();
+}
+
+private void OnEmailCompleted(object sender, EventArgs e)
+{
+    // Al pulsar &quot;Next&quot; en el email, ir al teléfono
+    TelefonoEntry.Focus();
+}
+</code></pre>
+<p><strong>📌 Patrón común:</strong> Encadenar campos con <code>ReturnType=&quot;Next&quot;</code> y mover el foco con <code>entry.Focus()</code>. El usuario no tiene que tocar la pantalla para pasar de un campo a otro.</p>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Campo de texto de una sola línea</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Texto corto y estructurado (nombre, email, teléfono, contraseña)</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Text</code>, <code>Placeholder</code>, <code>Keyboard</code>, <code>ReturnType</code>, <code>IsPassword</code>, <code>MaxLength</code></td>
+</tr>
+<tr>
+<td><strong>Eventos principales</strong></td>
+<td><code>TextChanged</code>, <code>Completed</code>, <code>Focused</code>, <code>Unfocused</code></td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Text=&quot;{Binding PropiedadString}&quot;</code> con <code>BindingContext = this</code> (TwoWay)</td>
+</tr>
+<tr>
+<td><strong>Tipos de teclado</strong></td>
+<td><code>Default</code>, <code>Text</code>, <code>Email</code>, <code>Numeric</code>, <code>Telephone</code>, <code>Url</code>, <code>Chat</code></td>
+</tr>
+<tr>
+<td><strong>ReturnType</strong></td>
+<td><code>Done</code>, <code>Next</code>, <code>Go</code>, <code>Search</code>, <code>Send</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Formularios, login, búsqueda simple</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>Editor</code> (multilínea), <code>SearchBar</code> (búsqueda), <code>DatePicker</code> / <code>TimePicker</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>Entry</code> cuando necesites que el usuario introduzca <strong>texto de una sola línea</strong>. Configura siempre el <code>Keyboard</code> según el tipo de dato (Email, Numeric, Telephone...), usa <code>IsPassword</code> para contraseñas con botón de mostrar/ocultar, y valida en tiempo real con <code>TextChanged</code> mostrando feedback claro (✅/❌). Para texto multilínea, usa <code>Editor</code>.</p>
+<p>Guía de Entry en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292177/mod_resource/content/1/Entry.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216835">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Utiliza</strong> la separación entre estructura, apariencia e interacción para elegir el mecanismo que corresponde al objetivo.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/entry?view=net-maui-9.0">Guía oficial de Entry</a>. Referencia MAUI 9 enlazada por el curso; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Se diferencia por el texto de una línea frente al multilínea. Consulta <a href="DI%20-%20Editor.html#8-editor-vs-entry">Editor</a>.</li>
+<li>Puede enlazar su texto con una propiedad del modelo. Consulta <a href="../Colecciones%20y%20binding/DI%20-%20Data%20Binding.html#6-conceptos-clave-del-binding">Data Binding</a>.</li>
+<li>La captura de texto se aplica a un criterio de búsqueda, pero filtrar exige lógica adicional. Consulta <a href="DI%20-%20SearchBar.html#6-filtrado-de-datos-en-tiempo-real">SearchBar</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Controles/Entry.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

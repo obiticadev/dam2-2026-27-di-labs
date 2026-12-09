@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaginaAltas.xaml</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1>PaginaAltas.xaml</h1>
+<pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage
+    x:Class=&quot;TiendaApp.PaginaAltas&quot;
+    xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+    xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+    Title=&quot;Altas de clientes&quot;
+    BackgroundColor=&quot;LightBlue&quot;
+    Shell.BackgroundColor=&quot;LightBlue&quot;&gt;
+
+    &lt;StackLayout Padding=&quot;10&quot;&gt;
+        &lt;!--  Grid para organizar el ListView y la zona de entrada de datos  --&gt;
+        &lt;Grid
+            Padding=&quot;10&quot;
+            ColumnSpacing=&quot;20&quot;
+            RowSpacing=&quot;5&quot;&gt;
+            &lt;Grid.ColumnDefinitions&gt;
+                &lt;ColumnDefinition Width=&quot;*&quot; /&gt;
+                &lt;ColumnDefinition Width=&quot;2*&quot; /&gt;
+            &lt;/Grid.ColumnDefinitions&gt;
+            &lt;Grid.RowDefinitions&gt;
+                &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+                &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+                &lt;RowDefinition Height=&quot;*&quot; /&gt;
+            &lt;/Grid.RowDefinitions&gt;
+
+            &lt;!--  Imagen de ejemplo en la esquina superior izquierda  --&gt;
+            &lt;Image
+                Grid.Row=&quot;0&quot;
+                Grid.Column=&quot;0&quot;
+                HeightRequest=&quot;150&quot;
+                HorizontalOptions=&quot;Center&quot;
+                Source=&quot;dotnet_bot.png&quot;
+                VerticalOptions=&quot;Start&quot; /&gt;
+
+            &lt;!--  Etiqueta &quot;Clientes&quot;  --&gt;
+            &lt;Label
+                Grid.Row=&quot;1&quot;
+                Grid.Column=&quot;0&quot;
+                FontAttributes=&quot;Bold&quot;
+                Text=&quot;Clientes:&quot; /&gt;
+
+            &lt;!--  ListView para mostrar clientes  --&gt;
+            &lt;ListView
+                x:Name=&quot;ListViewClientes&quot;
+                Grid.Row=&quot;2&quot;
+                Grid.Column=&quot;0&quot;
+                Margin=&quot;0,5,0,0&quot;
+                BackgroundColor=&quot;LightGray&quot;
+                HeightRequest=&quot;300&quot;
+                ItemSelected=&quot;ListViewClientes_ItemSelected&quot;&gt;
+                &lt;!--  Aquí iría el DataTemplate para mostrar Nombre y Apellidos  --&gt;
+                &lt;ListView.ItemTemplate&gt;
+                    &lt;DataTemplate&gt;
+                        &lt;ViewCell&gt;
+                            &lt;StackLayout Padding=&quot;10&quot; Orientation=&quot;Horizontal&quot;&gt;
+                                &lt;!--  Mostrar solo Nombre y Apellidos  --&gt;
+                                &lt;Label
+                                    FontSize=&quot;Default&quot;
+                                    Text=&quot;{Binding Apellidos}&quot;
+                                    TextColor=&quot;DarkBlue&quot; /&gt;
+                                &lt;Label
+                                    Margin=&quot;10,0,0,0&quot;
+                                    FontSize=&quot;Default&quot;
+                                    Text=&quot;{Binding Nombre}&quot;
+                                    TextColor=&quot;DarkBlue&quot; /&gt;
+                            &lt;/StackLayout&gt;
+                        &lt;/ViewCell&gt;
+                    &lt;/DataTemplate&gt;
+                &lt;/ListView.ItemTemplate&gt;
+            &lt;/ListView&gt;
+
+            &lt;!--  Zona de entrada de datos  --&gt;
+            &lt;StackLayout
+                Grid.Row=&quot;0&quot;
+                Grid.RowSpan=&quot;3&quot;
+                Grid.Column=&quot;1&quot;
+                Spacing=&quot;15&quot;&gt;
+                &lt;Label Text=&quot;Nombre:&quot; /&gt;
+                &lt;Entry x:Name=&quot;EntradaNombre&quot; Placeholder=&quot;Ingrese el nombre&quot; /&gt;
+
+                &lt;Label Text=&quot;Apellidos:&quot; /&gt;
+                &lt;Entry x:Name=&quot;EntradaApellidos&quot; Placeholder=&quot;Ingrese los apellidos&quot; /&gt;
+
+                &lt;Label Text=&quot;Ciudad:&quot; /&gt;
+                &lt;Entry x:Name=&quot;EntradaCiudad&quot; Placeholder=&quot;Ingrese la ciudad&quot; /&gt;
+
+                &lt;Label Text=&quot;Correo Electrónico:&quot; /&gt;
+                &lt;Entry
+                    x:Name=&quot;EntradaCorreoElectronico&quot;
+                    Keyboard=&quot;Email&quot;
+                    Placeholder=&quot;Ingrese el correo&quot; /&gt;
+
+                &lt;Label Text=&quot;Comentarios:&quot; /&gt;
+                &lt;Editor x:Name=&quot;EntradaComentarios&quot; HeightRequest=&quot;80&quot; /&gt;
+
+                &lt;StackLayout Orientation=&quot;Horizontal&quot; Spacing=&quot;10&quot;&gt;
+                    &lt;CheckBox x:Name=&quot;CheckBoxVIP&quot; /&gt;
+                    &lt;Label Text=&quot;VIP&quot; VerticalOptions=&quot;Center&quot; /&gt;
+                &lt;/StackLayout&gt;
+            &lt;/StackLayout&gt;
+        &lt;/Grid&gt;
+    &lt;/StackLayout&gt;
+
+    &lt;!--  Barra de herramientas  --&gt;
+    &lt;ContentPage.ToolbarItems&gt;
+        &lt;ToolbarItem
+            Clicked=&quot;Añadir_Clicked&quot;
+            IconImageSource=&quot;guardar.png&quot;
+            Text=&quot;Añadir&quot; /&gt;
+        &lt;ToolbarItem Clicked=&quot;Modificar_Clicked&quot; Text=&quot;Modificar&quot; /&gt;
+        &lt;ToolbarItem Clicked=&quot;Borrar_Clicked&quot; Text=&quot;Borrar&quot; /&gt;
+        &lt;ToolbarItem Clicked=&quot;Limpiar_Clicked&quot; Text=&quot;Limpiar&quot; /&gt;
+        &lt;ToolbarItem 
+            Clicked=&quot;Guardar_Clicked&quot;    IconImageSource=&quot;guardar.png&quot;
+            Text=&quot;Guardar Clientes&quot; /&gt;
+    &lt;/ContentPage.ToolbarItems&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+</main>
+</body>
+</html>

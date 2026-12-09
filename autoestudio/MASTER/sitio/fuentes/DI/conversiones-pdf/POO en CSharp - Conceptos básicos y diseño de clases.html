@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POO en C# - Conceptos básicos y diseño de clases</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="poo-en-c---conceptos-básicos-y-diseño-de-clases">POO en C# - Conceptos básicos y diseño de clases</h1>
+<blockquote>
+<p>Representación preparada desde el PDF sin Markdown equivalente. Cada página conserva un facsímil completo y una transcripción literal para buscar texto. Las tablas, figuras, fórmulas y disposición del código se consultan en el facsímil; la transcripción no se presenta como código compilable ni como reconstrucción manual de tablas.</p>
+</blockquote>
+<p>PDF original</p>
+<h2 id="página-001">Página 001</h2>
+<p>Página 001 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">POO en C#
+
+
+
+
+
+               POO                                    1
+</code></pre>
+</details>
+
+<h2 id="página-002">Página 002</h2>
+<p>Página 002 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text"> Es clave entender que la Programación Orientada a Objetos (POO) no se trata solo de escribir código, sino de pensar
+ en términos de objetos que interactúan entre sí, simulando entidades del mundo real o de un sistema, Veamos un
+ enfoque Estructurado para resolver problemas Orientados a Objetos:
+❑Comprender el problema:
+Antes de pensar en el código, debes comprender a fondo el problema que se va a resolver. Identificar:
+•  Objetivo del programa : ¿Qué debe lograr el programa?
+•  Entradas y salidas : ¿Qué datos recibe y qué resultados debe producir?
+•  Restricciones : ¿Hay límites de tiempo, rendimiento o recursos?
+Ejemplo: Si quieres programar un sistema para gestionar un zoológico, debes pensar en qué animales estarán en el
+zoológico, cómo se comportan y cómo se gestionan.
+
+❑Identificar los objetos del problema
+Una vez que comprendas el problema, debes identificar las entidades u objetos principales que forman parte del
+sistema. Estos objetos deben corresponder a conceptos del mundo real o del problema que estás resolviendo.
+Ejemplo : Si es un sistema de zoológico, los objetos podrían ser Animal, Zoologico, Cuidador.
+
+❑Definir las clases
+A partir de los objetos identificados, debes crear clases que representen estos objetos. Las clases son las plantillas que
+definirán las propiedades y comportamientos de esos objetos.
+•  Atributos : ¿Qué características tiene cada objeto? Esto es lo que se traduce en los atributos de las clases.
+•  Métodos : ¿Qué puede hacer cada objeto? Esto se traduce en los métodos o funciones de las clases.
+Ejemplo : Para un Animal, los atributos podrían ser: especie y los métodos podrían ser: edad, peso, comer(), dormir()
+
+
+                        POO                                    2
+</code></pre>
+</details>
+
+<h2 id="página-003">Página 003</h2>
+<p>Página 003 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">❑Determinar relaciones entre clases
+En POO, las clases no existen aisladas. Es importante definir cómo interactúan entre sí y si alguna clase debe heredar de otra.
+Aquí es donde entran conceptos clave como:
+•  Herencia: ¿Hay clases que son una especialización de otras?
+      •  Ejemplo: Mamífero y Ave pueden heredar de la clase base Animal.
+•  Composición: ¿Alguna clase está compuesta por otras clases?
+      •  Ejemplo: Un Zoológico tiene múltiples objetos Animal.
+•  Polimorfismo: ¿Pueden distintos objetos compartir métodos pero comportarse de manera diferente?
+      •  Ejemplo: Tanto Mamífero como Ave pueden tener el método comer(), pero el comportamiento es distinto.
+
+❑Encapsulamiento y visibilidad
+Defina qué atributos y métodos deben ser públicos (accesibles desde fuera de la clase) y cuáles deben ser privados (solo
+accesibles dentro de la clase). Usa el encapsulamiento para proteger los datos y asegurar que se accede a ellos de manera
+controlada.
+Ejemplo : Los atributos peso y edad de Animal podrían ser privados, y modificar su valor solo debería ser posible a través
+de métodos controlados, como setPeso() y setEdad().
+
+❑Diseñar el flujo de interacción
+Imagina cómo los objetos interactuarán entre sí. Este paso te ayuda a ver el flujo del programa y cómo se comunican los
+diferentes objetos. A veces esto se puede representar con diagramas de clases o diagramas de secuencia (UML).
+Ejemplo: Un Cuidador puede tener la responsabilidad de alimentar a los Animales, lo que implica que habrá una
+interacción entre estos objetos, tal vez llamando al método alimentarAnimal(Animal animal).
+
+                        POO                                    3
+</code></pre>
+</details>
+
+<h2 id="página-004">Página 004</h2>
+<p>Página 004 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">❑Escribir el código
+Después de haber planificado los objetos, clases y relaciones, puedes empezar a escribir el código.
+•  Crea las clases con sus atributos y métodos.
+•  Implementa los constructores para inicializar los objetos.
+•  Asegúrese de manejar bien la visibilidad (privacidad y acceso público).
+•   Utiliza correctamente la herencia y el polimorfismo donde sea necesario.
+
+❑Prueba y depuración
+Una vez escrito el código, es fundamental probar el programa para asegurarte de que los objetos interactúan como
+deberían. Haz pruebas para verificar que:
+•  Los objetos se crean y manejan correctamente.
+•  Los métodos funcionan según lo esperado.
+•  Las relaciones de herencia y polimorfismo son correctas.
+•   Si algo no funciona, depura el código revisando la lógica de tus objetos y su interacción.
+
+❑ Refactorización y mejoras
+Después de la prueba, puede que encuentres maneras de mejorar el código, hacerlo más limpio o eficiente. Refactoriza las
+clases para que el código sea más claro, reutilizable y fácil de mantener.
+Ejemplo: Tal vez decide que la clase Zoologico podría ser más flexible si permite agregar o quitar animales de manera
+dinámica, por lo que puedes agregar métodos como agregarAnimal() y removerAnimal().
+
+
+
+                        POO                                    4
+</code></pre>
+</details>
+
+<h2 id="página-005">Página 005</h2>
+<p>Página 005 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">Ejemplo de Flujo Completo:
+Imaginemos que estás creando un programa para un zoológico. Siguiendo estos pasos:
+
+1.  El problema es gestionar los animales de un zoológico, permitiendo que cada tipo de animal tenga comportamientos
+    específicos.
+2.  Los objetos principales son Zoológico, Animal, Cuidador.
+3.  Definirás la clase Animal con atributos como especie, edad, y métodos como comer()y dormir(). Luego, heredarás
+   Mamífero y Ave de Animal.
+4.  El Zoológico contendrá varios animales, lo que implica una relación de composición. Además, Cuidador interactúa con
+   Animal para alimentarlos.
+5.  Usarás el encapsulamiento para asegurar que no se pueda modificar el peso o la edad de los animales directamente.
+6.  Planificarás cómo el Cuidador puede llamar al método alimentar() de Animal, y cómo Zoológico administra a sus
+   Animales.
+7.  Escribirás el código, creando las clases y métodos correspondientes.
+8.  Probarás que los Animales se comportan correctamente cuando el Cuidador los alimenta.
+9.  Finalmente, refactorizarás si es necesario para mejorar la estructura o añadir nuevas funcionalidades.
+
+
+    Este enfoque estructurado no solo te ayuda a escribir código organizado , sino que también te enseña a pensar
+   en términos de objetos, relaciones y responsabilidades dentro del sistema. Esto es la clave de la Programación
+    Orientada a Objetos: no se trata solo de cómo escribe el código, sino de cómo diseñas la solución.
+
+
+
+                        POO                                    5
+</code></pre>
+</details>
+
+<h2 id="página-006">Página 006</h2>
+<p>Página 006 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">La Programación Orientada a Objetos (POO) es un paradigma de programación que se basa en el uso de objetos y clases
+para estructurar el código. A continuación, te explico sus principales elementos:
+
+
+❑Clase:
+Una clase es como un molde o plantilla que define las propiedades y comportamientos que tendrán los objetos. Dentro
+de una clase se definen atributos (datos) y métodos (funciones).
+•  Ejemplo : Si creamos una clase llamada Coche, esto podría tener atributos como color, marca y métodos como
+   acelerar(),.frenar()
+
+❑Objeto:
+Un objeto es una instancia de una clase. Mientras que la clase es la definición, el objeto es algo concreto que se crea
+basado en esa definición.
+•  Ejemplo : Si Coche es la clase, un objeto podría ser un coche específico como miCoche = Coche(), donde miCoche
+   tiene atributos como color = rojo y puede ejecutar el método acelerar().
+
+❑Atributos:
+Los atributos son las propiedades o variables que pertenecen a una clase u objeto. Representan el estado o las
+características de ese objeto.
+•  Ejemplo : Para la clase Coche, los atributos podrían ser color, marca, modelo, etc. Cada objeto creado de la clase
+   Coche tendrá estos atributos con valores específicos.
+
+
+
+                       POO                                    6
+</code></pre>
+</details>
+
+<h2 id="página-007">Página 007</h2>
+<p>Página 007 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">❑Métodos:
+Los métodos son las funciones que se definen dentro de una clase y que representan el comportamiento que los
+objetos de esa clase pueden realizar.
+•  Ejemplo : Un método acelerar()en la clase Coche define qué pasa cuando el coche acelera. Los métodos permiten a
+   los objetos interactuar o modificar sus atributos.
+
+❑Constructor:
+El constructor es un “método especial” que se utiliza para inicializar un Objeto al crear una instancia de una clase. Su
+principal objetivo es asignar valores iniciales a los atributos del objeto y preparar el objeto para ser utilizado. Tiene el
+mismo nombre que la clase y se invoca automáticamente al crear un objeto. Puede aceptar parámetros para inicializar
+los atributos del objeto y en C# puede haber varios constructores (sobrecarga de constructores). Esta sobrecarga
+permite crear objetos de diferentes maneras, dependiendo de los parámetros que se pasen.
+
+❑Encapsulamiento:
+El encapsulamiento es el concepto de ocultar detalles internos de los objetos y exponer solo lo necesario. Los atributos
+y métodos pueden ser definidos como privados (no accesibles desde fuera de la clase) o públicos (accesibles).
+•  Ejemplo : Podemos declarar un atributo __velocidad como privado, de manera que solo pueda ser modificado
+   mediante un método como setVelocidad().
+
+
+
+
+
+                       POO                                    7
+</code></pre>
+</details>
+
+<h2 id="página-008">Página 008</h2>
+<p>Página 008 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">❑Herencia:
+La herencia es un mecanismo que permite crear una nueva clase a partir de otra clase existente . La nueva clase (clase
+hija) hereda los atributos y métodos de la clase padre, pero puede tener atributos y métodos adicionales o sobreescribir
+los existentes.
+•  Ejemplo : Si tenemos una clase Vehiculo que define atributos generales como ruedas y métodos como arrancar(),
+  podemos crear una clase Coche que hereda de Vehiculo, agregando más propiedades específicas del coche.
+
+❑Polimorfismo
+El polimorfismo permite que un mismo método pueda tener diferentes comportamientos dependiendo del objeto que
+lo invoque. Es decir, diferentes clases pueden tener un método con el mismo nombre, pero que realizan acciones
+distintas.
+•  Ejemplo : Si tenemos una clase Ave con un método volar(), una clase hija como Aguila puede implementar su versión
+  de volar(), y otra clase Pingüino también puede tener su propia implementación, aunque ambas hereden de Ave.
+
+❑Abstracción
+La abstracción permite enfocarse en  los aspectos importantes de un objeto, ocultando los detalles complejos
+innecesarios. En la POO, se usan clases abstractas para definir interfaces o modelos que deben ser implementados por
+otras clases.
+•  Ejemplo : Una clase abstracta FiguraGeometrica podría tener métodos abstractos como calcularArea(), que deben ser
+   implementados en las clases hijas como Circulo o Cuadrado.
+
+
+                       POO                                    8
+</code></pre>
+</details>
+
+<h2 id="página-009">Página 009</h2>
+<p>Página 009 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">using System;
+class Vehiculo  ////////////// Definición de la Clase /////////////////                                                          Ejemplo en Sintaxis C#
+{
+// Atributos
+  public string Marca { get; set; }      // Atributo público con propiedades de acceso
+  public string Modelo { get; set; }     // Atributo público con propiedades de acceso
+  private int velocidad;               // Atributo privado (encapsulamiento)
+// Constructor                                                         Clases y Constructores: En C#, se utiliza la palabra clave class para definir una
+  public Vehiculo(string marca, string modelo)                                                                clase, pero los constructores tienen el mismo nombre que la clase. En este caso,
+   {                                                             el constructor de Vehiculo toma los parámetros marca y modelo asigna esos
+    Marca = marca;                                    valores a las propiedades públicas correspondientes.
+   Modelo = modelo;
+    velocidad = 0;                    // Inicializar la velocidad en 0
+   }                                 Atributos y Encapsulamiento: Los atributos en C# se manejan generalmente a través de propiedades
+// Métodos                                              ( public string Marca { get; set; }), pero también se puede usar una variable privada ( private int
+  public void Acelerar()       velocidad) para el encapsulamiento. Para modificar o acceder a una propiedad privada, utilizamos
+   {                         métodos como ObtenerVelocidad().
+    velocidad += 10;
+    Console.WriteLine($&quot;El {Marca} {Modelo} acelera a {velocidad} km/h&quot;);
+   }  public void Frenar()
+   {
+    velocidad = 0;
+    Console.WriteLine($&quot;El {Marca} {Modelo} se ha detenido.&quot;);
+   }
+                        POO                                    9
+</code></pre>
+</details>
+
+<h2 id="página-010">Página 010</h2>
+<p>Página 010 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">                                                           Ejemplo en Sintaxis C#
+   // Método para acceder al atributo privado
+  public int ObtenerVelocidad()
+   {
+                                      Métodos: Para los métodos en C# es necesario declarar los tipos de
+    return velocidad;
+                                           retorno y los parámetros.
+   }
+                                         Por ejemplo, public void Acelerar() no retorna nada, mientras que
+}
+                                             public int ObtenerVelocidad() retorna un entero.
+
+// Clase hija que hereda de Vehiculo
+class Coche : Vehiculo
+{
+  public string Tipo { get; set; }         // Atributo específico de Coche
+
+// Constructor de la clase Coche, que llama al constructor de la clase base (Vehiculo)
+public Coche(string marca, string modelo, string tipo) : base(marca, modelo)
+   {
+    Tipo = tipo;
+                         Herencia:  La  clase Coche  hereda de  Vehiculo  usar  la  sintaxis:   }
+                        base(marca, modelo) para invocar el constructor de la clase base.}
+
+
+
+
+                        POO                                    10
+</code></pre>
+</details>
+
+<h2 id="página-011">Página 011</h2>
+<p>Página 011 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">///////////////////////////// Programa ////////////////////////
+class Program
+{  static void Main(string[] args)
+   {
+    // Crear un objeto de la clase Coche
+    Coche miCoche = new Coche(&quot;Toyota&quot;, &quot;Corolla&quot;, &quot;Sedán&quot;);
+
+    // Usar los métodos del objeto
+    miCoche.Acelerar();
+    miCoche.Frenar();
+
+    // Mostrar la velocidad actual
+    Console.WriteLine($&quot;Velocidad actual: {miCoche.ObtenerVelocidad()} km/h&quot;);
+     }
+}
+
+
+
+
+
+                      POO                                    11
+</code></pre>
+</details>
+
+<h2 id="página-012">Página 012</h2>
+<p>Página 012 del documento</p>
+<details>
+<summary>Transcripción literal para búsqueda y lectura</summary>
+
+<pre><code class="language-text">        Ejemplo Utilización Sobrecarga de constructores
+
+
+
+
+
+POO C#                                          12
+</code></pre>
+</details>
+</main>
+</body>
+</html>

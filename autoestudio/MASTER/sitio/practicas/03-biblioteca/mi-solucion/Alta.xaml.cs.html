@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alta.xaml.cs</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1>Alta.xaml.cs</h1>
+<pre><code>namespace Biblioteca;
+
+public partial class Alta : ContentPage
+{
+	public Alta()
+	{
+		InitializeComponent();
+	}
+
+    private void LimpiarFormulario()
+    {
+        titulo.Text = string.Empty;
+        autor.Text = string.Empty;
+        editorial.Text = string.Empty;
+        imagenPortada.Source = null;
+    }
+
+    private void Limpiar_Clicked(object sender, EventArgs e)
+    {
+        LimpiarFormulario();
+    }
+
+    private async void Guardar_clicked(object sender, EventArgs e)
+    {
+        string tituloLibro = titulo.Text?.Trim() ?? string.Empty;
+        string autorLibro = autor.Text?.Trim() ?? string.Empty;
+        string editorialLibro = editorial.Text?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(tituloLibro) ||
+            string.IsNullOrWhiteSpace(autorLibro) ||
+            string.IsNullOrWhiteSpace(editorialLibro))
+        {
+            await DisplayAlert(
+                &quot;Faltan datos&quot;,
+                &quot;Rellena título, autor y editorial&quot;,
+                &quot;Aceptar&quot;
+                );
+            return;
+        }
+
+        if (imagenPortada.Source == null)
+        {
+            await DisplayAlert(
+                &quot;Falta la portada&quot;,
+                &quot;Selecciona una portada antes de guardar el libro.&quot;,
+                &quot;Aceptar&quot;);
+
+            return;
+        }
+
+        Image portadaLibro = new Image
+        {
+            Source = imagenPortada.Source
+        };
+
+        Libro nuevoLibro = new Libro
+        (
+            tituloLibro,
+            autorLibro,
+            editorialLibro,
+            portadaLibro
+        );
+
+        DatosBiblioteca.Libros.Add(nuevoLibro);
+
+        await DisplayAlert(
+            &quot;Libro guardado&quot;,
+            $&quot;Se ha guardado «{tituloLibro}».&quot;,
+            &quot;Aceptar&quot;);
+
+        LimpiarFormulario();
+    }
+
+    private async void SeleccionarImagen_Clicked(object sender, EventArgs e)
+    {
+        try
+        {
+            FileResult? archivo = await FilePicker.Default.PickAsync(
+                new PickOptions
+                {
+                    PickerTitle = &quot;Selecciona la portada del libro&quot;,
+                    FileTypes = FilePickerFileType.Images
+                });
+
+            if (archivo == null)
+            {
+                return;
+            }
+
+            using Stream lectura = await archivo.OpenReadAsync();
+            using MemoryStream memoria = new MemoryStream();
+
+            await lectura.CopyToAsync(memoria);
+
+            byte[] datosImagen = memoria.ToArray();
+
+            imagenPortada.Source = ImageSource.FromStream(
+                () =&gt; new MemoryStream(datosImagen));
+        }
+        catch (Exception)
+        {
+            await DisplayAlert(
+                &quot;Error&quot;,
+                &quot;No se ha podido cargar la imagen. Prueba con otra.&quot;,
+                &quot;Aceptar&quot;);
+        }
+    }
+
+}
+</code></pre>
+</main>
+</body>
+</html>

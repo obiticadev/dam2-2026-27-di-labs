@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>📅 DatePicker en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-datepicker-en-net-maui">📅 DatePicker en .NET MAUI</h1>
+<p>Guía completa: propiedades, eventos, binding básico y buenas prácticas</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#propiedades">Propiedades principales</a></li>
+<li><a href="#eventos">Eventos</a></li>
+<li><a href="#formato">Formato de fecha</a></li>
+<li><a href="#binding">Binding básico</a></li>
+<li><a href="#ejemplo">Ejemplo práctico completo</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>El control <code>DatePicker</code> (selector de fecha) permite al usuario <strong>seleccionar una fecha</strong> desde el selector nativo de la plataforma (calendario, rueda de fecha, etc.). Es el control ideal para cualquier campo que requiera una fecha: fecha de nacimiento, fecha de reserva, fecha de vencimiento, etc.</p>
+<p><img src="assets/datepicker/01-representacion-visual-datepicker.png" alt="📱 Representación Visual — DatePicker"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — DatePicker</p>
+<p>📅 Selecciona una fecha:</p>
+<p>15/03/2024
+📅</p>
+<p>◀
+Marzo 2024
+▶</p>
+<p>L</p>
+<p>M</p>
+<p>X</p>
+<p>J</p>
+<p>V</p>
+<p>S</p>
+<p>D</p>
+<p>26</p>
+<p>27</p>
+<p>28</p>
+<p>29</p>
+<p>1</p>
+<p>2</p>
+<p>3</p>
+<p>4</p>
+<p>5</p>
+<p>6</p>
+<p>7</p>
+<p>8</p>
+<p>9</p>
+<p>10</p>
+<p>11</p>
+<p>12</p>
+<p>13</p>
+<p>14</p>
+<p>15</p>
+<p>16</p>
+<p>17</p>
+<p>18</p>
+<p>19</p>
+<p>20</p>
+<p>21</p>
+<p>22</p>
+<p>23</p>
+<p>24</p>
+<p>25</p>
+<p>26</p>
+<p>27</p>
+<p>28</p>
+<p>29</p>
+<p>30</p>
+<p>31</p>
+<p>El DatePicker abre el selector nativo de la plataforma</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> El <code>DatePicker</code> <strong>delega la interfaz al sistema operativo</strong>. En Android muestra un calendario Material, en iOS una rueda de fecha, en Windows un <em>flyout</em> con calendario. Tú no dibujas el calendario; solo lees la fecha seleccionada.</p>
+<h3 id="cuándo-usar-datepicker">¿Cuándo usar DatePicker?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar DatePicker?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fecha de nacimiento</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Fecha de reserva o cita</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Fecha de vencimiento</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Fecha + hora simultáneamente</td>
+<td>⚠️ Usa <code>DatePicker</code> + <code>TimePicker</code></td>
+</tr>
+<tr>
+<td>Rango de fechas (inicio y fin)</td>
+<td>⚠️ Usa dos <code>DatePicker</code> separados</td>
+</tr>
+<tr>
+<td>Fechas muy antiguas o muy lejanas</td>
+<td>⚠️ Puede ser incómodo en el selector nativo</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="2-estructura-básica">2. Estructura básica</h2>
+<h3 id="xaml">XAML</h3>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Fecha de nacimiento:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;DatePicker x:Name=&quot;FechaNacimientoPicker&quot;
+                Date=&quot;2000-01-01&quot;
+                MinimumDate=&quot;1900-01-01&quot;
+                MaximumDate=&quot;2024-12-31&quot;
+                DateSelected=&quot;OnFechaSeleccionada&quot; /&gt;
+
+    &lt;Label x:Name=&quot;FechaLabel&quot;
+           Text=&quot;Fecha seleccionada: 01/01/2000&quot;
+           FontSize=&quot;16&quot; /&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h3 id="código-c-equivalente">Código C# equivalente</h3>
+<pre><code class="language-csharp">var datePicker = new DatePicker
+{
+    Date = new DateTime(2000, 1, 1),
+    MinimumDate = new DateTime(1900, 1, 1),
+    MaximumDate = new DateTime(2024, 12, 31),
+    Format = &quot;dd/MM/yyyy&quot;
+};
+
+datePicker.DateSelected += (sender, e) =&gt;
+{
+    DateTime fechaSeleccionada = e.NewDate;
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> <code>DatePicker</code> usa <code>DateTime</code> internamente, no <code>DateOnly</code>. La hora se ignora; solo se tiene en cuenta la parte de la fecha.</p>
+<hr>
+<p><a id="propiedades"></a></p>
+<h2 id="3-propiedades-principales">3. Propiedades principales</h2>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Date</code></td>
+<td><code>DateTime</code></td>
+<td>Fecha actualmente seleccionada</td>
+<td><code>DateTime.Today</code></td>
+</tr>
+<tr>
+<td><code>MinimumDate</code></td>
+<td><code>DateTime</code></td>
+<td>Fecha mínima permitida</td>
+<td><code>1900-01-01</code></td>
+</tr>
+<tr>
+<td><code>MaximumDate</code></td>
+<td><code>DateTime</code></td>
+<td>Fecha máxima permitida</td>
+<td><code>2100-12-31</code></td>
+</tr>
+<tr>
+<td><code>Format</code></td>
+<td><code>string</code></td>
+<td>Formato de visualización de la fecha</td>
+<td>Depende de la cultura</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>FontSize</code></td>
+<td><code>double</code></td>
+<td>Tamaño de la fuente</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>FontAttributes</code></td>
+<td><code>FontAttributes</code></td>
+<td>Bold, Italic, None</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>CharacterSpacing</code></td>
+<td><code>double</code></td>
+<td>Espaciado entre caracteres</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Habilita o deshabilita el control</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Muestra u oculta el control</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> El rango <code>MinimumDate</code>–<code>MaximumDate</code> restringe las fechas que el usuario puede seleccionar. El selector nativo se adapta para que no se puedan elegir fechas fuera del rango.</p>
+<hr>
+<p><a id="eventos"></a></p>
+<h2 id="4-eventos">4. Eventos</h2>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DateSelected</code></td>
+<td>Se dispara cuando el usuario selecciona una fecha distinta a la actual</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-con-dateselected">Ejemplo con DateSelected</h3>
+<pre><code class="language-xml">&lt;DatePicker x:Name=&quot;FechaNacimientoPicker&quot;
+            DateSelected=&quot;OnFechaSeleccionada&quot; /&gt;
+
+&lt;Label x:Name=&quot;FechaLabel&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnFechaSeleccionada(object sender, DateChangedEventArgs e)
+{
+    // e.OldDate: fecha anterior
+    // e.NewDate: fecha nueva
+    DateTime fecha = e.NewDate;
+
+    FechaLabel.Text = $&quot;Fecha seleccionada: {fecha:dd/MM/yyyy}&quot;;
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> <code>DateSelected</code> solo se dispara cuando la fecha cambia realmente. Si el usuario abre el selector y no cambia nada, el evento no se dispara.</p>
+<hr>
+<p><a id="formato"></a></p>
+<h2 id="5-formato-de-fecha">5. Formato de fecha</h2>
+<p>La propiedad <code>Format</code> controla <strong>cómo se muestra la fecha</strong> en el control. Internamente, la fecha sigue siendo un <code>DateTime</code>.</p>
+<h3 id="formatos-más-comunes">Formatos más comunes</h3>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;d&quot;</code></td>
+<td>Formato corto según la cultura (ej. <code>15/03/2024</code>)</td>
+</tr>
+<tr>
+<td><code>&quot;D&quot;</code></td>
+<td>Formato largo según la cultura (ej. <code>viernes, 15 de marzo de 2024</code>)</td>
+</tr>
+<tr>
+<td><code>&quot;dd/MM/yyyy&quot;</code></td>
+<td>Día/mes/año con ceros (ej. <code>15/03/2024</code>)</td>
+</tr>
+<tr>
+<td><code>&quot;MM/dd/yyyy&quot;</code></td>
+<td>Mes/día/año (ej. <code>03/15/2024</code>)</td>
+</tr>
+<tr>
+<td><code>&quot;yyyy-MM-dd&quot;</code></td>
+<td>Formato ISO (ej. <code>2024-03-15</code>)</td>
+</tr>
+<tr>
+<td><code>&quot;ddd, dd MMM yyyy&quot;</code></td>
+<td>Día abreviado, día, mes abreviado, año (ej. <code>vie, 15 mar 2024</code>)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-xml">&lt;!-- Formato ISO --&gt;
+&lt;DatePicker Format=&quot;yyyy-MM-dd&quot; /&gt;
+
+&lt;!-- Formato español --&gt;
+&lt;DatePicker Format=&quot;dd/MM/yyyy&quot; /&gt;
+
+&lt;!-- Formato largo --&gt;
+&lt;DatePicker Format=&quot;D&quot; /&gt;
+</code></pre>
+<p><strong>📌 Nota:</strong> Si no especificas <code>Format</code>, se usa el formato por defecto de la cultura del dispositivo. Para forzar un formato específico, siempre asigna <code>Format</code>.</p>
+<hr>
+<p><a id="binding"></a></p>
+<h2 id="6-binding-básico">6. Binding básico</h2>
+<p>El binding permite <strong>conectar el DatePicker con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer la fecha.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong>. No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h3 id="xaml-con-binding">XAML con Binding</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Fecha de nacimiento:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;DatePicker Date=&quot;{Binding FechaNacimiento}&quot;
+                MinimumDate=&quot;1900-01-01&quot;
+                MaximumDate=&quot;2024-12-31&quot;
+                Format=&quot;dd/MM/yyyy&quot;
+                DateSelected=&quot;OnFechaSeleccionada&quot; /&gt;
+
+    &lt;Label x:Name=&quot;FechaLabel&quot;
+           Text=&quot;Selecciona una fecha&quot;
+           FontSize=&quot;16&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class FechaPage : ContentPage
+{
+    // Propiedad normal donde se guarda la fecha
+    public DateTime FechaNacimiento { get; set; } = new DateTime(2000, 1, 1);
+
+    public FechaPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private void OnFechaSeleccionada(object sender, DateChangedEventArgs e)
+    {
+        FechaLabel.Text = $&quot;Fecha seleccionada: {e.NewDate:dd/MM/yyyy}&quot;;
+    }
+}
+</code></pre>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="7-ejemplo-práctico-completo">7. Ejemplo práctico completo</h2>
+<p>Vamos a crear una pantalla de <strong>reserva de hotel</strong> con dos DatePickers (llegada y salida) que calculan automáticamente las noches.</p>
+<p><img src="assets/datepicker/02-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado visual del ejemplo</p>
+<p>🏨 Reserva de hotel
+Fecha de llegada:</p>
+<p>15/03/2024
+📅</p>
+<p>Fecha de salida:</p>
+<p>18/03/2024
+📅</p>
+<p><strong>Resumen de la reserva:</strong>  </p>
+<p>🌙 Noches: <strong>3</strong><br>💰 Precio/noche: <strong>80,00€</strong><br>💵 Total: <strong>240,00€</strong></p>
+</details>
+
+<h3 id="xaml-completo">XAML completo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ReservaPage&quot;
+             Title=&quot;Reserva de hotel&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;20&quot;&gt;
+
+            &lt;Label Text=&quot;🏨 Reserva de hotel&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Fecha de llegada --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                &lt;Label Text=&quot;Fecha de llegada:&quot;
+                       FontAttributes=&quot;Bold&quot; /&gt;
+
+                &lt;DatePicker x:Name=&quot;LlegadaPicker&quot;
+                            Date=&quot;2024-03-15&quot;
+                            MinimumDate=&quot;2024-01-01&quot;
+                            MaximumDate=&quot;2025-12-31&quot;
+                            Format=&quot;dd/MM/yyyy&quot;
+                            DateSelected=&quot;OnFechaChanged&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Fecha de salida --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                &lt;Label Text=&quot;Fecha de salida:&quot;
+                       FontAttributes=&quot;Bold&quot; /&gt;
+
+                &lt;DatePicker x:Name=&quot;SalidaPicker&quot;
+                            Date=&quot;2024-03-18&quot;
+                            MinimumDate=&quot;2024-01-01&quot;
+                            MaximumDate=&quot;2025-12-31&quot;
+                            Format=&quot;dd/MM/yyyy&quot;
+                            DateSelected=&quot;OnFechaChanged&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Resumen --&gt;
+            &lt;Border Stroke=&quot;#512BD4&quot;
+                    StrokeThickness=&quot;2&quot;
+                    BackgroundColor=&quot;#E8E0FF&quot;
+                    Padding=&quot;15&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                    &lt;Label Text=&quot;Resumen de la reserva:&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label x:Name=&quot;ResumenLabel&quot;
+                           Text=&quot;-&quot; /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/Border&gt;
+
+            &lt;!-- Botón de reservar --&gt;
+            &lt;Button Text=&quot;Reservar&quot;
+                    Clicked=&quot;OnReservarClicked&quot; /&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="code-behind-completo">Code-Behind completo</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class ReservaPage : ContentPage
+{
+    // Precio por noche (constante en este ejemplo)
+    private const decimal PrecioPorNoche = 80.00m;
+
+    public ReservaPage()
+    {
+        InitializeComponent();
+
+        // Actualizar el resumen al inicio
+        ActualizarResumen();
+    }
+
+    private void OnFechaChanged(object sender, DateChangedEventArgs e)
+    {
+        // Validar que la fecha de salida sea posterior a la de llegada
+        if (SalidaPicker.Date &lt;= LlegadaPicker.Date)
+        {
+            // Ajustar la fecha de salida automáticamente
+            SalidaPicker.Date = LlegadaPicker.Date.AddDays(1);
+        }
+
+        ActualizarResumen();
+    }
+
+    private void ActualizarResumen()
+    {
+        // Calcular las noches
+        int noches = (SalidaPicker.Date - LlegadaPicker.Date).Days;
+
+        // Calcular el total
+        decimal total = noches * PrecioPorNoche;
+
+        // Actualizar el resumen
+        ResumenLabel.Text =
+            $&quot;🌙 Noches: {noches}\n&quot; +
+            $&quot;💰 Precio/noche: {PrecioPorNoche:C}\n&quot; +
+            $&quot;💵 Total: {total:C}&quot;;
+    }
+
+    private async void OnReservarClicked(object sender, EventArgs e)
+    {
+        int noches = (SalidaPicker.Date - LlegadaPicker.Date).Days;
+        decimal total = noches * PrecioPorNoche;
+
+        string mensaje =
+            $&quot;✅ Reserva confirmada\n\n&quot; +
+            $&quot;📅 Llegada: {LlegadaPicker.Date:dd/MM/yyyy}\n&quot; +
+            $&quot;📅 Salida: {SalidaPicker.Date:dd/MM/yyyy}\n&quot; +
+            $&quot;🌙 Noches: {noches}\n&quot; +
+            $&quot;💵 Total: {total:C}&quot;;
+
+        await DisplayAlert(&quot;Reserva&quot;, mensaje, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li>Un único evento <code>OnFechaChanged</code> para los dos DatePickers.</li>
+<li>Validación: si la fecha de salida es anterior o igual a la de llegada, se ajusta automáticamente.</li>
+<li>Cálculo de noches: <code>(SalidaPicker.Date - LlegadaPicker.Date).Days</code>.</li>
+<li>Actualización del resumen: llamada a <code>ActualizarResumen()</code> tras cada cambio.</li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Define siempre <code>MinimumDate</code> y <code>MaximumDate</code> para evitar fechas sin sentido (ej. fecha de nacimiento en el futuro).</li>
+<li>Usa <code>Format</code> para mostrar la fecha en el formato esperado por el usuario.</li>
+<li>Valida las fechas relacionadas (ej. salida &gt; llegada) en el evento <code>DateSelected</code>.</li>
+<li>Usa un único evento cuando varios DatePickers comparten lógica.</li>
+<li>Usa <code>DateTime.Today</code> para la fecha por defecto cuando tenga sentido (ej. reserva a partir de hoy).</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>No definir <code>MinimumDate</code> y <code>MaximumDate</code>:</strong> El usuario puede seleccionar cualquier fecha, incluso las que no tienen sentido.</li>
+<li><strong>Confundir <code>Date</code> con <code>DateTime.Now</code>:</strong> <code>DateTime.Now</code> incluye la hora; <code>DateTime.Today</code> solo la fecha. El DatePicker ignora la hora.</li>
+<li><strong>No validar fechas relacionadas:</strong> Si tienes una fecha de inicio y otra de fin, valida que fin &gt; inicio.</li>
+<li><strong>Usar DatePicker para horas:</strong> Usa <code>TimePicker</code> para la hora.</li>
+<li><strong>Olvidar el <code>BindingContext = this</code>:</strong> Si usas <code>{Binding ...}</code> pero no asignas el contexto, el binding no funcionará.</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;DatePicker x:Name=&quot;FechaNacimientoPicker&quot;
+            DateSelected=&quot;OnFechaSeleccionada&quot;
+            SemanticProperties.Description=&quot;Selecciona tu fecha de nacimiento&quot; /&gt;
+</code></pre>
+<h3 id="ejemplo-cálculo-de-edad">Ejemplo: cálculo de edad</h3>
+<pre><code class="language-csharp">private void OnFechaNacimientoSeleccionada(object sender, DateChangedEventArgs e)
+{
+    DateTime hoy = DateTime.Today;
+    DateTime nacimiento = e.NewDate;
+
+    int edad = hoy.Year - nacimiento.Year;
+
+    // Ajustar si aún no ha cumplido años este año
+    if (nacimiento.Date &gt; hoy.AddYears(-edad))
+        edad--;
+
+    EdadLabel.Text = $&quot;Edad: {edad} años&quot;;
+}
+</code></pre>
+<p><strong>📌 Patrón común:</strong> Calcular la edad a partir de la fecha de nacimiento. El truco del <code>AddYears(-edad)</code> es una forma elegante de ajustar si el cumpleaños ya pasó o no.</p>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="9-resumen">9. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Seleccionar una fecha desde el selector nativo de la plataforma</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Delega la UI al SO (calendario Android, rueda iOS, flyout Windows)</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Date</code>, <code>MinimumDate</code>, <code>MaximumDate</code>, <code>Format</code></td>
+</tr>
+<tr>
+<td><strong>Evento principal</strong></td>
+<td><code>DateSelected</code></td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Date=&quot;{Binding PropiedadDateTime}&quot;</code> con <code>BindingContext = this</code></td>
+</tr>
+<tr>
+<td><strong>Tipo de dato</strong></td>
+<td><code>DateTime</code> (se ignora la hora)</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Fecha de nacimiento, reserva, vencimiento</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>TimePicker</code> (hora), <code>Entry</code> (fecha como texto), <code>Calendar</code> (calendario incrustado)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>DatePicker</code> cuando necesites que el usuario seleccione una fecha. Define siempre <code>MinimumDate</code> y <code>MaximumDate</code>, usa <code>Format</code> para mostrar la fecha como quieras, y valida las fechas relacionadas (ej. salida &gt; llegada) en el evento <code>DateSelected</code>.</p>
+<p>Guía de DatePicker en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291670/mod_resource/content/2/DatePicker.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216454">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

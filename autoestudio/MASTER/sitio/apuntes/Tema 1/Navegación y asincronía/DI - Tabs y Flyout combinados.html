@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Tabs y Flyout combinados</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--tabs-y-flyout-combinados">DI — Tabs y Flyout combinados</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Navegación y asincronía</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#1-navegación-con-tabs-barra-con-pestañas">1. Navegación con Tabs (barra con pestañas)</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#2-navegación-con-flyout-menú-lateral">2. Navegación con Flyout (menú lateral)</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#3-combinar-tabs-y-flyout-en-una-única-solución">3. Combinar Tabs y Flyout en una única solución</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Decidir cómo ocultar una pestaña o un elemento del menú (<code>IsVisible</code> frente a <code>Shell.FlyoutItemIsVisible</code>) y estructurar un flyout que contenga pestañas.</p>
+<ul>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#13-ocultar-una-pestaña-en-tabs">1.3 Ocultar una pestaña en Tabs</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#23-crítico-diferencia-clave-isvisiblefalse-en-flyout-rompe-la-navegación-absoluta">2.3 Crítico Diferencia clave: IsVisible=&quot;False&quot; en Flyout rompe la navegación absoluta</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#24-ocultar-una-opción-del-menú-flyout-sin-romper-la-navegación">2.4 Ocultar una opción del menú Flyout (sin romper la navegación)</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#31-estructura-jerárquica-flyout-que-contiene-tabs">3.1 Estructura jerárquica: Flyout que contiene Tabs</a></li>
+<li><a href="DI%20-%20Tabs%20y%20Flyout%20combinados.html#33-ocultar-elementos-en-una-combinación">3.3 Ocultar elementos en una combinación</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Prever si <code>GoToAsync(&quot;//Ruta&quot;)</code> seguirá funcionando después de ocultar un elemento.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<table>
+<thead>
+<tr>
+<th>Qué ocultas</th>
+<th>Cómo</th>
+<th>Efecto en el menú/barra</th>
+<th><code>//Ruta</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Una pestaña (<code>Tab</code>/<code>ShellContent</code>)</td>
+<td><code>IsVisible=&quot;False&quot;</code></td>
+<td>Desaparece de la barra</td>
+<td>Según el material, sigue resolviéndose</td>
+</tr>
+<tr>
+<td>Un <code>FlyoutItem</code></td>
+<td><code>IsVisible=&quot;False&quot;</code></td>
+<td>Se retira del árbol visual</td>
+<td>Falla (no está en la jerarquía)</td>
+</tr>
+<tr>
+<td>Un <code>FlyoutItem</code></td>
+<td><code>Shell.FlyoutItemIsVisible=&quot;False&quot;</code></td>
+<td>No aparece en el menú</td>
+<td>Sigue funcionando</td>
+</tr>
+<tr>
+<td>Todo el menú</td>
+<td><code>Shell.FlyoutBehavior=&quot;Disabled&quot;</code></td>
+<td>Sin menú</td>
+<td>Las rutas siguen existiendo</td>
+</tr>
+</tbody></table>
+<pre><code class="language-text">Shell
+├── FlyoutItem &quot;Sección principal&quot;
+│   ├── Tab Inicio  → ShellContent Route=&quot;InicioPage&quot;
+│   └── Tab Perfil  → ShellContent Route=&quot;PerfilPage&quot;     (pestañas dentro del elemento)
+└── FlyoutItem &quot;Configuración&quot; → ShellContent Route=&quot;ConfigPage&quot;
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Learn describe <code>IsVisible</code> en un <code>FlyoutItem</code> como «retirar el elemento del árbol visual» y <code>FlyoutItemIsVisible</code> como «ocultarlo del menú pero seguir alcanzable con <code>GoToAsync</code>». La excepción que describe el material es la consecuencia de ese retiro.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Quieres que «Ajustes avanzados» no aparezca en el menú, pero que un botón de otra página pueda abrirla con <code>GoToAsync(&quot;//AjustesAvanzados&quot;)</code>. ¿Qué propiedad usas?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>Shell.FlyoutItemIsVisible=&quot;False&quot;</code> en ese <code>FlyoutItem</code>: lo oculta del menú y lo mantiene en la jerarquía, así que la ruta absoluta se resuelve. Con <code>IsVisible=&quot;False&quot;</code> el elemento sale del árbol visual y la navegación absoluta falla.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="tabs-y-flyout-en-net-maui">Tabs y Flyout en .NET MAUI</h3>
+<p>Guía unificada, ilustrada y con ejemplos interactivos. Aprende a estructurar la navegación con pestañas, menús laterales y combinaciones avanzadas, incluyendo los matices críticos de la navegación absoluta.</p>
+<p>1. Solo Tabs 2. Solo Flyout 3. Combinación</p>
+<h3 id="1-navegación-con-tabs-barra-con-pestañas">1. Navegación con Tabs (barra con pestañas)</h3>
+<p>Las <strong>Tabs</strong> o pestañas son ideales para aplicaciones con pocas secciones de primer nivel. En .NET MAUI se implementan dentro de <code>&lt;TabBar&gt;</code> y cada pestaña se asocia a un <code>ShellContent</code> con una <code>Route</code> única.</p>
+<h4 id="11-estructura-básica-en-appshellxaml">1.1 Estructura básica en <code>AppShell.xaml</code></h4>
+<pre><code class="language-xml">&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:views=&quot;clr-namespace:MiApp.Views&quot;
+       x:Class=&quot;MiApp.AppShell&quot;&gt;
+
+    &lt;TabBar&gt;
+        &lt;Tab Title=&quot;Principal&quot; Icon=&quot;home.png&quot;&gt;
+            &lt;ShellContent Route=&quot;PrincipalPage&quot; 
+                          ContentTemplate=&quot;{DataTemplate views:PrincipalPage}&quot; /&gt;
+        &lt;/Tab&gt;
+        &lt;Tab Title=&quot;Página 1&quot; Icon=&quot;star.png&quot;&gt;
+            &lt;ShellContent Route=&quot;Pagina1Page&quot; 
+                          ContentTemplate=&quot;{DataTemplate views:Pagina1Page}&quot; /&gt;
+        &lt;/Tab&gt;
+        &lt;Tab Title=&quot;Ajustes&quot; Icon=&quot;settings.png&quot;&gt;
+            &lt;ShellContent Route=&quot;AjustesPage&quot; 
+                          ContentTemplate=&quot;{DataTemplate views:AjustesPage}&quot; /&gt;
+        &lt;/Tab&gt;
+    &lt;/TabBar&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<p>🏠 Principal</p>
+<p>⭐ Página 1</p>
+<p>⚙️ Ajustes</p>
+<p>Barra con tres pestañas; la activa se resalta en morado.</p>
+<h4 id="12-navegación-absoluta-con--en-tabs">1.2 Navegación absoluta con <code>//</code> en Tabs</h4>
+<p>Para saltar entre pestañas desde código se usa <code>Shell.Current.GoToAsync(&quot;//Ruta&quot;)</code>. Las dobles barras indican navegación absoluta: cambia de pestaña y limpia el historial de navegación de la sección anterior.</p>
+<pre><code class="language-csharp">// Desde PrincipalPage.xaml.cs
+private async void OnIrAPagina1Clicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;//Pagina1Page&quot;);
+}
+
+// Desde Pagina1Page.xaml.cs (volver)
+private async void OnVolverAPrincipalClicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;//PrincipalPage&quot;);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sintaxis</th>
+<th>Tipo</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GoToAsync(&quot;//Pagina1Page&quot;)</code></td>
+<td>Absoluta</td>
+<td>Cambia de pestaña y resetea el historial.</td>
+</tr>
+<tr>
+<td><code>GoToAsync(&quot;DetallePage&quot;)</code></td>
+<td>Relativa</td>
+<td>Apila una subpágina sobre la pestaña actual (aparece flecha atrás).</td>
+</tr>
+<tr>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+<td>Retroceso</td>
+<td>Vuelve a la página anterior en la pila.</td>
+</tr>
+</tbody></table>
+<h4 id="13-ocultar-una-pestaña-en-tabs">1.3 Ocultar una pestaña en Tabs</h4>
+<p>Puedes ocultar una pestaña visualmente pero mantener su <code>Route</code> accesible por código. Usa <code>IsVisible=&quot;False&quot;</code> en el elemento <code>&lt;Tab&gt;</code>:</p>
+<pre><code class="language-xml">&lt;!-- Pestaña visible --&gt;
+&lt;Tab Title=&quot;Principal&quot; Icon=&quot;home.png&quot;&gt;
+    &lt;ShellContent Route=&quot;PrincipalPage&quot; 
+                  ContentTemplate=&quot;{DataTemplate views:PrincipalPage}&quot; /&gt;
+&lt;/Tab&gt;
+
+&lt;!-- Pestaña oculta, pero navegable con //Pagina1Page --&gt;
+&lt;Tab Title=&quot;Página 1&quot; Icon=&quot;star.png&quot; IsVisible=&quot;False&quot;&gt;
+    &lt;ShellContent Route=&quot;Pagina1Page&quot; 
+                  ContentTemplate=&quot;{DataTemplate views:Pagina1Page}&quot; /&gt;
+&lt;/Tab&gt;
+</code></pre>
+<p><strong>Dato clave:</strong> En las Tabs, ocultar una pestaña con <code>IsVisible=&quot;False&quot;</code> <strong>no impide</strong> que la navegación absoluta <code>//Pagina1Page</code> funcione. La ruta sigue siendo resoluble por Shell. Este comportamiento es distinto en el Flyout (lo veremos en el apartado 2.3).</p>
+<h4 id="14-ocultarmostrar-dinámicamente-desde-c">1.4 Ocultar/mostrar dinámicamente desde C#</h4>
+<p>Asigna un <code>x:Name</code> a la pestaña y modifica su visibilidad en tiempo de ejecución:</p>
+<pre><code class="language-xml">&lt;Tab x:Name=&quot;TabPagina1&quot; Title=&quot;Página 1&quot; Icon=&quot;star.png&quot;&gt;
+    &lt;ShellContent Route=&quot;Pagina1Page&quot; 
+                  ContentTemplate=&quot;{DataTemplate views:Pagina1Page}&quot; /&gt;
+&lt;/Tab&gt;
+</code></pre>
+<pre><code class="language-csharp">// En AppShell.xaml.cs
+public void CambiarVisibilidadTab1(bool mostrar)
+{
+    TabPagina1.IsVisible = mostrar;
+}
+
+// Desde cualquier página
+if (Shell.Current is AppShell shell)
+{
+    shell.CambiarVisibilidadTab1(false); // ocultar
+}
+</code></pre>
+<p>🔍 Demostración interactiva: Tabs con ocultación dinámica</p>
+<ul>
+<li><p>🏠 Principal</p>
+</li>
+<li><p>⭐ Página 1</p>
+</li>
+<li><p>⚙️ Ajustes</p>
+</li>
+</ul>
+<h4 id="-página-principal">🏠 Página Principal</h4>
+<p>Esta es la vista inicial. Puedes ocultar o mostrar la pestaña &quot;Página 1&quot;. Observa que aunque la ocultes, puedes seguir navegando a ella con los botones internos (simulando <code>//Pagina1Page</code>).</p>
+<ul>
+<li><p>Ocultar / Mostrar pestaña &quot;Página 1&quot;</p>
+</li>
+<li><p>Navegar a Página 1 (aunque esté oculta)</p>
+</li>
+</ul>
+<h4 id="-página-1">⭐ Página 1</h4>
+<p>Has navegado correctamente. Aunque ocultes esta pestaña, puedes llegar aquí mediante programación.</p>
+<ul>
+<li>← Volver a Principal</li>
+</ul>
+<h4 id="-ajustes">⚙️ Ajustes</h4>
+<p>Configuraciones de la aplicación.</p>
+<h3 id="2-navegación-con-flyout-menú-lateral">2. Navegación con Flyout (menú lateral)</h3>
+<p>El <strong>Flyout</strong> es un menú desplegable lateral, útil cuando hay muchas secciones o se desea una apariencia más limpia. Se define con <code>&lt;FlyoutItem&gt;</code> y la propiedad <code>Route</code> funciona igual que en las tabs.</p>
+<h4 id="21-estructura-básica-en-appshellxaml">2.1 Estructura básica en <code>AppShell.xaml</code></h4>
+<pre><code class="language-xml">&lt;Shell ...&gt;
+    &lt;FlyoutItem Title=&quot;Principal&quot; Icon=&quot;home.png&quot;&gt;
+        &lt;ShellContent Route=&quot;PrincipalPage&quot; 
+                      ContentTemplate=&quot;{DataTemplate views:PrincipalPage}&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+    &lt;FlyoutItem Title=&quot;Página 1&quot; Icon=&quot;star.png&quot;&gt;
+        &lt;ShellContent Route=&quot;Pagina1Page&quot; 
+                      ContentTemplate=&quot;{DataTemplate views:Pagina1Page}&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+    &lt;FlyoutItem Title=&quot;Ajustes&quot; Icon=&quot;settings.png&quot;&gt;
+        &lt;ShellContent Route=&quot;AjustesPage&quot; 
+                      ContentTemplate=&quot;{DataTemplate views:AjustesPage}&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+&lt;/Shell&gt;
+</code></pre>
+<p>🏠 Principal ⭐ Página 1 ⚙️ Ajustes</p>
+<p>Contenido de la página</p>
+<p>Menú lateral (Flyout) con opciones; el contenido ocupa el resto.</p>
+<h4 id="22-navegación-absoluta-con--en-flyout">2.2 Navegación absoluta con <code>//</code> en Flyout</h4>
+<p>La sintaxis es <strong>idéntica</strong> a la de las Tabs: se usa <code>Shell.Current.GoToAsync(&quot;//Ruta&quot;)</code>. Shell resuelve la ruta dentro de la jerarquía de <code>FlyoutItem</code> y realiza un cambio de elemento de nivel superior, reiniciando el historial de navegación de la sección anterior.</p>
+<pre><code class="language-csharp">// Desde cualquier página, para ir a la opción &quot;Página 1&quot; del Flyout
+private async void OnIrAPagina1Clicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;//Pagina1Page&quot;);
+}
+
+// Para volver a &quot;Principal&quot;
+private async void OnVolverAPrincipalClicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;//PrincipalPage&quot;);
+}
+</code></pre>
+<p><strong>Igual que en Tabs:</strong> La navegación absoluta <code>//Ruta</code> limpia el historial de la sección anterior. Por eso, para volver debes usar <code>//PrincipalPage</code> y <strong>nunca</strong> <code>GoToAsync(&quot;..&quot;)</code>.</p>
+<h4 id="23-crítico-diferencia-clave-isvisiblefalse-en-flyout-rompe-la-navegación-absoluta">2.3 Crítico Diferencia clave: <code>IsVisible=&quot;False&quot;</code> en Flyout rompe la navegación absoluta</h4>
+<p>Aquí está el matiz más importante que debes conocer y que <strong>no ocurre en las Tabs</strong>:</p>
+<p><strong>⚠️ Advertencia:</strong> Si un <code>FlyoutItem</code> tiene su propiedad <code>IsVisible</code> establecida en <code>false</code> (o está oculto mediante un binding), la navegación absoluta <code>//Ruta</code> <strong>fallará</strong> con una excepción del tipo <em>&quot;Unable to figure out route for...&quot;</em>. Shell no puede resolver la ruta porque el elemento no forma parte de la jerarquía de navegación activa.</p>
+<p><strong>Ejemplo del fallo:</strong></p>
+<pre><code class="language-xml">&lt;!-- El FlyoutItem está oculto mediante un binding --&gt;
+&lt;FlyoutItem Title=&quot;Portfolio Summary&quot; 
+            IsVisible=&quot;{Binding ShowUserMenuItems}&quot;&gt;
+    &lt;ShellContent Route=&quot;PortfolioSummary&quot; 
+                  ContentTemplate=&quot;{DataTemplate views:PortfolioSummaryPage}&quot; /&gt;
+&lt;/FlyoutItem&gt;
+</code></pre>
+<pre><code class="language-csharp">// Si ShowUserMenuItems == false, esta llamada LANZA UNA EXCEPCIÓN:
+await Shell.Current.GoToAsync(&quot;//PortfolioSummary&quot;);
+// ❌ Exception: &quot;Unable to figure out route for: //PortfolioSummary&quot;
+</code></pre>
+<p><strong>La solución:</strong> Antes de llamar a <code>GoToAsync</code>, asegúrate de que el <code>FlyoutItem</code> (o el <code>Tab</code>/<code>ShellContent</code>) sea visible. Puedes hacerlo desde código si tienes una referencia (con <code>x:Name</code>) o mediante el ViewModel que controla la propiedad <code>IsVisible</code>.</p>
+<pre><code class="language-csharp">// Opción 1: con x:Name en AppShell.xaml
+&lt;FlyoutItem x:Name=&quot;FlyoutPortfolio&quot; Title=&quot;Portfolio Summary&quot;&gt;
+    &lt;ShellContent Route=&quot;PortfolioSummary&quot; ... /&gt;
+&lt;/FlyoutItem&gt;
+
+// En AppShell.xaml.cs
+public void MostrarPortfolio()
+{
+    FlyoutPortfolio.IsVisible = true;
+}
+
+// Desde cualquier página
+if (Shell.Current is AppShell shell)
+{
+    shell.MostrarPortfolio();
+    await Shell.Current.GoToAsync(&quot;//PortfolioSummary&quot;); // ✅ Ahora sí funciona
+}
+</code></pre>
+<p>✅ Tabs con IsVisible=&quot;False&quot;</p>
+<p>🏠 Principal (oculta) //Pagina1Page ✅ Navegación funciona La ruta sigue siendo resoluble</p>
+<p>❌ Flyout con IsVisible=&quot;False&quot;</p>
+<p>📂 Principal (oculta) //PortfolioSummary ❌ LANZA EXCEPCIÓN El elemento no es parte de la jerarquía de navegación activa</p>
+<p>Comparación: en Tabs, <code>IsVisible=&quot;False&quot;</code> no impide la navegación absoluta; en Flyout, sí la rompe.</p>
+<h4 id="24-ocultar-una-opción-del-menú-flyout-sin-romper-la-navegación">2.4 Ocultar una opción del menú Flyout (sin romper la navegación)</h4>
+<p>Si quieres que un <code>FlyoutItem</code> no aparezca listado en el menú pero su ruta siga siendo accesible, usa la propiedad adjunta <code>Shell.FlyoutItemIsVisible=&quot;False&quot;</code>. Esta es la forma correcta de ocultar sin romper la navegación absoluta:</p>
+<pre><code class="language-xml">&lt;FlyoutItem Title=&quot;Página Secreta&quot; Shell.FlyoutItemIsVisible=&quot;False&quot;&gt;
+    &lt;ShellContent Route=&quot;Pagina1Page&quot; 
+                  ContentTemplate=&quot;{DataTemplate views:Pagina1Page}&quot; /&gt;
+&lt;/FlyoutItem&gt;
+</code></pre>
+<p><strong>Diferencia crucial:</strong></p>
+<ul>
+<li><code>IsVisible=&quot;False&quot;</code> en <code>FlyoutItem</code> → oculta el elemento <strong>y rompe</strong> <code>//Ruta</code>.</li>
+<li><code>Shell.FlyoutItemIsVisible=&quot;False&quot;</code> en <code>FlyoutItem</code> → oculta el elemento del menú <strong>pero mantiene</strong> <code>//Ruta</code> funcionando.</li>
+</ul>
+<p>IsVisible=&quot;False&quot; Oculta del menú ❌ Rompe //Ruta Excepción al navegar</p>
+<p>Shell.FlyoutItemIsVisible=&quot;False&quot; Oculta del menú ✅ //Ruta sigue funcionando Navegación exitosa</p>
+<p>Usa <code>Shell.FlyoutItemIsVisible=&quot;False&quot;</code> para ocultar sin romper la navegación absoluta.</p>
+<h3 id="3-combinar-tabs-y-flyout-en-una-única-solución">3. Combinar Tabs y Flyout en una única solución</h3>
+<p>En .NET MAUI es posible combinar ambas técnicas: por ejemplo, tener un menú lateral (Flyout) que contenga un ítem que a su vez despliegue una barra de pestañas. Esto es útil para aplicaciones con jerarquías: un <code>FlyoutItem</code> puede contener un <code>TabBar</code> con varias <code>Tab</code>.</p>
+<h4 id="31-estructura-jerárquica-flyout-que-contiene-tabs">3.1 Estructura jerárquica: Flyout que contiene Tabs</h4>
+<p>Dentro de un <code>FlyoutItem</code>, en lugar de un único <code>ShellContent</code>, puedes anidar un <code>TabBar</code> con sus pestañas. El menú lateral mostrará una entrada (por ejemplo, &quot;Sección principal&quot;) y al seleccionarla aparecerá la barra con las tabs definidas.</p>
+<pre><code class="language-xml">&lt;Shell ...&gt;
+    &lt;!-- FlyoutItem que contiene un TabBar --&gt;
+    &lt;FlyoutItem Title=&quot;Sección principal&quot; Icon=&quot;section.png&quot;&gt;
+        &lt;TabBar&gt;
+            &lt;Tab Title=&quot;Inicio&quot; Icon=&quot;home.png&quot;&gt;
+                &lt;ShellContent Route=&quot;InicioPage&quot; 
+                              ContentTemplate=&quot;{DataTemplate views:InicioPage}&quot; /&gt;
+            &lt;/Tab&gt;
+            &lt;Tab Title=&quot;Perfil&quot; Icon=&quot;user.png&quot;&gt;
+                &lt;ShellContent Route=&quot;PerfilPage&quot; 
+                              ContentTemplate=&quot;{DataTemplate views:PerfilPage}&quot; /&gt;
+            &lt;/Tab&gt;
+        &lt;/TabBar&gt;
+    &lt;/FlyoutItem&gt;
+
+    &lt;!-- Otro FlyoutItem normal --&gt;
+    &lt;FlyoutItem Title=&quot;Configuración&quot; Icon=&quot;settings.png&quot;&gt;
+        &lt;ShellContent Route=&quot;ConfigPage&quot; 
+                      ContentTemplate=&quot;{DataTemplate views:ConfigPage}&quot; /&gt;
+    &lt;/FlyoutItem&gt;
+&lt;/Shell&gt;
+</code></pre>
+<p>📂 Sección principal ⚙️ Configuración</p>
+<p>🏠 Inicio</p>
+<p>👤 Perfil Contenido de la pestaña activa</p>
+<p>Un FlyoutItem agrupa un TabBar; el menú lateral muestra &quot;Sección principal&quot; y al seleccionarla aparece la barra de pestañas.</p>
+<h4 id="32-navegación-absoluta-en-estructuras-combinadas">3.2 Navegación absoluta en estructuras combinadas</h4>
+<p>Las rutas definidas en los <code>ShellContent</code> internos siguen siendo accesibles con <code>//</code>:</p>
+<pre><code class="language-csharp">// Ir directamente a la pestaña Inicio (dentro del FlyoutItem)
+await Shell.Current.GoToAsync(&quot;//InicioPage&quot;);
+
+// Ir a la página de configuración (otro FlyoutItem)
+await Shell.Current.GoToAsync(&quot;//ConfigPage&quot;);
+</code></pre>
+<p><strong>⚠️ Ojo con la combinación:</strong> Si el <code>FlyoutItem</code> que contiene el <code>TabBar</code> está oculto con <code>IsVisible=&quot;False&quot;</code>, las rutas de las pestañas internas (<code>//InicioPage</code>, <code>//PerfilPage</code>) también fallarán. Asegúrate de que el <code>FlyoutItem</code> contenedor sea visible antes de navegar a cualquiera de sus pestañas internas.</p>
+<h4 id="33-ocultar-elementos-en-una-combinación">3.3 Ocultar elementos en una combinación</h4>
+<ul>
+<li><strong>Ocultar una pestaña interna:</strong> usa <code>IsVisible=&quot;False&quot;</code> en el <code>&lt;Tab&gt;</code> correspondiente. La navegación <code>//Ruta</code> a esa pestaña <strong>sí funciona</strong> (como en Tabs puras).</li>
+<li><strong>Ocultar un FlyoutItem completo:</strong> usa <code>Shell.FlyoutItemIsVisible=&quot;False&quot;</code> en el <code>&lt;FlyoutItem&gt;</code> para ocultarlo del menú sin romper la navegación. Evita <code>IsVisible=&quot;False&quot;</code> si necesitas navegar a sus rutas.</li>
+<li><strong>Ocultar todo el Flyout:</strong> establece <code>Shell.FlyoutBehavior=&quot;Disabled&quot;</code> en el <code>&lt;Shell&gt;</code>.</li>
+</ul>
+<pre><code class="language-xml">&lt;!-- Ejemplo: FlyoutItem visible que contiene tabs, una de ellas oculta --&gt;
+&lt;FlyoutItem Title=&quot;Sección principal&quot;&gt;
+    &lt;TabBar&gt;
+        &lt;Tab Title=&quot;Inicio&quot;&gt;
+            &lt;ShellContent Route=&quot;InicioPage&quot; ... /&gt;
+        &lt;/Tab&gt;
+        &lt;Tab Title=&quot;Perfil&quot; IsVisible=&quot;False&quot;&gt;
+            &lt;ShellContent Route=&quot;PerfilPage&quot; ... /&gt;
+        &lt;/Tab&gt;
+    &lt;/TabBar&gt;
+&lt;/FlyoutItem&gt;
+</code></pre>
+<p>Resumen de reglas de navegación absoluta con //</p>
+<p>Tab con IsVisible=False //Ruta ✅ funciona (la pestaña desaparece visualmente)</p>
+<p>FlyoutItem IsVisible=False //Ruta ❌ excepción (el elemento no es resoluble)</p>
+<p>Shell.FlyoutItemIsVisible=False //Ruta ✅ funciona (oculto del menú, navegable)</p>
+<p>Regla de oro: si necesitas navegar con // a un elemento, NO lo ocultes con IsVisible=False; usa Shell.FlyoutItemIsVisible=False para ocultarlo del menú sin romper la navegación.</p>
+<p>Resumen visual de las reglas de navegación absoluta en Tabs, Flyout y combinaciones.</p>
+<p>Guía unificada de navegación en .NET MAUI · Tabs, Flyout y combinaciones avanzadas</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299794/mod_resource/content/2/Tabs%20y%20Flyout%20en%20.NET%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223315">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `TabBar` dentro de `FlyoutItem` (3.1)</p>
+<p>El ejemplo anida un <code>&lt;TabBar&gt;</code> dentro de un <code>&lt;FlyoutItem&gt;</code>. Según Learn, un Shell contiene <code>FlyoutItem</code> o un <code>TabBar</code>, y para tener pestañas dentro de un elemento del menú se colocan <code>&lt;Tab&gt;</code> (o varios <code>ShellContent</code>) directamente dentro del <code>FlyoutItem</code>; así lo hace también <a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html">Resumen de navegación</a>. Además, <code>TabBar</code> deshabilita el flyout. Escribe el 3.1 sin el <code>&lt;TabBar&gt;</code> intermedio.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Bloque C# con XAML (2.3, «Opción 1»)</p>
+<p>El fragmento etiquetado como C# contiene marcado XAML: no es un único archivo compilable; cada parte va en su archivo (<code>AppShell.xaml</code> y su code-behind).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `IsVisible` en pestañas</p>
+<p>Learn indica que los <code>Tab</code> se ocultan con <code>IsVisible=&quot;False&quot;</code> (su ejemplo lo aplica a un <code>ShellContent</code>). Que la ruta <code>//</code> de una pestaña oculta siga funcionando es lo que afirma el material; la documentación no lo confirma ni lo niega: no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Demostraciones interactivas</p>
+<p>Las demostraciones del original (ocultar pestañas con botones, comparativas visuales) no se conservan como interactivas: quedan sus textos e instrucciones.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0">Navegación en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout?view=net-maui-9.0">Flyout en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs?view=net-maui-9.0">Pestañas en Shell</a>. Referencias de .NET MAUI 9; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> <a href="DI%20-%20Shell%20con%20Flyout.html">Shell con Flyout</a> y <a href="DI%20-%20Shell%20con%20Tabs.html">Shell con Tabs</a>.</li>
+<li><strong>Se diferencia de</strong> la estructura recomendada en <a href="DI%20-%20Resumen%20de%20navegaci%C3%B3n.html#7-combinaciones-posibles">las combinaciones del resumen</a>.</li>
+<li><strong>Se aplica en</strong> la decisión «¿ocultar o retirar?» de Elegir una solución.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Navegación entre páginas/Guía unificada de navegación en .NET MAUI · Tabs, Flyout y combinaciones avanzadas.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

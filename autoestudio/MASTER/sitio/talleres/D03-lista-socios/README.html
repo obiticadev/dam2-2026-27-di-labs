@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 3 · Lista de socios</title>
+<link rel="stylesheet" href="../_marco/documento.css">
+</head>
+<body>
+<nav class="doc-ruta" aria-label="Volver al taller"><a href="modulo.html">← Volver al día 3</a></nav>
+<main class="documento">
+<h1 id="día-3--lista-de-socios">Día 3 · Lista de socios</h1>
+<p><a href="../../index.html">MASTER</a> · <a href="modulo.html">Módulo interactivo</a> · <a href="fusion.html">Fusión D01–D03</a> · <a href="../../MAPA-VIDEOS.html#día-3--lista-de-socios-selección-crud-y-foto">Mapa del día</a></p>
+<h2 id="1-objetivo-y-qué-aprenderás">1. Objetivo y qué aprenderás</h2>
+<p><strong>Enunciado.</strong> Hoy construyes la lista de socios del club. El usuario ve los socios, o un aviso cuando no hay ninguno, selecciona uno tocándolo y puede darlo de alta, editarlo, cambiar su foto eligiendo una imagen del disco o borrarlo después de confirmar. Con un doble toque abre la ficha del socio. La lista se actualiza después de cada cambio y nunca actúa sobre un socio distinto del seleccionado.</p>
+<p>Crea un proyecto MAUI <strong>nuevo, desde cero</strong>: lista de socios de un club, selección única, altas, consultas, modificaciones, borrados y foto local. No arrastres D01 ni D02. La referencia es <a href="modulo.html">modulo.html</a>; el marco exterior no se programa en MAUI.</p>
+<p>Practicarás <code>CollectionView</code>, <code>DataTemplate</code> con <code>Label</code>/<code>Span</code>, <code>ObservableCollection&lt;Socio&gt;</code>, <code>EmptyView</code>, <code>SelectionChanged</code>, <code>FilePicker</code> y doble toque. El binding de hoy se limita a leer propiedades en la plantilla y pasar el socio como <code>BindingContext</code> de la ficha (tramo 007 asignado a D03). Sin converters, MVVM, comandos, servicios ni persistencia (día 6).</p>
+<p><strong>Dos horas obligatorias:</strong> 36 min 54 s de vídeos + 65 min de construcción + 15 min de comprobación = <strong>1 h 56 min 54 s</strong>, con 3 min 06 s de margen para consultas puntuales. El marco mantiene el presupuesto conservador de 37,5 min del mapa. Entorno MAUI ya instalado. La fusión es opcional, fuera de las dos horas.</p>
+<h2 id="2-vídeos">2. Vídeos</h2>
+<h3 id="principales--trece-tramos-no-vídeos-enteros">Principales · trece tramos, no vídeos enteros</h3>
+<p>Minutos y contenido heredados de la verificación por subtítulos de B1/B2, <strong>no de una nueva inspección audiovisual en B6</strong>. Cada enlace abre el segundo inicial. Curso Programar Es Vivir en castellano; los dos externos en inglés cubren huecos sin equivalente castellano elegido en el mapa.</p>
+<table>
+<thead>
+<tr>
+<th>Vídeo</th>
+<th>Tramo</th>
+<th>Qué observar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>015 · Label</td>
+<td><a href="https://www.youtube.com/watch?v=iZz2JzRQaxg&amp;t=899s" class="doc-tramo">14:59–16:42</a></td>
+<td>En XAML, <code>Label.FormattedText</code>, <code>FormattedString</code> y varios <code>Span</code>: no hace falta una celda antigua para mezclar pesos de texto.</td>
+</tr>
+<tr>
+<td>016 · Image</td>
+<td><a href="https://www.youtube.com/watch?v=SVeZV1mexW8&amp;t=250s" class="doc-tramo">04:10–05:12</a></td>
+<td>Dónde establece <code>Source</code> y el tamaño de la imagen.</td>
+</tr>
+<tr>
+<td>016 · Image</td>
+<td><a href="https://www.youtube.com/watch?v=SVeZV1mexW8&amp;t=937s" class="doc-tramo">15:37–17:23</a></td>
+<td><code>Aspect</code>: distingue recortar (<code>AspectFill</code>) de mostrar completa (<code>AspectFit</code>).</td>
+</tr>
+<tr>
+<td>049 · CollectionView: datos</td>
+<td><a href="https://www.youtube.com/watch?v=EkZQGksptiA&amp;t=295s" class="doc-tramo">04:55–10:37</a></td>
+<td>En la página: <code>ItemsSource</code>, <code>ItemTemplate</code>, <code>DataTemplate</code>, Grid, Image y Label. <strong>No copies el ScrollView envolvente ni el ViewModel</strong>: asigna la colección desde code-behind y da altura disponible a la lista con un Grid.</td>
+</tr>
+<tr>
+<td>050 · CollectionView: layout</td>
+<td><a href="https://www.youtube.com/watch?v=GnUJRrtBGW8&amp;t=42s" class="doc-tramo">00:42–02:07</a></td>
+<td>Lista lineal vertical, no tarjetas ni rejilla de catálogo.</td>
+</tr>
+<tr>
+<td>050 · CollectionView: layout</td>
+<td><a href="https://www.youtube.com/watch?v=GnUJRrtBGW8&amp;t=629s" class="doc-tramo">10:29–11:32</a></td>
+<td>Espaciado; en <code>LinearItemsLayout</code> la propiedad es <code>ItemSpacing</code>.</td>
+</tr>
+<tr>
+<td>051 · CollectionView: selección</td>
+<td><a href="https://www.youtube.com/watch?v=4UFjYwH_ITs&amp;t=70s" class="doc-tramo">01:10–08:25</a></td>
+<td>Selección única y evento en code-behind; extrae el objeto de <code>e.CurrentSelection</code> comprobando que no esté vacío. Omite la variante múltiple.</td>
+</tr>
+<tr>
+<td>052 · CollectionView: EmptyView</td>
+<td><a href="https://www.youtube.com/watch?v=CEAEYoZz8Pc&amp;t=64s" class="doc-tramo">01:04–04:34</a></td>
+<td>Un mensaje/vista cuando no hay elementos; aquí significa «todavía no hay socios», no error de carga.</td>
+</tr>
+<tr>
+<td>007 · Paso del objeto</td>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=1002s" class="doc-tramo">16:42–20:28</a></td>
+<td>Construye la ficha y le asigna el socio a <code>BindingContext</code> antes de abrirla. No necesita un servicio compartido.</td>
+</tr>
+<tr>
+<td>007 · Recepción en ficha</td>
+<td><a href="https://www.youtube.com/watch?v=9cUEQshOyiQ&amp;t=1333s" class="doc-tramo">22:13–23:37</a></td>
+<td>Los <code>Label</code> leen las propiedades del socio mediante binding básico. No generalices al bloque de converters de D06.</td>
+</tr>
+<tr>
+<td>Gerald Versluis · FilePicker <strong>EN</strong></td>
+<td><a href="https://www.youtube.com/watch?v=Wg1fhr3iwKY&amp;t=122s" class="doc-tramo">02:02–07:54</a></td>
+<td>En el manejador: <code>PickAsync</code>, filtro de imágenes, resultado nulo y visualización, probado en Windows. El vídeo usa stream; contrasta FullPath con Learn antes de elegir la variante local del taller.</td>
+</tr>
+<tr>
+<td>dotnet · Adding Interactive Gestures <strong>EN</strong></td>
+<td><a href="https://www.youtube.com/watch?v=kVvIxdyBzH8&amp;t=63s" class="doc-tramo">01:03–02:47</a></td>
+<td>Bloque <code>GestureRecognizers</code> dentro del control y manejador en code-behind.</td>
+</tr>
+<tr>
+<td>dotnet · Adding Interactive Gestures <strong>EN</strong></td>
+<td><a href="https://www.youtube.com/watch?v=kVvIxdyBzH8&amp;t=249s" class="doc-tramo">04:09–04:51</a></td>
+<td><code>TapGestureRecognizer</code> y <code>Tapped</code>. <strong>No muestra <code>NumberOfTapsRequired=&quot;2&quot;</code></strong>: esa propiedad se completa con Learn.</td>
+</tr>
+</tbody></table>
+<h3 id="consulta-sin-vídeo-obligatorio-añadido">Consulta, sin vídeo obligatorio añadido</h3>
+<p><code>ObservableCollection.Add</code>/<code>Remove</code>, reemplazar una fila y <code>Span</code> dentro del <code>DataTemplate</code> se completan con las notas y documentación de la sección 3. No hay un vídeo verificado para <code>ImageSource.FromFile(FullPath)</code> ni para la configuración exacta de dos toques: no se presentan como demostrados por los externos. No copies el arranque antiguo del 007: conserva el del SDK y crea la raíz de navegación en su ventana (<code>CreateWindow</code> en SDK recientes).</p>
+<h2 id="3-temario-y-documentación-oficial">3. Temario y documentación oficial</h2>
+<h3 id="bóveda-y-prácticas--solo-lectura">Bóveda y prácticas · solo lectura</h3>
+<p>Rutas de temario relativas a la raíz de la bóveda: <code>Asignaturas/DI - Desarrollo de Interfaces/...</code>. Consulta los apartados indicados, no toda la nota.</p>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>Apartados concretos y uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20CollectionView.html">CollectionView</a></td>
+<td>«1. Introducción y estructura básica», «5. EmptyView: cuando no hay datos», «6. Selección simple y múltiple» y «Aclaraciones técnicas»: plantilla, selección única y vacío.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Colecciones%20y%20binding/DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html">Colecciones y su presentación</a></td>
+<td>«Binding en MAUI: controles de colecciones», «Versión con ObservableCollection<T>» y «Aclaraciones técnicas»: cambios de colección frente a cambios de propiedades.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Colecciones%20y%20binding/DI%20-%20Data%20Binding.html">Data Binding</a></td>
+<td>«4. Enfoque 2: Introduciendo Data Binding Recomendado» y «6. Conceptos clave del Binding → Sintaxis del Binding». Solo representación básica del objeto.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20Cat%C3%A1logo%20de%20controles.html">Catálogo de controles</a></td>
+<td>«BindingContext: la fuente de datos», «1. Label → Ejemplo con FormattedText (texto mixto)»: texto compuesto y contexto de fila.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Controles/DI%20-%20FilePicker.html">FilePicker</a></td>
+<td>«2. Métodos principales», «3. Configuración: PickOptions y FileResult», «5. Ejemplo práctico», «6. Permisos por plataforma» y «7. Buenas prácticas y errores comunes».</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/RA1%20-%20Gu%C3%ADa%20interactiva/DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html">RA1 CE f · Asociación de eventos</a></td>
+<td>«3.3 Añadir Interacción a Controles sin Clicked (TapGestureRecognizer)»: el ejemplo usa un toque; para dos consulta Learn.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%203%20-%20Biblioteca.html">Actividad 3 · Biblioteca</a></td>
+<td>«Aclaraciones técnicas»: no confundas el toque único de la solución docente con el doble clic pedido. <a href="../../practicas/03-biblioteca/README.html">Práctica 03</a>, «Enunciado»: foto desde disco, validación y doble clic.</td>
+</tr>
+<tr>
+<td><a href="../../apuntes/Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%204%20-%20TienDaApp.html">Actividad 4 · TienDaApp</a></td>
+<td>«Qué se pide» y «Lectura crítica de la solución del profesor»: CollectionView exigido aunque la solución emplee ListView. <a href="../../practicas/04-tienda/README.html">Práctica 04</a>, «Enunciado»: CRUD, selección y confirmación de borrado.</td>
+</tr>
+</tbody></table>
+<h3 id="microsoft-learn--apartados-y-miembros">Microsoft Learn · apartados y miembros</h3>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Apartados enlazados</th>
+<th>Qué localizar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CollectionView</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#populate-a-collectionview-with-data-1">Rellenar</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#define-item-appearance">Apariencia</a></td>
+<td><code>ItemsSource</code>, <code>ItemTemplate</code>, <code>DataTemplate</code>. Cada plantilla tiene el socio de su fila como contexto. Actualizaciones en hilo UI.</td>
+</tr>
+<tr>
+<td>Diseño</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/layout#vertical-list">Lista vertical</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/layout#item-spacing">Espaciado</a></td>
+<td><code>ItemsLayout</code>, <code>LinearItemsLayout</code>, <code>Orientation</code>, <code>ItemSpacing</code>. CollectionView no se mete en ScrollView.</td>
+</tr>
+<tr>
+<td>Selección</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/selection#single-selection">Única</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/selection#clear-selections">Limpiar</a></td>
+<td><code>SelectionMode</code>, <code>SelectedItem</code>, <code>SelectionChanged</code>, <code>CurrentSelection</code>; selección nula después de borrar.</td>
+</tr>
+<tr>
+<td>EmptyView</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview#display-a-string-when-data-is-unavailable">Texto</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/emptyview#display-views-when-data-is-unavailable">Vista</a></td>
+<td><code>EmptyView</code> ante colección vacía/nula. No es una fila falsa.</td>
+</tr>
+<tr>
+<td>ObservableCollection</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/api/system.collections.objectmodel.observablecollection-1#remarks">Observaciones</a> · <a href="https://learn.microsoft.com/es-es/dotnet/api/system.collections.objectmodel.observablecollection-1.setitem#definition">SetItem</a></td>
+<td><code>Add</code>, <code>Remove</code>, <code>CollectionChanged</code>, indexador y <code>SetItem</code>: el reemplazo notifica; cambiar una propiedad interna por sí solo no.</td>
+</tr>
+<tr>
+<td>Label</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/label#use-formatted-text">Texto con formato</a></td>
+<td><code>FormattedText</code>, <code>FormattedString.Spans</code>, <code>Span.Text</code>, <code>FontAttributes</code>; nombre en negrita y edad/tipo normales. No <code>TextCell</code>.</td>
+</tr>
+<tr>
+<td>Contexto</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/data-binding/basic-bindings#binding-context-inheritance">Herencia</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/pages/navigationpage#pass-data-through-a-bindingcontext">Pasar por BindingContext</a></td>
+<td><code>BindingContext</code>, <code>{Binding Nombre}</code>, <code>PushAsync</code>, <code>PopAsync</code>. Solo la navegación mínima para la ficha, no Shell/rutas (día 4).</td>
+</tr>
+<tr>
+<td>Image</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/image#load-a-local-image">Local</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/image#control-image-scaling">Escalado</a></td>
+<td><code>Source</code>, <code>ImageSource.FromFile</code>, <code>Aspect</code>, <code>AspectFill</code>, <code>WidthRequest</code>, <code>HeightRequest</code>.</td>
+</tr>
+<tr>
+<td>FilePicker</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-picker#pick-a-file">Elegir archivo</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-picker#platform-differences">Plataformas</a></td>
+<td><code>FilePicker.Default.PickAsync</code>, <code>PickOptions.FileTypes</code>, <code>FilePickerFileType.Images</code>, resultado nulo, <code>FileResult.FullPath</code>, <code>OpenReadAsync</code>. Invocación en hilo UI y captura de errores.</td>
+</tr>
+<tr>
+<td>Doble toque</td>
+<td><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/gestures/tap#create-a-tapgesturerecognizer">Crear reconocedor</a></td>
+<td><code>GestureRecognizers</code>, <code>TapGestureRecognizer</code>, <code>NumberOfTapsRequired</code>, <code>Tapped</code>. Windows admite hasta dos toques.</td>
+</tr>
+</tbody></table>
+<h2 id="4-tarea--qué-construir">4. Tarea · qué construir</h2>
+<h3 id="proyecto-y-pantallas">Proyecto y pantallas</h3>
+<ol>
+<li>Proyecto MAUI nuevo con code-behind. Modelo <code>Socio</code>: ID estable (<code>SocioId</code>), <code>Nombre</code>, <code>Edad</code>, <code>EsVIP</code> y foto local opcional. Colección inicialmente vacía, asignada a <code>ItemsSource</code> una vez. No se guarda al cerrar. Un nombre repetido es aquí una regla didáctica, <strong>no una identidad real</strong>.</li>
+<li>Página de socios: lista y zona de formulario para alta/edición, con botones para cambiar entre sus estados. El HTML los separa en «Lista», «Alta» y «Edición» para inspeccionarlos; no exige tres páginas nativas. Grid con altura disponible para CollectionView, sin envolverlo en ScrollView. Usa <code>EmptyView</code> con el mensaje y una acción clara de alta.</li>
+<li>Plantilla de fila con Grid, imagen de 48×48 si hay foto y un <code>Label</code> compuesto con <code>FormattedString</code>/<code>Span</code>: nombre destacado, edad y Normal/VIP en texto ordinario. <code>LinearItemsLayout</code> vertical, <code>ItemSpacing</code> 4. Los bindings de esos Span leen <strong>el socio de esa fila</strong>, no el contexto de la página. No uses <code>TextCell</code>, <code>ListView</code> ni un DataTemplateSelector.</li>
+<li><code>SelectionMode=&quot;Single&quot;</code>. El evento conserva el ID/objeto elegido, muestra su nombre y habilita Editar/Borrar/Abrir ficha. Maneja también <code>CurrentSelection</code> vacío; no accedas siempre al primer elemento. La selección usa el aspecto normal de Windows, sin personalización profesional añadida.</li>
+<li>Ficha en otra ContentPage: recibe el socio por <code>BindingContext</code>, con nombre, edad, tipo, foto de 96×96 (<code>AspectFill</code>) o «Sin foto». En esta sesión solo necesitas una <code>NavigationPage</code>, <code>PushAsync</code> y regreso con <code>PopAsync</code> para abrirla; sin Shell ni navegación avanzada. Usa el arranque de tu SDK, no mezcles Shell y NavigationPage. La ficha del módulo es de consulta; «Editar este socio» vuelve a la zona de edición del mismo ID.</li>
+<li><code>TapGestureRecognizer</code> en la raíz de la fila con <strong><code>NumberOfTapsRequired=&quot;2&quot;</code></strong>, evento <code>Tapped</code>: obtiene el socio del contexto de la <strong>fila tocada</strong> y abre su ficha. No reutilices a ciegas una selección anterior. Un toque solo selecciona. «Abrir ficha» permite también el recorrido con teclado.</li>
+</ol>
+<p><strong>Cargar ejemplos</strong> en el HTML es una ayuda para inspeccionar estados, no un servicio ni una carga de archivo: añade Ana Ruiz / 28 / Normal y Bruno Díaz / 37 / VIP, sin foto, solo si está vacío. En tu proyecto puedes preparar esos objetos en memoria para comprobar y después volver al inicio vacío; no necesitas ese botón para aprobar el ejercicio.</p>
+<h3 id="lógica-c--escríbela-tú">Lógica C# · escríbela tú</h3>
+<ul>
+<li><strong>Crear:</strong> nombre máximo 40 caracteres, recortar extremos; edad entera 16–99 (rechaza vacío, decimal, notación exponencial y texto). Rechaza nombre repetido ignorando mayúsculas y extremos. Errores en Label rojo, conservando el borrador. Confirma antes de construir/añadir; cancelar no cambia la colección. Guarda el último ID confirmado para el resumen, no los Entry. Cada nueva alta empieza normal y sin foto. Un evento, una conexión; Intro en edad usa la misma validación. Evita confirmaciones simultáneas.</li>
+<li><strong>Consultar:</strong> la ficha abre exactamente el socio seleccionado/tocado; nunca el borrador. Conserva la distinción entre último socio dado de alta (resumen) y socio consultado (selección). Limpiar solo borra campos/error/contador del alta, <strong>no las altas ni el resumen</strong>.</li>
+<li><strong>Modificar:</strong> prepara una copia/borrador independiente con el ID original. Edita nombre/edad y foto; valida igual que en alta, excluyendo del duplicado solo ese ID. Confirma antes de guardar. Reemplaza el elemento correspondiente de <code>ObservableCollection</code> por el objeto nuevo con <strong>el mismo ID</strong>; no aumentes el contador. <code>ObservableCollection</code> notifica el reemplazo, pero no los cambios internos de propiedades sin notificación. Reasocia selección/ficha por ID tras reemplazar; no retengas un objeto obsoleto. No necesitas <code>INotifyPropertyChanged</code>. Actualiza el resumen si era el último alta.</li>
+<li><strong>Cancelar:</strong> cancelar confirmación conserva el borrador para corregirlo; Cancelar edición o salir a otra pantalla lo descarta. Ninguno cambia nombre, edad, VIP o foto guardados. Volver a editar lee de nuevo el objeto confirmado, nunca el borrador de otro socio.</li>
+<li><strong>Borrar:</strong> sin selección, acción deshabilitada. Diálogo con el nombre del socio concreto; cancelar/Escape en HTML conserva datos y selección. Aceptar elimina solo ese ID, limpia selección y cualquier ficha huérfana. Al borrar el último elemento vuelve EmptyView. Si era el último alta, el resumen deja de mostrarlo e indica que se eliminó; no inventes un nuevo «último alta» seleccionando otra fila.</li>
+<li><strong>Foto en MAUI:</strong> llama a <code>PickAsync</code> desde el manejador de UI con filtro <code>FilePickerFileType.Images</code>. Comprueba resultado nulo y captura errores; cancelar conserva la foto anterior. En Windows, <strong>solo con una ruta física local válida</strong>, el patrón de clase es <code>ImageSource.FromFile(resultado.FullPath)</code>. <code>FullPath</code> no garantiza una ruta física en todas las plataformas: Android puede devolver <code>content://</code>; consulta <code>OpenReadAsync</code>/stream si tu destino lo necesita. No añadas copia a almacenamiento ni persistencia al taller.</li>
+<li><strong>Foto en HTML:</strong> el botón abre el selector de archivos del navegador; acepta PNG/JPEG, valida la decodificación, prepara una vista previa con FileReader y conserva el dato solo en memoria al confirmar edición. No llama al FilePicker de MAUI ni sube archivos. Cancelar selector, archivo inválido o ilegible conservan la foto anterior; una lectura tardía no debe aplicarse a otra edición.</li>
+</ul>
+<p><strong>Diferencia con los vídeos:</strong> socios de un club, no contactos de demostración ni catálogo de tareas. Completa el CRUD de Tienda con selección y foto/doble toque de Biblioteca, sin copiar sus fallos de ListView o toque único.</p>
+<h3 id="reparto-de-los-65-minutos">Reparto de los 65 minutos</h3>
+<table>
+<thead>
+<tr>
+<th>Minutos</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0–8</td>
+<td>Proyecto nuevo, modelo y colección vacía en memoria.</td>
+</tr>
+<tr>
+<td>8–23</td>
+<td>Grid, CollectionView, plantilla Label/Span/Image y EmptyView.</td>
+</tr>
+<tr>
+<td>23–33</td>
+<td>Selección y ficha con contexto del socio; doble toque.</td>
+</tr>
+<tr>
+<td>33–53</td>
+<td>Alta/edición/borrado, validación, confirmación y cancelaciones seguras.</td>
+</tr>
+<tr>
+<td>53–65</td>
+<td>FilePicker, vista previa en borrador y refresco al reemplazar.</td>
+</tr>
+</tbody></table>
+<p>Son estimaciones, no una construcción nativa cronometrada. Pide a la IA una pista sobre el evento o miembro concreto, no la solución completa. Los 15 minutos de comprobación son aparte.</p>
+<h2 id="5-ampliación-profesional">5. Ampliación profesional</h2>
+<p><strong>Opcional, fuera de las dos horas.</strong> Label/Span, CollectionView, selección, CRUD, foto y doble toque son el temario del día; el binding básico de fila y ficha también. La única ampliación es <code>SwipeView</code>; se ve con <strong>Ver con ampliaciones</strong> (etiqueta «Ampliación: SwipeView» sobre la explicación de la lista). Siguen fuera DataTemplateSelector, cabeceras/pies, selección múltiple y personalizar su color.</p>
+<h3 id="swipeview-deslizar-una-fila-para-editar-o-borrar"><code>SwipeView</code>: deslizar una fila para Editar o Borrar</h3>
+<ul>
+<li><strong>Qué es:</strong> un contenedor que envuelve el contenido de la fila del <code>DataTemplate</code> y, al deslizarlo, muestra <code>SwipeItem</code> (botones de acción) en uno de sus lados.</li>
+<li><strong>Dónde se usa:</strong> en cada fila de la lista de socios. Deslizar hacia la <strong>izquierda</strong> muestra los elementos de <code>RightItems</code>: <strong>Editar</strong> y <strong>Borrar</strong>. Llaman a los mismos métodos que Editar seleccionado y Borrar seleccionado, así que Borrar pide la misma confirmación.</li>
+<li><strong>Por qué es mejor:</strong> la acción queda junto al socio, sin seleccionar primero y bajar a los botones; es el gesto que se espera en listas táctiles.</li>
+<li><strong>Propiedades y miembros:</strong><ul>
+<li><code>LeftItems</code>, <code>RightItems</code>, <code>TopItems</code>, <code>BottomItems</code>: colecciones <code>SwipeItems</code> por dirección; deslizar a la izquierda revela <code>RightItems</code>. Solo una colección de cada dirección.</li>
+<li><code>SwipeItems.Mode</code>: por defecto <code>Reveal</code> (se muestran y esperan el toque). <code>SwipeItems.SwipeBehaviorOnInvoked</code>: por defecto <code>Auto</code> (en <code>Reveal</code>, se cierra al invocar un elemento).</li>
+<li><code>SwipeItem</code>: de <code>MenuItem</code> hereda <code>Text</code>, <code>IconImageSource</code> y <code>Command</code>; añade <code>BackgroundColor</code> y el evento <code>Invoked</code>. Dentro de la plantilla, su <code>BindingContext</code> es el socio de la fila.</li>
+<li><code>Open(OpenSwipeItem.RightItems)</code> y <code>Close()</code>: abren y cierran por código.</li>
+</ul>
+</li>
+<li><strong>Fragmento clave:</strong></li>
+</ul>
+<pre><code class="language-xml">&lt;SwipeView&gt;
+    &lt;SwipeView.RightItems&gt;
+        &lt;SwipeItems&gt;
+            &lt;SwipeItem Text=&quot;Editar&quot; BackgroundColor=&quot;LightSkyBlue&quot; Invoked=&quot;OnEditarSwipeInvoked&quot; /&gt;
+            &lt;SwipeItem Text=&quot;Borrar&quot; BackgroundColor=&quot;LightPink&quot; Invoked=&quot;OnBorrarSwipeInvoked&quot; /&gt;
+        &lt;/SwipeItems&gt;
+    &lt;/SwipeView.RightItems&gt;
+    &lt;!-- aquí, el Grid de la fila con sus Label/Span --&gt;
+&lt;/SwipeView&gt;
+</code></pre>
+<pre><code class="language-csharp">void OnBorrarSwipeInvoked(object sender, EventArgs e)
+{
+    var socio = (Socio)((SwipeItem)sender).BindingContext;
+    // a partir de aquí, el mismo método que «Borrar seleccionado» (confirmar y quitar de la colección)
+}
+</code></pre>
+<ul>
+<li><strong>Windows (importante):</strong> Learn advierte que en Windows <strong>solo se desliza en pantalla táctil, no con ratón</strong>. Con ratón, Editar seleccionado y Borrar seleccionado siguen siendo la vía; no los quites. En el HTML se arrastra con el puntero y, con el teclado, <strong>Flecha izquierda</strong> sobre una fila la abre (equivale a <code>Open(OpenSwipeItem.RightItems)</code>) y pone el foco en Editar; <strong>Flecha derecha</strong> o <strong>Escape</strong> la cierran.</li>
+<li><strong>Fuente verificada (2026-12-04):</strong> Learn, SwipeView: <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#create-a-swipeview">Crear un SwipeView</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-items">Deslizar elementos</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-direction">Dirección</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-mode">Modo</a>, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#swipe-behavior">Comportamiento</a> y <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/swipeview#open-and-close-a-swipeview-programmatically">Abrir y cerrar por programación</a>; CollectionView, <a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/collectionview/populate-data#context-menus">Menús contextuales</a> (<code>SwipeView</code> como raíz del <code>DataTemplate</code>, <code>CommandParameter=&quot;{Binding}&quot;</code>). El tramo A del vídeo 049 (SwipeView para borrar) no se ha vuelto a analizar y no se usa.</li>
+</ul>
+<h2 id="6-criterios-de-comprobación--windows">6. Criterios de comprobación · Windows</h2>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Abrir módulo</td>
+<td>EmptyView legible, lista vacía, acciones de selección deshabilitadas.</td>
+</tr>
+<tr>
+<td>Cargar ejemplos</td>
+<td>Dos filas con nombre destacado, edad/tipo normales; sin foto; EmptyView desaparece. El botón no duplica ejemplos.</td>
+</tr>
+<tr>
+<td>Seleccionar Ana; después Bruno (ratón o Tab y Espacio/Intro)</td>
+<td>Solo una fila seleccionada; nombre y acciones corresponden a Bruno.</td>
+</tr>
+<tr>
+<td>Doble clic/toque en Ana cuando Bruno estaba seleccionado; repetir con Bruno</td>
+<td>Ficha del socio tocado, nunca la selección anterior. Abrir ficha por botón produce el mismo resultado. Volver conserva la selección.</td>
+</tr>
+<tr>
+<td>Dar de alta sin nombre o con espacios</td>
+<td>Error rojo, sin diálogo ni objeto nuevo; conserva los campos.</td>
+</tr>
+<tr>
+<td>Probar edades vacía, abc, 15, 100, 16.5, 1e2, 0x20</td>
+<td>Error de entero 16–99. 16, +16 y 99 válidos. Máximo de nombre: 40 caracteres.</td>
+</tr>
+<tr>
+<td>Alta Eva Soto / 24; cancelar; repetir y confirmar</td>
+<td>Cancelar no añade; aceptar añade una sola fila normal. Intro en edad valida/confirma; no apila diálogos.</td>
+</tr>
+<tr>
+<td>Escribir otro nombre y Limpiar tras confirmar</td>
+<td>Campos vacíos; socio y último resumen intactos.</td>
+</tr>
+<tr>
+<td>Alta con <code>eva soto</code> después de guardar Eva Soto</td>
+<td>Duplicado, sin nueva fila. Tras renombrar Eva a otro nombre se detecta el nombre nuevo, no el antiguo.</td>
+</tr>
+<tr>
+<td>Editar Bruno: cambiar nombre/edad y Cancelar edición; repetir saliendo por el carril</td>
+<td>Guardados intactos; volver abre los valores guardados. Elegir Ana después no recibe el borrador de Bruno.</td>
+</tr>
+<tr>
+<td>Editar Bruno a nombre vacío, edad 15 o ANA RUIZ</td>
+<td>Error sin modificar la fila; el propio nombre de Bruno no cuenta como duplicado.</td>
+</tr>
+<tr>
+<td>Editar Bruno a Eva Soto / 40; cancelar el diálogo; finalmente confirmar</td>
+<td>Cancelar diálogo deja el borrador pero no guarda; confirmar modifica solo Bruno y mantiene ID/cantidad. Ana sigue intacta. Texto como <code>&lt;b&gt;Eva&lt;/b&gt;</code> se muestra literal.</td>
+</tr>
+<tr>
+<td>Editar, Elegir foto local, escoger PNG/JPEG</td>
+<td>Vista previa local; fila/ficha guardadas aún sin cambios. Cancelar selector conserva la vista previa anterior.</td>
+</tr>
+<tr>
+<td>Elegir archivo no admitido o imagen ilegible; volver a elegir válida</td>
+<td>Error de foto, sin destruir la anterior; una válida permite guardar. Guardar no queda bloqueado por una lectura interrumpida.</td>
+</tr>
+<tr>
+<td>Elegir foto y Cancelar edición; repetir y confirmar</td>
+<td>Cancelar no cambia la foto guardada. Confirmar la muestra solo en la fila/ficha del socio correcto.</td>
+</tr>
+<tr>
+<td>Borrar Bruno; cancelar/Escape; después confirmar</td>
+<td>Diálogo nombra Bruno. Cancelar conserva lista/selección/foto; aceptar elimina solo Bruno y limpia la selección/ficha.</td>
+</tr>
+<tr>
+<td>Borrar el último socio</td>
+<td>Regresa EmptyView. Si era el último alta, resumen indica eliminado y no queda una ficha fantasma.</td>
+</tr>
+<tr>
+<td>Activar/desactivar ampliaciones y recargar</td>
+<td>Solo aparecen la etiqueta «Ampliación: SwipeView» y el deslizamiento; el temario no cambia. Interruptor recordado. Datos/fotos reiniciados, hash conserva pantalla con estado vacío coherente.</td>
+</tr>
+<tr>
+<td><strong>Ampliación</strong> · Con el interruptor encendido, deslizar una fila hacia la izquierda (en el HTML también Flecha izquierda) y pulsar Borrar; cancelar; repetir con Editar</td>
+<td>Aparecen Editar y Borrar solo en esa fila; Borrar muestra la misma confirmación que el botón y cancelar conserva al socio; Editar abre su edición. Sin el interruptor la fila no se desliza. En Windows con ratón no se desliza: compruébalo con pantalla táctil o en Android.</td>
+</tr>
+<tr>
+<td>Navegar por botones/carril y A/B</td>
+<td>Cada pantalla abre; A/B enlaza los dos HTML de D03. Los siete días enlazan.</td>
+</tr>
+<tr>
+<td><code>file://</code>, sin conexión, a 1920×1080, 1280×800 y 900×700</td>
+<td>Lista/formularios/ficha operables, sin desbordamiento horizontal; a poca altura se desplaza el interior. Consola limpia, cero peticiones externas, foto sin subidas.</td>
+</tr>
+</tbody></table>
+<p><strong>Sobre tu proyecto MAUI:</strong> identifica ObservableCollection como ItemsSource, DataTemplate con Label/Span (no TextCell), EmptyView, selección única y evento conectado una vez. Explica el contexto de fila frente al de ficha, el reemplazo por ID y <code>NumberOfTapsRequired=2</code>. Comprueba que CollectionView no está dentro de ScrollView. El HTML demuestra comportamientos, <strong>no certifica</strong> tu estructura XAML ni ejecuta una app MAUI.</p>
+<p><strong>Android:</strong> selección, controles, diálogo y selector tienen apariencia nativa distinta; no hay PointerOver en uso táctil normal. Prueba doble toque en el dispositivo y permisos aplicables del selector. No des por válida una ruta FullPath de Windows en Android; usa la alternativa de lectura documentada si es necesaria. No se ha ejecutado una app nativa como parte de esta referencia.</p>
+<h2 id="7-fusión--opcional">7. Fusión · opcional</h2>
+<p><a href="fusion.html">fusion.html</a> integra <strong>D01 + D02 + D03 en una única app navegable</strong>, no tres ventanas independientes. Para construirla, crea <strong>otro proyecto nuevo</strong>; no arrastres los anteriores. Fuera de las dos horas. El HTML comparte el marco y su lógica local de referencia; eso no es una instrucción para reutilizar proyectos MAUI.</p>
+<ul>
+<li>D01: conserva validación, confirmación, contador/Intro, resumen independiente y Limpiar sin perder altas.</li>
+<li>D03 añade la colección visual y la selección: <strong>la ficha deja de significar «último alta» y pasa a mostrar el socio elegido</strong>. Cada alta confirmada lo selecciona; el resumen sigue el último ID dado de alta, aunque consultes otro. Datos compartidos, no copias de colecciones por pantalla.</li>
+<li>D02: normal/VIP con estilo base y variante, recursos tipados y ámbitos local/global, StaticResource/DynamicResource, AppThemeBinding y estados normales/foco/deshabilitado. Sigue los <a href="../D02-ficha-estilo/README.html#4-tarea--qué-construir">requisitos de recursos de D02</a> en el proyecto nuevo; la ficha HTML conserva sus controles de demostración. El botón de tema <strong>solo simula el ajuste de Windows</strong>, no añade UserAppTheme al requisito MAUI.</li>
+<li>Aplicar nombre en ficha es una edición explícita como D02: valida, reemplaza el objeto del mismo ID y refresca lista/resumen si corresponde. El borrador sin aplicar no se filtra; navegar fuera lo descarta. VIP cambia tipo/estilo sin perder ese borrador. La edición completa con foto usa confirmación y cancelación de D03.</li>
+<li>Al reemplazar un objeto, recupera su versión actual por ID antes de volver a pasar el <code>BindingContext</code>. No navegues con referencias antiguas. No añadas Shell, rutas, TabBar, persistencia, servicios ni MVVM: Shell y rutas llegan en el día 4.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Acción de integración</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Alta Ana Ruiz / 28 y Bruno Díaz / 37; abrir Ana desde lista</td>
+<td>Ficha Ana Ruiz, resumen del alta todavía Bruno Díaz. Ningún borrador de alta cambia la ficha.</td>
+</tr>
+<tr>
+<td>Activar VIP en Ana, escribir Ana Prado; bloquear/habilitar y Aplicar</td>
+<td>Entry/Aplicar realmente deshabilitados durante el bloqueo; después ficha/lista Ana Prado VIP, Bruno intacto.</td>
+</tr>
+<tr>
+<td>Intentar renombrar Ana a Bruno Díaz o alta con ANA PRADO</td>
+<td>Error de duplicado sin cambiar objetos. Nombre vacío en ficha también se rechaza.</td>
+</tr>
+<tr>
+<td>Editar Bruno a Bruno Sol con foto y confirmar</td>
+<td>Su fila/ficha y el resumen del último alta se actualizan, sin sumar socio ni alterar Ana.</td>
+</tr>
+<tr>
+<td>Alternar recurso, VIP y tema con un borrador de carné</td>
+<td>Estático conserva color inicial, dinámico y trazo normal cambian; VIP conserva dorado. Tema afecta toda la app, no marco ni datos/borrador.</td>
+</tr>
+<tr>
+<td>Bloquear, Tab; cambiar tema desde Windows (botón simulado en HTML)</td>
+<td>Tab evita controles deshabilitados; foco/hover/Normal legibles en claro y oscuro; datos conservados.</td>
+</tr>
+<tr>
+<td>Navegar, cancelar edición/borrado, recargar estando en ficha</td>
+<td>Cancelar no filtra datos; tras recargar, ficha vacía sin socio fantasma y preferencia exterior recordada.</td>
+</tr>
+</tbody></table>
+</main>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Leer métodos y manejadores</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--leer-métodos-y-manejadores">DI — Leer métodos y manejadores</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#qué-es-la-firma-de-un-método">¿Qué es la firma de un método?</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#los-3-componentes-de-la-firma">Los 3 componentes de la firma</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#visualización-anotada-de-la-firma">Visualización anotada de la firma</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#ejemplos-de-firmas">Ejemplos de firmas</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#comparativa-de-firmas">Comparativa de firmas</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#resumen">Resumen</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Leer nombre, parámetros y retorno para entender qué exige un manejador.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Modificadores | retorno | nombre | parámetros
+private        void      OnClick  (object sender, EventArgs e)
+Leer contrato ≠ identificar una sobrecarga
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>La fuente usa firma en un sentido didáctico amplio e incluye retorno. La aclaración técnica añadida distingue ese uso de la definición del lenguaje.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Puedes crear dos sobrecargas que solo se diferencien por devolver int o string?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No. En C# el tipo de retorno no permite distinguir sobrecargas. Leer el retorno es necesario para comprender el contrato, pero no forma parte de la firma de sobrecarga.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-la-firma-de-un-método-en-c">🧩 La firma de un método en C#</h3>
+<p>Nombre + parámetros + tipo de retorno = la identidad del método</p>
+<h3 id="qué-es-la-firma-de-un-método">¿Qué es la firma de un método?</h3>
+<p>La <strong>firma de un método</strong> es la <strong>identidad</strong> que lo define dentro del código. Está compuesta por <strong>tres elementos</strong> que, juntos, permiten al compilador identificar un método de forma única:</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/la-firma-de-un-metodo-en-c/01-que-es-la-firma-de-un-metodo.png" alt="¿Qué es la firma de un método?"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p><strong>Nombre</strong> — cómo se llama</p>
+<p><strong>Parámetros</strong> — qué recibe</p>
+<p><strong>Retorno</strong> — qué devuelve</p>
+</div>
+
+
+<hr>
+<h3 id="los-3-componentes-de-la-firma">Los 3 componentes de la firma</h3>
+<h4 id="1-nombre-del-método">1. Nombre del método</h4>
+<p>El identificador con el que se llama al método desde otras partes del código.</p>
+<pre><code class="language-csharp">OnAceptarClicked
+</code></pre>
+<h4 id="2-tipo-orden-y-número-de-parámetros">2. Tipo, orden y número de parámetros</h4>
+<p>Los datos que el método recibe entre paréntesis. El tipo, el orden y el número importan: no es lo mismo <code>(object, EventArgs)</code> que <code>(EventArgs, object)</code>.</p>
+<pre><code class="language-csharp">(object sender, EventArgs e)
+</code></pre>
+<h4 id="3-tipo-de-retorno">3. Tipo de retorno</h4>
+<p>El tipo de dato que el método devuelve al terminar. Puede ser <code>void</code> (no devuelve nada), <code>int</code>, <code>string</code>, <code>Task</code>, etc.</p>
+<pre><code class="language-csharp">void
+</code></pre>
+<p><strong>📌 Los tres juntos forman la firma.</strong> Ninguno de ellos, por separado, identifica al método. Es la combinación lo que lo hace único.</p>
+<hr>
+<h3 id="visualización-anotada-de-la-firma">Visualización anotada de la firma</h3>
+<p>Veamos la firma de un método desglosada visualmente:</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/la-firma-de-un-metodo-en-c/02-visualizacion-anotada-de-la-firma.png" alt="Visualización anotada de la firma"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>private void OnAceptarClicked(object sender, EventArgs e)</p>
+<p>↑ ↑ ↑</p>
+<p>│ │ │</p>
+<p>│ │ └── parámetros</p>
+<p>│ └── nombre</p>
+<p>└── tipo de retorno</p>
+</div>
+
+
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/la-firma-de-un-metodo-en-c/03-lectura-de-la-firma.png" alt="📖 Lectura de la firma"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📖 Lectura de la firma</p>
+<p><strong>Retorno</strong>: <code>void</code> — el método no devuelve nada</p>
+<p><strong>Nombre</strong>: <code>OnAceptarClicked</code> — así se llama el método</p>
+<p><strong>Parámetros</strong>: <code>(object sender, EventArgs e)</code> — recibe dos valores</p>
+</div>
+
+
+<hr>
+<h3 id="ejemplos-de-firmas">Ejemplos de firmas</h3>
+<p>La misma estructura (nombre + parámetros + retorno) da lugar a firmas completamente distintas según los valores que tome cada componente:</p>
+<h5 id="1-método-sin-parámetros-ni-retorno">1 Método sin parámetros ni retorno</h5>
+<pre><code class="language-csharp">private void Saludar()
+{
+    Console.WriteLine(&quot;Hola&quot;);
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>void</code> · <strong>Nombre:</strong> <code>Saludar</code> · <strong>Parámetros:</strong> <code>()</code>.</p>
+<h5 id="2-método-con-parámetros-y-retorno">2 Método con parámetros y retorno</h5>
+<pre><code class="language-csharp">public int Sumar(int a, int b)
+{
+    return a + b;
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>int</code> · <strong>Nombre:</strong> <code>Sumar</code> · <strong>Parámetros:</strong> <code>(int a, int b)</code>.</p>
+<h5 id="3-manejador-de-evento-de-botón">3 Manejador de evento de botón</h5>
+<pre><code class="language-csharp">private void OnAceptarClicked(object sender, EventArgs e)
+{
+    // Manejar el clic del botón
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>void</code> · <strong>Nombre:</strong> <code>OnAceptarClicked</code> · <strong>Parámetros:</strong> <code>(object sender, EventArgs e)</code>.</p>
+<h5 id="4-manejador-asíncrono-de-evento">4 Manejador asíncrono de evento</h5>
+<pre><code class="language-csharp">private async void OnGuardarClicked(object sender, EventArgs e)
+{
+    await GuardarAsync();
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>async void</code> · <strong>Nombre:</strong> <code>OnGuardarClicked</code> · <strong>Parámetros:</strong> <code>(object sender, EventArgs e)</code>.</p>
+<h5 id="5-método-asíncrono-con-retorno">5 Método asíncrono con retorno</h5>
+<pre><code class="language-csharp">public async Task&lt;string&gt; ObtenerDatosAsync(int id)
+{
+    return await HttpClient.GetStringAsync($&quot;api/datos/{id}&quot;);
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>async Task&lt;string&gt;</code> · <strong>Nombre:</strong> <code>ObtenerDatosAsync</code> · <strong>Parámetros:</strong> <code>(int id)</code>.</p>
+<h5 id="6-manejador-de-gesto-táctil">6 Manejador de gesto táctil</h5>
+<pre><code class="language-csharp">private void OnImagenTapped(object sender, TappedEventArgs e)
+{
+    // Manejar el toque sobre la imagen
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>void</code> · <strong>Nombre:</strong> <code>OnImagenTapped</code> · <strong>Parámetros:</strong> <code>(object sender, TappedEventArgs e)</code>.</p>
+<h5 id="7-manejador-de-cambio-de-texto">7 Manejador de cambio de texto</h5>
+<pre><code class="language-csharp">private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+{
+    // Reaccionar al cambio de texto
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>void</code> · <strong>Nombre:</strong> <code>OnTextoCambiado</code> · <strong>Parámetros:</strong> <code>(object sender, TextChangedEventArgs e)</code>.</p>
+<h5 id="8-método-con-múltiples-parámetros-y-retorno">8 Método con múltiples parámetros y retorno</h5>
+<pre><code class="language-csharp">public bool ValidarEmail(string email, string dominio)
+{
+    return email.EndsWith($&quot;@{dominio}&quot;);
+}
+</code></pre>
+<p><strong>Retorno:</strong> <code>bool</code> · <strong>Nombre:</strong> <code>ValidarEmail</code> · <strong>Parámetros:</strong> <code>(string email, string dominio)</code>.</p>
+<hr>
+<h3 id="comparativa-de-firmas">Comparativa de firmas</h3>
+<table>
+<thead>
+<tr>
+<th>Tipo de retorno</th>
+<th>Nombre</th>
+<th>Parámetros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>void</code></td>
+<td><code>Saludar</code></td>
+<td><code>()</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td><code>Sumar</code></td>
+<td><code>(int a, int b)</code></td>
+</tr>
+<tr>
+<td><code>void</code></td>
+<td><code>OnAceptarClicked</code></td>
+<td><code>(object sender, EventArgs e)</code></td>
+</tr>
+<tr>
+<td><code>async void</code></td>
+<td><code>OnGuardarClicked</code></td>
+<td><code>(object sender, EventArgs e)</code></td>
+</tr>
+<tr>
+<td><code>async Task&lt;string&gt;</code></td>
+<td><code>ObtenerDatosAsync</code></td>
+<td><code>(int id)</code></td>
+</tr>
+<tr>
+<td><code>void</code></td>
+<td><code>OnImagenTapped</code></td>
+<td><code>(object sender, TappedEventArgs e)</code></td>
+</tr>
+<tr>
+<td><code>void</code></td>
+<td><code>OnTextoCambiado</code></td>
+<td><code>(object sender, TextChangedEventArgs e)</code></td>
+</tr>
+<tr>
+<td><code>bool</code></td>
+<td><code>ValidarEmail</code></td>
+<td><code>(string email, string dominio)</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Consejo:</strong> Fíjate en que <strong>el tipo de retorno suele ser <code>void</code></strong> en manejadores de eventos (porque los eventos no esperan un valor de vuelta), mientras que en métodos de utilidad suele ser un tipo concreto (<code>int</code>, <code>bool</code>, <code>string</code>, <code>Task</code>...).</p>
+<hr>
+<h3 id="resumen">Resumen</h3>
+<p><img src="../../../fuentes/DI/aula-virtual/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/la-firma-de-un-metodo-en-c/04-recuerda.png" alt="🧠 Recuerda"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧠 Recuerda</p>
+<p>La <strong>firma de un método</strong> es la combinación de:</p>
+<p><strong>tipo de retorno</strong> +
+<strong>nombre</strong> +
+<strong>(parámetros)</strong></p>
+<p>Los tres juntos identifican el método de forma única.</p>
+</div>
+
+
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Ejemplo</th>
+<th>Función</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tipo de retorno</strong></td>
+<td><code>void</code></td>
+<td>Qué devuelve el método al terminar</td>
+</tr>
+<tr>
+<td><strong>Nombre</strong></td>
+<td><code>OnAceptarClicked</code></td>
+<td>Cómo se llama al método</td>
+</tr>
+<tr>
+<td><strong>Parámetros</strong></td>
+<td><code>(object sender, EventArgs e)</code></td>
+<td>Qué datos recibe</td>
+</tr>
+</tbody></table>
+<p>La firma de un método · Guía de C# y .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292462/mod_resource/content/1/La%20firma%20de%20un%20m%C3%A9todo%20en%20C%23.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=217057">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración añadida — firma y retorno</p>
+<p>La fuente emplea «firma» para leer conjuntamente nombre, parámetros y retorno. En la definición de C#, el tipo de retorno no permite distinguir sobrecargas; tampoco <code>async</code> es un tipo de retorno. Se conserva la explicación docente y se distingue esta precisión. Los ejemplos con llamadas auxiliares no declaradas son fragmentos, no programas autónomos.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Navegación entre páginas/La firma de un método en C#.md</code> (Obsidian no puede enlazar rutas que contienen <code>#</code>; ábrela desde el explorador de archivos). Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

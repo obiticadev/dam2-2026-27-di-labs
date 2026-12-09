@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Actividad 4 — Controles y directivas de TienDaApp</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--actividad-4--controles-y-directivas-de-tiendaapp">DI — Actividad 4 — Controles y directivas de TienDaApp</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Prácticas · <a href="DI%20-%20Actividad%204%20-%20TienDaApp.html">Actividad 4</a></p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-controles-de-estructura-y-diseño-layouts">🧱 Controles de Estructura y Diseño (Layouts)</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-controles-de-entrada-de-datos">📝 Controles de Entrada de Datos</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-controles-de-visualización-de-datos">📊 Controles de Visualización de Datos</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-controles-de-acción-botones-y-navegación">🔘 Controles de Acción (Botones y Navegación)</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-controles-de-diálogo-para-las-alertas">🪟 Controles de Diálogo (Para las alertas)</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-directivas-using">📦 Directivas using</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#-tabla-resumen-de-directivas">📋 Tabla resumen de directivas</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Saber qué <code>using</code> necesita cada archivo y qué controles usa cada pantalla.</p>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Diagnosticar un error «no se encuentra el tipo» por la directiva que falta.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<table>
+<thead>
+<tr>
+<th>Si usas…</th>
+<th>Necesitas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>File</code>, <code>Path</code>, <code>StreamWriter</code></td>
+<td><code>using System.IO;</code></td>
+</tr>
+<tr>
+<td><code>ObservableCollection&lt;T&gt;</code></td>
+<td><code>using System.Collections.ObjectModel;</code></td>
+</tr>
+<tr>
+<td><code>Where</code>, <code>OrderBy</code></td>
+<td><code>using System.Linq;</code></td>
+</tr>
+<tr>
+<td><code>IValueConverter</code>, <code>CultureInfo</code></td>
+<td><code>using System.Globalization;</code> (+ espacio de nombres de MAUI)</td>
+</tr>
+</tbody></table>
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Escribes <code>clientes.Where(...)</code> y el compilador no encuentra <code>Where</code>. ¿Qué falta?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>using System.Linq;</code> (si el proyecto no tiene <code>ImplicitUsings</code>, que en MAUI suele incluirlo).</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-controles-y-directivas-using">🧱 Controles y Directivas <code>using</code></h3>
+<p><em>Guía rápida para la actividad de la aplicación MAUI (Gestión de Clientes)</em></p>
+<hr>
+<h3 id="-controles-de-estructura-y-diseño-layouts">🧱 Controles de Estructura y Diseño (Layouts)</h3>
+<ul>
+<li><code>Grid</code>: El más importante. Lo usarán para organizar la pantalla de Bienvenida (las 4 filas: logo, nombre, espacio, reloj), la de Altas (columnas para la lista y el formulario) y para las cabeceras de la tabla en la Consulta Lista.</li>
+<li><code>VerticalStackLayout</code> / <code>StackLayout</code>: Para apilar elementos uno encima de otro (por ejemplo, los campos del formulario de Altas o los botones de navegación).</li>
+<li><code>HorizontalStackLayout</code>: Para poner elementos uno al lado del otro (por ejemplo, el <code>CheckBox</code> del VIP y su etiqueta, o los botones de Anterior/Siguiente).</li>
+<li><code>ScrollView</code>: Para envolver el <code>CollectionView</code> de la Consulta Individual y permitir que se pueda hacer scroll si hay muchos clientes.</li>
+</ul>
+<h3 id="-controles-de-entrada-de-datos">📝 Controles de Entrada de Datos</h3>
+<ul>
+<li><code>Entry</code>: Para las cajas de texto de una sola línea (Nombre, Apellidos, Ciudad, Correo Electrónico). También para la barra de búsqueda en la pantalla 4.</li>
+<li><code>Editor</code>: Para el campo de &quot;Comentarios&quot; en la pantalla de Altas, ya que permite escribir varias líneas de texto.</li>
+<li><code>CheckBox</code> (o <code>Switch</code>): Para marcar si un cliente es VIP en el formulario de Altas.</li>
+<li><code>Picker</code>: Los menús desplegables de la pantalla de Consulta Lista (uno para filtrar por Ciudad y otro para VIP/No VIP).</li>
+</ul>
+<h3 id="-controles-de-visualización-de-datos">📊 Controles de Visualización de Datos</h3>
+<ul>
+<li><code>CollectionView</code> (o <code>ListView</code>): Para mostrar la lista de clientes. En la pantalla de Altas se usa para la lista de la izquierda. En la pantalla de Consulta Lista para la tabla. En la pantalla de Consulta Individual para el carrusel/cards de clientes.</li>
+<li><code>Label</code>: Para mostrar todo tipo de texto: los títulos de las pantallas, las etiquetas de los campos (&quot;Nombre:&quot;, &quot;Apellidos:&quot;), el nombre de la tienda, el reloj, y los datos de los clientes.</li>
+<li><code>Image</code>: Para el logo de la tienda en la pantalla de Bienvenida y en la de Altas. Y también para mostrar la estrella (VIP) o la cabeza (No VIP) en las pantallas de consulta.</li>
+</ul>
+<h3 id="-controles-de-acción-botones-y-navegación">🔘 Controles de Acción (Botones y Navegación)</h3>
+<ul>
+<li><code>Button</code>: Para los botones de &quot;Anterior&quot; y &quot;Siguiente&quot; en la pantalla de Consulta Individual.</li>
+<li><code>ToolbarItem</code>: Para los botones de la barra de herramientas superior de la pantalla de Altas: Añadir, Modificar, Borrar y Limpiar. <em>(Nota: El botón de Guardar también puede ir aquí o como un <code>Button</code> normal).</em></li>
+<li><code>TabBar</code> y <code>ShellContent</code> (Dentro de <code>AppShell.xaml</code>): Para crear las pestañas de navegación superior (Bienvenida, Altas, Consulta Lista, Consulta Individual).</li>
+</ul>
+<h3 id="-controles-de-diálogo-para-las-alertas">🪟 Controles de Diálogo (Para las alertas)</h3>
+<ul>
+<li><code>DisplayAlert</code>: No es un control visual como tal, sino un método que se llama desde C#. Lo usarán para mostrar los mensajes emergentes de Error (cliente duplicado, campos vacíos) y de Éxito (cliente borrado).</li>
+</ul>
+<p><strong>💡 Resumen rápido:</strong><br>&quot;Para este proyecto vais a necesitar dominar el <code>Grid</code> y el <code>StackLayout</code> para el diseño. Usaréis <code>Entry</code> y <code>Editor</code> para escribir, <code>CheckBox</code> para el VIP y <code>Picker</code> para los filtros. La lista de clientes se pinta con <code>CollectionView</code> y el reloj con un <code>Label</code>. Los botones serán <code>Button</code> y <code>ToolbarItem</code>, y las pestañas de arriba se configuran en el <code>AppShell</code>.&quot;</p>
+<hr>
+<h3 id="-directivas-using">📦 Directivas <code>using</code></h3>
+<h4 id="1-para-las-operaciones-con-archivos-bloques-1-y-2">1. Para las Operaciones con Archivos (Bloques 1 y 2)</h4>
+<p>Si van a leer o escribir en el <code>datosClientes.txt</code>, necesitan:</p>
+<ul>
+<li><code>using System.IO;</code> ➡️ <strong>Imprescindible.</strong> Contiene las clases <code>File</code>, <code>StreamWriter</code>, <code>Path</code>, <code>FileSystem</code> (aunque <code>FileSystem</code> está en otro namespace).</li>
+<li><code>using Microsoft.Maui.Storage;</code> ➡️ <strong>Imprescindible</strong> si usan <code>FileSystem.AppDataDirectory</code> para guardar (especialmente si no lo hacen dentro de una clase <code>ContentPage</code>, sino en una clase Servicio).</li>
+</ul>
+<h4 id="2-para-las-colecciones-y-linq-bloques-4-y-6">2. Para las Colecciones y LINQ (Bloques 4 y 6)</h4>
+<p>Si van a filtrar, ordenar o usar <code>ObservableCollection</code>:</p>
+<ul>
+<li><code>using System.Collections.ObjectModel;</code> ➡️ <strong>Imprescindible</strong> para usar <code>ObservableCollection&lt;Cliente&gt;</code>.</li>
+<li><code>using System.Linq;</code> ➡️ <strong>Imprescindible</strong> para usar <code>Where</code>, <code>OrderBy</code>, <code>ThenBy</code>, <code>FirstOrDefault</code>, <code>ToList</code>, etc.</li>
+<li><code>using System.Collections.Generic;</code> ➡️ Necesario si usan <code>List&lt;Cliente&gt;</code> o <code>Dictionary&lt;string, Cliente&gt;</code>.</li>
+</ul>
+<h4 id="3-para-los-temporizadores-bloques-3-y-5">3. Para los Temporizadores (Bloques 3 y 5)</h4>
+<ul>
+<li><code>using Microsoft.Maui.Dispatching;</code> ➡️ <strong>Imprescindible</strong> para usar <code>IDispatcherTimer</code> y <code>Dispatcher.CreateTimer()</code>.</li>
+</ul>
+<h4 id="4-para-los-convertidores-bloque-6">4. Para los Convertidores (Bloque 6)</h4>
+<ul>
+<li><code>using System.Globalization;</code> ➡️ <strong>Imprescindible</strong> en la clase del <code>VIPImageConverter</code> para usar <code>CultureInfo</code>.</li>
+<li><code>using Microsoft.Maui.Controls;</code> ➡️ Necesario para que la clase implemente <code>IValueConverter</code>.</li>
+</ul>
+<h4 id="5-para-todo-lo-relacionado-con-la-interfaz-casi-siempre">5. Para todo lo relacionado con la Interfaz (Casi siempre)</h4>
+<p>En la mayoría de los archivos <code>.xaml.cs</code> (las páginas), necesitarán:</p>
+<ul>
+<li><code>using Microsoft.Maui.Controls;</code> ➡️ Es la base de todo (<code>ContentPage</code>, <code>Entry</code>, <code>Button</code>, <code>DisplayAlert</code>, etc.). A veces Visual Studio lo pone automáticamente, pero si ven errores raros en <code>DisplayAlert</code>, es porque falta.</li>
+<li><code>using System;</code> ➡️ Para <code>DateTime</code>, <code>TimeSpan</code>, <code>Exception</code>, etc.</li>
+</ul>
+<hr>
+<h3 id="-tabla-resumen-de-directivas">📋 Tabla resumen de directivas</h3>
+<table>
+<thead>
+<tr>
+<th>Si estás programando...</th>
+<th>Necesitas poner arriba...</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Lectura/Escritura de archivos</td>
+<td><code>using System.IO;</code></td>
+</tr>
+<tr>
+<td>Guardar en carpeta de datos</td>
+<td><code>using Microsoft.Maui.Storage;</code></td>
+</tr>
+<tr>
+<td>Listas que se actualizan solas</td>
+<td><code>using System.Collections.ObjectModel;</code></td>
+</tr>
+<tr>
+<td>Filtros, ordenaciones (LINQ)</td>
+<td><code>using System.Linq;</code></td>
+</tr>
+<tr>
+<td>Diccionarios o Listas</td>
+<td><code>using System.Collections.Generic;</code></td>
+</tr>
+<tr>
+<td>El Reloj o el Debounce</td>
+<td><code>using Microsoft.Maui.Dispatching;</code></td>
+</tr>
+<tr>
+<td>El Convertidor de imágenes</td>
+<td><code>using System.Globalization;</code></td>
+</tr>
+<tr>
+<td>Casi cualquier página</td>
+<td><code>using Microsoft.Maui.Controls;</code> y <code>using System;</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Consejo para los alumnos:</strong> Si al escribir una clase (como <code>StreamWriter</code> o <code>ObservableCollection</code>) aparece un subrayado rojo, solo tienen que hacer <strong>clic derecho sobre la palabra ➡️ &quot;Quick Actions and Refactorings&quot; (o <code>Ctrl + .</code>)</strong> y seleccionar la opción de &quot;using [El que corresponda]&quot;. Visual Studio lo añadirá automáticamente.</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/296461/mod_resource/content/2/Controles%20y%20directivas%20de%20TiendaApp.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=220444">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/?view=net-maui-9.0">Controles de .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/?view=net-maui-9.0">Shell</a>. Referencias de .NET MAUI 9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Apoya</strong> <a href="DI%20-%20Actividad%204%20-%20TienDaApp.html">la Actividad 4</a> y su manual.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Actividades/Controles y directivas de TiendaApp.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

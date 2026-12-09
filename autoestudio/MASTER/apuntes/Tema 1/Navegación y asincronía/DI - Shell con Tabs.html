@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Shell con Tabs</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--shell-con-tabs">DI — Shell con Tabs</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Navegación y asincronía</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#2-el-concepto-de-tabs-en-shell">2. El concepto de tabs en Shell</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#3-estructura-de-appshellxaml">3. Estructura de AppShell.xaml</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#4-tabbar-y-tab">4. TabBar y Tab</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#5-iconos-en-las-pestañas">5. Iconos en las pestañas</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#6-navegación-dentro-de-una-pestaña-ampliado">6. Navegación dentro de una pestaña AMPLIADO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#7-ejemplo-práctico-completo">7. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#8-caso-concreto-feedpage--publicacionpage-con-paso-de-objeto-nuevo">8. Caso concreto: FeedPage → PublicacionPage con paso de objeto NUEVO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#9-personalización-visual">9. Personalización visual</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#10-tabbar-vs-tabbedpage">10. TabBar vs TabbedPage</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#11-buenas-prácticas-y-errores-comunes">11. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#12-resumen">12. Resumen</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Crear pestañas con iconos, cambiar de pestaña desde código, mantener una pila por pestaña y reutilizar una misma página para crear o editar según reciba o no un objeto.</p>
+<ul>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#3-estructura-de-appshellxaml">3. Estructura de AppShell.xaml</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#5-iconos-en-las-pestañas">5. Iconos en las pestañas</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#6-navegación-dentro-de-una-pestaña-ampliado">6. Navegación dentro de una pestaña AMPLIADO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#8-caso-concreto-feedpage--publicacionpage-con-paso-de-objeto-nuevo">8. Caso concreto: FeedPage → PublicacionPage con paso de objeto NUEVO</a></li>
+<li><a href="DI%20-%20Shell%20con%20Tabs.html#10-tabbar-vs-tabbedpage">10. TabBar vs TabbedPage</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Leer la jerarquía Shell → TabBar → Tab → ShellContent y saber qué pila modifica cada ruta.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Shell
+└── TabBar
+    ├── ShellContent Inicio  (Route=&quot;InicioPage&quot;)  pila: [Inicio]
+    ├── ShellContent Feed    (Route=&quot;FeedPage&quot;)    pila: [Feed]
+    └── ShellContent Perfil  (Route=&quot;PerfilPage&quot;)  pila: [Perfil]
+En Feed:  GoToAsync(nameof(PublicacionPage))             → [Feed, Publicacion]  (modo creación)
+          GoToAsync(nameof(PublicacionPage), {Publicacion}) → [Feed, Publicacion]  (modo edición)
+          GoToAsync(&quot;..&quot;)                                → [Feed]
+Desde cualquier página: GoToAsync(&quot;//PerfilPage&quot;)        → pestaña Perfil en su raíz
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p><code>ShellContent</code> es la página; <code>Tab</code> agrupa contenidos (si tiene varios aparecen sub‑pestañas). Los colores <code>TabBar*</code> se establecen en <code>Shell</code>, no en <code>TabBar</code>.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Estás en la pestaña Feed. ¿Qué ruta usarías para abrir el formulario de una publicación nueva y cuál para saltar a Perfil? ¿Cómo sabe <code>PublicacionPage</code> si está creando o editando?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>nameof(PublicacionPage)</code> (relativa, registrada: apila en la pestaña actual) y <code>//PerfilPage</code> (absoluta: activa Perfil en su raíz). <code>PublicacionPage</code> comprueba en <code>ApplyQueryAttributes</code> si el diccionario trae la clave <code>&quot;Publicacion&quot;</code>: si la trae edita ese objeto; si no, crea uno nuevo.</p>
+</div>
+
+
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Estás en la pestaña Inicio. ¿Qué ruta usarías para abrir el detalle dentro de esa pestaña y cuál para saltar a Perfil? ¿Por qué <code>//detalle</code> sería incorrecta?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>detalle</code> (relativa: apila en la pestaña actual) y <code>//PerfilPage</code> (absoluta: activa Perfil en su raíz). <code>//detalle</code> es absoluta: limpiaría la pila y además <code>detalle</code> es una ruta registrada, no un elemento de la jerarquía visual.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-shell-con-tabs-en-net-maui">📑 Shell con Tabs en .NET MAUI</h3>
+<p>Combinar Shell con TabBar: pestañas en la parte inferior o superior</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>Las <strong>pestañas (tabs)</strong> son una forma clásica de organizar una app en secciones principales. En .NET MAUI, la forma moderna y recomendada de implementarlas es con <code>Shell</code> + <code>&lt;TabBar&gt;</code>.</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/01-representacion-visual-shell-con-tabs.png" alt="📱 Representación Visual — Shell con Tabs"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — Shell con Tabs</p>
+<p>Inicio</p>
+<p>🏠</p>
+<p>Sección Inicio</p>
+<p>Contenido de la pestaña Inicio</p>
+<p>🏠<br>Inicio</p>
+<p>🔍<br>Buscar</p>
+<p>❤️<br>Favoritos</p>
+<p>👤<br>Perfil</p>
+<p>Las pestañas aparecen en la parte inferior (Android) o superior (Windows/Mac)</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> Un <code>&lt;TabBar&gt;</code> en <code>AppShell.xaml</code> es el equivalente moderno de <code>TabbedPage</code>. Cada <code>&lt;Tab&gt;</code> o <code>&lt;ShellContent&gt;</code> se convierte en una pestaña.</p>
+<h4 id="cuándo-usar-tabbar">¿Cuándo usar TabBar?</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar TabBar?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App con 2-5 secciones principales</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Cada sección tiene su propio contenido</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Secciones fijas (Inicio, Buscar, Perfil...)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Más de 5-6 secciones</td>
+<td>⚠️ Considera <code>&lt;FlyoutItem&gt;</code> (menú lateral)</td>
+</tr>
+<tr>
+<td>Secciones muy anidadas</td>
+<td>⚠️ Combina con <code>&lt;FlyoutItem&gt;</code> o navegación interna</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="2-el-concepto-de-tabs-en-shell">2. El concepto de tabs en Shell</h3>
+<p>En <code>AppShell.xaml</code>, la estructura de una app con pestañas es:</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/02-2-el-concepto-de-tabs-en-shell.png" alt="2. El concepto de tabs en Shell"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>Shell</p>
+<p>↓</p>
+<p>&lt;TabBar&gt; — barra de pestañas</p>
+<p>↓</p>
+<p>&lt;Tab&gt; Inicio</p>
+<p>&lt;Tab&gt; Buscar</p>
+<p>&lt;Tab&gt; Favoritos</p>
+<p>&lt;Tab&gt; Perfil</p>
+</div>
+
+
+<p>Cada <code>&lt;Tab&gt;</code> contiene uno o más <code>&lt;ShellContent&gt;</code>. Normalmente cada pestaña tiene uno, pero puedes tener varios si quieres navegación interna con pestañas superiores.</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/03-tab-con-varios-shellcontent-sub-pestanas-superiores.png" alt="🧩 Tab con varios ShellContent → sub-pestañas superiores"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧩 Tab con varios ShellContent → sub-pestañas superiores</p>
+<p>Configuración</p>
+<p>Cuenta
+Privacidad
+Notificac.</p>
+<p>👤 Nombre de usuario</p>
+<p>📧 <a href="mailto:correo@email.com">correo@email.com</a></p>
+<p>🔒 Cambiar contraseña</p>
+<p>🏠
+Inicio
+🔍
+Buscar
+👤
+Perfil
+← Sub-pestañas
+(varios ShellContent
+dentro de un Tab)
+← TabBar
+(pestañas inferiores)</p>
+<p>Un <code>&lt;Tab&gt;</code> con varios <code>&lt;ShellContent&gt;</code> genera sub-pestañas superiores dentro de la pestaña inferior.</p>
+</div>
+
+
+<p><strong>📌 Nota importante:</strong> El <code>&lt;TabBar&gt;</code> es un elemento <strong>sin contenido propio</strong>. Es solo el contenedor de las pestañas. El contenido visual sale de cada <code>&lt;ShellContent&gt;</code>.</p>
+<hr>
+<h3 id="3-estructura-de-appshellxaml">3. Estructura de AppShell.xaml</h3>
+<h4 id="appshellxaml-mínimo-con-tabs">AppShell.xaml mínimo con tabs</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:local=&quot;clr-namespace:MiApp&quot;
+       x:Class=&quot;MiApp.AppShell&quot;&gt;
+
+    &lt;TabBar&gt;
+
+        &lt;ShellContent Title=&quot;Inicio&quot;
+                      ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                      Route=&quot;InicioPage&quot; /&gt;
+
+        &lt;ShellContent Title=&quot;Buscar&quot;
+                      ContentTemplate=&quot;{DataTemplate local:BuscarPage}&quot;
+                      Route=&quot;BuscarPage&quot; /&gt;
+
+        &lt;ShellContent Title=&quot;Perfil&quot;
+                      ContentTemplate=&quot;{DataTemplate local:PerfilPage}&quot;
+                      Route=&quot;PerfilPage&quot; /&gt;
+
+    &lt;/TabBar&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<p><strong>💡 Observa:</strong> Puedes poner <code>&lt;ShellContent&gt;</code> directamente dentro del <code>&lt;TabBar&gt;</code>. Shell creará automáticamente una pestaña por cada uno. No es obligatorio envolverlos en <code>&lt;Tab&gt;</code> si cada pestaña tiene un solo contenido.</p>
+<h4 id="estructura-anidada-con-tab-explícito">Estructura anidada (con Tab explícito)</h4>
+<p>Si cada pestaña pudiera tener varios contenidos (por ejemplo, sub-pestañas), se usa <code>&lt;Tab&gt;</code> explícito:</p>
+<pre><code class="language-xml">&lt;TabBar&gt;
+
+    &lt;Tab Title=&quot;Inicio&quot;&gt;
+        &lt;ShellContent Title=&quot;Inicio&quot;
+                      ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                      Route=&quot;InicioPage&quot; /&gt;
+    &lt;/Tab&gt;
+
+    &lt;Tab Title=&quot;Buscar&quot;&gt;
+        &lt;ShellContent Title=&quot;Buscar&quot;
+                      ContentTemplate=&quot;{DataTemplate local:BuscarPage}&quot;
+                      Route=&quot;BuscarPage&quot; /&gt;
+    &lt;/Tab&gt;
+
+&lt;/TabBar&gt;
+</code></pre>
+<p><strong>📌 Cuándo usar <code>&lt;Tab&gt;</code> explícito:</strong> Cuando quieres tener <strong>pestañas superiores</strong> dentro de una pestaña inferior. Por ejemplo: pestaña &quot;Configuración&quot; con sub-pestañas &quot;Cuenta&quot;, &quot;Privacidad&quot;, &quot;Notificaciones&quot;.</p>
+<hr>
+<h3 id="4-tabbar-y-tab">4. TabBar y Tab</h3>
+<h4 id="tabbar">TabBar</h4>
+<p>Es el contenedor de las pestañas. Propiedades principales:</p>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Title</code></td>
+<td>Título de la barra (rara vez se usa)</td>
+</tr>
+<tr>
+<td><code>Route</code></td>
+<td>Ruta de la barra completa</td>
+</tr>
+<tr>
+<td><code>FlyoutItemIsVisible</code></td>
+<td>Si aparece en el menú lateral (<code>False</code> por defecto)</td>
+</tr>
+</tbody></table>
+<h4 id="shellcontent">ShellContent</h4>
+<p>Cada pestaña es un <code>&lt;ShellContent&gt;</code> (o un <code>&lt;Tab&gt;</code> que contiene uno o más).</p>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Title</code></td>
+<td>Texto de la pestaña</td>
+</tr>
+<tr>
+<td><code>Icon</code></td>
+<td>Icono de la pestaña (ImageSource)</td>
+</tr>
+<tr>
+<td><code>ContentTemplate</code></td>
+<td>La página a mostrar (DataTemplate)</td>
+</tr>
+<tr>
+<td><code>Route</code></td>
+<td>Nombre de la ruta para navegación</td>
+</tr>
+</tbody></table>
+<p><strong>📌 Diferencia entre <code>&lt;Tab&gt;</code> y <code>&lt;ShellContent&gt;</code>:</strong></p>
+<ul>
+<li><code>&lt;ShellContent&gt;</code> = un contenido (una página).</li>
+<li><code>&lt;Tab&gt;</code> = un contenedor de <code>&lt;ShellContent&gt;</code>. Si solo tiene uno, el comportamiento es igual. Si tiene varios, aparecen sub-pestañas.</li>
+</ul>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/04-estados-visuales-de-una-tabbar.png" alt="🎨 Estados visuales de una TabBar"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎨 Estados visuales de una TabBar</p>
+<p>TabBarBackgroundColor = &quot;#512BD4&quot;</p>
+<p>🏠
+Inicio</p>
+<p>🔍
+Buscar</p>
+<p>❤️
+Favoritos</p>
+<p>👤
+Perfil
+Seleccionada:
+TabBarForegroundColor / TabBarTitleColor
+No seleccionadas:
+TabBarUnselectedColor
+Deshabilitadas:
+TabBarDisabledColor</p>
+<p>Las propiedades <code>Shell.TabBar*</code> controlan el color de fondo, del icono/texto activo y del inactivo.</p>
+</div>
+
+
+<hr>
+<h3 id="5-iconos-en-las-pestañas">5. Iconos en las pestañas</h3>
+<p>Los iconos hacen las pestañas mucho más reconocibles. Se añaden con la propiedad <code>Icon</code> en el <code>&lt;ShellContent&gt;</code>.</p>
+<pre><code class="language-xml">&lt;TabBar&gt;
+
+    &lt;ShellContent Title=&quot;Inicio&quot;
+                  Icon=&quot;home.png&quot;
+                  ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                  Route=&quot;InicioPage&quot; /&gt;
+
+    &lt;ShellContent Title=&quot;Buscar&quot;
+                  Icon=&quot;search.png&quot;
+                  ContentTemplate=&quot;{DataTemplate local:BuscarPage}&quot;
+                  Route=&quot;BuscarPage&quot; /&gt;
+
+    &lt;ShellContent Title=&quot;Perfil&quot;
+                  Icon=&quot;user.png&quot;
+                  ContentTemplate=&quot;{DataTemplate local:PerfilPage}&quot;
+                  Route=&quot;PerfilPage&quot; /&gt;
+
+&lt;/TabBar&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Usa iconos <strong>monocromáticos</strong> (blanco y negro). La plataforma los coloreará automáticamente según el estado (activo/inactivo).</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/05-iconos-monocromaticos-vs-iconos-a-color.png" alt="🖼️ Iconos monocromáticos vs. iconos a color"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🖼️ Iconos monocromáticos vs. iconos a color</p>
+<p>✅ Correcto</p>
+<p>Monocromático</p>
+<p>❌ Evitar</p>
+<p>A color</p>
+<p>La plataforma espera iconos de un solo color; si usas varios colores, el resultado puede ser impredecible.</p>
+</div>
+
+
+<h4 id="ejemplo-con-iconos-vectoriales-fontimagesource">Ejemplo con iconos vectoriales (FontImageSource)</h4>
+<pre><code class="language-xml">&lt;ShellContent Title=&quot;Inicio&quot;
+              ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+              Route=&quot;InicioPage&quot;&gt;
+    &lt;ShellContent.Icon&gt;
+        &lt;FontImageSource FontFamily=&quot;MaterialIcons&quot;
+                         Glyph=&quot;&amp;#xe88a;&quot;
+                         Size=&quot;24&quot; /&gt;
+    &lt;/ShellContent.Icon&gt;
+&lt;/ShellContent&gt;
+</code></pre>
+<pre><code class="language-csharp">builder.ConfigureFonts(fonts =&gt;
+{
+    fonts.AddFont(&quot;MaterialIcons-Regular.ttf&quot;, &quot;MaterialIcons&quot;);
+});
+</code></pre>
+<hr>
+<h3 id="6-navegación-dentro-de-una-pestaña-ampliado">6. Navegación dentro de una pestaña AMPLIADO</h3>
+<p>Cada pestaña tiene su <strong>propia pila de navegación</strong>. Cuando navegas dentro de una pestaña, se acumulan páginas en esa pila, sin afectar a las demás.</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/06-pilas-independientes-por-pestana.png" alt="🧭 Pilas independientes por pestaña"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧭 Pilas independientes por pestaña</p>
+<p>Pestaña &quot;Inicio&quot;</p>
+<p>Detalle (top)</p>
+<p>↑</p>
+<p>Inicio</p>
+<p>Pestaña &quot;Perfil&quot;</p>
+<p>Perfil</p>
+</div>
+
+
+<h4 id="61-registrar-rutas-en-appshellxamlcs">6.1. Registrar rutas en <code>AppShell.xaml.cs</code></h4>
+<p>Antes de poder navegar con <code>GoToAsync(&quot;detalle&quot;)</code>, <strong>la ruta debe estar registrada</strong>. Si no lo está, la navegación falla en tiempo de ejecución.</p>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar TODAS las rutas de navegación interna que NO son pestañas.
+        // Las páginas que YA son ShellContent no necesitan registrarse aquí.
+        Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetallePage));
+        Routing.RegisterRoute(nameof(PublicacionPage), typeof(PublicacionPage));
+    }
+}
+</code></pre>
+<p><strong>📌 Regla práctica:</strong></p>
+<ul>
+<li>Si la página es <strong>una pestaña del TabBar</strong> → va como <code>&lt;ShellContent&gt;</code> en <code>AppShell.xaml</code>. <strong>No</strong> se registra con <code>Routing.RegisterRoute</code>.</li>
+<li>Si la página <strong>no aparece como pestaña</strong> (formularios, detalles) → se registra con <code>Routing.RegisterRoute</code> y se navega con <code>GoToAsync(&quot;nombreRuta&quot;)</code>.</li>
+</ul>
+<h4 id="62-los-cuatro-tipos-de-navegación-que-debes-conocer">6.2. Los cuatro tipos de navegación que debes conocer</h4>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Cuándo usarlo</th>
+<th>Sintaxis</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Cambiar de pestaña</strong></td>
+<td>Ir a una página que está en el TabBar</td>
+<td><code>GoToAsync(&quot;//InicioPage&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Push con paso de datos</strong></td>
+<td>Ir a un formulario/detalle pasando un objeto</td>
+<td><code>GoToAsync(&quot;publicacion&quot;, parametros)</code></td>
+</tr>
+<tr>
+<td><strong>Volver atrás (pop)</strong></td>
+<td>Volver a la página anterior de la pila</td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Volver a la raíz de la pestaña</strong></td>
+<td>Limpiar la pila de la pestaña actual</td>
+<td><code>GoToAsync(&quot;//InicioPage&quot;)</code></td>
+</tr>
+</tbody></table>
+<h4 id="63-diferencias-entre-ruta-ruta-y-">6.3. Diferencias entre <code>//ruta</code>, <code>ruta</code> y <code>..</code></h4>
+<ul>
+<li><code>GoToAsync(&quot;//InicioPage&quot;)</code> → <strong>doble barra</strong>: cambia la pestaña activa. La pila de esa pestaña se <strong>resetea</strong>.</li>
+<li><code>GoToAsync(&quot;detalle&quot;)</code> → <strong>sin barras</strong>: hace un <strong>push</strong> dentro de la pestaña actual. Aparece la flecha &quot;←&quot; para volver.</li>
+<li><code>GoToAsync(&quot;..&quot;)</code> → <strong>pop</strong>: vuelve a la página anterior de la pila de la pestaña actual.</li>
+</ul>
+<h4 id="64-navegación-dentro-de-la-pestaña-actual">6.4. Navegación dentro de la pestaña actual</h4>
+<pre><code class="language-csharp">// Push dentro de la pestaña actual
+await Shell.Current.GoToAsync(&quot;detalle&quot;);
+
+// Pop dentro de la pestaña actual
+await Shell.Current.GoToAsync(&quot;..&quot;);
+</code></pre>
+<h4 id="65-cambiar-de-pestaña-programáticamente">6.5. Cambiar de pestaña programáticamente</h4>
+<pre><code class="language-csharp">// Ir a la pestaña &quot;Perfil&quot;
+await Shell.Current.GoToAsync(&quot;//PerfilPage&quot;);
+
+// Ir a una ruta dentro de otra pestaña
+await Shell.Current.GoToAsync(&quot;//PerfilPage/detalle&quot;);
+</code></pre>
+<p><strong>📌 Nota importante:</strong> Al cambiar de pestaña con <code>//NombrePestaña</code>, la pila de esa pestaña se <strong>limpia</strong>. Vuelves a la página raíz de esa pestaña. Esto es diferente al comportamiento de las apps nativas (que conservan la pila al cambiar de pestaña).</p>
+<h4 id="66-ejemplo-navegación-completa-con-tabs">6.6. Ejemplo: navegación completa con tabs</h4>
+<pre><code class="language-csharp">// Desde InicioPage
+private async void OnIrADetalleClicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;detalle&quot;);
+}
+
+// Desde DetallePage
+private async void OnVolverClicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;..&quot;);
+}
+
+// Desde cualquier página
+private async void OnIrAPerfilClicked(object sender, EventArgs e)
+{
+    await Shell.Current.GoToAsync(&quot;//PerfilPage&quot;);
+}
+</code></pre>
+<hr>
+<h3 id="7-ejemplo-práctico-completo">7. Ejemplo práctico completo</h3>
+<p>App de <strong>red social</strong> con 4 pestañas: Inicio, Buscar, Favoritos y Perfil. La pestaña Inicio tiene además una página de detalle a la que se navega.</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/07-app-con-4-pestanas.png" alt="📱 App con 4 pestañas"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 App con 4 pestañas</p>
+<p>Inicio</p>
+<p>🏠</p>
+<p>Feed de publicaciones</p>
+<p>🏠<br>Inicio</p>
+<p>🔍<br>Buscar</p>
+<p>❤️<br>Favs</p>
+<p>👤<br>Perfil</p>
+<p>Buscar</p>
+<p>🔍</p>
+<p>Buscar usuarios y contenido</p>
+<p>🏠<br>Inicio</p>
+<p>🔍<br>Buscar</p>
+<p>❤️<br>Favs</p>
+<p>👤<br>Perfil</p>
+</div>
+
+
+<h4 id="appshellxaml">AppShell.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;Shell xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+       xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+       xmlns:local=&quot;clr-namespace:MiApp&quot;
+       x:Class=&quot;MiApp.AppShell&quot;
+       Shell.FlyoutBehavior=&quot;Disabled&quot;&gt;
+
+    &lt;TabBar&gt;
+
+        &lt;ShellContent Title=&quot;Inicio&quot;
+                      Icon=&quot;home.png&quot;
+                      ContentTemplate=&quot;{DataTemplate local:InicioPage}&quot;
+                      Route=&quot;InicioPage&quot; /&gt;
+
+        &lt;ShellContent Title=&quot;Buscar&quot;
+                      Icon=&quot;search.png&quot;
+                      ContentTemplate=&quot;{DataTemplate local:BuscarPage}&quot;
+                      Route=&quot;BuscarPage&quot; /&gt;
+
+        &lt;ShellContent Title=&quot;Favoritos&quot;
+                      Icon=&quot;heart.png&quot;
+                      ContentTemplate=&quot;{DataTemplate local:FavoritosPage}&quot;
+                      Route=&quot;FavoritosPage&quot; /&gt;
+
+        &lt;ShellContent Title=&quot;Perfil&quot;
+                      Icon=&quot;user.png&quot;
+                      ContentTemplate=&quot;{DataTemplate local:PerfilPage}&quot;
+                      Route=&quot;PerfilPage&quot; /&gt;
+
+    &lt;/TabBar&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<h4 id="appshellxamlcs">AppShell.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+
+        // Registrar rutas de navegación interna
+        Routing.RegisterRoute(&quot;detalle&quot;, typeof(DetallePage));
+    }
+}
+</code></pre>
+<h4 id="iniciopagexamlcs--ejemplo-de-navegación-con-paso-de-objeto">InicioPage.xaml.cs — Ejemplo de navegación con paso de objeto</h4>
+<pre><code class="language-csharp">private async void OnVerDetalleClicked(object sender, EventArgs e)
+{
+    var boton = (Button)sender;
+    var publicacion = boton.BindingContext as Publicacion;
+    if (publicacion == null) return;
+
+    await Shell.Current.GoToAsync(&quot;detalle&quot;, new Dictionary&lt;string, object&gt;
+    {
+        { &quot;Publicacion&quot;, publicacion }
+    });
+}
+</code></pre>
+<h4 id="detallepagexamlcs--recepción-con-iqueryattributable">DetallePage.xaml.cs — Recepción con <code>IQueryAttributable</code></h4>
+<pre><code class="language-csharp">public partial class DetallePage : ContentPage, IQueryAttributable
+{
+    public DetallePage() { InitializeComponent(); }
+
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        if (query.ContainsKey(&quot;Publicacion&quot;))
+        {
+            var publicacion = query[&quot;Publicacion&quot;] as Publicacion;
+            if (publicacion != null)
+            {
+                TituloLabel.Text = publicacion.Titulo;
+                DescripcionLabel.Text = publicacion.Descripcion;
+                Title = publicacion.Titulo;
+            }
+        }
+    }
+
+    private async void OnVolverClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><code>AppShell.xaml</code> define las 4 pestañas dentro de un solo <code>&lt;TabBar&gt;</code>.</li>
+<li>La pestaña &quot;Inicio&quot; tiene una ruta de detalle registrada en <code>AppShell.xaml.cs</code>.</li>
+<li>La navegación a detalle usa <code>GoToAsync(&quot;detalle&quot;, diccionario)</code>.</li>
+<li><code>DetallePage</code> implementa <code>IQueryAttributable</code> para recibir la publicación.</li>
+<li>El botón &quot;Volver&quot; usa <code>GoToAsync(&quot;..&quot;)</code> para volver a la pestaña actual.</li>
+<li>Cada pestaña mantiene su propia pila de navegación.</li>
+</ul>
+<hr>
+<h3 id="8-caso-concreto-feedpage--publicacionpage-con-paso-de-objeto-nuevo">8. Caso concreto: <code>FeedPage</code> → <code>PublicacionPage</code> con paso de objeto NUEVO</h3>
+<p>Este es el flujo completo y funcional para una app de <strong>red social</strong>: una pestaña con el feed de publicaciones que navega a una página de detalle/edición, distinguiendo entre <strong>modo creación</strong> y <strong>modo edición</strong>, y pasando el objeto seleccionado.</p>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/08-8-caso-concreto-feedpage-publicacionpage-con-paso-de-objeto-nuevo.png" alt="8. Caso concreto: FeedPage → PublicacionPage con paso de objeto NUEVO"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>FeedPage (botón &quot;Nueva publicación&quot;)</p>
+<p>↓ GoToAsync(&quot;PublicacionPage&quot;)</p>
+<p>PublicacionPage (modo creación, formulario vacío)</p>
+<p>↓ GoToAsync(&quot;..&quot;)</p>
+<p>FeedPage</p>
+<p>↓</p>
+<p>FeedPage (selecciona una publicación)</p>
+<p>↓ GoToAsync(&quot;PublicacionPage&quot;, { Publicacion })</p>
+<p>PublicacionPage (modo edición, formulario relleno)</p>
+<p>↓ GoToAsync(&quot;..&quot;)</p>
+<p>FeedPage (actualizado)</p>
+</div>
+
+
+<h4 id="81-modelo-publicacion">8.1. Modelo <code>Publicacion</code></h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public class Publicacion
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Titulo { get; set; }
+    public string Descripcion { get; set; }
+    public string Autor { get; set; }
+    public DateTime FechaCreacion { get; set; } = DateTime.Now;
+    public int NumLikes { get; set; }
+    public bool Destacada { get; set; }
+}
+</code></pre>
+<h4 id="82-feedpagexaml--botón-nueva-publicación-y-lista-con-selección">8.2. <code>FeedPage.xaml</code> — botón &quot;Nueva publicación&quot; y lista con selección</h4>
+<pre><code class="language-xml">&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.FeedPage&quot;
+             Title=&quot;Feed&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+        &lt;!-- Botón NUEVA PUBLICACIÓN: navega sin parámetros (modo creación) --&gt;
+        &lt;Button x:Name=&quot;btnNueva&quot;
+                Text=&quot;➕ Nueva publicación&quot;
+                Clicked=&quot;OnNuevaClicked&quot;
+                HorizontalOptions=&quot;End&quot; /&gt;
+
+        &lt;!-- Lista de publicaciones --&gt;
+        &lt;CollectionView x:Name=&quot;cvPublicaciones&quot;
+                        SelectionMode=&quot;Single&quot;
+                        SelectionChanged=&quot;OnPublicacionSeleccionada&quot;&gt;
+
+            &lt;CollectionView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Border Stroke=&quot;LightGray&quot; Padding=&quot;12&quot; Margin=&quot;0,4&quot;&gt;
+                        &lt;Border.StrokeShape&gt;
+                            &lt;RoundRectangle CornerRadius=&quot;8&quot; /&gt;
+                        &lt;/Border.StrokeShape&gt;
+
+                        &lt;Grid ColumnDefinitions=&quot;*, Auto&quot;&gt;
+                            &lt;VerticalStackLayout Grid.Column=&quot;0&quot;&gt;
+                                &lt;Label Text=&quot;{Binding Titulo}&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                                &lt;Label Text=&quot;{Binding Autor}&quot; FontSize=&quot;12&quot; TextColor=&quot;Gray&quot; /&gt;
+                            &lt;/VerticalStackLayout&gt;
+
+                            &lt;Label Grid.Column=&quot;1&quot;
+                                   Text=&quot;{Binding NumLikes, StringFormat=&#39;❤️ {0}&#39;}&quot;
+                                   FontAttributes=&quot;Bold&quot;
+                                   VerticalOptions=&quot;Center&quot; /&gt;
+                        &lt;/Grid&gt;
+                    &lt;/Border&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/CollectionView.ItemTemplate&gt;
+
+        &lt;/CollectionView&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="83-feedpagexamlcs--los-dos-handlers-clave">8.3. <code>FeedPage.xaml.cs</code> — los dos handlers clave</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class FeedPage : ContentPage
+{
+    public ObservableCollection&lt;Publicacion&gt; Publicaciones { get; set; } = new();
+
+    public FeedPage()
+    {
+        InitializeComponent();
+        cvPublicaciones.ItemsSource = Publicaciones;
+        CargarPublicaciones();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        CargarPublicaciones(); // Refrescar al volver desde PublicacionPage
+    }
+
+    private void CargarPublicaciones()
+    {
+        // Ejemplo: carga desde el servicio de persistencia JSON
+        // Publicaciones.Clear();
+        // foreach (var p in PublicacionService.Cargar()) Publicaciones.Add(p);
+    }
+
+    // ---------------------------------------------------------------
+    // MODO CREACIÓN: navega sin parámetros
+    // ---------------------------------------------------------------
+    private async void OnNuevaClicked(object sender, EventArgs e)
+    {
+        // &quot;PublicacionPage&quot; es la ruta registrada en AppShell.xaml.cs
+        await Shell.Current.GoToAsync(nameof(PublicacionPage));
+    }
+
+    // ---------------------------------------------------------------
+    // MODO EDICIÓN: navega pasando la publicación seleccionada
+    // ---------------------------------------------------------------
+    private async void OnPublicacionSeleccionada(object sender, SelectionChangedEventArgs e)
+    {
+        var publicacion = e.CurrentSelection.FirstOrDefault() as Publicacion;
+        if (publicacion == null) return;
+
+        cvPublicaciones.SelectedItem = null;
+
+        var parametros = new Dictionary&lt;string, object&gt;
+        {
+            { &quot;Publicacion&quot;, publicacion }
+        };
+
+        await Shell.Current.GoToAsync(nameof(PublicacionPage), parametros);
+    }
+}
+</code></pre>
+<p><strong>💡 Clave:</strong> el diccionario <code>parametros</code> es lo que permite pasar el objeto. La clave <code>&quot;Publicacion&quot;</code> debe coincidir exactamente con la que se lee en el destino.</p>
+<h4 id="84-publicacionpagexaml--formulario-con-validación-visual">8.4. <code>PublicacionPage.xaml</code> — formulario con validación visual</h4>
+<pre><code class="language-xml">&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.PublicacionPage&quot;
+             Title=&quot;Editar publicación&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+            &lt;Label x:Name=&quot;lblModo&quot;
+                   Text=&quot;Nueva publicación&quot;
+                   FontSize=&quot;18&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   TextColor=&quot;#1e3a8a&quot; /&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Título *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Entry x:Name=&quot;txtTitulo&quot; Placeholder=&quot;Ej. Mi primera publicación&quot; MaxLength=&quot;80&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorTitulo&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Descripción *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Editor x:Name=&quot;txtDescripcion&quot; Placeholder=&quot;Escribe algo...&quot; HeightRequest=&quot;120&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorDescripcion&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Autor *&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;Entry x:Name=&quot;txtAutor&quot; Placeholder=&quot;Tu nombre&quot; MaxLength=&quot;40&quot; /&gt;
+                &lt;Label x:Name=&quot;lblErrorAutor&quot; Text=&quot;&quot; TextColor=&quot;#dc2626&quot; FontSize=&quot;11&quot; IsVisible=&quot;False&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;VerticalStackLayout Spacing=&quot;4&quot;&gt;
+                &lt;Label Text=&quot;Fecha de creación&quot; FontSize=&quot;12&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;DatePicker x:Name=&quot;dpFecha&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                &lt;Label Text=&quot;Destacada&quot; VerticalOptions=&quot;Center&quot; /&gt;
+                &lt;Switch x:Name=&quot;swDestacada&quot; /&gt;
+            &lt;/HorizontalStackLayout&gt;
+
+            &lt;HorizontalStackLayout Spacing=&quot;10&quot; HorizontalOptions=&quot;End&quot; Margin=&quot;0,10,0,0&quot;&gt;
+                &lt;Button Text=&quot;Cancelar&quot; Clicked=&quot;OnCancelarClicked&quot; BackgroundColor=&quot;#e2e8f0&quot; TextColor=&quot;#1e293b&quot; /&gt;
+                &lt;Button Text=&quot;💾 Guardar&quot; Clicked=&quot;OnGuardarClicked&quot; BackgroundColor=&quot;#0f766e&quot; TextColor=&quot;White&quot; /&gt;
+            &lt;/HorizontalStackLayout&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="85-publicacionpagexamlcs--recibir-el-objeto-y-distinguir-modos">8.5. <code>PublicacionPage.xaml.cs</code> — recibir el objeto y distinguir modos</h4>
+<p>La clave: <strong>cómo recibir el objeto</strong> con <code>IQueryAttributable</code> y <strong>cómo saber si estás en creación o en edición</strong>.</p>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class PublicacionPage : ContentPage, IQueryAttributable
+{
+    private Publicacion _publicacionEnEdicion;
+
+    public PublicacionPage()
+    {
+        InitializeComponent();
+    }
+
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        if (query.TryGetValue(&quot;Publicacion&quot;, out var valor) &amp;&amp; valor is Publicacion publicacion)
+        {
+            // MODO EDICIÓN
+            _publicacionEnEdicion = publicacion;
+
+            txtTitulo.Text = publicacion.Titulo;
+            txtDescripcion.Text = publicacion.Descripcion;
+            txtAutor.Text = publicacion.Autor;
+            dpFecha.Date = publicacion.FechaCreacion;
+            swDestacada.IsToggled = publicacion.Destacada;
+
+            lblModo.Text = &quot;Editar publicación&quot;;
+            Title = &quot;Editar publicación&quot;;
+        }
+        else
+        {
+            // MODO CREACIÓN
+            _publicacionEnEdicion = null;
+
+            lblModo.Text = &quot;Nueva publicación&quot;;
+            Title = &quot;Nueva publicación&quot;;
+
+            dpFecha.Date = DateTime.Today;
+            swDestacada.IsToggled = false;
+        }
+    }
+
+    private async void OnGuardarClicked(object sender, EventArgs e)
+    {
+        OcultarErrores();
+        bool valido = true;
+
+        if (string.IsNullOrWhiteSpace(txtTitulo.Text))
+        {
+            MostrarError(lblErrorTitulo, &quot;El título es obligatorio.&quot;);
+            valido = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(txtDescripcion.Text))
+        {
+            MostrarError(lblErrorDescripcion, &quot;La descripción es obligatoria.&quot;);
+            valido = false;
+        }
+
+        if (string.IsNullOrWhiteSpace(txtAutor.Text))
+        {
+            MostrarError(lblErrorAutor, &quot;El autor es obligatorio.&quot;);
+            valido = false;
+        }
+
+        if (!valido) return;
+
+        var publicacion = _publicacionEnEdicion ?? new Publicacion();
+
+        publicacion.Titulo = txtTitulo.Text.Trim();
+        publicacion.Descripcion = txtDescripcion.Text.Trim();
+        publicacion.Autor = txtAutor.Text.Trim();
+        publicacion.FechaCreacion = dpFecha.Date;
+        publicacion.Destacada = swDestacada.IsToggled;
+
+        // PublicacionService.Guardar(publicacion);
+
+        await DisplayAlert(&quot;Guardado&quot;,
+            _publicacionEnEdicion == null
+                ? &quot;Publicación creada correctamente.&quot;
+                : &quot;Publicación actualizada correctamente.&quot;,
+            &quot;OK&quot;);
+
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync(&quot;..&quot;);
+    }
+
+    private void MostrarError(Label label, string mensaje)
+    {
+        label.Text = &quot;⚠ &quot; + mensaje;
+        label.IsVisible = true;
+    }
+
+    private void OcultarErrores()
+    {
+        lblErrorTitulo.IsVisible = false;
+        lblErrorDescripcion.IsVisible = false;
+        lblErrorAutor.IsVisible = false;
+    }
+}
+</code></pre>
+<p><strong>⚠️ Muy importante:</strong> <code>ApplyQueryAttributes</code> se ejecuta <strong>antes</strong> de <code>OnAppearing</code>. Si intentas leer los datos en el constructor de la página, llegarán vacíos.</p>
+<h4 id="86-alternativa-con-queryproperty">8.6. Alternativa con <code>(QueryProperty)</code></h4>
+<pre><code class="language-csharp">[QueryProperty(nameof(PublicacionRecibida), &quot;Publicacion&quot;)]
+public partial class PublicacionPage : ContentPage
+{
+    public Publicacion PublicacionRecibida { get; set; }
+
+    public PublicacionPage() { InitializeComponent(); }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (PublicacionRecibida != null)
+        {
+            txtTitulo.Text = PublicacionRecibida.Titulo;
+            lblModo.Text = &quot;Editar publicación&quot;;
+        }
+        else
+        {
+            lblModo.Text = &quot;Nueva publicación&quot;;
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 ¿Cuál usar?</strong></p>
+<ul>
+<li><strong><code>IQueryAttributable</code></strong> → más flexible, permite varios parámetros y lógica condicional. <strong>Recomendado.</strong></li>
+<li><strong><code>[QueryProperty]</code></strong> → más conciso, pero solo un parámetro por atributo.</li>
+</ul>
+<h4 id="87-resumen-del-flujo-completo">8.7. Resumen del flujo completo</h4>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Qué ocurre</th>
+<th>Código clave</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>El usuario pulsa &quot;Nueva publicación&quot;</td>
+<td><code>GoToAsync(nameof(PublicacionPage))</code> sin parámetros</td>
+</tr>
+<tr>
+<td>2</td>
+<td>El usuario selecciona una publicación del feed</td>
+<td><code>GoToAsync(nameof(PublicacionPage), parametros)</code> con diccionario</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>PublicacionPage</code> recibe el objeto</td>
+<td><code>ApplyQueryAttributes</code> con <code>query[&quot;Publicacion&quot;]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>PublicacionPage</code> distingue creación/edición</td>
+<td><code>if (publicacion != null) { ... } else { ... }</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>El usuario guarda o cancela</td>
+<td><code>GoToAsync(&quot;..&quot;)</code> en ambos casos</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>FeedPage</code> se refresca al volver</td>
+<td><code>OnAppearing</code> recarga la lista</td>
+</tr>
+</tbody></table>
+<p><strong>❌ Errores típicos en este flujo:</strong></p>
+<ul>
+<li>Olvidar <code>Routing.RegisterRoute(nameof(PublicacionPage), typeof(PublicacionPage))</code> en <code>AppShell.xaml.cs</code> → excepción al navegar.</li>
+<li>Leer los parámetros en el <strong>constructor</strong> de <code>PublicacionPage</code> en lugar de en <code>ApplyQueryAttributes</code> → llegan vacíos.</li>
+<li>No limpiar la selección del <code>CollectionView</code> → no se puede volver a pulsar la misma publicación.</li>
+<li>No refrescar el feed en <code>OnAppearing</code> → los cambios no se ven al volver.</li>
+<li>Usar <code>GoToAsync(&quot;PublicacionPage&quot;)</code> en lugar de <code>GoToAsync(nameof(PublicacionPage))</code> → si cambias el nombre de la clase, la ruta deja de funcionar.</li>
+</ul>
+<hr>
+<h3 id="9-personalización-visual">9. Personalización visual</h3>
+<h4 id="91-colores-de-las-pestañas">9.1. Colores de las pestañas</h4>
+<pre><code class="language-xml">&lt;Shell ...
+       Shell.TabBarBackgroundColor=&quot;#512BD4&quot;
+       Shell.TabBarForegroundColor=&quot;White&quot;
+       Shell.TabBarTitleColor=&quot;White&quot;
+       Shell.TabBarUnselectedColor=&quot;#CCCCCC&quot;&gt;
+
+    &lt;TabBar&gt;
+        &lt;!-- ... --&gt;
+    &lt;/TabBar&gt;
+
+&lt;/Shell&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TabBarBackgroundColor</code></td>
+<td>Color de fondo de la barra de pestañas</td>
+</tr>
+<tr>
+<td><code>TabBarForegroundColor</code></td>
+<td>Color del icono de la pestaña seleccionada</td>
+</tr>
+<tr>
+<td><code>TabBarTitleColor</code></td>
+<td>Color del texto de la pestaña seleccionada</td>
+</tr>
+<tr>
+<td><code>TabBarUnselectedColor</code></td>
+<td>Color del icono y texto de las pestañas no seleccionadas</td>
+</tr>
+<tr>
+<td><code>TabBarDisabledColor</code></td>
+<td>Color de las pestañas deshabilitadas</td>
+</tr>
+</tbody></table>
+<p><img src="../../../fuentes/DI/aula-virtual-20261130/Navegaci%C3%B3n%20entre%20p%C3%A1ginas/assets/shell-con-tabs/09-diferentes-combinaciones-de-colores-para-la-tabbar.png" alt="🌈 Diferentes combinaciones de colores para la TabBar"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🌈 Diferentes combinaciones de colores para la TabBar</p>
+<p>TabBarBackgroundColor=&quot;#1e1e2e&quot;</p>
+<p>UnselectedColor=&quot;#6c7086&quot;</p>
+<p>🏠
+Inicio</p>
+<p>🔍
+Buscar</p>
+<p>👤
+Perfil</p>
+<p>TabBarBackgroundColor=&quot;#f0f0f0&quot;</p>
+<p>UnselectedColor=&quot;#adb5bd&quot;</p>
+<p>🏠
+Inicio</p>
+<p>🔍
+Buscar</p>
+<p>👤
+Perfil
+Tema oscuro
+Tema claro
+El icono y texto de la pestaña activa usan TabBarForegroundColor y TabBarTitleColor</p>
+</div>
+
+
+<h4 id="92-ocultar-la-barra-de-navegación-superior">9.2. Ocultar la barra de navegación superior</h4>
+<pre><code class="language-xml">&lt;Shell ... Shell.NavBarIsVisible=&quot;False&quot;&gt;
+    &lt;!-- ... --&gt;
+&lt;/Shell&gt;
+</code></pre>
+<hr>
+<h3 id="10-tabbar-vs-tabbedpage">10. TabBar vs TabbedPage</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>TabBar (Shell)</th>
+<th>TabbedPage</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Recomendación</strong></td>
+<td>✅ Sí</td>
+<td>⚠️ Legacy</td>
+</tr>
+<tr>
+<td><strong>Combinar con flyout</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Navegación por rutas</strong></td>
+<td>✅ <code>GoToAsync</code></td>
+<td>❌ <code>PushAsync</code></td>
+</tr>
+<tr>
+<td><strong>Paso de datos</strong></td>
+<td>✅ <code>IQueryAttributable</code></td>
+<td>⚠️ Manual</td>
+</tr>
+<tr>
+<td><strong>Deep linking</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Pilas independientes</strong></td>
+<td>✅ Sí (automático)</td>
+<td>✅ Sí (manual)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong> Para proyectos nuevos, usa siempre <code>Shell</code> + <code>&lt;TabBar&gt;</code>. <code>TabbedPage</code> solo se justifica en migraciones desde Xamarin.Forms.</p>
+<hr>
+<h3 id="11-buenas-prácticas-y-errores-comunes">11. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <strong>entre 2 y 5 pestañas</strong>. Si tienes más, considera un flyout.</li>
+<li>Usa <strong>iconos monocromáticos</strong> para que la plataforma los coloree según el estado.</li>
+<li>Cada pestaña debe tener un <strong>propósito claro</strong> y no solaparse con las demás.</li>
+<li>Registra las rutas de navegación interna en <code>AppShell.xaml.cs</code>.</li>
+<li>Usa <code>GoToAsync(&quot;//Pestaña&quot;)</code> para cambiar de pestaña programáticamente.</li>
+<li>Usa <code>GoToAsync(&quot;..&quot;)</code> para volver atrás dentro de la pestaña actual.</li>
+<li>Personaliza los colores con <code>Shell.TabBar*</code> para que combinen con el tema.</li>
+<li>Refresca las listas en <code>OnAppearing</code>.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Olvidar registrar rutas de navegación interna:</strong> <code>GoToAsync(&quot;detalle&quot;)</code> fallará si no está registrada.</li>
+<li><strong>Usar <code>//Ruta</code> dentro de la misma pestaña:</strong> Limpia la pila. Usa <code>&quot;ruta&quot;</code> (relativa) para push.</li>
+<li><strong>Leer parámetros en el constructor</strong> en lugar de en <code>ApplyQueryAttributes</code>.</li>
+<li><strong>Poner demasiadas pestañas:</strong> Más de 5-6 se vuelven difíciles de pulsar.</li>
+<li><strong>Usar iconos a color:</strong> La plataforma espera iconos monocromáticos.</li>
+<li><strong>Usar <code>PushAsync</code> dentro de Shell:</strong> No funciona bien. Usa siempre <code>GoToAsync</code>.</li>
+</ul>
+<hr>
+<h3 id="12-resumen">12. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Añadir pestañas a la app usando Shell</td>
+</tr>
+<tr>
+<td><strong>Elemento contenedor</strong></td>
+<td><code>&lt;TabBar&gt;</code> dentro de <code>AppShell.xaml</code></td>
+</tr>
+<tr>
+<td><strong>Cada pestaña</strong></td>
+<td><code>&lt;ShellContent&gt;</code> o <code>&lt;Tab&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Propiedades de una pestaña</strong></td>
+<td><code>Title</code>, <code>Icon</code>, <code>ContentTemplate</code>, <code>Route</code></td>
+</tr>
+<tr>
+<td><strong>Colores de las pestañas</strong></td>
+<td><code>Shell.TabBar*</code></td>
+</tr>
+<tr>
+<td><strong>Navegación interna</strong></td>
+<td><code>GoToAsync(&quot;detalle&quot;)</code> (push dentro de la pestaña)</td>
+</tr>
+<tr>
+<td><strong>Volver atrás</strong></td>
+<td><code>GoToAsync(&quot;..&quot;)</code></td>
+</tr>
+<tr>
+<td><strong>Cambiar de pestaña</strong></td>
+<td><code>GoToAsync(&quot;//Pestaña&quot;)</code> (limpia la pila)</td>
+</tr>
+<tr>
+<td><strong>Paso de datos</strong></td>
+<td><code>IQueryAttributable</code> o <code>[QueryProperty]</code></td>
+</tr>
+<tr>
+<td><strong>Registro de rutas</strong></td>
+<td><code>Routing.RegisterRoute(nameof(Pagina), typeof(Pagina))</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Apps con 2-5 secciones principales</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>&lt;FlyoutItem&gt;</code> (muchas secciones), <code>TabbedPage</code> (legacy)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>&lt;TabBar&gt;</code> en <code>AppShell.xaml</code> cuando tu app tenga <strong>2-5 secciones principales</strong>. Cada pestaña es un <code>&lt;ShellContent&gt;</code>. La navegación con <code>GoToAsync</code>, el registro de rutas, el paso de parámetros y <code>IQueryAttributable</code> son <strong>idénticos</strong> a los de Flyout: solo cambia el contenedor visual del menú.</p>
+<p>Guía de Shell con Tabs en .NET MAUI — versión mejorada con navegación y paso de datos</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292183/mod_resource/content/6/Shell%20con%20Tabs.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216841">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Versión nueva de la fuente (2026-11-30)</p>
+<p>Esta nota se apoya en la versión descargada el 2026-11-30: añade el apartado 8 («Caso concreto: <code>FeedPage</code> → <code>PublicacionPage</code>»), amplía el 6 con el registro de rutas y la diferencia <code>//ruta</code>/<code>ruta</code>/<code>..</code>, incorpora nuevas figuras (sub‑pestañas y estados visuales) y renumera los apartados 8–11 como 9–12. La versión anterior (2026-10-27) se conserva íntegra en su documento conservado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Fragmento parcial en 8.3</p>
+<p><code>CargarPublicaciones()</code> tiene el cuerpo comentado: la lista no se rellena. Es el mismo patrón que el caso de pedidos de <a href="DI%20-%20Shell%20con%20Flyout.html#10-caso-concreto-pedidospage--detallepedidopage-con-paso-de-objeto-nuevo">Shell con Flyout</a>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Iconos</p>
+<p>En <code>Resources/Images</code> las imágenes SVG se convierten a PNG al compilar y se referencian con extensión <code>.png</code>. Para <code>FontImageSource</code>, el archivo de fuente debe estar en <code>Resources/Fonts</code>; <code>MaterialIcons-Regular.ttf</code> no viene con la plantilla.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — TabbedPage</p>
+<p>«En desuso» es la recomendación del material: <code>TabbedPage</code> sigue disponible en MAUI; para proyectos nuevos con Shell se usa <code>TabBar</code>.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/navigation?view=net-maui-9.0">Navegación en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/flyout?view=net-maui-9.0">Flyout en Shell</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/tabs?view=net-maui-9.0">Pestañas en Shell</a>. Referencias de .NET MAUI 9; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> <a href="DI%20-%20Shell%20b%C3%A1sico.html#7-navegación-con-gotoasync">las rutas de Shell básico</a> y su registro.</li>
+<li><strong>Utiliza</strong> el casting de un botón para recuperar la publicación pulsada desde su <code>BindingContext</code>.</li>
+<li><strong>Se compara con</strong> <a href="DI%20-%20NavigationPage.html#9-navigationpage-vs-shell-vs-modal">NavigationPage y modal</a> y con <a href="DI%20-%20Shell%20con%20Flyout.html#12-flyout-vs-tabbar-vs-flyoutpage">el flyout</a>.</li>
+<li><strong>Se demuestra en</strong> el caso 10 y en <a href="../Pr%C3%A1cticas/DI%20-%20Actividad%203%20-%20Biblioteca.html">la Actividad 3</a> (TabBar de tres páginas).</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual-20261130/Navegación entre páginas/Shell con Tabs.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

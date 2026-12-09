@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔲 Grid en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-grid-en-net-maui">🔲 Grid en .NET MAUI</h1>
+<p>El layout de filas y columnas: el más potente y versátil</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#filas-columnas">Definición de filas y columnas</a></li>
+<li><a href="#tamanos">Tipos de tamaño (Auto, *, valor fijo)</a></li>
+<li><a href="#posicionamiento">Posicionamiento y Span</a></li>
+<li><a href="#espaciado">Espaciado y alineación</a></li>
+<li><a href="#ejemplos">Ejemplos prácticos de layouts</a></li>
+<li><a href="#csharp">Grid desde código C#</a></li>
+<li><a href="#comparativa">Grid vs StackLayout vs FlexLayout</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>El <code>Grid</code> es el layout más <strong>potente y versátil</strong> de .NET MAUI. Organiza los elementos en una <strong>cuadrícula de filas y columnas</strong>, permitiendo colocar cada control en una celda concreta, combinar celdas, y controlar el tamaño de cada fila y columna.</p>
+<p><img src="assets/grid-en-detalle/01-representacion-visual-grid.png" alt="📱 Representación Visual — Grid"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Grid</p>
+<p>Celda (0,0)</p>
+<p>Celda (0,1)</p>
+<p>Celda (1,0) con ColumnSpan=2</p>
+<p>Celda (2,0)</p>
+<p>Celda (2,1)</p>
+<p>El Grid divide el espacio en filas y columnas. Cada control va en una celda o combinación de celdas.</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> El <code>Grid</code> es el <strong>layout por defecto recomendado</strong> para la mayoría de pantallas. Es más potente que <code>StackLayout</code> y más eficiente que anidar varios layouts. Si has de elegir uno solo, elige <code>Grid</code>.</p>
+<h3 id="cuándo-usar-grid">¿Cuándo usar Grid?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Grid?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Layouts con varias filas y columnas</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Formularios (etiqueta + campo)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Tarjetas con imagen, texto y botón</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Layouts superpuestos (overlays)</td>
+<td>✅ Sí (varios hijos en la misma celda)</td>
+</tr>
+<tr>
+<td>Diseños adaptables y responsive</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Listas simples de elementos en una dirección</td>
+<td>⚠️ Considera <code>VerticalStackLayout</code></td>
+</tr>
+<tr>
+<td>Layouts con flujo dinámico tipo CSS flex</td>
+<td>⚠️ Considera <code>FlexLayout</code></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="2-estructura-básica">2. Estructura básica</h2>
+<h3 id="xaml">XAML</h3>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, *, Auto&quot;
+      ColumnDefinitions=&quot;100, *, 2*&quot;
+      Padding=&quot;20&quot;
+      RowSpacing=&quot;10&quot;
+      ColumnSpacing=&quot;10&quot;&gt;
+
+    &lt;!-- Fila 0: título --&gt;
+    &lt;Label Grid.Row=&quot;0&quot;
+           Grid.Column=&quot;0&quot;
+           Grid.ColumnSpan=&quot;3&quot;
+           Text=&quot;Mi aplicación&quot;
+           FontSize=&quot;24&quot; /&gt;
+
+    &lt;!-- Fila 1: contenido --&gt;
+    &lt;BoxView Grid.Row=&quot;1&quot;
+             Grid.Column=&quot;0&quot;
+             Color=&quot;LightBlue&quot; /&gt;
+
+    &lt;Label Grid.Row=&quot;1&quot;
+           Grid.Column=&quot;1&quot;
+           Text=&quot;Contenido principal&quot; /&gt;
+
+    &lt;Button Grid.Row=&quot;1&quot;
+            Grid.Column=&quot;2&quot;
+            Text=&quot;Acción&quot; /&gt;
+
+    &lt;!-- Fila 2: pie --&gt;
+    &lt;Label Grid.Row=&quot;2&quot;
+           Grid.Column=&quot;0&quot;
+           Grid.ColumnSpan=&quot;3&quot;
+           Text=&quot;Pie de página&quot;
+           HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<h3 id="código-c-equivalente">Código C# equivalente</h3>
+<pre><code class="language-csharp">var grid = new Grid
+{
+    RowDefinitions =
+    {
+        new RowDefinition { Height = GridLength.Auto },
+        new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
+        new RowDefinition { Height = GridLength.Auto }
+    },
+    ColumnDefinitions =
+    {
+        new ColumnDefinition { Width = new GridLength(100) },
+        new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+        new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) }
+    },
+    Padding = 20,
+    RowSpacing = 10,
+    ColumnSpacing = 10
+};
+
+// Añadir un control
+var label = new Label { Text = &quot;Hola&quot; };
+Grid.SetRow(label, 0);
+Grid.SetColumn(label, 1);
+grid.Add(label);
+</code></pre>
+<p><strong>📌 Nota:</strong> El número de filas y columnas se define por las listas <code>RowDefinitions</code> y <code>ColumnDefinitions</code>. Los índices van de <strong>0</strong> a <strong>N-1</strong>.</p>
+<hr>
+<p><a id="filas-columnas"></a></p>
+<h2 id="3-definición-de-filas-y-columnas">3. Definición de filas y columnas</h2>
+<p>Las filas y columnas se definen en las propiedades <code>RowDefinitions</code> y <code>ColumnDefinitions</code>. Hay <strong>dos formas</strong> de hacerlo:</p>
+<h3 id="forma-1-string-compacta">Forma 1: String (compacta)</h3>
+<pre><code class="language-xml">&lt;!-- 3 filas y 2 columnas --&gt;
+&lt;Grid RowDefinitions=&quot;Auto, *, Auto&quot;
+      ColumnDefinitions=&quot;*, 2*&quot;&gt;
+
+    &lt;!-- Hijos --&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p>Cada valor separado por comas define una fila/columna.</p>
+<h3 id="forma-2-elementos-rowdefinition--columndefinition-explícita">Forma 2: Elementos RowDefinition / ColumnDefinition (explícita)</h3>
+<pre><code class="language-xml">&lt;Grid&gt;
+
+    &lt;Grid.RowDefinitions&gt;
+        &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+        &lt;RowDefinition Height=&quot;*&quot; /&gt;
+        &lt;RowDefinition Height=&quot;Auto&quot; /&gt;
+    &lt;/Grid.RowDefinitions&gt;
+
+    &lt;Grid.ColumnDefinitions&gt;
+        &lt;ColumnDefinition Width=&quot;*&quot; /&gt;
+        &lt;ColumnDefinition Width=&quot;2*&quot; /&gt;
+    &lt;/Grid.ColumnDefinitions&gt;
+
+    &lt;!-- Hijos --&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Usa la <strong>forma 1 (string)</strong> para la mayoría de casos. Es más compacta. Usa la <strong>forma 2</strong> si necesitas referenciar una fila o columna concreta desde código, o si quieres usar estilos.</p>
+<h3 id="ejemplo-visual-grid-33">Ejemplo visual: Grid 3×3</h3>
+<p><img src="assets/grid-en-detalle/02-grid-con-3-filas-y-3-columnas.png" alt="📐 Grid con 3 filas y 3 columnas"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📐 Grid con 3 filas y 3 columnas</p>
+<p>(0,0)</p>
+<p>(0,1)</p>
+<p>(0,2)</p>
+<p>(1,0)</p>
+<p>(1,1)</p>
+<p>(1,2)</p>
+<p>(2,0)</p>
+<p>(2,1)</p>
+<p>(2,2)</p>
+</details>
+
+<hr>
+<p><a id="tamanos"></a></p>
+<h2 id="4-tipos-de-tamaño-auto--valor-fijo">4. Tipos de tamaño (Auto, *, valor fijo)</h2>
+<p>Cada fila y columna puede tener uno de estos tres tipos de tamaño:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Valor</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Auto</strong></td>
+<td><code>Auto</code></td>
+<td>Se ajusta al tamaño del contenido</td>
+</tr>
+<tr>
+<td><strong>Proporcional</strong></td>
+<td><code>*</code>, <code>2*</code>, <code>0.5*</code></td>
+<td>Ocupa una proporción del espacio restante</td>
+</tr>
+<tr>
+<td><strong>Fijo</strong></td>
+<td><code>100</code>, <code>50</code></td>
+<td>Tamaño fijo en píxeles (unidades independientes)</td>
+</tr>
+</tbody></table>
+<h3 id="cómo-funciona-el-espacio-proporcional">Cómo funciona el espacio proporcional</h3>
+<p><img src="assets/grid-en-detalle/03-ejemplo-de-distribucion-con.png" alt="📊 Ejemplo de distribución con *"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📊 Ejemplo de distribución con *</p>
+<p>1*</p>
+<p>2*</p>
+<p>1*</p>
+<p>Con <code>ColumnDefinitions=&quot;*, 2*, *&quot;</code>, el espacio se reparte en 4 partes: 1 para la primera, 2 para la segunda, 1 para la tercera.</p>
+</details>
+
+<h3 id="ejemplos-de-combinaciones">Ejemplos de combinaciones</h3>
+<pre><code class="language-xml">&lt;!-- 3 columnas: 100px fija + 2 proporcionales --&gt;
+&lt;Grid ColumnDefinitions=&quot;100, *, 2*&quot; /&gt;
+
+&lt;!-- 2 filas: cabecera automática + contenido --&gt;
+&lt;Grid RowDefinitions=&quot;Auto, *&quot; /&gt;
+
+&lt;!-- 3 filas: cabecera + contenido proporcional + pie automático --&gt;
+&lt;Grid RowDefinitions=&quot;Auto, *, Auto&quot; /&gt;
+
+&lt;!-- 3 columnas: dos fijas y una flexible --&gt;
+&lt;Grid ColumnDefinitions=&quot;50, *, 50&quot; /&gt;
+</code></pre>
+<h3 id="tabla-de-tamaños-comunes">Tabla de tamaños comunes</h3>
+<table>
+<thead>
+<tr>
+<th>Sintaxis</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Auto</code></td>
+<td>Ajusta al contenido</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>1 parte proporcional del espacio libre</td>
+</tr>
+<tr>
+<td><code>2*</code>, <code>3*</code></td>
+<td>2, 3 partes proporcionales</td>
+</tr>
+<tr>
+<td><code>0.5*</code></td>
+<td>Media parte proporcional</td>
+</tr>
+<tr>
+<td><code>100</code></td>
+<td>100 unidades independientes (píxeles lógicos)</td>
+</tr>
+<tr>
+<td><code>Auto</code> + <code>*</code> juntos</td>
+<td>Lo auto ocupa lo mínimo, el * se lleva el resto</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla práctica:</strong></p>
+<ul>
+<li>Para barras de navegación/pie → <code>Auto</code>.</li>
+<li>Para el contenido principal → <code>*</code>.</li>
+<li>Para iconos o columnas fijas → valor numérico (<code>50</code>, <code>100</code>).</li>
+<li>Evita abusar de valores fijos: rompen la adaptabilidad.</li>
+</ul>
+<hr>
+<p><a id="posicionamiento"></a></p>
+<h2 id="5-posicionamiento-y-span">5. Posicionamiento y Span</h2>
+<p>Cada control que pongas dentro de un <code>Grid</code> debe indicar en qué celda va, con las propiedades adjuntas <code>Grid.Row</code>, <code>Grid.Column</code>, <code>Grid.RowSpan</code> y <code>Grid.ColumnSpan</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Significado</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Grid.Row</code></td>
+<td>Fila donde va el control (0-indexado)</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Grid.Column</code></td>
+<td>Columna donde va el control (0-indexado)</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Grid.RowSpan</code></td>
+<td>Cuántas filas ocupa</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>Grid.ColumnSpan</code></td>
+<td>Cuántas columnas ocupa</td>
+<td><code>1</code></td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-control-ocupando-varias-celdas">Ejemplo: control ocupando varias celdas</h3>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, Auto, Auto&quot;
+      ColumnDefinitions=&quot;*, *&quot;&gt;
+
+    &lt;!-- Título que ocupa las dos columnas --&gt;
+    &lt;Label Grid.Row=&quot;0&quot;
+           Grid.Column=&quot;0&quot;
+           Grid.ColumnSpan=&quot;2&quot;
+           Text=&quot;Título&quot; /&gt;
+
+    &lt;!-- Dos celdas normales --&gt;
+    &lt;Label Grid.Row=&quot;1&quot; Grid.Column=&quot;0&quot; Text=&quot;Izquierda&quot; /&gt;
+    &lt;Label Grid.Row=&quot;1&quot; Grid.Column=&quot;1&quot; Text=&quot;Derecha&quot; /&gt;
+
+    &lt;!-- Pie de página que ocupa las dos columnas --&gt;
+    &lt;Label Grid.Row=&quot;2&quot;
+           Grid.Column=&quot;0&quot;
+           Grid.ColumnSpan=&quot;2&quot;
+           Text=&quot;Pie&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<h3 id="span-visual">Span visual</h3>
+<p><img src="assets/grid-en-detalle/04-span-en-grid.png" alt="📐 Span en Grid"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📐 Span en Grid</p>
+<p>ColumnSpan=2</p>
+<p>Normal</p>
+<p>Normal</p>
+<p>ColumnSpan=2</p>
+</details>
+
+<h3 id="varios-hijos-en-la-misma-celda-superposición">Varios hijos en la misma celda (superposición)</h3>
+<p>Si pones varios controles en la misma celda, se <strong>superponen</strong>. El último añadido se dibuja encima.</p>
+<pre><code class="language-xml">&lt;Grid&gt;
+
+    &lt;!-- Imagen de fondo --&gt;
+    &lt;Image Source=&quot;fondo.jpg&quot;
+           Grid.Row=&quot;0&quot; Grid.Column=&quot;0&quot; /&gt;
+
+    &lt;!-- Texto superpuesto --&gt;
+    &lt;Label Text=&quot;Hola&quot;
+           Grid.Row=&quot;0&quot; Grid.Column=&quot;0&quot;
+           HorizontalOptions=&quot;Center&quot;
+           VerticalOptions=&quot;Center&quot;
+           TextColor=&quot;White&quot;
+           FontSize=&quot;32&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p><strong>💡 Patrón muy usado:</strong> Superponer una imagen de fondo con un texto encima. Ambos van en la misma celda (por defecto, <code>Grid.Row=0</code> y <code>Grid.Column=0</code>).</p>
+<hr>
+<p><a id="espaciado"></a></p>
+<h2 id="6-espaciado-y-alineación">6. Espaciado y alineación</h2>
+<h3 id="espaciado-entre-celdas">Espaciado entre celdas</h3>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RowSpacing</code></td>
+<td>Espacio entre filas</td>
+</tr>
+<tr>
+<td><code>ColumnSpacing</code></td>
+<td>Espacio entre columnas</td>
+</tr>
+</tbody></table>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, *, Auto&quot;
+      ColumnDefinitions=&quot;*, *&quot;
+      RowSpacing=&quot;15&quot;
+      ColumnSpacing=&quot;10&quot;
+      Padding=&quot;20&quot;&gt;
+    &lt;!-- Hijos --&gt;
+&lt;/Grid&gt;
+</code></pre>
+<p><img src="assets/grid-en-detalle/05-espaciado-entre-celdas.png" alt="📐 Espaciado entre celdas"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📐 Espaciado entre celdas</p>
+<p>Celda</p>
+<p>Celda</p>
+<p>Celda</p>
+<p>Celda</p>
+<p><code>RowSpacing</code> y <code>ColumnSpacing</code> controlan el hueco entre celdas.</p>
+</details>
+
+<h3 id="alineación-del-contenido-en-la-celda">Alineación del contenido en la celda</h3>
+<p>Cada control dentro de una celda puede alinearse con <code>HorizontalOptions</code> y <code>VerticalOptions</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Start</code></td>
+<td>Al principio de la celda</td>
+</tr>
+<tr>
+<td><code>Center</code></td>
+<td>Centrado</td>
+</tr>
+<tr>
+<td><code>End</code></td>
+<td>Al final de la celda</td>
+</tr>
+<tr>
+<td><code>Fill</code></td>
+<td>Se estira para llenar la celda (por defecto)</td>
+</tr>
+</tbody></table>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;*&quot; ColumnDefinitions=&quot;*&quot;&gt;
+
+    &lt;!-- Centrado en la celda --&gt;
+    &lt;Label Text=&quot;Centrado&quot;
+           HorizontalOptions=&quot;Center&quot;
+           VerticalOptions=&quot;Center&quot; /&gt;
+
+    &lt;!-- En la esquina superior izquierda --&gt;
+    &lt;Label Text=&quot;Arriba izquierda&quot;
+           HorizontalOptions=&quot;Start&quot;
+           VerticalOptions=&quot;Start&quot; /&gt;
+
+    &lt;!-- En la esquina inferior derecha --&gt;
+    &lt;Label Text=&quot;Abajo derecha&quot;
+           HorizontalOptions=&quot;End&quot;
+           VerticalOptions=&quot;End&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p><strong>📌 Nota:</strong> Las propiedades <code>HorizontalOptions</code> y <code>VerticalOptions</code> las tienen todos los controles de MAUI, no solo los que están en un <code>Grid</code>. Sirven para alinear el control dentro de su celda contenedora.</p>
+<h3 id="padding-del-grid">Padding del Grid</h3>
+<p>El <code>Padding</code> añade un espacio interior entre el borde del Grid y su contenido:</p>
+<pre><code class="language-xml">&lt;!-- Padding uniforme --&gt;
+&lt;Grid Padding=&quot;20&quot;&gt;
+&lt;!-- Padding asimétrico: izquierda, arriba, derecha, abajo --&gt;
+&lt;Grid Padding=&quot;20, 10, 20, 10&quot;&gt;
+&lt;!-- Padding horizontal, vertical --&gt;
+&lt;Grid Padding=&quot;20, 10&quot;&gt;
+</code></pre>
+<hr>
+<p><a id="ejemplos"></a></p>
+<h2 id="7-ejemplos-prácticos-de-layouts">7. Ejemplos prácticos de layouts</h2>
+<h3 id="71-layout-de-pantalla-completa-cabecera--contenido--pie">7.1 Layout de pantalla completa (cabecera + contenido + pie)</h3>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, *, Auto&quot;&gt;
+
+    &lt;!-- Cabecera --&gt;
+    &lt;Border Grid.Row=&quot;0&quot;
+            BackgroundColor=&quot;#512BD4&quot;
+            Padding=&quot;20&quot;&gt;
+        &lt;Label Text=&quot;Mi App&quot;
+               TextColor=&quot;White&quot;
+               FontSize=&quot;20&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+    &lt;/Border&gt;
+
+    &lt;!-- Contenido --&gt;
+    &lt;ScrollView Grid.Row=&quot;1&quot;&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot;&gt;
+            &lt;Label Text=&quot;Contenido aquí&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+
+    &lt;!-- Pie --&gt;
+    &lt;Grid Grid.Row=&quot;2&quot;
+          ColumnDefinitions=&quot;*, *, *&quot;
+          BackgroundColor=&quot;#F0F0F0&quot;&gt;
+        &lt;Button Grid.Column=&quot;0&quot; Text=&quot;Inicio&quot; /&gt;
+        &lt;Button Grid.Column=&quot;1&quot; Text=&quot;Buscar&quot; /&gt;
+        &lt;Button Grid.Column=&quot;2&quot; Text=&quot;Perfil&quot; /&gt;
+    &lt;/Grid&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p><img src="assets/grid-en-detalle/06-layout-cabecera-contenido-pie.png" alt="📱 Layout: cabecera + contenido + pie"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Layout: cabecera + contenido + pie</p>
+<p>Mi App</p>
+<p>Contenido</p>
+<ul>
+<li><p>Inicio</p>
+</li>
+<li><p>Buscar</p>
+</li>
+<li><p>Perfil</p>
+</li>
+</ul>
+</details>
+
+<h3 id="72-formulario-con-etiqueta--campo">7.2 Formulario con etiqueta + campo</h3>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, Auto, Auto&quot;
+      ColumnDefinitions=&quot;Auto, *&quot;
+      Padding=&quot;20&quot;
+      RowSpacing=&quot;15&quot;
+      ColumnSpacing=&quot;10&quot;&gt;
+
+    &lt;!-- Nombre --&gt;
+    &lt;Label Grid.Row=&quot;0&quot; Grid.Column=&quot;0&quot;
+           Text=&quot;Nombre:&quot; VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;Entry Grid.Row=&quot;0&quot; Grid.Column=&quot;1&quot;
+           Placeholder=&quot;Introduce tu nombre&quot; /&gt;
+
+    &lt;!-- Email --&gt;
+    &lt;Label Grid.Row=&quot;1&quot; Grid.Column=&quot;0&quot;
+           Text=&quot;Email:&quot; VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;Entry Grid.Row=&quot;1&quot; Grid.Column=&quot;1&quot;
+           Placeholder=&quot;tu@email.com&quot;
+           Keyboard=&quot;Email&quot; /&gt;
+
+    &lt;!-- Contraseña --&gt;
+    &lt;Label Grid.Row=&quot;2&quot; Grid.Column=&quot;0&quot;
+           Text=&quot;Contraseña:&quot; VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;Entry Grid.Row=&quot;2&quot; Grid.Column=&quot;1&quot;
+           Placeholder=&quot;••••••••&quot;
+           IsPassword=&quot;True&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p><img src="assets/grid-en-detalle/07-formulario-con-grid.png" alt="📱 Formulario con Grid"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Formulario con Grid</p>
+<p>Nombre:</p>
+<p>Email:</p>
+<p>Contraseña:</p>
+</details>
+
+<h3 id="73-tarjeta-con-imagen-título-y-precio">7.3 Tarjeta con imagen, título y precio</h3>
+<pre><code class="language-xml">&lt;Border Padding=&quot;15&quot;
+        Stroke=&quot;LightGray&quot;
+        BackgroundColor=&quot;White&quot;&gt;
+    &lt;Border.StrokeShape&gt;
+        &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+    &lt;/Border.StrokeShape&gt;
+
+    &lt;Grid ColumnDefinitions=&quot;80, *, Auto&quot;
+          ColumnSpacing=&quot;15&quot;&gt;
+
+        &lt;!-- Imagen --&gt;
+        &lt;Image Grid.Column=&quot;0&quot;
+               Source=&quot;producto.jpg&quot;
+               WidthRequest=&quot;80&quot;
+               HeightRequest=&quot;80&quot;
+               Aspect=&quot;AspectFill&quot; /&gt;
+
+        &lt;!-- Info --&gt;
+        &lt;VerticalStackLayout Grid.Column=&quot;1&quot;
+                             VerticalOptions=&quot;Center&quot;
+                             Spacing=&quot;5&quot;&gt;
+            &lt;Label Text=&quot;Laptop Pro&quot;
+                   FontAttributes=&quot;Bold&quot;
+                   FontSize=&quot;16&quot; /&gt;
+            &lt;Label Text=&quot;Portátil de alto rendimiento&quot;
+                   TextColor=&quot;Gray&quot;
+                   FontSize=&quot;12&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+
+        &lt;!-- Precio --&gt;
+        &lt;Label Grid.Column=&quot;2&quot;
+               Text=&quot;1.299€&quot;
+               FontAttributes=&quot;Bold&quot;
+               FontSize=&quot;18&quot;
+               TextColor=&quot;#28A745&quot;
+               VerticalOptions=&quot;Center&quot; /&gt;
+
+    &lt;/Grid&gt;
+&lt;/Border&gt;
+</code></pre>
+<h3 id="74-botonera-en-cuadrícula-22">7.4 Botonera en cuadrícula 2×2</h3>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;*, *&quot;
+      ColumnDefinitions=&quot;*, *&quot;
+      RowSpacing=&quot;10&quot;
+      ColumnSpacing=&quot;10&quot;
+      Padding=&quot;20&quot;&gt;
+
+    &lt;Button Grid.Row=&quot;0&quot; Grid.Column=&quot;0&quot; Text=&quot;Opción 1&quot; /&gt;
+    &lt;Button Grid.Row=&quot;0&quot; Grid.Column=&quot;1&quot; Text=&quot;Opción 2&quot; /&gt;
+    &lt;Button Grid.Row=&quot;1&quot; Grid.Column=&quot;0&quot; Text=&quot;Opción 3&quot; /&gt;
+    &lt;Button Grid.Row=&quot;1&quot; Grid.Column=&quot;1&quot; Text=&quot;Opción 4&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<p><img src="assets/grid-en-detalle/08-botonera-22.png" alt="📱 Botonera 2×2"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Botonera 2×2</p>
+<p>Opción 1</p>
+<p>Opción 2</p>
+<p>Opción 3</p>
+<p>Opción 4</p>
+</details>
+
+<h3 id="75-centrar-un-elemento-truco-típico">7.5 Centrar un elemento (truco típico)</h3>
+<p>Para centrar algo en toda la pantalla, usa un <code>Grid</code> con una sola celda:</p>
+<pre><code class="language-xml">&lt;Grid&gt;
+    &lt;ActivityIndicator IsRunning=&quot;True&quot;
+                       Color=&quot;#512BD4&quot;
+                       HorizontalOptions=&quot;Center&quot;
+                       VerticalOptions=&quot;Center&quot; /&gt;
+&lt;/Grid&gt;
+</code></pre>
+<hr>
+<p><a id="csharp"></a></p>
+<h2 id="8-grid-desde-código-c">8. Grid desde código C#</h2>
+<p>Aunque el Grid se suele definir en XAML, también se puede crear dinámicamente desde C#. Útil para grids generados por bucles.</p>
+<h3 id="ejemplo-generar-una-cuadrícula-de-botones">Ejemplo: generar una cuadrícula de botones</h3>
+<pre><code class="language-csharp">// Crear el Grid con 3 columnas y 3 filas
+var grid = new Grid
+{
+    RowSpacing = 10,
+    ColumnSpacing = 10,
+    Padding = 20
+};
+
+// Definir filas y columnas
+for (int i = 0; i &lt; 3; i++)
+{
+    grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+    grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+}
+
+// Generar 9 botones
+for (int fila = 0; fila &lt; 3; fila++)
+{
+    for (int col = 0; col &lt; 3; col++)
+    {
+        var boton = new Button
+        {
+            Text = $&quot;({fila},{col})&quot;
+        };
+
+        boton.Clicked += OnBotonClicked;
+
+        // Asignar posición
+        Grid.SetRow(boton, fila);
+        Grid.SetColumn(boton, col);
+
+        // Añadir al Grid
+        grid.Add(boton);
+    }
+}
+
+// Añadir el Grid a la página
+Content = grid;
+</code></pre>
+<h3 id="ejemplo-añadir-un-control-con-span">Ejemplo: añadir un control con Span</h3>
+<pre><code class="language-csharp">var label = new Label
+{
+    Text = &quot;Título que ocupa dos columnas&quot;,
+    FontSize = 20
+};
+
+Grid.SetRow(label, 0);
+Grid.SetColumn(label, 0);
+Grid.SetColumnSpan(label, 2);
+
+grid.Add(label);
+</code></pre>
+<p><strong>💡 Cuándo usar C# para Grids:</strong></p>
+<ul>
+<li>Cuando el número de filas/columnas es dinámico (por ejemplo, según datos).</li>
+<li>Cuando generas la cuadrícula con un bucle.</li>
+<li>Cuando necesitas crear controles en respuesta a un evento.</li>
+</ul>
+<p>Para layouts estáticos, XAML es más claro y mantenible.</p>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="9-grid-vs-stacklayout-vs-flexlayout">9. Grid vs StackLayout vs FlexLayout</h2>
+<h4 id="-grid">🔲 Grid</h4>
+<ul>
+<li>Filas y columnas</li>
+<li>Control total del layout</li>
+<li>Soporta Span (combinar celdas)</li>
+<li>Ideal para layouts complejos</li>
+<li>Más eficiente que anidar layouts</li>
+<li>Más verboso</li>
+</ul>
+<h4 id="-stacklayout--v-h-stacklayout">📚 StackLayout / V-H StackLayout</h4>
+<ul>
+<li>Apila en una dirección</li>
+<li>Muy simple</li>
+<li>Ideal para listas cortas</li>
+<li>No permite columnas</li>
+<li>Anidar layouts es ineficiente</li>
+</ul>
+<h4 id="-flexlayout">🔄 FlexLayout</h4>
+<ul>
+<li>Flujo tipo CSS Flexbox</li>
+<li>Se adapta al tamaño</li>
+<li>Ideal para layouts fluidos</li>
+<li>Más complejo de depurar</li>
+<li>Menos predecible</li>
+</ul>
+<h3 id="tabla-comparativa-detallada">Tabla comparativa detallada</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Grid</th>
+<th>StackLayout</th>
+<th>FlexLayout</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Direcciones</strong></td>
+<td>Filas y columnas</td>
+<td>Una dirección</td>
+<td>Flujo flexible</td>
+</tr>
+<tr>
+<td><strong>Control del layout</strong></td>
+<td>Alto</td>
+<td>Bajo</td>
+<td>Medio</td>
+</tr>
+<tr>
+<td><strong>Span / combinar</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Superposición</strong></td>
+<td>✅ Sí (misma celda)</td>
+<td>❌ No</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Adaptabilidad</strong></td>
+<td>Alta</td>
+<td>Baja</td>
+<td>Alta</td>
+</tr>
+<tr>
+<td><strong>Complejidad</strong></td>
+<td>Media</td>
+<td>Muy baja</td>
+<td>Media-alta</td>
+</tr>
+<tr>
+<td><strong>Caso de uso</strong></td>
+<td>Layout general</td>
+<td>Listas simples</td>
+<td>Flujos dinámicos</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿Layout con filas y columnas? → <code>Grid</code></li>
+<li>¿Apilar elementos en una dirección? → <code>VerticalStackLayout</code> / <code>HorizontalStackLayout</code></li>
+<li>¿Layout fluido que se adapta al tamaño? → <code>FlexLayout</code></li>
+<li>¿No estás seguro? → <strong>Usa Grid</strong>. Es el más versátil.</li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <code>Grid</code> como layout principal de cada página.</li>
+<li>Usa la sintaxis compacta (<code>RowDefinitions=&quot;Auto, *, Auto&quot;</code>).</li>
+<li>Usa <code>Auto</code> para cabeceras y pies, <code>*</code> para el contenido.</li>
+<li>Evita valores fijos si puedes usar proporcionales.</li>
+<li>Usa <code>RowSpacing</code> y <code>ColumnSpacing</code> para separar celdas.</li>
+<li>Aprovecha <code>RowSpan</code> / <code>ColumnSpan</code> para cabeceras y pies que cruzan toda la fila.</li>
+<li>Superpón controles en la misma celda para overlays (imagen + texto).</li>
+<li>Usa <code>Grid</code> con una sola celda para centrar elementos en pantalla.</li>
+<li>No abuses de anidar Grids: puede complicar el mantenimiento.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Olvidar definir las filas y columnas:</strong> Si no defines <code>RowDefinitions</code>, solo hay una fila/columna.</li>
+<li><strong>Usar índices fuera de rango:</strong> Si pones <code>Grid.Row=&quot;5&quot;</code> pero solo definiste 3 filas, el control no se muestra.</li>
+<li><strong>Confundir 0-indexado:</strong> Las filas y columnas empiezan en <code>0</code>, no en <code>1</code>.</li>
+<li><strong>Abusar de <code>Grid</code> anidados:</strong> Cada nivel añade coste. A veces se puede resolver con un solo Grid.</li>
+<li><strong>Ignorar <code>HorizontalOptions</code>/<code>VerticalOptions</code>:</strong> Los controles se estiran por defecto (Fill).</li>
+<li><strong>No usar <code>RowSpacing</code>/<code>ColumnSpacing</code>:</strong> Las celdas quedan pegadas y feas.</li>
+<li><strong>Definir <code>RowDefinitions</code> como propiedad en vez de elemento:</strong> Ambas formas son válidas, pero no mezclar sintaxis incorrectamente.</li>
+<li><strong>Asumir que <code>*</code> ocupa todo el espacio:</strong> <code>*</code> ocupa el espacio <strong>restante</strong> después de las filas <code>Auto</code> y las fijas.</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, *&quot;&gt;
+
+    &lt;Label Grid.Row=&quot;0&quot;
+           Text=&quot;Mi App&quot;
+           SemanticProperties.Description=&quot;Cabecera de la aplicación&quot; /&gt;
+
+    &lt;Button Grid.Row=&quot;1&quot;
+            Text=&quot;Acción&quot;
+            SemanticProperties.Description=&quot;Realizar la acción principal&quot; /&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<h3 id="ejemplo-grid-adaptable-responsive">Ejemplo: Grid adaptable (responsive)</h3>
+<pre><code class="language-xml">&lt;!-- En pantallas grandes: 2 columnas.
+     En pantallas pequeñas: 1 columna --&gt;
+
+&lt;Grid x:Name=&quot;MiGrid&quot;&gt;
+
+    &lt;!-- En el code-behind --&gt;
+    &lt;!--
+    protected override void OnSizeAllocated(double width, double height)
+    {
+        base.OnSizeAllocated(width, height);
+
+        MiGrid.ColumnDefinitions.Clear();
+        MiGrid.RowDefinitions.Clear();
+
+        if (width &gt; 600)
+        {
+            // Tablet / desktop: 2 columnas
+            MiGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+            MiGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+            MiGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+        else
+        {
+            // Móvil: 1 columna
+            MiGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Star });
+            MiGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            MiGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+    }
+    --&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="11-resumen">11. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Organizar controles en filas y columnas</td>
+</tr>
+<tr>
+<td><strong>Definición</strong></td>
+<td><code>RowDefinitions=&quot;Auto, *, Auto&quot;</code> y <code>ColumnDefinitions=&quot;*, 2*&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Tamaños</strong></td>
+<td><code>Auto</code> (contenido), <code>*</code> (proporcional), valor fijo (píxeles)</td>
+</tr>
+<tr>
+<td><strong>Posición de un control</strong></td>
+<td><code>Grid.Row</code>, <code>Grid.Column</code></td>
+</tr>
+<tr>
+<td><strong>Combinar celdas</strong></td>
+<td><code>Grid.RowSpan</code>, <code>Grid.ColumnSpan</code></td>
+</tr>
+<tr>
+<td><strong>Espaciado</strong></td>
+<td><code>RowSpacing</code>, <code>ColumnSpacing</code>, <code>Padding</code></td>
+</tr>
+<tr>
+<td><strong>Alineación</strong></td>
+<td><code>HorizontalOptions</code>, <code>VerticalOptions</code> del control</td>
+</tr>
+<tr>
+<td><strong>Superposición</strong></td>
+<td>Varios hijos en la misma celda (útil para overlays)</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Layouts con filas y columnas: cabecera/contenido/pie, formularios, tarjetas, cuadrículas</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>StackLayout</code> (una dirección), <code>FlexLayout</code> (flujo flexible), <code>AbsoluteLayout</code> (posiciones absolutas)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> El <code>Grid</code> es el layout más potente y versátil de .NET MAUI. Si no sabes qué layout usar, <strong>usa Grid</strong>. Es la base de la mayoría de pantallas: divide la página en filas y columnas, coloca cada control en su celda, y usa <code>Span</code> para combinar celdas cuando lo necesites. Recuerda: <code>Auto</code> se ajusta al contenido, <code>*</code> reparte el espacio restante, y los valores fijos solo si es imprescindible.</p>
+<p>Guía de Grid en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292190/mod_resource/content/1/Grid.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216848">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

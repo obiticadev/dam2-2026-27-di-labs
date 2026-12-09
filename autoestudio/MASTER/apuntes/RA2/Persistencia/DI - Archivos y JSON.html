@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Archivos y JSON</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--archivos-y-json">DI — Archivos y JSON</h1>
+<p>Inicio · Desarrollo de Interfaces · RA2 · Persistencia</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#1-concepto-clave-el-sandbox-caja-de-arena">1. Concepto clave: el Sandbox (caja de arena)</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#2-filesystemappdatadirectory">2. FileSystem.AppDataDirectory</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#3-operaciones-con-ficheros-de-texto-plano-txt">3. Operaciones con ficheros de texto plano (.txt)</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#4-serialización-y-lectura-de-json-objeto-único">4. Serialización y lectura de JSON (objeto único)</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#5-listas-y-diccionarios-varios-registros-nuevo">5. Listas y diccionarios: varios registros NUEVO</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#6-mostrar-la-colección-en-listview--collectionview-nuevo">6. Mostrar la colección en ListView / CollectionView NUEVO</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#7-archivos-incluidos-en-el-proyecto-resourcesraw">7. Archivos incluidos en el proyecto (Resources/Raw)</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#8-sandbox-vs-recursos-embebidos">8. Sandbox vs Recursos embebidos</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#9-ejemplo-completo-gestión-de-productos">9. Ejemplo completo: gestión de productos</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Elegir dónde guardar (<code>FileSystem.AppDataDirectory</code>) y dónde leer datos iniciales (<code>Resources/Raw</code>), serializar objetos y listas con <code>JsonSerializer</code>, y mostrar la colección con <code>ObservableCollection&lt;T&gt;</code>.</p>
+<ul>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#2-filesystemappdatadirectory">2. FileSystem.AppDataDirectory</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#4-serialización-y-lectura-de-json-objeto-único">4. Serialización y lectura de JSON (objeto único)</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#5-listas-y-diccionarios-varios-registros-nuevo">5. Listas y diccionarios: varios registros NUEVO</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#6-mostrar-la-colección-en-listview--collectionview-nuevo">6. Mostrar la colección en ListView / CollectionView NUEVO</a></li>
+<li><a href="DI%20-%20Archivos%20y%20JSON.html#8-sandbox-vs-recursos-embebidos">8. Sandbox vs Recursos embebidos</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Seguir el viaje de los datos entre disco, memoria e interfaz sin confundir qué se puede escribir.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Resources/Raw/productos.json ──OpenAppPackageFileAsync──► (solo lectura, datos iniciales)
+                                                            │
+AppDataDirectory/productos.json ◄──WriteAllTextAsync── Serialize(List&lt;Producto&gt;)
+        │ ReadAllTextAsync + Deserialize&lt;List&lt;Producto&gt;&gt;
+        ▼
+List&lt;Producto&gt; ──volcar──► ObservableCollection&lt;Producto&gt; ──ItemsSource──► CollectionView
+                              ▲ Add/Remove + GuardarAsync(...)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>JSON empieza por</th>
+<th>Tipo a deserializar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>[</code></td>
+<td><code>List&lt;T&gt;</code> (o array, <code>ObservableCollection&lt;T&gt;</code>)</td>
+</tr>
+<tr>
+<td><code>{</code> con claves de datos</td>
+<td><code>T</code> (un objeto)</td>
+</tr>
+<tr>
+<td><code>{</code> con claves de registro</td>
+<td><code>Dictionary&lt;string, T&gt;</code></td>
+</tr>
+</tbody></table>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Deserializar crea objetos nuevos: si la interfaz está vinculada a una <code>ObservableCollection</code>, hay que vaciarla y volcar los nuevos elementos, no reasignar otra colección sin avisar.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>La app guarda productos en <code>AppDataDirectory</code> pero al arrancar por primera vez no hay archivo. ¿Qué debe hacer <code>CargarAsync</code> y qué devuelve?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Comprobar <code>File.Exists(ruta)</code>: si no existe, devolver una lista vacía (o copiar los datos iniciales de <code>Resources/Raw</code>). Si existe, leer el texto y <code>Deserialize&lt;List&lt;Producto&gt;&gt;</code>, usando <code>?? new List&lt;Producto&gt;()</code> por si el resultado es <code>null</code>.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-archivos-y-json-en-net-maui">💾 Archivos y JSON en .NET MAUI</h3>
+<p>Persistencia local: sandbox, ficheros de texto, JSON y colecciones de objetos</p>
+<h3 id="1-concepto-clave-el-sandbox-caja-de-arena">1. Concepto clave: el Sandbox (caja de arena)</h3>
+<p>Los sistemas operativos modernos (iOS, Android, Windows) <strong>aíslan las aplicaciones por seguridad</strong>. Tu app en .NET MAUI <strong>no puede acceder libremente a cualquier parte del disco duro</strong> del usuario sin permisos explícitos.</p>
+<p>Por lo tanto, cada aplicación trabaja en <strong>directorios específicos asignados de forma privada</strong> para ella. Este espacio se llama <strong>sandbox</strong> (caja de arena).</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/01-sandbox-cada-app-tiene-su-propia-caja.png" alt="📦 Sandbox: cada app tiene su propia caja"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📦 Sandbox: cada app tiene su propia caja</p>
+<p>📱</p>
+<p>Mi App</p>
+<p>📁 files/<br>  ├── perfil.json<br>  └── productos.json</p>
+<p>🎮</p>
+<p>Otra App</p>
+<p>📁 files/<br>  ├── partida.sav<br>  └── config.json</p>
+<p>🛒</p>
+<p>Tienda App</p>
+<p>📁 files/<br>  └── carrito.json</p>
+<p>Cada app solo puede ver y modificar <strong>su propio sandbox</strong>. No puede acceder al de las demás.</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> Cuando guardas un archivo desde tu app, lo guardas en <strong>tu caja privada</strong>. Otra app no puede leerlo ni modificarlo. Cuando el usuario desinstala la app, esa caja se borra por completo.</p>
+<hr>
+<h3 id="2-filesystemappdatadirectory">2. FileSystem.AppDataDirectory</h3>
+<p><code>FileSystem.AppDataDirectory</code> es una propiedad nativa de MAUI que apunta a un <strong>directorio privado y persistente</strong> del usuario activo para esta aplicación en particular.</p>
+<ul>
+<li>Es <strong>privado</strong>: ninguna otra app puede leerlo ni modificarlo.</li>
+<li>Es <strong>persistente</strong>: los archivos se conservan entre ejecuciones de la app.</li>
+<li>Se <strong>borra</strong> cuando el usuario desinstala la app.</li>
+</ul>
+<h4 id="ruta-física-en-cada-plataforma">Ruta física en cada plataforma</h4>
+<table>
+<thead>
+<tr>
+<th>Plataforma</th>
+<th>Ruta física del dispositivo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Android</strong></td>
+<td><code>/data/user/0/com.tuempresa.tuapp/files</code></td>
+</tr>
+<tr>
+<td><strong>iOS</strong></td>
+<td><code>/var/mobile/Containers/Data/Application/[GUID]/Library</code></td>
+</tr>
+<tr>
+<td><strong>MacCatalyst</strong></td>
+<td><code>~/Library/Containers/[bundle-id]/Data/Library</code></td>
+</tr>
+<tr>
+<td><strong>Windows</strong></td>
+<td><code>C:\Users\[usuario]\AppData\Local\Packages\[app-id]\LocalState</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Ventaja:</strong> No necesitas conocer la ruta física de cada plataforma. Escribes <code>FileSystem.AppDataDirectory</code> y MAUI resuelve la ruta correcta según el SO donde corra la app.</p>
+<h4 id="otros-directorios-útiles">Otros directorios útiles</h4>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FileSystem.AppDataDirectory</code></td>
+<td>Datos persistentes de la app (perfiles, configuraciones, JSONs)</td>
+</tr>
+<tr>
+<td><code>FileSystem.CacheDirectory</code></td>
+<td>Datos temporales. El SO puede borrarlos si necesita espacio.</td>
+</tr>
+<tr>
+<td><code>FileSystem.OpenAppPackageFileAsync()</code></td>
+<td>Acceso de <strong>solo lectura</strong> a archivos empaquetados en la app</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="3-operaciones-con-ficheros-de-texto-plano-txt">3. Operaciones con ficheros de texto plano (.txt)</h3>
+<p>Para crear y leer texto plano de forma <strong>no bloqueante</strong> (asíncrona), usamos el espacio de nombres clásico <code>System.IO</code>.</p>
+<h4 id="escritura-de-texto">Escritura de texto</h4>
+<pre><code class="language-csharp">// 1. Combinamos de forma segura la ruta privada con el nombre del archivo
+string rutaArchivo = Path.Combine(FileSystem.AppDataDirectory, &quot;datos_usuario.txt&quot;);
+
+// 2. Escribimos el contenido de forma asíncrona
+//    (si el archivo no existe, lo crea; si existe, lo sobrescribe)
+await File.WriteAllTextAsync(rutaArchivo, &quot;Este texto se guardó en el almacenamiento privado del usuario.&quot;);
+</code></pre>
+<p><strong>📌 ¿Qué hace <code>Path.Combine()</code>?</strong> Une dos rutas de forma <strong>segura y multiplataforma</strong>. En Windows usa <code>\</code>, en Android/iOS usa <code>/</code>. Nunca construyas rutas con <code>&quot;ruta&quot; + &quot;/&quot; + &quot;archivo&quot;</code> a mano: usa siempre <code>Path.Combine()</code>.</p>
+<h4 id="lectura-de-texto">Lectura de texto</h4>
+<pre><code class="language-csharp">string rutaArchivo = Path.Combine(FileSystem.AppDataDirectory, &quot;datos_usuario.txt&quot;);
+
+// 1. Es buena práctica verificar siempre si el archivo existe antes de abrirlo
+//    para evitar que la app falle (crashee)
+if (File.Exists(rutaArchivo))
+{
+    // 2. Leemos todo el contenido de golpe en un string
+    string textoLeido = await File.ReadAllTextAsync(rutaArchivo);
+
+    // Ya puedes asignar &#39;textoLeido&#39; a una etiqueta (Label) o procesarlo
+}
+</code></pre>
+<p><strong>❌ Error común:</strong> Intentar leer un archivo sin comprobar antes si existe. Si el archivo no existe, <code>ReadAllTextAsync</code> lanzará una excepción y la app puede cerrarse. <strong>Comprueba siempre con <code>File.Exists()</code></strong>.</p>
+<h4 id="métodos-útiles-de-systemio">Métodos útiles de System.IO</h4>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>File.WriteAllTextAsync(ruta, texto)</code></td>
+<td>Escribe un string en un archivo (lo crea o lo sobrescribe)</td>
+</tr>
+<tr>
+<td><code>File.ReadAllTextAsync(ruta)</code></td>
+<td>Lee todo el contenido de un archivo como string</td>
+</tr>
+<tr>
+<td><code>File.AppendAllTextAsync(ruta, texto)</code></td>
+<td>Añade texto al final del archivo (sin sobrescribir)</td>
+</tr>
+<tr>
+<td><code>File.Exists(ruta)</code></td>
+<td>Comprueba si el archivo existe (devuelve <code>bool</code>)</td>
+</tr>
+<tr>
+<td><code>File.Delete(ruta)</code></td>
+<td>Elimina el archivo</td>
+</tr>
+<tr>
+<td><code>Path.Combine(ruta, nombre)</code></td>
+<td>Une dos rutas de forma segura y multiplataforma</td>
+</tr>
+</tbody></table>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/02-metodos-utiles-de-system-io.png" alt="Métodos útiles de System.IO"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>FileSystem.AppDataDirectory</p>
+<p>↓</p>
+<p>Path.Combine(ruta, &quot;archivo.txt&quot;)</p>
+<p>↓</p>
+<p>File.WriteAllTextAsync(...)</p>
+<p>↓</p>
+<p>Sandbox privado de la app</p>
+</div>
+
+
+<hr>
+<h3 id="4-serialización-y-lectura-de-json-objeto-único">4. Serialización y lectura de JSON (objeto único)</h3>
+<p>Para estructuras de datos complejas (objetos de clases), usamos la biblioteca de alto rendimiento integrada en .NET: <strong><code>System.Text.Json</code></strong>.</p>
+<p><strong>📌 ¿Qué es serializar?</strong></p>
+<ul>
+<li><strong>Serializar</strong> = convertir un objeto C# a texto JSON.</li>
+<li><strong>Deserializar</strong> = reconstruir el objeto C# desde un texto JSON.</li>
+</ul>
+<h4 id="paso-a-definir-tu-clase-modelo">Paso A: Definir tu clase Modelo</h4>
+<pre><code class="language-csharp">public class PerfilUsuario
+{
+    public string Nombre { get; set; }
+    public int Edad { get; set; }
+    public bool Suscrito { get; set; }
+}
+</code></pre>
+<h4 id="paso-b-guardar-objeto-a-json-serializar">Paso B: Guardar objeto a JSON (serializar)</h4>
+<pre><code class="language-csharp">// 1. Instanciamos el objeto con la información
+var miUsuario = new PerfilUsuario
+{
+    Nombre = &quot;Carlos Mendoza&quot;,
+    Edad = 28,
+    Suscrito = true
+};
+
+// 2. Convertimos el objeto en una cadena JSON de texto plano
+string jsonTexto = JsonSerializer.Serialize(miUsuario);
+
+// 3. Guardamos el texto en el disco del usuario
+string rutaJson = Path.Combine(FileSystem.AppDataDirectory, &quot;perfil.json&quot;);
+await File.WriteAllTextAsync(rutaJson, jsonTexto);
+</code></pre>
+<h4 id="paso-c-recuperar-objeto-desde-json-deserializar">Paso C: Recuperar objeto desde JSON (deserializar)</h4>
+<pre><code class="language-csharp">string rutaJson = Path.Combine(FileSystem.AppDataDirectory, &quot;perfil.json&quot;);
+
+if (File.Exists(rutaJson))
+{
+    // 1. Extraemos el texto JSON del disco
+    string jsonTexto = await File.ReadAllTextAsync(rutaJson);
+
+    // 2. Reconstruimos el objeto original mapeándolo a la clase C#
+    PerfilUsuario usuarioCargado = JsonSerializer.Deserialize&lt;PerfilUsuario&gt;(jsonTexto);
+
+    // Ahora ya puedes acceder de forma fuertemente tipada:
+    // usuarioCargado.Nombre
+    // usuarioCargado.Edad
+    // usuarioCargado.Suscrito
+}
+</code></pre>
+<p><strong>💡 JSON con formato legible:</strong></p>
+<pre><code class="language-csharp">var opciones = new JsonSerializerOptions { WriteIndented = true };
+string json = JsonSerializer.Serialize(miUsuario, opciones);
+</code></pre>
+<hr>
+<h3 id="5-listas-y-diccionarios-varios-registros-nuevo">5. Listas y diccionarios: varios registros NUEVO</h3>
+<p>En la sección anterior vimos cómo guardar y leer <strong>un solo objeto</strong>. Pero en apps reales lo normal es tener <strong>varios registros</strong>: una lista de productos, un diccionario de usuarios, etc.</p>
+<p>La buena noticia es que <code>JsonSerializer</code> <strong>también sabe serializar colecciones completas</strong>. Solo hay que cambiar el tipo genérico.</p>
+<h4 id="51-guardar-una-lista-de-objetos-a-json">5.1 Guardar una lista de objetos a JSON</h4>
+<pre><code class="language-csharp">// Lista de productos
+List&lt;Producto&gt; productos = new List&lt;Producto&gt;
+{
+    new Producto { Codigo = &quot;PROD-001&quot;, Nombre = &quot;Laptop&quot; },
+    new Producto { Codigo = &quot;PROD-002&quot;, Nombre = &quot;Mouse&quot; },
+    new Producto { Codigo = &quot;PROD-003&quot;, Nombre = &quot;Teclado&quot; }
+};
+
+// Serializar la LISTA completa (no un solo objeto)
+string jsonTexto = JsonSerializer.Serialize(productos);
+
+// Guardar en disco
+string rutaJson = Path.Combine(FileSystem.AppDataDirectory, &quot;productos.json&quot;);
+await File.WriteAllTextAsync(rutaJson, jsonTexto);
+</code></pre>
+<p>El JSON resultante es un <strong>array</strong>:</p>
+<p>[ { &quot;Codigo&quot;: &quot;PROD-001&quot;, &quot;Nombre&quot;: &quot;Laptop&quot; }, { &quot;Codigo&quot;: &quot;PROD-002&quot;, &quot;Nombre&quot;: &quot;Mouse&quot; }, { &quot;Codigo&quot;: &quot;PROD-003&quot;, &quot;Nombre&quot;: &quot;Teclado&quot; } ]</p>
+<h4 id="52-leer-una-lista-de-objetos-desde-json">5.2 Leer una lista de objetos desde JSON</h4>
+<pre><code class="language-csharp">string rutaJson = Path.Combine(FileSystem.AppDataDirectory, &quot;productos.json&quot;);
+
+if (File.Exists(rutaJson))
+{
+    string jsonTexto = await File.ReadAllTextAsync(rutaJson);
+
+    // Deserializar como LISTA (no como objeto único)
+    List&lt;Producto&gt; productos = JsonSerializer.Deserialize&lt;List&lt;Producto&gt;&gt;(jsonTexto);
+
+    // Ya tienes la lista lista para usar
+}
+</code></pre>
+<p><strong>💡 Fíjate en el cambio:</strong> <code>Deserialize&lt;List&lt;Producto&gt;&gt;</code> en lugar de <code>Deserialize&lt;Producto&gt;</code>. El resto es igual.</p>
+<h4 id="53-guardar-un-diccionario-a-json">5.3 Guardar un diccionario a JSON</h4>
+<p>También puedes serializar un <code>Dictionary&lt;TKey, TValue&gt;</code> o un <code>SortedDictionary&lt;TKey, TValue&gt;</code>:</p>
+<pre><code class="language-csharp">var diccionario = new Dictionary&lt;string, Producto&gt;
+{
+    { &quot;PROD-001&quot;, new Producto { Codigo = &quot;PROD-001&quot;, Nombre = &quot;Laptop&quot; } },
+    { &quot;PROD-002&quot;, new Producto { Codigo = &quot;PROD-002&quot;, Nombre = &quot;Mouse&quot; } }
+};
+
+string json = JsonSerializer.Serialize(diccionario);
+await File.WriteAllTextAsync(ruta, json);
+</code></pre>
+<p>El JSON resultante es un <strong>objeto con pares clave-valor</strong>:</p>
+<p>{ &quot;PROD-001&quot;: { &quot;Codigo&quot;: &quot;PROD-001&quot;, &quot;Nombre&quot;: &quot;Laptop&quot; }, &quot;PROD-002&quot;: { &quot;Codigo&quot;: &quot;PROD-002&quot;, &quot;Nombre&quot;: &quot;Mouse&quot; } }</p>
+<h4 id="54-leer-un-diccionario-desde-json">5.4 Leer un diccionario desde JSON</h4>
+<pre><code class="language-csharp">string jsonLeido = await File.ReadAllTextAsync(ruta);
+var diccionarioLeido = JsonSerializer.Deserialize&lt;Dictionary&lt;string, Producto&gt;&gt;(jsonLeido);
+</code></pre>
+<h4 id="55-colecciones-que-se-pueden-serializar">5.5 Colecciones que se pueden serializar</h4>
+<table>
+<thead>
+<tr>
+<th>Colección</th>
+<th>Se puede serializar</th>
+<th>JSON resultante</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>List&lt;T&gt;</code></td>
+<td>✅ Sí</td>
+<td>Array <code>[ {...}, {...} ]</code></td>
+</tr>
+<tr>
+<td><code>Dictionary&lt;K,V&gt;</code></td>
+<td>✅ Sí</td>
+<td>Objeto <code>{ &quot;k1&quot;: {}, &quot;k2&quot;: {} }</code></td>
+</tr>
+<tr>
+<td><code>SortedDictionary&lt;K,V&gt;</code></td>
+<td>✅ Sí</td>
+<td>Objeto ordenado por clave</td>
+</tr>
+<tr>
+<td><code>ObservableCollection&lt;T&gt;</code></td>
+<td>✅ Sí</td>
+<td>Array <code>[ {...}, {...} ]</code></td>
+</tr>
+<tr>
+<td><code>HashSet&lt;T&gt;</code></td>
+<td>✅ Sí</td>
+<td>Array <code>[ {...}, {...} ]</code></td>
+</tr>
+<tr>
+<td><code>T[]</code> (array)</td>
+<td>✅ Sí</td>
+<td>Array <code>[ {...}, {...} ]</code></td>
+</tr>
+</tbody></table>
+<h4 id="56-servicio-de-persistencia-centralizado">5.6 Servicio de persistencia centralizado</h4>
+<p>Lo ideal es <strong>centralizar</strong> las operaciones de archivo en una clase de servicio:</p>
+<pre><code class="language-csharp">using System.Text.Json;
+
+namespace MiApp.Servicios;
+
+/// &lt;summary&gt;
+/// Servicio encargado de guardar y cargar la lista de productos en JSON.
+/// &lt;/summary&gt;
+public static class ProductoServicio
+{
+    private static string ObtenerRuta()
+    {
+        return Path.Combine(FileSystem.AppDataDirectory, &quot;productos.json&quot;);
+    }
+
+    /// &lt;summary&gt;
+    /// Guarda una colección de productos en disco.
+    /// &lt;/summary&gt;
+    public static async Task GuardarAsync(IEnumerable&lt;Producto&gt; productos)
+    {
+        string json = JsonSerializer.Serialize(productos.ToList());
+        await File.WriteAllTextAsync(ObtenerRuta(), json);
+    }
+
+    /// &lt;summary&gt;
+    /// Carga la lista de productos desde disco.
+    /// Devuelve una lista vacía si no existe el archivo.
+    /// &lt;/summary&gt;
+    public static async Task&lt;List&lt;Producto&gt;&gt; CargarAsync()
+    {
+        string ruta = ObtenerRuta();
+
+        if (!File.Exists(ruta))
+            return new List&lt;Producto&gt;();
+
+        string json = await File.ReadAllTextAsync(ruta);
+        return JsonSerializer.Deserialize&lt;List&lt;Producto&gt;&gt;(json)
+               ?? new List&lt;Producto&gt;();
+    }
+
+    /// &lt;summary&gt;
+    /// Elimina el archivo de productos.
+    /// &lt;/summary&gt;
+    public static void Eliminar()
+    {
+        string ruta = ObtenerRuta();
+        if (File.Exists(ruta))
+            File.Delete(ruta);
+    }
+}
+</code></pre>
+<p><strong>💡 Ventajas del servicio:</strong></p>
+<ul>
+<li>Código de página más limpio.</li>
+<li>Reutilizable desde varias páginas.</li>
+<li>Cambiar la ruta o el formato solo se hace en un sitio.</li>
+<li>Facilita el testing sin UI.</li>
+</ul>
+<hr>
+<h3 id="6-mostrar-la-colección-en-listview--collectionview-nuevo">6. Mostrar la colección en ListView / CollectionView NUEVO</h3>
+<p>Una vez tienes la lista de objetos en memoria, quieres <strong>mostrarla en pantalla</strong>. Aquí entra en juego <code>ObservableCollection&lt;T&gt;</code>, que ya conoces de la guía de Data Binding.</p>
+<p><strong>📌 Idea clave:</strong> El flujo es:</p>
+<ol>
+<li>Leer el JSON del disco → <code>List&lt;Producto&gt;</code>.</li>
+<li>Volcar esa lista en una <code>ObservableCollection&lt;Producto&gt;</code>.</li>
+<li>Vincular la <code>ObservableCollection</code> al <code>ListView</code>/<code>CollectionView</code> con <code>ItemsSource</code>.</li>
+</ol>
+<h4 id="61-cargar-todo-de-golpe-en-observablecollection">6.1 Cargar todo de golpe en ObservableCollection</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class ProductosPage : ContentPage
+{
+    // ObservableCollection: la UI se actualiza automáticamente
+    public ObservableCollection&lt;Producto&gt; Productos { get; set; }
+
+    public ProductosPage()
+    {
+        InitializeComponent();
+
+        // Inicializar la colección vacía
+        Productos = new ObservableCollection&lt;Producto&gt;();
+
+        // Vincular al ListView/CollectionView
+        ListaProductos.ItemsSource = Productos;
+    }
+
+    // Se ejecuta cada vez que la página aparece en pantalla
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await CargarProductosAsync();
+    }
+
+    private async Task CargarProductosAsync()
+    {
+        // 1. Leer la lista desde el servicio
+        var listaCargada = await ProductoServicio.CargarAsync();
+
+        // 2. Volcar en la ObservableCollection (que ya está vinculada a la UI)
+        Productos.Clear();
+        foreach (var producto in listaCargada)
+        {
+            Productos.Add(producto);
+        }
+    }
+}
+</code></pre>
+<h4 id="62-xaml-con-collectionview">6.2 XAML con CollectionView</h4>
+<pre><code class="language-xml">&lt;CollectionView x:Name=&quot;ListaProductos&quot;&gt;
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;Border Padding=&quot;15&quot; Margin=&quot;10,5&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;Grid ColumnDefinitions=&quot;*, Auto&quot;&gt;
+                    &lt;VerticalStackLayout Grid.Column=&quot;0&quot; Spacing=&quot;3&quot;&gt;
+                        &lt;Label Text=&quot;{Binding Codigo}&quot;
+                               FontAttributes=&quot;Bold&quot; /&gt;
+                        &lt;Label Text=&quot;{Binding Nombre}&quot;
+                               TextColor=&quot;Gray&quot; /&gt;
+                        &lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot;
+                               TextColor=&quot;Green&quot; /&gt;
+                    &lt;/VerticalStackLayout&gt;
+
+                    &lt;Button Grid.Column=&quot;1&quot;
+                            Text=&quot;🗑️&quot;
+                            Clicked=&quot;OnEliminarClicked&quot;
+                            VerticalOptions=&quot;Center&quot; /&gt;
+                &lt;/Grid&gt;
+            &lt;/Border&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+&lt;/CollectionView&gt;
+</code></pre>
+<h4 id="63-añadir-un-producto-y-guardar">6.3 Añadir un producto y guardar</h4>
+<pre><code class="language-csharp">private async void OnAgregarClicked(object sender, EventArgs e)
+{
+    if (string.IsNullOrWhiteSpace(NombreEntry.Text))
+        return;
+
+    // 1. Crear el nuevo producto
+    var nuevoProducto = new Producto
+    {
+        Codigo = $&quot;PROD-{Productos.Count + 1:D3}&quot;,
+        Nombre = NombreEntry.Text,
+        Precio = double.TryParse(PrecioEntry.Text, out double p) ? p : 0
+    };
+
+    // 2. Añadir a la colección (la UI se actualiza sola)
+    Productos.Add(nuevoProducto);
+
+    // 3. Guardar TODA la colección actualizada a disco
+    await ProductoServicio.GuardarAsync(Productos);
+
+    // 4. Limpiar el formulario
+    NombreEntry.Text = string.Empty;
+    PrecioEntry.Text = string.Empty;
+}
+</code></pre>
+<h4 id="64-eliminar-un-producto-y-guardar">6.4 Eliminar un producto y guardar</h4>
+<pre><code class="language-csharp">private async void OnEliminarClicked(object sender, EventArgs e)
+{
+    // Obtener el producto desde el BindingContext del botón
+    var boton = (Button)sender;
+    var producto = boton.BindingContext as Producto;
+
+    if (producto == null) return;
+
+    // 1. Eliminar de la colección (la UI se actualiza sola)
+    Productos.Remove(producto);
+
+    // 2. Guardar la colección actualizada a disco
+    await ProductoServicio.GuardarAsync(Productos);
+}
+</code></pre>
+<h4 id="65-flujo-completo">6.5 Flujo completo</h4>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/03-6-5-flujo-completo.png" alt="6.5 Flujo completo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>App arranca / OnAppearing</p>
+<p>↓</p>
+<p>ProductoServicio.CargarAsync()</p>
+<p>↓</p>
+<p>Lee productos.json del sandbox</p>
+<p>↓</p>
+<p>Deserializa a List&lt;Producto&gt;</p>
+<p>↓</p>
+<p>Vuelca en ObservableCollection</p>
+<p>↓</p>
+<p>ListView/CollectionView se pinta</p>
+<p>↓</p>
+<p>Usuario añade/elimina producto</p>
+<p>↓</p>
+<p>Productos.Add() / Productos.Remove()</p>
+<p>↓</p>
+<p>GuardarAsync(Productos)</p>
+</div>
+
+
+<h4 id="66-comparativa-list-vs-observablecollection">6.6 Comparativa: List vs ObservableCollection</h4>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>List&lt;T&gt;</th>
+<th>ObservableCollection&lt;T&gt;</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Notifica cambios a la UI</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Se puede usar como ItemsSource</strong></td>
+<td>⚠️ Solo si no cambia</td>
+<td>✅ Siempre</td>
+</tr>
+<tr>
+<td><strong>Al añadir elemento</strong></td>
+<td>❌ La UI no se entera</td>
+<td>✅ La UI se actualiza</td>
+</tr>
+<tr>
+<td><strong>Serializable a JSON</strong></td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Uso típico</strong></td>
+<td>Leer del disco, procesar</td>
+<td>Vincular a la UI</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Patrón recomendado:</strong> Usa <code>List&lt;T&gt;</code> para <strong>leer y escribir</strong> en el servicio (es lo que devuelve <code>Deserialize</code>), y <code>ObservableCollection&lt;T&gt;</code> para <strong>vincular a la UI</strong>. Son dos capas con propósitos distintos.</p>
+<h4 id="67-ejemplo-completo-gestión-de-productos">6.7 Ejemplo completo: gestión de productos</h4>
+<p>Vamos a ver todo junto en un ejemplo funcional.</p>
+<h5 id="modelo">Modelo</h5>
+<pre><code class="language-csharp">public class Producto
+{
+    public string Codigo { get; set; }
+    public string Nombre { get; set; }
+    public double Precio { get; set; }
+}
+</code></pre>
+<h5 id="servicio">Servicio</h5>
+<pre><code class="language-csharp">public static class ProductoServicio
+{
+    private static readonly string RutaArchivo =
+        Path.Combine(FileSystem.AppDataDirectory, &quot;productos.json&quot;);
+
+    public static async Task GuardarAsync(IEnumerable&lt;Producto&gt; productos)
+    {
+        var opciones = new JsonSerializerOptions { WriteIndented = true };
+        string json = JsonSerializer.Serialize(productos.ToList(), opciones);
+        await File.WriteAllTextAsync(RutaArchivo, json);
+    }
+
+    public static async Task&lt;List&lt;Producto&gt;&gt; CargarAsync()
+    {
+        if (!File.Exists(RutaArchivo))
+            return new List&lt;Producto&gt;();
+
+        string json = await File.ReadAllTextAsync(RutaArchivo);
+        return JsonSerializer.Deserialize&lt;List&lt;Producto&gt;&gt;(json)
+               ?? new List&lt;Producto&gt;();
+    }
+}
+</code></pre>
+<h5 id="página">Página</h5>
+<pre><code class="language-csharp">public partial class ProductosPage : ContentPage
+{
+    public ObservableCollection&lt;Producto&gt; Productos { get; set; }
+
+    public ProductosPage()
+    {
+        InitializeComponent();
+
+        Productos = new ObservableCollection&lt;Producto&gt;();
+        ListaProductos.ItemsSource = Productos;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await RecargarAsync();
+    }
+
+    private async Task RecargarAsync()
+    {
+        var lista = await ProductoServicio.CargarAsync();
+
+        Productos.Clear();
+        foreach (var p in lista)
+            Productos.Add(p);
+    }
+
+    private async void OnAgregarClicked(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(NombreEntry.Text))
+            return;
+
+        var nuevo = new Producto
+        {
+            Codigo = $&quot;PROD-{Productos.Count + 1:D3}&quot;,
+            Nombre = NombreEntry.Text,
+            Precio = double.TryParse(PrecioEntry.Text, out double p) ? p : 0
+        };
+
+        Productos.Add(nuevo);
+        await ProductoServicio.GuardarAsync(Productos);
+
+        NombreEntry.Text = string.Empty;
+        PrecioEntry.Text = string.Empty;
+    }
+
+    private async void OnEliminarClicked(object sender, EventArgs e)
+    {
+        var boton = (Button)sender;
+        var producto = boton.BindingContext as Producto;
+
+        if (producto == null) return;
+
+        Productos.Remove(producto);
+        await ProductoServicio.GuardarAsync(Productos);
+    }
+}
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/04-resultado-visual.png" alt="📱 Resultado visual"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado visual</p>
+<p>📦 Productos</p>
+<p>PROD-001</p>
+<p>Laptop</p>
+<p>1.299,99 €</p>
+<ul>
+<li>🗑️</li>
+</ul>
+<p>PROD-002</p>
+<p>Mouse</p>
+<p>19,99 €</p>
+<ul>
+<li>🗑️</li>
+</ul>
+</div>
+
+
+<hr>
+<h3 id="7-archivos-incluidos-en-el-proyecto-resourcesraw">7. Archivos incluidos en el proyecto (Resources/Raw)</h3>
+<p><strong>⚠️ Regla de oro sobre los recursos embebidos:</strong></p>
+<p>Si creas un JSON dentro de tu proyecto en la ruta <code>Resources/Raw/config.json</code>, ese archivo se <strong>empaqueta dentro del instalador compilado de la aplicación</strong> (APK, IPA, MSIX). Es estrictamente de <strong>solo lectura</strong>. <strong>No puedes alterarlo dinámicamente</strong> en tiempo de ejecución.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/05-recursos-embebidos-vs-archivos-del-sandbox.png" alt="📦 Recursos embebidos vs archivos del sandbox"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📦 Recursos embebidos vs archivos del sandbox</p>
+<h5>📦 Resources/Raw/</h5>
+<ul>
+<li>✅ Empaquetado con la app</li>
+<li>✅ Disponible desde el primer arranque</li>
+<li>❌ <strong>Solo lectura</strong> en tiempo de ejecución</li>
+<li>💡 Ideal para configuración por defecto</li>
+</ul>
+<h5>💾 AppDataDirectory</h5>
+<ul>
+<li>✅ <strong>Lectura y escritura</strong> en runtime</li>
+<li>✅ Persistente entre ejecuciones</li>
+<li>✅ Privado de la app</li>
+<li>💡 Ideal para datos del usuario</li>
+</ul>
+</div>
+
+
+<h4 id="cargar-un-recurso-embebido-con-streams">Cargar un recurso embebido con Streams</h4>
+<pre><code class="language-csharp">// Acceso directo al motor de empaquetado de MAUI
+using (Stream stream = await FileSystem.OpenAppPackageFileAsync(&quot;config.json&quot;))
+{
+    using (StreamReader reader = new StreamReader(stream))
+    {
+        string jsonInicial = await reader.ReadToEndAsync();
+        var config = JsonSerializer.Deserialize&lt;Configuracion&gt;(jsonInicial);
+    }
+}
+</code></pre>
+<p><strong>📌 ¿Por qué <code>using</code>?</strong> Porque <code>Stream</code> y <code>StreamReader</code> implementan <code>IDisposable</code>. El bloque <code>using</code> garantiza que se cierren automáticamente al salir, incluso si hay un error.</p>
+<hr>
+<h3 id="8-sandbox-vs-recursos-embebidos">8. Sandbox vs Recursos embebidos</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>AppDataDirectory</th>
+<th>Resources/Raw</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Lectura</strong></td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Escritura</strong></td>
+<td>✅ Sí</td>
+<td>❌ No (solo lectura)</td>
+</tr>
+<tr>
+<td><strong>Persistencia</strong></td>
+<td>✅ Entre ejecuciones</td>
+<td>✅ Mientras esté instalada</td>
+</tr>
+<tr>
+<td><strong>Modificable en runtime</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Método de acceso</strong></td>
+<td><code>File.ReadAllTextAsync(...)</code></td>
+<td><code>OpenAppPackageFileAsync(...)</code></td>
+</tr>
+<tr>
+<td><strong>Uso típico</strong></td>
+<td>Datos del usuario, perfiles, listas</td>
+<td>Configuración inicial, plantillas</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Patrón común:</strong> Guardar en <code>Resources/Raw</code> una <strong>configuración por defecto</strong>. Al primer arranque, la app la copia al <code>AppDataDirectory</code> y a partir de ahí trabaja siempre con la copia (que sí es editable).</p>
+<hr>
+<h3 id="9-ejemplo-completo-gestión-de-productos">9. Ejemplo completo: gestión de productos</h3>
+<p>Este ejemplo integra <strong>todas las piezas</strong>: modelo, servicio, colección, ListView y persistencia JSON.</p>
+<h4 id="estructura-del-proyecto">Estructura del proyecto</h4>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/06-estructura-del-proyecto.png" alt="Estructura del proyecto"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📁 MiApp/<br>📁 Modelos/<br>└── Producto.cs<br>📁 Servicios/<br>└── ProductoServicio.cs<br>📁 Paginas/<br>├── ProductosPage.xaml<br>└── ProductosPage.xaml.cs</p>
+</div>
+
+
+<h4 id="modelo--productocs">Modelo — Producto.cs</h4>
+<pre><code class="language-csharp">namespace MiApp.Modelos;
+
+public class Producto
+{
+    public string Codigo { get; set; }
+    public string Nombre { get; set; }
+    public double Precio { get; set; }
+}
+</code></pre>
+<h4 id="servicio--productoserviciocs">Servicio — ProductoServicio.cs</h4>
+<pre><code class="language-csharp">using System.Text.Json;
+using MiApp.Modelos;
+
+namespace MiApp.Servicios;
+
+/// &lt;summary&gt;
+/// Servicio encargado de persistir la lista de productos en JSON.
+/// &lt;/summary&gt;
+public static class ProductoServicio
+{
+    private static readonly string RutaArchivo =
+        Path.Combine(FileSystem.AppDataDirectory, &quot;productos.json&quot;);
+
+    /// &lt;summary&gt;
+    /// Guarda la colección de productos en disco.
+    /// &lt;/summary&gt;
+    public static async Task GuardarAsync(IEnumerable&lt;Producto&gt; productos)
+    {
+        var opciones = new JsonSerializerOptions { WriteIndented = true };
+        string json = JsonSerializer.Serialize(productos.ToList(), opciones);
+        await File.WriteAllTextAsync(RutaArchivo, json);
+    }
+
+    /// &lt;summary&gt;
+    /// Carga la lista de productos desde disco.
+    /// Devuelve una lista vacía si el archivo no existe.
+    /// &lt;/summary&gt;
+    public static async Task&lt;List&lt;Producto&gt;&gt; CargarAsync()
+    {
+        if (!File.Exists(RutaArchivo))
+            return new List&lt;Producto&gt;();
+
+        string json = await File.ReadAllTextAsync(RutaArchivo);
+        return JsonSerializer.Deserialize&lt;List&lt;Producto&gt;&gt;(json)
+               ?? new List&lt;Producto&gt;();
+    }
+}
+</code></pre>
+<h4 id="página--productospagexaml">Página — ProductosPage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.Paginas.ProductosPage&quot;
+             Title=&quot;Productos&quot;&gt;
+
+    &lt;Grid RowDefinitions=&quot;Auto, *&quot; Padding=&quot;15&quot; RowSpacing=&quot;10&quot;&gt;
+
+        &lt;!-- Formulario --&gt;
+        &lt;VerticalStackLayout Grid.Row=&quot;0&quot; Spacing=&quot;10&quot;&gt;
+            &lt;Entry x:Name=&quot;NombreEntry&quot;
+                   Placeholder=&quot;Nombre del producto&quot; /&gt;
+
+            &lt;Entry x:Name=&quot;PrecioEntry&quot;
+                   Placeholder=&quot;Precio&quot;
+                   Keyboard=&quot;Numeric&quot; /&gt;
+
+            &lt;Button Text=&quot;➕ Añadir producto&quot;
+                    Clicked=&quot;OnAgregarClicked&quot; /&gt;
+        &lt;/VerticalStackLayout&gt;
+
+        &lt;!-- Lista --&gt;
+        &lt;CollectionView Grid.Row=&quot;1&quot; x:Name=&quot;ListaProductos&quot;&gt;
+            &lt;CollectionView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Border Padding=&quot;15&quot; Margin=&quot;0,5&quot;&gt;
+                        &lt;Border.StrokeShape&gt;
+                            &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                        &lt;/Border.StrokeShape&gt;
+
+                        &lt;Grid ColumnDefinitions=&quot;*, Auto&quot;&gt;
+                            &lt;VerticalStackLayout Grid.Column=&quot;0&quot; Spacing=&quot;3&quot;&gt;
+                                &lt;Label Text=&quot;{Binding Codigo}&quot;
+                                       FontAttributes=&quot;Bold&quot; /&gt;
+                                &lt;Label Text=&quot;{Binding Nombre}&quot;
+                                       TextColor=&quot;Gray&quot; /&gt;
+                                &lt;Label Text=&quot;{Binding Precio, StringFormat=&#39;{0:C}&#39;}&quot;
+                                       TextColor=&quot;Green&quot; /&gt;
+                            &lt;/VerticalStackLayout&gt;
+
+                            &lt;Button Grid.Column=&quot;1&quot;
+                                    Text=&quot;🗑️&quot;
+                                    Clicked=&quot;OnEliminarClicked&quot;
+                                    VerticalOptions=&quot;Center&quot; /&gt;
+                        &lt;/Grid&gt;
+                    &lt;/Border&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/CollectionView.ItemTemplate&gt;
+        &lt;/CollectionView&gt;
+    &lt;/Grid&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="code-behind--productospagexamlcs">Code-Behind — ProductosPage.xaml.cs</h4>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+using MiApp.Modelos;
+using MiApp.Servicios;
+
+namespace MiApp.Paginas;
+
+public partial class ProductosPage : ContentPage
+{
+    public ObservableCollection&lt;Producto&gt; Productos { get; set; }
+
+    public ProductosPage()
+    {
+        InitializeComponent();
+
+        Productos = new ObservableCollection&lt;Producto&gt;();
+        ListaProductos.ItemsSource = Productos;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await RecargarAsync();
+    }
+
+    private async Task RecargarAsync()
+    {
+        var lista = await ProductoServicio.CargarAsync();
+
+        Productos.Clear();
+        foreach (var p in lista)
+            Productos.Add(p);
+    }
+
+    private async void OnAgregarClicked(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(NombreEntry.Text))
+            return;
+
+        var nuevo = new Producto
+        {
+            Codigo = $&quot;PROD-{Productos.Count + 1:D3}&quot;,
+            Nombre = NombreEntry.Text,
+            Precio = double.TryParse(PrecioEntry.Text, out double p) ? p : 0
+        };
+
+        Productos.Add(nuevo);
+        await ProductoServicio.GuardarAsync(Productos);
+
+        NombreEntry.Text = string.Empty;
+        PrecioEntry.Text = string.Empty;
+    }
+
+    private async void OnEliminarClicked(object sender, EventArgs e)
+    {
+        var boton = (Button)sender;
+        var producto = boton.BindingContext as Producto;
+
+        if (producto == null) return;
+
+        Productos.Remove(producto);
+        await ProductoServicio.GuardarAsync(Productos);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa el patrón:</strong></p>
+<ol>
+<li><strong>ObservableCollection</strong> vinculada al CollectionView <strong>una sola vez</strong> en el constructor.</li>
+<li><strong>OnAppearing</strong> recarga la lista cada vez que entras a la página.</li>
+<li><strong>Agregar/Eliminar</strong> modifican la colección y guardan en disco.</li>
+<li><strong>El servicio</strong> centraliza toda la lógica de persistencia.</li>
+<li><strong>La página</strong> solo se preocupa de la UI y de llamar al servicio.</li>
+</ol>
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa siempre <code>Path.Combine()</code> para construir rutas.</li>
+<li>Comprueba <code>File.Exists()</code> antes de leer un archivo.</li>
+<li>Usa métodos asíncronos (<code>ReadAllTextAsync</code>, <code>WriteAllTextAsync</code>).</li>
+<li>Envuelve las operaciones de archivo en <code>try/catch</code>.</li>
+<li>Centraliza las operaciones en una clase de servicio.</li>
+<li>Para colecciones, usa <code>Deserialize&lt;List&lt;T&gt;&gt;</code> y vuelca en <code>ObservableCollection&lt;T&gt;</code>.</li>
+<li>Vincula el <code>ItemsSource</code> una sola vez en el constructor.</li>
+<li>Guarda después de cada cambio (añadir, eliminar, modificar).</li>
+<li>Recarga los datos en <code>OnAppearing</code>.</li>
+<li>Usa <code>WriteIndented = true</code> si quieres JSON legible.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Escribir en Resources/Raw:</strong> es de solo lectura.</li>
+<li><strong>Leer sin comprobar <code>File.Exists()</code>:</strong> la app crashea si el archivo no existe.</li>
+<li><strong>Usar rutas hardcodeadas:</strong> funcionan en Windows pero no en Android/iOS.</li>
+<li><strong>No usar <code>async</code>:</strong> bloquea la UI mientras se lee/escribe.</li>
+<li><strong>Serializar una <code>ObservableCollection</code> y esperar que la UI se actualice al deserializar:</strong> al deserializar se crea una instancia nueva, no la que está vinculada. Hay que volcar con <code>Clear()</code> + <code>Add()</code>.</li>
+<li><strong>No guardar tras modificar la colección:</strong> los cambios se pierden al cerrar la app.</li>
+<li><strong>Confundir <code>List&lt;T&gt;</code> con <code>ObservableCollection&lt;T&gt;</code>:</strong> solo la segunda notifica a la UI.</li>
+</ul>
+<h4 id="ejemplo-con-manejo-de-errores">Ejemplo con manejo de errores</h4>
+<pre><code class="language-csharp">public static async Task&lt;bool&gt; GuardarAsync(IEnumerable&lt;Producto&gt; productos)
+{
+    try
+    {
+        string json = JsonSerializer.Serialize(productos.ToList());
+        await File.WriteAllTextAsync(RutaArchivo, json);
+        return true;
+    }
+    catch (Exception ex)
+    {
+        System.Diagnostics.Debug.WriteLine($&quot;Error al guardar: {ex.Message}&quot;);
+        return false;
+    }
+}
+</code></pre>
+<p><strong>📌 ¿Por qué devolver un bool?</strong> Para que la página que llama al servicio pueda saber si la operación funcionó y mostrar un mensaje adecuado al usuario.</p>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<p><img src="../../../fuentes/DI/aula-virtual/Persistencia/assets/archivos-y-json-en-net-maui/07-la-idea-en-una-frase.png" alt="🧠 La idea en una frase"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🧠 La idea en una frase</p>
+<p>Cada app tiene su propio <strong>sandbox</strong> privado (<code>AppDataDirectory</code>) donde puede leer y escribir. Para guardar <strong>colecciones</strong>, serializa con <code>JsonSerializer.Serialize(lista)</code> y deserializa con <code>Deserialize&lt;List&lt;T&gt;&gt;</code>. Luego vuelca en una <code>ObservableCollection&lt;T&gt;</code> vinculada a la UI.</p>
+</div>
+
+
+<h4 id="tabla-resumen-final">Tabla resumen final</h4>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Sandbox</strong></td>
+<td>Espacio privado y aislado de cada app.</td>
+</tr>
+<tr>
+<td><strong>FileSystem.AppDataDirectory</strong></td>
+<td>Ruta al sandbox persistente de la app.</td>
+</tr>
+<tr>
+<td><strong>Path.Combine()</strong></td>
+<td>Une rutas de forma segura y multiplataforma.</td>
+</tr>
+<tr>
+<td><strong>File.WriteAllTextAsync()</strong></td>
+<td>Escribe un texto en un archivo de forma asíncrona.</td>
+</tr>
+<tr>
+<td><strong>File.ReadAllTextAsync()</strong></td>
+<td>Lee todo el contenido de un archivo de forma asíncrona.</td>
+</tr>
+<tr>
+<td><strong>File.Exists()</strong></td>
+<td>Comprueba si un archivo existe antes de leerlo.</td>
+</tr>
+<tr>
+<td><strong>Serialize(objeto)</strong></td>
+<td>Convierte un objeto a JSON (objeto único).</td>
+</tr>
+<tr>
+<td><strong>Serialize(lista)</strong></td>
+<td>Convierte una colección a JSON (array).</td>
+</tr>
+<tr>
+<td><strong>Deserialize&lt;T&gt;(json)</strong></td>
+<td>Reconstruye un objeto único desde JSON.</td>
+</tr>
+<tr>
+<td><strong>Deserialize&lt;List&lt;T&gt;&gt;(json)</strong></td>
+<td>Reconstruye una lista de objetos desde JSON.</td>
+</tr>
+<tr>
+<td><strong>Deserialize&lt;Dictionary&lt;K,V&gt;&gt;(json)</strong></td>
+<td>Reconstruye un diccionario desde JSON.</td>
+</tr>
+<tr>
+<td><strong>ObservableCollection&lt;T&gt;</strong></td>
+<td>Colección que notifica a la UI cuando cambia.</td>
+</tr>
+<tr>
+<td><strong>Resources/Raw</strong></td>
+<td>Carpeta con archivos empaquetados. Solo lectura.</td>
+</tr>
+</tbody></table>
+<h4 id="las-reglas-de-oro">Las reglas de oro</h4>
+<ul>
+<li><p><strong>📁 Nunca hardcodees rutas:</strong> Usa siempre <code>FileSystem.AppDataDirectory</code> + <code>Path.Combine()</code>.</p>
+</li>
+<li><p><strong>✅ Comprueba antes de leer:</strong> Verifica siempre con <code>File.Exists()</code>.</p>
+</li>
+<li><p><strong>📚 Colecciones con List&lt;T&gt;:</strong> Serializa/deserializa listas completas con <code>List&lt;T&gt;</code>.</p>
+</li>
+<li><p><strong>🔗 UI con ObservableCollection&lt;T&gt;:</strong> Vuelca la lista cargada en la ObservableCollection vinculada al ListView.</p>
+</li>
+</ul>
+<p><strong>💡 Conclusión:</strong> En .NET MAUI, para persistir datos localmente:</p>
+<ol>
+<li><strong>Datos simples</strong> → ficheros de texto plano.</li>
+<li><strong>Un objeto</strong> → JSON con <code>Serialize(objeto)</code> / <code>Deserialize&lt;T&gt;</code>.</li>
+<li><strong>Varios objetos</strong> → JSON con <code>Serialize(lista)</code> / <code>Deserialize&lt;List&lt;T&gt;&gt;</code>.</li>
+<li><strong>Mostrar en UI</strong> → volcar la <code>List&lt;T&gt;</code> en <code>ObservableCollection&lt;T&gt;</code> y vincular al ListView/CollectionView.</li>
+<li><strong>Guardar cambios</strong> → llamar a <code>GuardarAsync(coleccion)</code> después de cada modificación.</li>
+<li><strong>Configuración por defecto</strong> → empaquetar en <code>Resources/Raw</code> y leer con <code>OpenAppPackageFileAsync</code>.</li>
+</ol>
+<p>Archivos y JSON en .NET MAUI · Guía de Desarrollo de Interfaces (DAM)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/293502/mod_resource/content/2/Archivos%20y%20JSON%20en%20.NET%20MAUI.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=217925">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Códigos repetidos tras borrar</p>
+<p><code>Codigo = $&quot;PROD-{Productos.Count + 1:D3}&quot;</code> repite códigos: con PROD-001…003, borrar PROD-002 y añadir genera otra vez PROD-003. Conviene calcular el siguiente a partir del máximo existente o usar un <code>Guid</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `double.TryParse` sin cultura</p>
+<p>El precio escrito por el usuario se interpreta según la cultura del dispositivo («12,50» frente a «12.50»). Indica la cultura de forma explícita.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Ruta de Windows</p>
+<p>La ruta <code>…\Packages\[app-id]\LocalState</code> corresponde a una app empaquetada (MSIX); Learn indica que en Windows empaquetado las lecturas y escrituras se redirigen a ubicaciones asignadas.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — JSON resultante sin bloque de código</p>
+<p>Los ejemplos del JSON que se obtiene aparecen como texto normal (así vienen del HTML original), sin valla de código.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Archivos empaquetados</p>
+<p>Learn confirma que <code>OpenAppPackageFileAsync</code> devuelve un flujo de solo lectura y que un archivo del paquete no se puede modificar, pero sí copiarse a <code>AppDataDirectory</code> o a la caché.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/platform-integration/storage/file-system-helpers?view=net-maui-9.0">Ayudantes del sistema de archivos</a> · <a href="https://learn.microsoft.com/es-es/dotnet/standard/serialization/system-text-json/overview">System.Text.Json</a>. Referencias de .NET 9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Requiere comprender</strong> archivos locales y serialización JSON de «C# desde Cero».</li>
+<li><strong>Utiliza</strong> <a href="../../Tema%201/Colecciones%20y%20binding/DI%20-%20Colecciones%20y%20su%20presentaci%C3%B3n.html">las colecciones y su presentación</a> para llevar la lista a la interfaz.</li>
+<li><strong>Se relaciona con</strong> el concepto compartido de persistencia y serialización (también en AD).</li>
+<li><strong>Se amplía en</strong> archivos grandes y streaming y se practica en <a href="DI%20-%20Paso%20a%20paso%20JSON.html">el paso a paso de JSON</a>.</li>
+<li><strong>Se aplica en</strong> <a href="../../Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%204%20-%20TienDaApp.html">la Actividad 4</a> (texto plano con <code>#</code>) y <a href="../../Tema%201/Pr%C3%A1cticas/DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html">la Actividad 5</a> (JSON en <code>Preferences</code>).</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Persistencia/Archivos y JSON en .NET MAUI.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

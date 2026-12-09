@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — RA2 1 — Por qué XML para interfaces</title>
+<link rel="stylesheet" href="../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--ra2-1--por-qué-xml-para-interfaces">DI — RA2 1 — Por qué XML para interfaces</h1>
+<p>Inicio · Desarrollo de Interfaces · RA2</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#11-ventajas-concretas">1.1. Ventajas concretas</a></li>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Explicar por qué una interfaz se describe en XML: independencia de plataforma, diffs legibles, herramientas, reparto de responsabilidades e inspección.</p>
+<ul>
+<li><a href="DI%20-%20RA2%201%20%E2%80%94%20Por%20qu%C3%A9%20XML%20para%20interfaces.html#11-ventajas-concretas">1.1. Ventajas concretas</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Comparar el mismo formulario escrito de forma imperativa y declarativa.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>C# imperativo</th>
+<th>XAML declarativo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cómo se lee la jerarquía</td>
+<td>Siguiendo el orden de ejecución</td>
+<td>Por la indentación de las etiquetas</td>
+</tr>
+<tr>
+<td>Un cambio de posición</td>
+<td>Varias líneas movidas</td>
+<td>Un elemento movido</td>
+</tr>
+<tr>
+<td>Quién lo edita</td>
+<td>Programador</td>
+<td>Diseñador y programador (contrato: <code>x:Name</code>, <code>Clicked</code>)</td>
+</tr>
+</tbody></table>
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>¿Qué dos nombres forman el «contrato» entre quien escribe el XAML y quien escribe el C#?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Los nombres de los controles (<code>x:Name</code>) y los de los manejadores de eventos (<code>Clicked=&quot;…&quot;</code>).</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="1-por-qué-xml-para-interfaces">1. Por qué XML para interfaces</h3>
+<p>Separar la descripción de la interfaz de su lógica</p>
+<p>Una interfaz de usuario se puede construir de dos formas: escribiendo código imperativo que crea y configura cada control, o describiendo la interfaz en un documento declarativo que la herramienta traduce a objetos. XML es la segunda opción. La diferencia no es cosmética: cambia qué se puede versionar, qué se puede reutilizar y qué se puede inspeccionar.</p>
+<p><strong>Enfoque imperativo (C# puro)</strong> Se dan órdenes paso a paso: crear objetos, configurar propiedades y ensamblar la jerarquía manualmente.</p>
+<pre><code class="language-csharp">var layout = new VerticalStackLayout { 
+    Padding = 30 
+};
+
+var boton = new Button {
+    Text = &quot;Entrar&quot;,
+    BackgroundColor = Colors.Blue,
+    TextColor = Colors.White
+};
+boton.Clicked += OnEntrarClicked;
+
+layout.Children.Add(boton);
+Content = layout;
+</code></pre>
+<p><strong>Enfoque declarativo (XAML)</strong> Se describe directamente el resultado final y su jerarquía visual mediante etiquetas anidadas.</p>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;30&quot;&gt;
+
+    &lt;Button Text=&quot;Entrar&quot;
+            BackgroundColor=&quot;Blue&quot;
+            TextColor=&quot;White&quot;
+            Clicked=&quot;OnEntrarClicked&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<p><strong>Fíjate en la diferencia:</strong> en C# tienes que leer la lógica de ejecución para deducir qué aspecto tendrá la pantalla. En XAML, la propia indentación del texto refleja exactamente cómo están anidados los controles en la interfaz.</p>
+<h3 id="11-ventajas-concretas">1.1. Ventajas concretas</h3>
+<h4 id="independencia-de-plataforma">Independencia de plataforma</h4>
+<p>El mismo documento XAML de MAUI se compila para Windows, Android, iOS y macOS. La herramienta traduce el mismo árbol de elementos a controles nativos de cada plataforma. Sin un documento intermedio, cada plataforma requería una interfaz escrita a mano en su propio toolkit. Esto es exactamente lo que buscaba UIML en los años 2000, y lo que XAML resolvió dentro de un framework vivo.</p>
+<p>MainPage.xaml &lt;Button Text=&quot;Entrar&quot; /&gt; 1 único documento XML</p>
+<p>.NET MAUI Handlers nativos (traduce cada etiqueta)</p>
+<p>Android MaterialButton</p>
+<p>Windows WinUI Button</p>
+<p>iOS UIButton</p>
+<p>macOS UIButton (Catalyst)</p>
+<p>El mismo elemento <code>&lt;Button&gt;</code> en XAML se materializa como el control nativo de cada sistema operativo.</p>
+<h4 id="legibilidad-y-control-de-versiones">Legibilidad y control de versiones</h4>
+<p>Un cambio en un documento XML produce un diff legible: una línea modificada, un atributo cambiado, un elemento añadido. Si la interfaz se construyera con código imperativo, un cambio de posición de un botón aparecería mezclado con llamadas a constructores, configuración de propiedades y registros de eventos. El documento XML aísla el cambio visual.</p>
+<h4 id="interoperabilidad-de-herramientas">Interoperabilidad de herramientas</h4>
+<p>Al ser un formato de texto estructurado y estándar, múltiples herramientas pueden leerlo, validarlo y transformarlo sin romper el proyecto. En frameworks como WPF existe un diseñador visual que genera y lee XAML directamente; en .NET MAUI no hay diseñador visual <em>drag &amp; drop</em>, pero el formato XAML permite herramientas como <strong>XAML Hot Reload</strong>, <strong>XAML Live Preview</strong>, autocompletado inteligente y exportadores desde herramientas de diseño (como Figma).</p>
+<h4 id="separación-de-responsabilidades">Separación de responsabilidades</h4>
+<p>Quien diseña la interfaz toca el XAML. Quien programa la lógica toca el C#. El contrato entre ambos es el documento XML: los nombres de los controles (<code>x:Name</code>) y los nombres de los manejadores de eventos (<code>Clicked=&quot;...&quot;</code>). Esa frontera permite que dos personas trabajen en paralelo sin pisarse.</p>
+<h4 id="inspeccionabilidad">Inspeccionabilidad</h4>
+<p>Un documento XML se puede abrir, buscar, comparar y analizar con herramientas estándar. Puedes saber qué controles tiene una pantalla sin ejecutarla. Puedes contar cuántos <code>Entry</code> hay en un formulario con una búsqueda de texto. Esa capacidad de auditoría es la que permite tareas como la que se pide en el bloque 6.</p>
+<p>Estas ventajas no son exclusivas de XAML. Cualquier lenguaje de descripción de interfaces basado en XML las comparte en mayor o menor medida. Lo que cambia entre ellos es el ecosistema, el estado del proyecto y la herramienta que los soporta.</p>
+<p>‹ Volver al índice · Siguiente: comparativa ›</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/01-ventajas.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223353">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/?view=net-maui-9.0">XAML en .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/xamlc?view=net-maui-9.0">Compilación de XAML</a>. Referencias de .NET MAUI 9/10.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Se apoya en</strong> composición e interacción de interfaces.</li>
+<li><strong>Continúa en</strong> la comparativa de lenguajes.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 1 - Por qué XML para interfaces.md</code>. Antes del primer encabezado, la conversión conserva restos de la interfaz del original que no forman parte del intervalo docente: «Índice › 1. Por qué XML para interfaces». Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

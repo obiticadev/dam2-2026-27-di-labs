@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — RA1 CE e — Modificación del código generado</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--ra1-ce-e--modificación-del-código-generado">DI — RA1 CE e — Modificación del código generado</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Guía interactiva RA1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#genera-interfaces-gráficas-de-usuario-mediante-editores-visuales">Genera Interfaces Gráficas de Usuario mediante Editores Visuales</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#1-introducción-a-la-modificación-del-código-generado">1. Introducción a la Modificación del Código Generado</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#2-modificación-del-xaml-interfaz-de-usuario">2. Modificación del XAML (Interfaz de Usuario)</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Modificar la plantilla sin romperla: cambiar XAML (textos, colores, controles, <code>OnIdiom</code>/<code>OnPlatform</code>) y ampliar el C# (contador, saludo, validaciones).</p>
+<ul>
+<li><a href="DI%20-%20RA1%20CE%20e%20%E2%80%94%20Modificaci%C3%B3n%20del%20c%C3%B3digo%20generado.html#2-modificación-del-xaml-interfaz-de-usuario">2. Modificación del XAML (Interfaz de Usuario)</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Separar qué cambio se hace en XAML (aspecto) y cuál en C# (comportamiento).</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<table>
+<thead>
+<tr>
+<th>Quiero…</th>
+<th>Archivo</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cambiar un texto o color</td>
+<td>XAML</td>
+<td><code>Text=&quot;Hola&quot;</code>, <code>{StaticResource Primary}</code></td>
+</tr>
+<tr>
+<td>Añadir un control</td>
+<td>XAML (+ <code>x:Name</code> si el C# lo usa)</td>
+<td><code>&lt;Entry x:Name=&quot;NombreEntry&quot; /&gt;</code></td>
+</tr>
+<tr>
+<td>Reaccionar a un clic</td>
+<td>C#</td>
+<td><code>void OnSaludarClicked(object sender, EventArgs e)</code></td>
+</tr>
+<tr>
+<td>Validar una entrada</td>
+<td>C#</td>
+<td><code>string.IsNullOrWhiteSpace(NombreEntry.Text)</code></td>
+</tr>
+</tbody></table>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p><code>StaticResource</code> se resuelve una vez al cargar; <code>DynamicResource</code> se vuelve a leer si el recurso cambia (temas).</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Añades <code>&lt;Entry x:Name=&quot;NombreEntry&quot;/&gt;</code> y en C# escribes <code>NombreEntry.Text</code>. Compila. Si luego renombras el <code>x:Name</code> a <code>TxtNombre</code>, ¿qué pasa?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Deja de compilar: el campo generado ahora se llama <code>TxtNombre</code> y el C# sigue usando <code>NombreEntry</code>.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="criterio-de-evaluación-e-modificación-del-código-generado">Criterio de Evaluación e) Modificación del Código Generado</h3>
+<p>← Volver al Índice RA1</p>
+<p>1. Introducción 2. XAML (UI) 3. C# (Lógica) Simulador</p>
+<ul>
+<li><p>A / A+</p>
+</li>
+<li><p>Contraste</p>
+</li>
+<li><p>Imprimir / PDF</p>
+</li>
+</ul>
+<p>✓ Fragmento de código copiado al portapapeles</p>
+<p>TEMA 1 · Resultado de Aprendizaje 1 (RA1) Criterio de Evaluación e) XAML · C# · OnPlatform / OnIdiom · Validaciones</p>
+<h3 id="genera-interfaces-gráficas-de-usuario-mediante-editores-visuales">Genera Interfaces Gráficas de Usuario mediante Editores Visuales</h3>
+<p>Criterio de Evaluación e) Se ha modificado el código generado por el editor visual.</p>
+<p>Pasa de la plantilla inicial de <strong>.NET MAUI</strong> a una aplicación personalizada modificando la interfaz en <strong>XAML</strong> (textos, colores, jerarquía de layouts, propiedades, nuevos controles y diseño adaptable) y el comportamiento en <strong>C#</strong> (contador con límite y colores dinámicos, saludo personalizado, validaciones y try/catch).</p>
+<p>Capa XAML (Vista)</p>
+<p>Textos, recursos en <code>App.xaml</code>, layouts (<code>ScrollView</code>, <code>VerticalStackLayout</code>, <code>Frame</code>, <code>BoxView</code>) y <code>OnPlatform</code> / <code>OnIdiom</code>.</p>
+<p>Capa C# (Comportamiento)</p>
+<p>Lógica del contador con <code>MaxClicks = 10</code>, <code>switch</code>, paridad y saludo con <code>Trim()</code>.</p>
+<p>Validación y Errores</p>
+<p>Comprobación de vacío, longitud mínima de 3 caracteres, solo letras/espacios y bloque <code>try/catch</code>.</p>
+<h3 id="1-introducción-a-la-modificación-del-código-generado">1. Introducción a la Modificación del Código Generado</h3>
+<p>De la plantilla base a una aplicación personalizada con separación de responsabilidades</p>
+<p>Cuando se crea un proyecto con la plantilla de .NET MAUI, el asistente de Visual Studio genera un código base funcional. Sin embargo, una aplicación real casi nunca se queda con el código generado automáticamente. La tarea principal del desarrollador es <strong>modificar ese código para adaptarlo a las necesidades específicas</strong> de la aplicación que se está creando.</p>
+<p>Comentario didáctico ampliado · De la plantilla genérica a una aplicación personalizada</p>
+<p>Visual Studio genera una plantilla «Hello World» con un botón contador. Es un punto de partida, no un producto final. El criterio <strong>RA1e</strong> evalúa precisamente esa transición: <strong>pasar de la plantilla genérica a una app personalizada</strong>. Esto implica tres tipos de trabajo:</p>
+<ul>
+<li><strong>Modificar</strong> lo que ya existe (textos, colores, lógica del contador).</li>
+<li><strong>Añadir</strong> cosas nuevas (controles, páginas, estilos, validaciones).</li>
+<li><strong>Comprender</strong> qué hace cada archivo generado para saber dónde tocar.</li>
+</ul>
+<p><strong>Consejo profesional:</strong> antes de modificar, <strong>lee el código original</strong>. Entender qué hace la plantilla te ahorra romper cosas sin querer. Y siempre ten un <strong>control de versiones</strong> (Git) para poder volver atrás.</p>
+<h4 id="11-qué-se-puede-modificar">1.1 ¿Qué se Puede Modificar?</h4>
+<p>En .NET MAUI, una aplicación se compone de varias capas que podemos modificar de forma independiente. La siguiente tabla resume qué se puede modificar, con ejemplos de cada tipo:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo de Modificación</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Diseño de la interfaz (XAML)</td>
+<td>Cambiar el texto, colores, tamaños, distribución de controles</td>
+</tr>
+<tr>
+<td>Comportamiento (C#)</td>
+<td>Modificar qué ocurre al hacer clic, añadir nueva lógica</td>
+</tr>
+<tr>
+<td>Estructura de navegación</td>
+<td>Añadir nuevas páginas, cambiar el menú de navegación</td>
+</tr>
+<tr>
+<td>Recursos (App.xaml)</td>
+<td>Añadir nuevos colores, estilos, temas</td>
+</tr>
+<tr>
+<td>Código subyacente</td>
+<td>Añadir nuevas variables, métodos, validaciones</td>
+</tr>
+</tbody></table>
+<p>SVG 1 · Separación XAML (Vista) vs C# (Comportamiento/Lógica) y Capas de Modificación Arquitectura de modificación en .NET MAUI</p>
+<p>XAML → Define cómo se ve la interfaz (&quot;Vista&quot;)</p>
+<p>Diseño de la interfaz MainPage.xaml</p>
+<p>Recursos globales App.xaml (Colores/Estilos)</p>
+<p>Estructura de navegación (Shell) AppShell.xaml · Páginas, menús y rutas Declarativo: qué se ve y cómo se distribuye</p>
+<p>⇄ C# → Comportamiento y Lógica (&quot;Code-Behind&quot;)</p>
+<p>Eventos y estado MainPage.xaml.cs</p>
+<p>Validaciones y errores Reglas + try / catch</p>
+<p>Lógica de navegación de Shell AppShell.xaml.cs · Variables y métodos asociados Imperativo: qué ocurre al interactuar y validar</p>
+<p>Comentario didáctico ampliado · Mapa mental de capas y archivos</p>
+<p>Esta tabla es el <strong>mapa mental</strong> del tema. Cada fila corresponde a un archivo o conjunto de archivos del proyecto:</p>
+<ul>
+<li><strong>XAML</strong> → <code>MainPage.xaml</code> (interfaz visual).</li>
+<li><strong>C#</strong> → <code>MainPage.xaml.cs</code> (lógica o <em>code-behind</em>).</li>
+<li><strong>Navegación</strong> → <code>AppShell.xaml</code> y <code>AppShell.xaml.cs</code>.</li>
+<li><strong>Recursos</strong> → <code>App.xaml</code> (colores, estilos globales, temas).</li>
+</ul>
+<p><strong>Uso práctico:</strong> antes de modificar algo, pregúntate <em>«¿es apariencia, comportamiento, estructura o recurso?»</em>. Según la respuesta, irás a un archivo u otro. Tener este mapa claro evita perder tiempo buscando en archivos equivocados.</p>
+<h4 id="12-principio-fundamental">1.2 Principio Fundamental</h4>
+<p><strong>Código XAML → Define cómo se ve la interfaz (la «Vista»)</strong></p>
+<p>Comentario didáctico ampliado · Separación de responsabilidades y analogía teatral</p>
+<p>El principio fundamental de MAUI es la <strong>separación de responsabilidades</strong>:</p>
+<ul>
+<li><strong>XAML</strong> = qué se ve (declarativo, similar a HTML).</li>
+<li><strong>C#</strong> = qué hace (lógica, eventos, validaciones).</li>
+</ul>
+<p><strong>Uso práctico:</strong> nunca pongas lógica compleja en XAML ni diseño visual en C#. Mantén cada capa en su sitio para que el código sea mantenible.</p>
+<p><strong>Analogía:</strong> un teatro. El XAML es el <strong>escenario y decorado</strong> (lo que ve el público). El C# es el <strong>guion y los actores</strong> (lo que ocurre). Mezclarlos sería como poner a un actor a pintar el decorado en medio de la obra.</p>
+<h3 id="2-modificación-del-xaml-interfaz-de-usuario">2. Modificación del XAML (Interfaz de Usuario)</h3>
+<p>Textos, colores globales, layouts, propiedades, nuevos controles y diseño adaptable</p>
+<h4 id="21-modificación-de-textos">2.1 Modificación de Textos</h4>
+<p><strong>Código original en <code>MainPage.xaml</code>:</strong></p>
+<p>Original — MainPage.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Label Text=&quot;Hello, World!&quot; FontSize=&quot;32&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+&lt;Label Text=&quot;Welcome to .NET Multi-platform App UI&quot; FontSize=&quot;18&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+</code></pre>
+<p><strong>Modificación realizada:</strong></p>
+<p>Modificado — MainPage.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Label Text=&quot;¡Bienvenido a mi aplicación!&quot; FontSize=&quot;32&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+&lt;Label Text=&quot;Esta es mi primera aplicación con .NET MAUI&quot; FontSize=&quot;18&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+</code></pre>
+<p><strong>Resultado:</strong> Los textos cambian en la interfaz a español y con contenido personalizado.</p>
+<p>Comentario didáctico ampliado · Propiedad Text, acceso desde C# y localización</p>
+<p>La propiedad <strong><code>Text</code></strong> es la que muestra el texto en un <code>Label</code>. Es la modificación más básica y sirve para <strong>personalizar el contenido visible</strong>.</p>
+<p><strong>Uso:</strong> siempre que quieras cambiar un mensaje al usuario, modifica <code>Text=&quot;...&quot;</code>. Si el texto debe cambiar dinámicamente desde C#, dale un <code>x:Name</code> al <code>Label</code> y accede a él por código (<code>miLabel.Text = &quot;...&quot;</code>).</p>
+<p><strong>Detalle importante:</strong> los textos «Hello, World!» de la plantilla están <strong>en inglés</strong>. Cambiarlos a español no es solo una preferencia estética: es <strong>localización</strong>. En apps reales esto se hace con archivos de recursos (<code>.resx</code>) para soportar varios idiomas.</p>
+<h4 id="22-modificación-de-colores">2.2 Modificación de Colores</h4>
+<p><strong>Código original en <code>App.xaml</code>:</strong></p>
+<p>Original — App.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Color x:Key=&quot;Primary&quot;&gt;#512BD4&lt;/Color&gt;
+&lt;Color x:Key=&quot;Secondary&quot;&gt;#DFD8F7&lt;/Color&gt;
+</code></pre>
+<p><strong>Modificación realizada:</strong></p>
+<p>Modificado — App.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Color x:Key=&quot;Primary&quot;&gt;#2196F3&lt;/Color&gt;   &lt;!-- Cambio a azul --&gt;
+&lt;Color x:Key=&quot;Secondary&quot;&gt;#BBDEFB&lt;/Color&gt; &lt;!-- Cambio a azul claro --&gt;
+&lt;Color x:Key=&quot;Background&quot;&gt;#F5F5F5&lt;/Color&gt; &lt;!-- Nuevo color añadido --&gt;
+</code></pre>
+<p><strong>En <code>MainPage.xaml</code>:</strong></p>
+<p>Uso de recurso en MainPage.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;ContentPage BackgroundColor=&quot;{StaticResource Background}&quot;&gt;
+</code></pre>
+<p><strong>Resultado:</strong> La aplicación cambia su paleta de colores.</p>
+<p>Comentario didáctico ampliado · Recursos globales y StaticResource vs DynamicResource</p>
+<p>Los colores se definen como <strong>recursos globales</strong> en <code>App.xaml</code> con <code>x:Key</code> (una clave única). Luego se referencian con <strong><code>{StaticResource Clave}</code></strong>.</p>
+<p><strong>¿Para qué sirve?</strong> Centralizar la paleta de colores: si cambias el <code>Primary</code> en <code>App.xaml</code>, <strong>toda la app</strong> cambia de color automáticamente.</p>
+<p><strong>Uso:</strong> define colores semánticos (<code>Primary</code>, <code>Secondary</code>, <code>Background</code>, <code>Danger</code>...) y úsalos con <code>{StaticResource ...}</code> en lugar de escribir códigos hex sueltos por la interfaz.</p>
+<p><strong>Diferencia clave:</strong></p>
+<ul>
+<li><code>StaticResource</code> → se resuelve <strong>una vez</strong> al cargar. Más rápido. Es lo habitual.</li>
+<li><code>DynamicResource</code> → se resuelve <strong>en cada uso</strong>. Permite cambiar el color en tiempo de ejecución (útil para temas oscuro/claro dinámicos).</li>
+</ul>
+<h4 id="23-modificación-de-la-estructura-de-la-interfaz">2.3 Modificación de la Estructura de la Interfaz</h4>
+<p><strong>Código original (plantilla):</strong></p>
+<p>Estructura original — MainPage.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;ScrollView&gt;
+  &lt;VerticalStackLayout Spacing=&quot;25&quot; Padding=&quot;30,0&quot; VerticalOptions=&quot;Center&quot;&gt;
+    &lt;Image Source=&quot;dotnet_bot.png&quot; HeightRequest=&quot;200&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+    &lt;Label Text=&quot;Hello, World!&quot; FontSize=&quot;32&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+    &lt;Label Text=&quot;Welcome to .NET Multi-platform App UI&quot; FontSize=&quot;18&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+    &lt;Button x:Name=&quot;CounterBtn&quot; Text=&quot;Click me&quot; Clicked=&quot;OnCounterClicked&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+  &lt;/VerticalStackLayout&gt;
+&lt;/ScrollView&gt;
+</code></pre>
+<p><strong>Modificación realizada (interfaz más completa):</strong></p>
+<p>Estructura modificada — MainPage.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;ScrollView&gt;
+  &lt;VerticalStackLayout Spacing=&quot;15&quot; Padding=&quot;20&quot;&gt;
+
+    &lt;!-- Cabecera con logo y título --&gt;
+    &lt;Frame CornerRadius=&quot;10&quot; BackgroundColor=&quot;{StaticResource Primary}&quot; Padding=&quot;15&quot;&gt;
+      &lt;VerticalStackLayout&gt;
+        &lt;Image Source=&quot;logo.png&quot; HeightRequest=&quot;80&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+        &lt;Label Text=&quot;Mi App&quot; FontSize=&quot;Title&quot; TextColor=&quot;White&quot; HorizontalTextAlignment=&quot;Center&quot; /&gt;
+      &lt;/VerticalStackLayout&gt;
+    &lt;/Frame&gt;
+
+    &lt;!-- Formulario de entrada --&gt;
+    &lt;Label Text=&quot;Introduce tu nombre:&quot; FontSize=&quot;Medium&quot; /&gt;
+    &lt;Entry x:Name=&quot;NombreEntry&quot; Placeholder=&quot;Escribe tu nombre...&quot; BackgroundColor=&quot;White&quot; /&gt;
+
+    &lt;!-- Separador --&gt;
+    &lt;BoxView HeightRequest=&quot;1&quot; Color=&quot;LightGray&quot; Margin=&quot;0,10&quot; /&gt;
+
+    &lt;!-- Botones de acción --&gt;
+    &lt;Button x:Name=&quot;SaludarBtn&quot; Text=&quot;Saludar&quot; BackgroundColor=&quot;{StaticResource Primary}&quot;
+            TextColor=&quot;White&quot; CornerRadius=&quot;8&quot; Clicked=&quot;OnSaludarClicked&quot; /&gt;
+
+    &lt;!-- Área de resultados --&gt;
+    &lt;Label x:Name=&quot;ResultadoLabel&quot; Text=&quot;Aquí aparecerá el mensaje&quot; FontSize=&quot;Medium&quot;
+           HorizontalTextAlignment=&quot;Center&quot; TextColor=&quot;Gray&quot; /&gt;
+
+    &lt;!-- Botón contador (el original) --&gt;
+    &lt;Button x:Name=&quot;CounterBtn&quot; Text=&quot;Click me&quot; Clicked=&quot;OnCounterClicked&quot;
+            BackgroundColor=&quot;LightGray&quot; CornerRadius=&quot;5&quot; /&gt;
+  &lt;/VerticalStackLayout&gt;
+&lt;/ScrollView&gt;
+</code></pre>
+<p>SVG 2 · Jerarquía Visual de Contenedores y Controles en MainPage.xaml ScrollView → VerticalStackLayout → Frame · Entry · BoxView · Button · Label</p>
+<p>&lt;ScrollView&gt; (Desplazamiento vertical si el contenido supera la pantalla)</p>
+<p>&lt;VerticalStackLayout Spacing=&quot;15&quot; Padding=&quot;20&quot;&gt; (Apila elementos en columna)</p>
+<p>&lt;Frame&gt; Cabecera</p>
+<p>logo.png Mi App BackgroundColor=&quot;{StaticResource Primary}&quot; CornerRadius=&quot;10&quot; · Padding=&quot;15&quot;</p>
+<p>Entrada y Separador Label: &quot;Introduce tu nombre:&quot;</p>
+<p>Entry x:Name=&quot;NombreEntry&quot;</p>
+<p>&lt;BoxView HeightRequest=&quot;1&quot; /&gt; Línea separadora visual</p>
+<p>Acciones, Resultado y Estado</p>
+<p>Button SaludarBtn + CounterBtn Label x:Name=&quot;ResultadoLabel&quot; &lt;ActivityIndicator IsRunning=&quot;...&quot; /&gt; Organización en zonas lógicas</p>
+<p>Comentario didáctico ampliado · Jerarquía de layouts y comentarios XAML</p>
+<p>Aquí se ve la <strong>jerarquía de layouts</strong> de MAUI:</p>
+<ul>
+<li><strong><code>ScrollView</code></strong> → permite desplazar el contenido si no cabe en pantalla.</li>
+<li><strong><code>VerticalStackLayout</code></strong> → apila controles verticalmente.</li>
+<li><strong><code>Frame</code></strong> → contenedor con borde, esquinas redondeadas y sombra (útil para «tarjetas»).</li>
+<li><strong><code>BoxView</code></strong> → sirve como <strong>separador visual</strong> (una línea).</li>
+</ul>
+<p><strong>¿Para qué sirve?</strong> Estructurar la pantalla en <strong>zonas lógicas</strong>: cabecera, formulario, separador, botones y resultados.</p>
+<p><strong>Uso:</strong> combina <code>VerticalStackLayout</code> y <code>HorizontalStackLayout</code> para crear diseños; usa <code>Frame</code> para agrupar visualmente; usa <code>ScrollView</code> siempre que el contenido pueda superar la altura de la pantalla.</p>
+<p><strong>Nota:</strong> los comentarios XAML (<code>&lt;!-- ... --&gt;</code>) son <strong>gratis</strong>: no afectan al rendimiento y ayudan mucho a que otros (o tú mismo en el futuro) entiendan la estructura. Úsalos.</p>
+<h4 id="24-modificación-de-propiedades-de-controles">2.4 Modificación de Propiedades de Controles</h4>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Propiedad modificada</th>
+<th>Valor original</th>
+<th>Valor nuevo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Button</td>
+<td><code>CornerRadius</code></td>
+<td>(no tenía)</td>
+<td><code>CornerRadius=&quot;10&quot;</code></td>
+</tr>
+<tr>
+<td>Button</td>
+<td><code>BackgroundColor</code></td>
+<td>Color por defecto</td>
+<td><code>BackgroundColor=&quot;{StaticResource Primary}&quot;</code></td>
+</tr>
+<tr>
+<td>Button</td>
+<td><code>FontSize</code></td>
+<td>(no tenía)</td>
+<td><code>FontSize=&quot;Medium&quot;</code></td>
+</tr>
+<tr>
+<td>Label</td>
+<td><code>FontAttributes</code></td>
+<td>(no tenía)</td>
+<td><code>FontAttributes=&quot;Bold&quot;</code></td>
+</tr>
+<tr>
+<td>Entry</td>
+<td><code>MaxLength</code></td>
+<td>(no tenía)</td>
+<td><code>MaxLength=&quot;50&quot;</code></td>
+</tr>
+<tr>
+<td>Entry</td>
+<td><code>Keyboard</code></td>
+<td>(no tenía)</td>
+<td><code>Keyboard=&quot;Text&quot;</code></td>
+</tr>
+</tbody></table>
+<p>Comentario didáctico ampliado · Propiedades específicas y defensa en capas</p>
+<p>Cada control tiene <strong>propiedades específicas</strong> que modifican su apariencia o comportamiento:</p>
+<ul>
+<li><code>CornerRadius</code> → redondea esquinas del botón.</li>
+<li><code>MaxLength</code> → limita cuántos caracteres puede escribir el usuario (<strong>validación preventiva</strong>).</li>
+<li><code>Keyboard=&quot;Text&quot;</code> → fuerza el teclado de texto en móviles.</li>
+</ul>
+<p><strong>Uso:</strong> consulta la documentación de cada control para descubrir propiedades útiles. Estas modificaciones se hacen <strong>directamente en XAML</strong>.</p>
+<p><strong>Consejo:</strong> <code>MaxLength</code> es una <strong>primera línea de defensa</strong>. El usuario no puede escribir más de lo permitido, pero <strong>no sustituye</strong> a la validación en C# (puede pegar texto, por ejemplo). Combina ambas: <code>MaxLength</code> en XAML + validación en <code>TextChanged</code>.</p>
+<h4 id="25-añadir-nuevos-controles">2.5 Añadir Nuevos Controles</h4>
+<p><strong>Añadir un control <code>Image</code> con propiedades:</strong></p>
+<p>Control Image</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Image Source=&quot;fondo.png&quot; Aspect=&quot;AspectFill&quot; Opacity=&quot;0.8&quot;
+       WidthRequest=&quot;300&quot; HeightRequest=&quot;200&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+</code></pre>
+<p><strong>Añadir un control <code>Frame</code> (contenedor con borde y sombra):</strong></p>
+<p>Control Frame</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Frame CornerRadius=&quot;10&quot; BorderColor=&quot;LightGray&quot; Padding=&quot;10&quot;
+       Margin=&quot;5&quot; HasShadow=&quot;True&quot;&gt;
+  &lt;Label Text=&quot;Contenido dentro de un Frame&quot; /&gt;
+&lt;/Frame&gt;
+</code></pre>
+<p><strong>Añadir un control <code>BoxView</code> (línea separadora):</strong></p>
+<p>Control BoxView</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;BoxView HeightRequest=&quot;2&quot; Color=&quot;Gray&quot; Margin=&quot;0,10&quot; /&gt;
+</code></pre>
+<p><strong>Añadir un control <code>ActivityIndicator</code> (cargando):</strong></p>
+<p>Control ActivityIndicator</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;ActivityIndicator x:Name=&quot;CargandoIndicator&quot; IsRunning=&quot;False&quot;
+                   Color=&quot;{StaticResource Primary}&quot; HorizontalOptions=&quot;Center&quot; /&gt;
+</code></pre>
+<p>Comentario didáctico ampliado · Controles complementarios y patrón finally en ActivityIndicator</p>
+<p>Estos cuatro controles son <strong>básicos pero muy útiles</strong>:</p>
+<ul>
+<li><strong><code>Image</code></strong> → muestra una imagen desde <code>Resources/Images</code> (<code>Source=&quot;...&quot;</code>).</li>
+<li><strong><code>Frame</code></strong> → tarjeta contenedora con borde y sombra (<code>HasShadow=&quot;True&quot;</code>).</li>
+<li><strong><code>BoxView</code></strong> → línea o rectángulo decorativo/separador.</li>
+<li><strong><code>ActivityIndicator</code></strong> → rueda de carga; se activa con <code>IsRunning=&quot;True&quot;</code> desde C#.</li>
+</ul>
+<p><strong>Uso típico:</strong> el <code>ActivityIndicator</code> se activa antes de una operación larga (<code>CargandoIndicator.IsRunning = true;</code>) y se desactiva al terminar. Esto mejora la <strong>experiencia de usuario</strong>.</p>
+<p><strong>Patrón completo con ActivityIndicator:</strong></p>
+<pre><code class="language-csharp">CargandoIndicator.IsRunning = true;
+CargandoIndicator.IsVisible = true;
+try {
+    await HacerOperacionLarga();
+} finally {
+    CargandoIndicator.IsRunning = false;
+    CargandoIndicator.IsVisible = false;
+}
+</code></pre>
+<p>Fíjate en el <code>finally</code>: <strong>asegura que el indicador se oculta aunque falle la operación</strong>. Si no lo haces, la rueda se queda girando para siempre y el usuario piensa que la app está colgada.</p>
+<h4 id="26-modificación-del-xaml-para-responsive-design">2.6 Modificación del XAML para <em>Responsive Design</em></h4>
+<p><strong>Uso de <code>OnPlatform</code> para adaptar a diferentes plataformas:</strong></p>
+<p>Adaptación por plataforma — OnPlatform</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Label Text=&quot;{OnPlatform iOS=&#39;Ajustes iOS&#39;, Android=&#39;Ajustes Android&#39;, WinUI=&#39;Ajustes Windows&#39;}&quot;
+       FontSize=&quot;{OnPlatform iOS=16, Android=18, WinUI=14}&quot; /&gt;
+</code></pre>
+<p><strong>Uso de <code>OnIdiom</code> para adaptar a diferentes tamaños de dispositivo:</strong></p>
+<p>Adaptación por factor de forma — OnIdiom</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;!-- Ejemplo: adaptar según sea teléfono, tablet o escritorio --&gt;
+&lt;Label Text=&quot;Hola&quot;
+       FontSize=&quot;{OnIdiom Phone=14, Tablet=20, Desktop=18}&quot; /&gt;
+</code></pre>
+<p>SVG 3 · Diseño Adaptable (Responsive Design) con OnPlatform y OnIdiom iOS · Android · WinUI · Phone · Tablet · Desktop</p>
+<p>{OnPlatform ...} — Por Sistema Operativo</p>
+<p>iOS &quot;Ajustes iOS&quot; FontSize=16</p>
+<p>Android &quot;Ajustes Android&quot; FontSize=18</p>
+<p>WinUI &quot;Ajustes Windows&quot; FontSize=14 Un único XAML adapta textos y valores a cada plataforma</p>
+<p>{OnIdiom ...} — Por Tipo de Dispositivo</p>
+<p>Phone Teléfono móvil FontSize=14</p>
+<p>Tablet Tableta FontSize=20</p>
+<p>Desktop Escritorio FontSize=18 Ajusta dimensiones según el factor de forma del equipo</p>
+<p>Comentario didáctico ampliado · OnPlatform, OnIdiom y diseño fluido</p>
+<p>MAUI permite <strong>adaptar la UI</strong> sin duplicar pantallas:</p>
+<ul>
+<li><strong><code>OnPlatform</code></strong> → valores distintos según <strong>sistema operativo</strong> (iOS, Android, WinUI).</li>
+<li><strong><code>OnIdiom</code></strong> → valores distintos según <strong>tipo de dispositivo</strong> (Phone, Tablet, Desktop).</li>
+</ul>
+<p><strong>¿Para qué sirve?</strong> Un mismo XAML se ve bien en todas las plataformas y tamaños.</p>
+<p><strong>Uso:</strong> aplícalo a tamaños de fuente, márgenes o textos que deban cambiar según el dispositivo.</p>
+<p><strong>Alternativa más potente:</strong> usar <strong>VisualStateManager</strong> o <strong>tamaños relativos</strong> (<code>*</code> en <code>Grid</code>) para que el diseño se adapte automáticamente sin necesidad de reglas por plataforma. <code>OnPlatform</code> es útil cuando el cambio es muy específico.</p>
+<h3 id="3-modificación-del-código-c-comportamiento">3. Modificación del Código C# (Comportamiento)</h3>
+<p>Lógica del contador, saludo personalizado, validaciones y control de errores</p>
+<h4 id="31-modificación-de-la-lógica-del-contador">3.1 Modificación de la Lógica del Contador</h4>
+<p><strong>Código original en <code>MainPage.xaml.cs</code>:</strong></p>
+<p>Original — OnCounterClicked</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">private int _count = 0;
+
+private void OnCounterClicked(object sender, EventArgs e)
+{
+    _count++;
+    if (_count == 1)
+        CounterBtn.Text = $&quot;Clicked {_count} time&quot;;
+    else
+        CounterBtn.Text = $&quot;Clicked {_count} times&quot;;
+
+    SemanticScreenReader.Announce(CounterBtn.Text);
+}
+</code></pre>
+<p><strong>Código modificado (con límite y colores dinámicos):</strong></p>
+<p>Modificado — Contador con límite y colores dinámicos</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">private int _count = 0;
+private const int MaxClicks = 10;
+
+private void OnCounterClicked(object sender, EventArgs e)
+{
+    _count++;
+
+    if (_count &gt; MaxClicks)
+    {
+        CounterBtn.Text = &quot;¡Límite alcanzado!&quot;;
+        CounterBtn.IsEnabled = false;
+        CounterBtn.BackgroundColor = Colors.Gray;
+        return;
+    }
+
+    // Actualizar el texto según el número de clics
+    string texto = _count switch
+    {
+        1 =&gt; &quot;¡Primer clic!&quot;,
+        2 =&gt; &quot;¡Segundo clic!&quot;,
+        3 =&gt; &quot;¡Tercer clic!&quot;,
+        _ =&gt; $&quot;Clic número {_count}&quot;
+    };
+
+    CounterBtn.Text = texto;
+    CounterBtn.BackgroundColor = _count % 2 == 0 ? Colors.LightGreen : Colors.LightBlue;
+
+    // Mostrar mensaje en la etiqueta de resultados
+    ResultadoLabel.Text = $&quot;Has hecho {_count} clics&quot;;
+    ResultadoLabel.TextColor = _count % 2 == 0 ? Colors.Green : Colors.Blue;
+}
+</code></pre>
+<p>Comentario didáctico ampliado · Constantes, switch expression, ternario y deshabilitación</p>
+<p>Este código introduce varios conceptos clave:</p>
+<ul>
+<li><strong><code>_count</code></strong> → variable privada que <strong>persiste el estado</strong> entre clics.</li>
+<li><strong><code>MaxClicks</code></strong> → constante que limita la interacción (buena práctica: <strong>evitar valores «mágicos»</strong>).</li>
+<li><strong><code>switch</code> expression</strong> → forma moderna y compacta de asignar texto según el número.</li>
+<li><strong>Operador ternario <code>? :</code></strong> → cambia color según paridad.</li>
+<li><strong><code>IsEnabled = false</code></strong> → deshabilita el botón (no se puede volver a pulsar).</li>
+</ul>
+<p><strong>¿Para qué sirve?</strong> Mejora la <strong>retroalimentación visual</strong> al usuario y evita comportamientos infinitos.</p>
+<p><strong>Uso:</strong> aplica este patrón siempre que necesites <strong>contar, limitar y colorear</strong> según estado.</p>
+<p><strong>Diferencia con <code>if/else</code>:</strong> el <code>switch</code> expression es más legible cuando hay varios casos discretos. La regla informal es: usa <code>switch</code> a partir de 3 casos; <code>if/else</code> para 1 o 2.</p>
+<h4 id="32-añadir-nueva-funcionalidad-saludo-personalizado">3.2 Añadir Nueva Funcionalidad (Saludo Personalizado)</h4>
+<p><strong>XAML añadido (en <code>MainPage.xaml</code>):</strong></p>
+<p>Controles del saludo — MainPage.xaml</p>
+<ul>
+<li>Copiar XAML</li>
+</ul>
+<pre><code class="language-pre">&lt;Entry x:Name=&quot;NombreEntry&quot; Placeholder=&quot;Escribe tu nombre...&quot; /&gt;
+&lt;Button x:Name=&quot;SaludarBtn&quot; Text=&quot;Saludar&quot; Clicked=&quot;OnSaludarClicked&quot; /&gt;
+&lt;Label x:Name=&quot;ResultadoLabel&quot; Text=&quot;Aquí aparecerá el mensaje&quot; /&gt;
+</code></pre>
+<p><strong>Código C# añadido (en <code>MainPage.xaml.cs</code>):</strong></p>
+<p>Saludo personalizado — OnSaludarClicked</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">private void OnSaludarClicked(object sender, EventArgs e)
+{
+    // Validar que el campo no esté vacío
+    if (string.IsNullOrWhiteSpace(NombreEntry.Text))
+    {
+        ResultadoLabel.Text = &quot;Por favor, introduce tu nombre.&quot;;
+        ResultadoLabel.TextColor = Colors.Red;
+        return;
+    }
+
+    // Generar saludo personalizado
+    string nombre = NombreEntry.Text.Trim();
+    string saludo = $&quot;¡Hola, {nombre}! Bienvenido a mi aplicación.&quot;;
+
+    // Mostrar en la etiqueta
+    ResultadoLabel.Text = saludo;
+    ResultadoLabel.TextColor = Colors.DarkBlue;
+
+    // Limpiar el campo de entrada
+    NombreEntry.Text = string.Empty;
+
+    // Mostrar alerta emergente
+    DisplayAlert(&quot;Saludo&quot;, $&quot;¡Bienvenido {nombre}!&quot;, &quot;Aceptar&quot;);
+}
+</code></pre>
+<p>Comentario didáctico ampliado · Flujo de formulario, Trim() y limpieza de entrada</p>
+<p>Aquí se conectan <strong>XAML y C#</strong> mediante el evento <code>Clicked</code>:</p>
+<ul>
+<li>El <code>x:Name=&quot;NombreEntry&quot;</code> permite acceder al <code>Entry</code> desde C#.</li>
+<li><strong><code>string.IsNullOrWhiteSpace</code></strong> → comprueba que no esté vacío ni solo espacios.</li>
+<li><strong><code>.Trim()</code></strong> → elimina espacios sobrantes.</li>
+<li><strong><code>DisplayAlert(...)</code></strong> → muestra un cuadro de diálogo nativo (alerta).</li>
+<li><strong><code>NombreEntry.Text = string.Empty;</code></strong> → limpia el campo tras usarlo.</li>
+</ul>
+<p><strong>¿Para qué sirve?</strong> Implementa una <strong>funcionalidad completa</strong>: leer entrada → validar → procesar → mostrar resultado → limpiar.</p>
+<p><strong>Uso:</strong> este es el patrón básico de cualquier formulario. Cópialo y adáptalo.</p>
+<p><strong>Detalle importante:</strong> el <code>.Trim()</code> es fundamental. Sin él, el usuario podría introducir <code>&quot;   Ana   &quot;</code> y el saludo saldría con espacios raros. <strong>Siempre limpia la entrada del usuario.</strong></p>
+<h4 id="33-añadir-validaciones-y-control-de-errores">3.3 Añadir Validaciones y Control de Errores</h4>
+<p><strong>Código C# con validaciones:</strong></p>
+<p>Validaciones y control de errores — OnSaludarClicked</p>
+<ul>
+<li>Copiar C#</li>
+</ul>
+<pre><code class="language-pre">private void OnSaludarClicked(object sender, EventArgs e)
+{
+    try
+    {
+        // Validar que el campo no esté vacío
+        if (string.IsNullOrWhiteSpace(NombreEntry.Text))
+        {
+            ResultadoLabel.Text = &quot;Error: El nombre no puede estar vacío.&quot;;
+            ResultadoLabel.TextColor = Colors.Red;
+            return;
+        }
+
+        // Validar longitud mínima
+        if (NombreEntry.Text.Length &lt; 3)
+        {
+            ResultadoLabel.Text = &quot;Error: El nombre debe tener al menos 3 caracteres.&quot;;
+            ResultadoLabel.TextColor = Colors.Red;
+            return;
+        }
+
+        // Validar que solo contenga letras
+        if (!NombreEntry.Text.All(c =&gt; char.IsLetter(c) || char.IsWhiteSpace(c)))
+        {
+            ResultadoLabel.Text = &quot;Error: El nombre solo puede contener letras.&quot;;
+            ResultadoLabel.TextColor = Colors.Red;
+            return;
+        }
+
+        // Si todo es válido, procesar
+        string nombre = NombreEntry.Text.Trim();
+        ResultadoLabel.Text = $&quot;¡Hola, {nombre}!&quot;;
+        ResultadoLabel.TextColor = Colors.Green;
+        NombreEntry.Text = string.Empty;
+    }
+    catch (Exception ex)
+    {
+        ResultadoLabel.Text = $&quot;Error inesperado: {ex.Message}&quot;;
+        ResultadoLabel.TextColor = Colors.Red;
+    }
+}
+</code></pre>
+<p>SVG 4 · Flujo de Validación y Control de Errores en OnSaludarClicked IsNullOrWhiteSpace → Length &lt; 3 → Letras/Espacios → try/catch</p>
+<p>try { ... } Lee NombreEntry.Text Captura excepciones en catch (Exception ex) catch → Texto Rojo</p>
+<ol>
+<li>¿Vacío o espacios?
+IsNullOrWhiteSpace()</li>
+</ol>
+<p>Si es true → Rojo + return &quot;El nombre no puede estar vacío.&quot;</p>
+<ol start="2">
+<li>¿Longitud &lt; 3?
+NombreEntry.Text.Length &lt; 3</li>
+</ol>
+<p>Si es true → Rojo + return &quot;Al menos 3 caracteres.&quot;</p>
+<ol start="3">
+<li>¿Solo letras o espacios?
+!All(c =&gt; IsLetter(c) || IsWhiteSpace(c))</li>
+</ol>
+<p>Si falla → Rojo + return &quot;Solo puede contener letras.&quot;</p>
+<p>✓ Válido: nombre = NombreEntry.Text.Trim() → ResultadoLabel = &quot;¡Hola, {nombre}!&quot; (Verde) + limpia Entry Salida temprana (return) en cada validación para evitar procesamiento innecesario</p>
+<p>Comentario didáctico ampliado · Validaciones escalonadas y control try/catch</p>
+<p>Las validaciones son <strong>imprescindibles</strong> en cualquier aplicación real. Nunca confíes en lo que escribe el usuario.</p>
+<p><strong>Orden de validaciones aquí:</strong></p>
+<ol>
+<li><strong>Vacío o espacios</strong> (<code>string.IsNullOrWhiteSpace</code>) → lo más básico.</li>
+<li><strong>Longitud mínima</strong> (<code>&lt; 3</code>) → evita nombres absurdos como «a» o «ab».</li>
+<li><strong>Solo letras o espacios</strong> (<code>char.IsLetter</code> / <code>char.IsWhiteSpace</code>) → rechaza números o símbolos.</li>
+</ol>
+<p><strong>El <code>try/catch</code>:</strong> envuelve todo para capturar cualquier excepción inesperada y mostrar un mensaje amigable en lugar de que la aplicación «pete» (se cierre abruptamente).</p>
+<p><strong>Uso de <code>return</code> temprano:</strong> al detectar un error, muestra el mensaje en rojo y sal con <code>return;</code>. Esto evita anidar muchos <code>if/else</code> (evita el «código pirámide» o <em>arrow anti-pattern</em>).</p>
+<h3 id="simulador-interactivo-de-modificación-xaml--c">Simulador Interactivo de Modificación XAML + C#</h3>
+<p>Prueba el formulario con validaciones (vacío, ≥ 3 caracteres, solo letras/espacios) y el contador (límite 10 clics y paridad)</p>
+<p>RA1e · Práctica en vivo</p>
+<p>XAML — Título de cabecera (&lt;Label Text=&quot;...&quot; /&gt;)</p>
+<p><code>Mi App</code></p>
+<p>XAML/C# — NombreEntry (máx. 50 chars, mín. 3, solo letras/espacios)</p>
+<p><code>Escribe tu nombre...</code></p>
+<ul>
+<li><p>Saludar (OnSaludarClicked)</p>
+</li>
+<li><p>Reiniciar contador</p>
+</li>
+</ul>
+<p>Estado interno de C#</p>
+<p>_count = 0 | MaxClicks = 10 | NombreEntry.Text = &quot;&quot;</p>
+<p>MainPage.xaml Background=&quot;{StaticResource Background}&quot;</p>
+<p>Mi App</p>
+<p>.NET Multi-platform App UI</p>
+<p>Aquí aparecerá el mensaje</p>
+<ul>
+<li>Click me</li>
+</ul>
+<p>TEMA 1: RA1 — Genera interfaces gráficas de usuario mediante editores visuales · Criterio de Evaluación e)</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/300008/mod_resource/content/2/ra1_criterio_de_evaluaci_n_e_modificaci_n_del_c_digo_generado_en_net_maui.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223508">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `DisplayAlert` sin `await`</p>
+<p>El ejemplo del saludo llama a <code>DisplayAlert(...)</code> sin <code>await</code>: el método continúa sin esperar al cierre del diálogo y una excepción posterior no se observa. En un manejador <code>async void</code> se escribe <code>await DisplayAlert(...)</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — `Frame`</p>
+<p>El criterio propone <code>Frame</code> como control nuevo; Learn lo marca como obsoleto en .NET MAUI 9 y recomienda <code>Border</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Simuladores y laboratorios</p>
+<p>Los simuladores, laboratorios y controles de accesibilidad del original eran interactivos (JavaScript). Se conservan sus textos, instrucciones y datos; los estados que producían al pulsar no se reconstruyen.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/get-started/first-app?view=net-maui-9.0">Crear una app .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/?view=net-maui-9.0">XAML en .NET MAUI</a>. Referencias de .NET MAUI 9; el material usa Visual Studio 2022 con .NET 8/9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Equivale al criterio</strong> de RA1e (documento PDF), que conserva el documento PDF del mismo criterio con otra redacción: estúdialos juntos, no son temas distintos.</li>
+<li><strong>Se apoya en</strong> <a href="../Recursos%20y%20estilos/DI%20-%20Aplicar%20recursos%20en%20una%20p%C3%A1gina.html">aplicar recursos en una página</a>.</li>
+<li><strong>Se repasa con</strong> el cuestionario autoevaluable del RA1.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/1. Confección de interfaces de usuario/RA1 CE e - Modificación del código generado en .NET MAUI.md</code>. Antes del primer encabezado, la conversión conserva restos de la interfaz del original que no forman parte del intervalo docente: «RA1e» · «Desarrollo de Interfaces · .NET MAUI». Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

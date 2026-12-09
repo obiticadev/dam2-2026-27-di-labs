@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — RA2 5 — Eventos y controladores</title>
+<link rel="stylesheet" href="../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--ra2-5--eventos-y-controladores">DI — RA2 5 — Eventos y controladores</h1>
+<p>Inicio · Desarrollo de Interfaces · RA2</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#51-declaración-en-xaml">5.1. Declaración en XAML</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#53-secuencia-de-ejecución">5.3. Secuencia de ejecución</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#54-eventos-que-se-encadenan">5.4. Eventos que se encadenan</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Elegir entre declarar el evento en XAML o suscribirlo con <code>+=</code>, escribir la firma correcta y predecir el orden de <code>TextChanged</code>, <code>Completed</code> y <code>Unfocused</code>.</p>
+<ul>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#51-declaración-en-xaml">5.1. Declaración en XAML</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#52-suscripción-en-c">5.2. Suscripción en C#</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#53-secuencia-de-ejecución">5.3. Secuencia de ejecución</a></li>
+<li><a href="DI%20-%20RA2%205%20%E2%80%94%20Eventos%20y%20controladores.html#54-eventos-que-se-encadenan">5.4. Eventos que se encadenan</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Seguir un clic desde el gesto nativo hasta el refresco de la vista.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">1 gesto nativo (Android/iOS/Windows) → 2 Button.Clicked → 3 OnEntrarClicked(sender, e)
+→ 4 cambia propiedades o navega → 5 MAUI actualiza la vista nativa
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Declarar en XAML documenta el comportamiento en el propio documento; suscribir en C# deja el XAML «inerte» a la vista.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>El usuario escribe «ana» y pulsa Intro. ¿Cuántas veces se dispara <code>TextChanged</code> y cuándo <code>Completed</code>?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p><code>TextChanged</code> tres veces (una por letra) y <code>Completed</code> una vez, al pulsar Intro. <code>Unfocused</code> solo si después el campo pierde el foco.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="5-eventos-y-controladores">5. Eventos y controladores</h3>
+<p>Declaración en XAML, firma y secuencia de ejecución</p>
+<p>En MAUI, un evento se puede declarar en el XAML o suscribir en C#. Ambas formas producen el mismo resultado, pero la declarativa deja constancia en el documento XML de que ese control tiene comportamiento asociado. Esa diferencia es la que conviene saber explicar.</p>
+<h3 id="51-declaración-en-xaml">5.1. Declaración en XAML</h3>
+<pre><code class="language-xml">&lt;Button x:Name=&quot;EntrarButton&quot;
+        Text=&quot;Entrar&quot;
+        Clicked=&quot;OnEntrarClicked&quot; /&gt;
+</code></pre>
+<p>El atributo <code>Clicked</code> contiene el nombre del método que se ejecutará. Ese método debe existir en el code-behind con la firma correcta:</p>
+<pre><code class="language-csharp">private void OnEntrarClicked(object? sender, EventArgs e)
+{
+    // lógica
+}
+</code></pre>
+<p>La firma es <code>void</code> con dos parámetros: <code>object? sender</code> (el control que disparó el evento) y <code>EventArgs e</code> (datos del evento). Si el método es <code>async</code>, la firma es <code>async void</code> y se usa para operaciones asíncronas.</p>
+<h3 id="52-suscripción-en-c">5.2. Suscripción en C#</h3>
+<p>La alternativa es suscribir el evento en el constructor, después de <code>InitializeComponent()</code>:</p>
+<pre><code class="language-csharp">public MainPage()
+{
+    InitializeComponent();
+    EntrarButton.Clicked += OnEntrarClicked;
+}
+</code></pre>
+<p>El resultado es idéntico. La diferencia es que el XAML ya no describe la interacción: el documento XML solo declara la estructura visual, y el comportamiento queda en C#. Para quien lee el XAML, el botón parece inerte.</p>
+<h3 id="53-secuencia-de-ejecución">5.3. Secuencia de ejecución</h3>
+<p>Cuando el usuario pulsa el botón, ocurre lo siguiente:</p>
+<p>1 Gesto nativo Android / iOS / Win detecta el clic</p>
+<p>2 Evento MAUI Button.Clicked se dispara</p>
+<p>3 Code-behind OnEntrarClicked ejecuta la lógica C#</p>
+<p>4 Cambio de estado Label.Text = ... o navegación</p>
+<p>5 Refresco UI MAUI actualiza la vista nativa</p>
+<p>El flujo es idéntico tanto si el evento se declaró en XAML como si se suscribió en C# con <code>+=</code>.</p>
+<ol>
+<li><strong>El control nativo detecta el gesto.</strong> Android, Windows o iOS reciben el toque o clic en el control que MAUI creó.</li>
+<li><strong>MAUI dispara el evento <code>Clicked</code>.</strong> El árbol de objetos creado por <code>InitializeComponent()</code> ya tiene el delegado conectado al método <code>OnEntrarClicked</code>.</li>
+<li><strong>Se ejecuta el método en el code-behind.</strong> El parámetro <code>sender</code> es el <code>Button</code> que disparó el evento.</li>
+<li><strong>El método modifica propiedades de controles</strong> (por ejemplo, <code>UsuarioEntry.Text</code>) o navega a otra página.</li>
+<li><strong>MAUI actualiza la interfaz nativa</strong> para reflejar los cambios.</li>
+</ol>
+<p>La secuencia es siempre la misma, tanto si el evento se declaró en XAML como si se suscribió en C#. Lo que cambia es dónde está escrita la conexión.</p>
+<h3 id="54-eventos-que-se-encadenan">5.4. Eventos que se encadenan</h3>
+<p>Un control puede tener varios eventos declarados. Por ejemplo, un <code>Entry</code> puede combinar <code>TextChanged</code>, <code>Completed</code> y <code>Unfocused</code>:</p>
+<pre><code class="language-xml">&lt;Entry x:Name=&quot;UsuarioEntry&quot;
+       Placeholder=&quot;Usuario&quot;
+       TextChanged=&quot;OnUsuarioTextChanged&quot;
+       Completed=&quot;OnUsuarioCompleted&quot;
+       Unfocused=&quot;OnUsuarioUnfocused&quot; /&gt;
+</code></pre>
+<ul>
+<li><code>TextChanged</code> se dispara en cada cambio del texto (por ejemplo, en cada pulsación de tecla).</li>
+<li><code>Completed</code> se dispara únicamente cuando el usuario pulsa la tecla Enter / Retorno del teclado.</li>
+<li><code>Unfocused</code> se dispara cuando el campo pierde el foco (por ejemplo, al tocar otro control de la pantalla).</li>
+</ul>
+<p>El orden de ejecución depende de la interacción real del usuario, no del orden en el que los atributos estén escritos en el XAML.</p>
+<p>Si un evento se declara en XAML pero el método no existe en el code-behind, el compilador XAML lanza error en Release (XamlC) o la app falla en runtime en Debug. Es un error frecuente al renombrar métodos: hay que actualizar el atributo del XAML y el nombre del método en C# a la vez.</p>
+<p>‹ Anterior: código generado</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/299832/mod_resource/content/16/05-eventos.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=223353">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado ninguna aplicación MAUI ni probado sus plataformas (en este equipo no hay SDK de .NET). Las afirmaciones de las aclaraciones se contrastaron con Microsoft Learn el 2026-11-30; lo que la documentación no resuelve se indica como no comprobado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Método ausente</p>
+<p>El material indica que un manejador declarado en XAML que no existe da error con XamlC en Release o falla en ejecución en Debug: coherente con los modos de compilación del bloque 4.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/?view=net-maui-9.0">XAML en .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/xaml/xamlc?view=net-maui-9.0">Compilación de XAML</a>. Referencias de .NET MAUI 9/10.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Se apoya en</strong> <a href="../Tema%201/RA1%20-%20Gu%C3%ADa%20interactiva/DI%20-%20RA1%20CE%20f%20%E2%80%94%20Asociaci%C3%B3n%20de%20eventos.html">la asociación de eventos (RA1 CE f)</a> y <a href="../Tema%201/Fundamentos%20de%20CSharp/DI%20-%20Leer%20m%C3%A9todos%20y%20manejadores.html">la lectura de métodos y manejadores</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/4.- Generación de interfaces a partir de documentos XML/RA2 5 - Eventos y controladores.md</code>. Antes del primer encabezado, la conversión conserva restos de la interfaz del original que no forman parte del intervalo docente: «Índice › 5. Eventos y controladores». Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

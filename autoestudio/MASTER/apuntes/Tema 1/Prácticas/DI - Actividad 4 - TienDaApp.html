@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Actividad 4 — TienDaApp</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--actividad-4--tiendaapp">DI — Actividad 4 — TienDaApp</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Prácticas</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#qué-se-pide">Qué se pide</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#material-de-apoyo">Material de apoyo</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#descripción-de-la-tarea">Descripción de la tarea</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#documentos-del-enunciado">Documentos del enunciado</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#mapa-de-la-solución-del-profesor">Mapa de la solución del profesor</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#lectura-crítica-de-la-solución-del-profesor">Lectura crítica de la solución del profesor</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#dónde-está-mi-solución">Dónde está mi solución</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Actividad%204%20-%20TienDaApp.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Practicar lectura y escritura de un archivo de texto con <code>#</code>, un servicio compartido, <code>ToolbarItem</code>, <code>Picker</code>, <code>CollectionView</code>, búsqueda con <code>TextChanged</code> y un <code>IValueConverter</code>.</p>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Ver la aplicación como cuatro pantallas sobre un único servicio de datos.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">datosClientes.txt  &quot;Luis#Fernandez Alcaraz#Madrid#lfa@pmail.com#Elegante#True&quot;
+      │ ReadAllLines + Split(&#39;#&#39;)                ▲ StreamWriter.WriteLine
+      ▼                                          │
+ServicioClientes.Clientes : Dictionary&lt;correo, Cliente&gt;   (App.ServicioClientes, estático)
+      ├─ PaginaPrincipal      reloj
+      ├─ PaginaAltas          añadir / modificar / borrar / guardar
+      ├─ PaginaConsultaLista  Picker ciudad + Picker VIP → CollectionView
+      └─ PaginaClientes       Entry búsqueda + Anterior/Siguiente
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>El correo es la clave del diccionario: por eso «Modificar» no puede cambiar el correo de un cliente (lo buscaría como otro).</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>En «Consulta Lista» eliges «VIP» sin haber elegido ciudad. ¿Qué muestra la solución del profesor?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>Una lista vacía: <code>PickerCiudad.SelectedItem</code> es <code>null</code>, la condición <code>ciudadSeleccionada != &quot;Todas&quot;</code> es verdadera y se filtra por <code>Ciudad == null</code>.</p>
+</div>
+
+
+<h2 id="qué-se-pide">Qué se pide</h2>
+<p>Resumen fiel del PDF (9 páginas, en el enunciado convertido):</p>
+<ul>
+<li>Leer <code>datosClientes.txt</code> (campos separados por <code>#</code>) al arrancar; altas, bajas y modificaciones; guardar los cambios en el archivo. VIP se guarda como <code>True</code>/<code>False</code> y se recomienda mostrar «Sí»/«No» con un <code>IValueConverter</code>.</li>
+<li><strong>Bienvenida</strong>: logo, nombre de la tienda y reloj en tiempo real.</li>
+<li><strong>Altas</strong>: <code>ToolbarItems</code> (Añadir, Modificar, Borrar, Limpiar), <code>CollectionView</code> de clientes, formulario con <code>Entry</code> y <code>CheckBox</code>/<code>Switch</code> VIP, botón Guardar; validaciones de campos vacíos, duplicados (correo como clave), borrar sin selección y confirmación.</li>
+<li><strong>Consulta en lista</strong>: todos los campos, orden por apellidos y nombre, <code>Picker</code> de ciudad y de tipo (Todos/VIP/No VIP) con su <code>Label</code>.</li>
+<li><strong>Consulta individual</strong>: <code>Entry</code> con filtro en <code>TextChanged</code>, icono VIP/no VIP, Anterior/Siguiente con el cliente seleccionado resaltado.</li>
+</ul>
+<h2 id="material-de-apoyo">Material de apoyo</h2>
+<ul>
+<li>Enunciado en PDF, manual completo de TienDaApp y <a href="DI%20-%20Actividad%204%20-%20Controles%20y%20directivas.html">controles y directivas <code>using</code></a>.</li>
+<li>Adjuntos <code>datosClientes.txt</code> y <code>toolbaritems.png</code> en <code>Fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad 4 - Aplicación de Gestión de Tienda (TienDaApp)/Archivos/</code>.</li>
+<li>Teoría: <a href="../Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20ToolbarItem.html">ToolbarItem</a>, <a href="../Controles/DI%20-%20Picker.html">Picker</a>, <a href="../Controles/DI%20-%20CollectionView.html">CollectionView</a> y <a href="../../RA2/Persistencia/DI%20-%20Archivos%20y%20JSON.html">Archivos y JSON</a>.</li>
+</ul>
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Página de la tarea del aula conservada (descripción y adjuntos). No incluye el estado de la entrega del alumno.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="actividad-4---aplicación-de-gestión-de-tienda-tiendaapp--enunciado">Actividad 4 - Aplicación de Gestión de Tienda (TienDaApp) — Enunciado</h3>
+<blockquote>
+<p>Tarea del aula (id 220353). Texto de la descripción de la tarea y lista de adjuntos, convertidos desde la página de la tarea. Los adjuntos se conservan sin modificar en <code>Archivos/</code>. No se incluye el estado de la entrega del alumno.</p>
+</blockquote>
+<p><strong>Fechas publicadas en el aula:</strong> Apertura: miércoles, 4 de noviembre de 2026, 00:00 · Cierre: domingo, 15 de noviembre de 2026, 12:27</p>
+<h3 id="descripción-de-la-tarea">Descripción de la tarea</h3>
+<p><strong>Adjuntos de la tarea:</strong></p>
+<ul>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%204%20-%20Aplicaci%C3%B3n%20de%20Gesti%C3%B3n%20de%20Tienda%20(TienDaApp)/Archivos/APLICACI%C3%93N%20DE%20GESTI%C3%93N%20DE%20TIENDA%20(TienDaApp).pdf">APLICACIÓN DE GESTIÓN DE TIENDA (TienDaApp).pdf</a> — publicado el 4 de noviembre de 2026, 11:12</p>
+</li>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%204%20-%20Aplicaci%C3%B3n%20de%20Gesti%C3%B3n%20de%20Tienda%20(TienDaApp)/Archivos/datosClientes.txt">datosClientes.txt</a> — publicado el 4 de noviembre de 2026, 12:44</p>
+</li>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%204%20-%20Aplicaci%C3%B3n%20de%20Gesti%C3%B3n%20de%20Tienda%20(TienDaApp)/Archivos/toolbaritems.png">toolbaritems.png</a> — publicado el 4 de noviembre de 2026, 18:05</p>
+</li>
+</ul>
+<h3 id="documentos-del-enunciado">Documentos del enunciado</h3>
+<ul>
+<li>APLICACIÓN DE GESTIÓN DE TIENDA (TienDaApp) — conversión con facsímil por página</li>
+</ul>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/assign/view.php?id=220353">tarea del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Enunciado conservado y revisado. La solución del profesor se ha leído archivo por archivo (revisión documental, 2026-11-30); <strong>no se ha compilado ni ejecutado</strong> ninguna aplicación MAUI: en este equipo no hay SDK de .NET y la solución apunta a plataformas móviles y Windows. Los defectos señalados son de lectura del código.</p>
+</div>
+
+
+<h2 id="mapa-de-la-solución-del-profesor">Mapa de la solución del profesor</h2>
+<p>Cada archivo relevante tiene su nota con el código literal, qué hace, paso a paso y puntos de atención. Se omiten las plantillas sin cambios (<code>Platforms</code>, estilos, <code>MauiProgram.cs</code>). Los proyectos completos y los ZIP originales están en <code>Fuentes/DI/aula-virtual/Actividades/Soluciones del profesor</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AppShell.xaml</code></td>
+<td><code>TabBar</code> con cuatro pestañas</td>
+</tr>
+<tr>
+<td><code>App.xaml</code></td>
+<td>Recurso global <code>VIPImageConverter</code></td>
+</tr>
+<tr>
+<td><code>App.xaml.cs</code></td>
+<td>Servicio de clientes estático y raíz <code>AppShell</code></td>
+</tr>
+<tr>
+<td><code>Cliente.cs</code></td>
+<td>Modelo con <code>Iniciales</code> e <code>IconoCliente</code> calculadas</td>
+</tr>
+<tr>
+<td><code>ServicioClientes.cs</code></td>
+<td>Lectura, escritura y operaciones sobre el diccionario</td>
+</tr>
+<tr>
+<td><a href="../C%C3%B3digo%20del%20aula/04%20-%20TienDaApp/DI%20-%20TienDaApp%20-%20VIPImageConverter.cs.html"><code>VIPImageConverter.cs</code></a></td>
+<td><code>bool</code> → imagen de estrella o cabeza</td>
+</tr>
+<tr>
+<td><code>PaginaPrincipal.xaml</code></td>
+<td>Logo, nombre y etiqueta del reloj</td>
+</tr>
+<tr>
+<td><code>PaginaPrincipal.xaml.cs</code></td>
+<td>Reloj con bucle <code>Task.Delay</code></td>
+</tr>
+<tr>
+<td><code>PaginaAltas.xaml</code></td>
+<td><code>ListView</code>, formulario y <code>ToolbarItems</code></td>
+</tr>
+<tr>
+<td><code>PaginaAltas.xaml.cs</code></td>
+<td>Añadir, modificar, borrar, limpiar y guardar</td>
+</tr>
+<tr>
+<td><code>PaginaConsultaLista.xaml</code></td>
+<td>Dos <code>Picker</code> y <code>CollectionView</code> de columnas</td>
+</tr>
+<tr>
+<td><code>PaginaConsultaLista.xaml.cs</code></td>
+<td>Orden y filtros por ciudad y VIP</td>
+</tr>
+<tr>
+<td><code>PaginaClientes.xaml</code></td>
+<td>Búsqueda, botones y <code>CollectionView</code> con selección</td>
+</tr>
+<tr>
+<td><code>PaginaClientes.xaml.cs</code></td>
+<td>Filtro en tiempo real y Anterior/Siguiente</td>
+</tr>
+<tr>
+<td><code>PaginaCarruselClientes.xaml</code></td>
+<td>Variante con <code>CarouselView</code> (no enlazada en el Shell)</td>
+</tr>
+<tr>
+<td><code>PaginaCarruselClientes.xaml.cs</code></td>
+<td>Recorrido del carrusel</td>
+</tr>
+</tbody></table>
+<h2 id="lectura-crítica-de-la-solución-del-profesor">Lectura crítica de la solución del profesor</h2>
+<div class="callout callout-warning"><p class="callout-titulo">Archivo en `AppContext.BaseDirectory`</p>
+<p><code>ServicioClientes</code> lee y escribe <code>Resources/Datos/datosClientes.txt</code> junto al ejecutable (el proyecto lo copia con <code>CopyToOutputDirectory</code>). Funciona en Windows sin empaquetar, pero Learn indica que los archivos del paquete de la app no se pueden modificar: en Android/iOS (y en Windows empaquetado) hay que guardar en <code>FileSystem.AppDataDirectory</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`BoolToStringConverter` no existe</p>
+<p><code>PaginaConsultaLista.xaml</code> usa <code>{StaticResource BoolToStringConverter}</code>, pero el proyecto no define ese recurso ni esa clase (solo <code>VIPImageConverter</code> en <code>App.xaml</code>). La columna VIP no puede resolverse; por lectura, la página fallaría al cargar las filas. No compilado.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Filtro VIP sin ciudad</p>
+<p>Si se elige VIP o No VIP antes que una ciudad, <code>SelectedItem</code> de ciudad es <code>null</code> y la lista queda vacía (ver la guía visual).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Dos relojes a la vez</p>
+<p>El reloj es un bucle <code>while</code> con <code>Task.Delay</code> (no el <code>DispatcherTimer</code> del manual) y se arranca en el constructor <strong>y</strong> en <code>OnAppearing</code>: al mostrarse la página hay dos bucles; si se vuelve a ella antes de un segundo, los anteriores no llegan a detenerse.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`Iniciales` con textos vacíos</p>
+<p><code>$&quot;{Nombre[0]}{Apellidos[0]}&quot;</code> lanza <code>IndexOutOfRangeException</code> si un nombre o apellido está vacío.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Página del carrusel inalcanzable</p>
+<p><code>PaginaCarruselClientes</code> no aparece en el <code>AppShell</code> ni se navega a ella: es código muerto en la entrega.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">`ListView` en Altas</p>
+<p>El enunciado pide <code>CollectionView</code>; Altas usa <code>ListView</code> y deselecciona tras cargar el cliente.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Restos de plantilla y codificación</p>
+<p>Queda <code>MainPage</code> (contador) sin usar. Las páginas <code>.xaml.cs</code> están en Windows‑1252.</p>
+</div>
+
+
+<h2 id="dónde-está-mi-solución">Dónde está mi solución</h2>
+<p>Repositorio de laboratorios, carpeta <code>dam2-2026-27-di-labs/practicas/04-tienda/</code>: <code>mi-solucion/</code> (mi proyecto), <code>solucion-profesor/</code> (copia de la del profesor) y <code>README.md</code> con el enunciado. Mi proyecto es <code>Ej4_Tienda</code>, organizado en <code>Pages/</code>, <code>Models/</code> y <code>Converters/</code>, y guarda en AppData (último commit del repositorio). La comparación detallada no se ha hecho en esta incorporación.</p>
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/?view=net-maui-9.0">Controles de .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/?view=net-maui-9.0">Shell</a>. Referencias de .NET MAUI 9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Aplica</strong> <a href="../../RA2/Persistencia/DI%20-%20Archivos%20y%20JSON.html">Archivos y JSON</a> (rutas y <code>Path.Combine</code>) y <a href="../Colecciones%20y%20binding/DI%20-%20Data%20Binding.html">Data Binding</a>.</li>
+<li><strong>Continúa en</strong> <a href="DI%20-%20Actividad%205%20-%20Mi%20Diario%20de%20Bienestar.html">la Actividad 5</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad 4 - Aplicación de Gestión de Tienda (TienDaApp)/Actividad 4 - Aplicación de Gestión de Tienda (TienDaApp) - Enunciado.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

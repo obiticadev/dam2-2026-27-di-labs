@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — Actividad 3 — Biblioteca</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--actividad-3--biblioteca">DI — Actividad 3 — Biblioteca</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1 · Prácticas</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#qué-se-pide">Qué se pide</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#material-de-apoyo">Material de apoyo</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#descripción-de-la-tarea">Descripción de la tarea</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#actividad-3---biblioteca">Actividad 3 - Biblioteca</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#mapa-de-la-solución-del-profesor">Mapa de la solución del profesor</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#lectura-crítica-de-la-solución-del-profesor">Lectura crítica de la solución del profesor</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#dónde-está-mi-solución">Dónde está mi solución</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20Actividad%203%20-%20Biblioteca.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Practicar <code>TabBar</code>, un diccionario compartido entre páginas, <code>FilePicker</code>, <code>RadioButton</code> y dos <code>ListView</code> encadenadas, y simular un doble clic.</p>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<div class="callout callout-abstract"><p class="callout-titulo">Objetivo — orientación añadida</p>
+<p>Seguir un libro desde el alta hasta su portada en la consulta.</p>
+</div>
+
+
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">Alta: titulo/autor/editorial + Seleccionar imagen (FilePicker → rutaImagenPortada)
+      Guardar → Biblioteca.Libros[titulo] = new Libro{…}   (SortedDictionary estático)
+Consulta: RadioButton Autor ──► lvAutorEditorial = autores distintos
+          elegir «Ana» ──► lvTitulo = títulos de Ana
+          toque en un título ──► ImagenPortada.Source = ruta del libro
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>El diccionario estático <code>Biblioteca.Libros</code> es el que comparten las dos páginas; el campo <code>biblioteca</code> de <code>Alta</code> no se usa.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Guardas un libro con portada, pulsas «Limpiar» y escribes otro libro sin elegir imagen. ¿Lo rechaza la solución del profesor?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>No: <code>LimpiarCampos</code> borra los textos y la imagen mostrada, pero no <code>rutaImagenPortada</code>, así que la validación cree que hay portada y el nuevo libro se guarda con la del anterior.</p>
+</div>
+
+
+<h2 id="qué-se-pide">Qué se pide</h2>
+<ul>
+<li>Tres páginas (<strong>Principal</strong>, <strong>Alta</strong>, <strong>Consulta</strong>) accesibles con <code>TabBar</code>.</li>
+<li><strong>Principal</strong>: imagen de fondo y texto de presentación.</li>
+<li><strong>Alta</strong>: título, autor y editorial; botones Guardar (en memoria), Limpiar y Seleccionar imagen (portada desde disco). No se guarda si falta algún valor.</li>
+<li><strong>Consulta</strong>: <code>RadioButton</code> Autores/Editoriales → <code>ListView</code> de autores o editoriales → <code>ListView</code> de títulos → doble clic simulado que muestra la portada.</li>
+<li>El enunciado aporta el código del doble clic y un <code>OnAppearing</code> que limpia la página Consulta (ver la transcripción en las aclaraciones).</li>
+</ul>
+<h2 id="material-de-apoyo">Material de apoyo</h2>
+<ul>
+<li>Adjuntos: fuentes <code>Astronomy.otf</code> y <code>Best-Quality.otf</code>, <code>imagenbiblioteca.jpg</code> y <code>portadas.zip</code>, en <code>Fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad 3 - Biblioteca/Archivos/</code>.</li>
+<li>Teoría: RadioButton, ListView, <a href="../Controles/DI%20-%20FilePicker.html">FilePicker</a> y <a href="../Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Shell%20con%20Tabs.html">Shell con Tabs</a>.</li>
+</ul>
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Página de la tarea del aula conservada (descripción y adjuntos). No incluye el estado de la entrega del alumno.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="actividad-3---biblioteca--enunciado">Actividad 3 - Biblioteca — Enunciado</h3>
+<blockquote>
+<p>Tarea del aula (id 217077). Texto de la descripción de la tarea y lista de adjuntos, convertidos desde la página de la tarea. Los adjuntos se conservan sin modificar en <code>Archivos/</code>. No se incluye el estado de la entrega del alumno.</p>
+</blockquote>
+<p><strong>Fechas publicadas en el aula:</strong> Apertura: martes, 13 de octubre de 2026, 00:00 · Cierre: martes, 10 de noviembre de 2026, 00:00</p>
+<h3 id="descripción-de-la-tarea">Descripción de la tarea</h3>
+<h3 id="actividad-3---biblioteca">Actividad 3 - Biblioteca</h3>
+<h4 id="requisitos">Requisitos:</h4>
+<p>Hay que hacer una aplicación con los siguientes requisitos:</p>
+<p>Tendrá 3 páginas, <strong>Principal</strong>, <strong>Alta</strong> y <strong>Consulta</strong>. Desde cualquier página debemos poder seleccionar una de las otras páginas (TabBar).</p>
+<p>En la página principal tendremos una imagen de fondo y un texto de presentación.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/Im%C3%A1genes%20del%20enunciado/Captura%20de%20pantalla_2026-10-14_16-50-49.png" alt="Captura de pantalla_2026-10-14_16-50-49.png"></p>
+<p>En la página de Alta:</p>
+<ul>
+<li>Tendremos varios objetos que nos permitan introducir el titulo, autor y editorial de libros.</li>
+<li>Habrá 3 botones: Guardar, que permite almacenar en memoria la colección de libros. Limpiar, que borrará el contenido de los objetos de la pantalla. Y Seleccionar imagen para elegir la portada de cada libro, buscando en las unidades de disco el fichero con la imagen.</li>
+<li>No se debe guardar un libro hasta que todos los objetos tengan un valor asignado</li>
+</ul>
+<p><img src="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/Im%C3%A1genes%20del%20enunciado/image%20(1).png" alt="image (1).png"><img src="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/Im%C3%A1genes%20del%20enunciado/image%20(2).png" alt="image (2).png"></p>
+<p>En la página de Consulta:</p>
+<ul>
+<li>Debemos seleccionar entre autores y editoriales (<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216452" title="Radiobutton">RadioButton</a>). En función de lo que seleccionemos se rellenará Autor/Editorial (<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216410" title="ListView">ListView</a>) con los valores correspondientes. No debe haber valores duplicados.</li>
+<li>Cuando se seleccione una autor o un editorial se deberán mostrar en Titulo (<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216410" title="ListView">ListView</a>), los libros del autor o editorial seleccionada.</li>
+<li>Si se hace <strong><del>doble</del></strong> clic en un titulo de libro se deberá cargar la imagen de la portada de ese libro debajo de Portada <strong>(no existe el doble clic como evento, se puede simular tomando el tiempo de primer clic y el siguiente clic para conseguir ese efecto)</strong></li>
+</ul>
+<p><img src="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/Im%C3%A1genes%20del%20enunciado/image%20(3).png" alt="image (3).png"></p>
+<p><em><strong>Efecto doble clic (lvTitulo es el nombre de mi <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216410" title="ListView">ListView</a> para mostrar los títulos del autor o editorial seleccionado en el otro <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216410" title="ListView">ListView</a>):</strong></em></p>
+<p><em><strong>private const int TiempoDobleClic = 300; // Tiempo en milisegundos para considerar un doble clic</strong></em><br><em><strong>private DateTime _ultimaHoraClic;</strong></em><br><em><strong>private object _ultimoElementoClicado;</strong></em></p>
+<p><em><strong>private void lvTitulo_ItemTapped(object sender, ItemTappedEventArgs e)</strong></em><br><em><strong>{</strong></em><br><em><strong>var horaActual = DateTime.Now;</strong></em><br><em><strong>var diferenciaTiempo = (horaActual - _ultimaHoraClic).TotalMilliseconds;</strong></em></p>
+<p><em><strong>if (_ultimoElementoClicado == e.Item &amp;&amp; diferenciaTiempo &lt;= TiempoDobleClic)</strong></em><br><em><strong>{</strong></em><br><em><strong>// Se detectó un doble clic</strong></em><br><em><strong>_ultimaHoraClic = DateTime.MinValue;</strong></em><br><em><strong>_ultimoElementoClicado = null;</strong></em><br><em><strong>AlHacerDobleClicEnElemento(e.Item); // Método para manejar el doble clic</strong></em><br><em><strong>}</strong></em><br><em><strong>else</strong></em><br><em><strong>{</strong></em><br><em><strong>// Primer clic</strong></em><br><em><strong>_ultimaHoraClic = horaActual;</strong></em><br><em><strong>_ultimoElementoClicado = e.Item;</strong></em><br><em><strong>}</strong></em><br><em><strong>}</strong></em></p>
+<p><em><strong>private void AlHacerDobleClicEnElemento(object elemento)</strong></em><br><em><strong>{</strong></em><br><em><strong>if (elemento != null)</strong></em><br><em><strong>{</strong></em><br><em><strong>string tituloSeleccionado = elemento.ToString();</strong></em><br><em><strong>var libroSeleccionado = Biblioteca.Libros[tituloSeleccionado];</strong></em></p>
+<p><em><strong>// Cargar la imagen de la portada</strong></em><br><em><strong>ImagenPortada.Source = ImageSource.FromFile(libroSeleccionado.ImagenPortada);</strong></em><br><em><strong>}</strong></em><br><em><strong>}</strong></em></p>
+<h5 id=""></h5>
+<h5 id="onappearing"><strong>OnAppearing</strong></h5>
+<h6 id="este-código-asegura-que-cada-vez-que-el-usuario-entra-o-regresa-a-la-pantalla-consulta-la-interfaz-se-reinicia-por-completo-para-mostrarse-limpia-y-vacía-eliminando-cualquier-rastro-de-búsquedas-o-selecciones-previas">Este código asegura que cada vez que el usuario entra o regresa a la pantalla &quot;Consulta&quot;, la interfaz se reinicia por completo para mostrarse limpia y vacía, eliminando cualquier rastro de búsquedas o selecciones previas.</h6>
+<p><em>public Consulta()</em><br><em>{</em><br><em>InitializeComponent();</em></p>
+<p><em>}</em></p>
+<p><em><strong>protected override void OnAppearing()</strong></em><br><em><strong>{</strong></em><br><em><strong>base.OnAppearing();</strong></em><br><em>Limpiar();</em>  </p>
+<p><em><strong>}</strong></em></p>
+<p><em>private void Limpiar()</em><br><em>{</em><br><em>// 1. Limpiar las fuentes de datos de las listas</em><br><em>lvAutorEditorial.ItemsSource = null;</em><br><em>lvTitulo.ItemsSource = null;</em></p>
+<p><em>// 2. Limpiar la selección visual de los <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216410" title="ListView">ListView</a></em><br><em>lvAutorEditorial.SelectedItem = null;</em><br><em>lvTitulo.SelectedItem = null;</em></p>
+<p><em>// 3. Limpiar la imagen de portada</em><br><em>ImagenPortada.Source = null;</em></p>
+<p><em>// 4. Desmarcar los RadioButtons (ajusta los nombres si se llaman diferente en tu XAML)</em><br><em>if (radioButtonAutor != null) radioButtonAutor.IsChecked = false;</em><br><em>if (radioButtonEditorial != null) radioButtonEditorial.IsChecked = false;</em><br><em>}</em></p>
+<h6 id="esto-es-exactamente-lo-que-hace-paso-a-paso-al-añadir-onappearing"><strong>Esto es exactamente lo que hace paso a paso al añadir OnAppearing:</strong></h6>
+<ol>
+<li>El detonante (OnAppearing)</li>
+</ol>
+<p>Cuando el usuario navega hacia esta página (ya sea porque entra por primera vez o porque presionó el botón &quot;Atrás&quot; desde otra pantalla), .NET MAUI dispara automáticamente este método.<br>• Primero, se ejecuta base.OnAppearing() para asegurarse de que la pantalla se prepare correctamente a nivel de sistema.<br>• Inmediatamente después, el código salta a ejecutar la función Limpiar().</p>
+<ol start="2">
+<li>El proceso de limpieza (¿Qué hace Limpiar()?)</li>
+</ol>
+<p>La función borra el estado visual de la página en cuatro bloques:<br>• Vacía el contenido de las listas (Punto 1): Al hacer ItemsSource = null en lvAutorEditorial y lvTitulo, la aplicación desconecta los datos que se estaban mostrando en los <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216410" title="ListView">ListView</a>. Las listas en la pantalla se quedan visualmente en blanco.<br>• Quita el sombreado de selección (Punto 2): Cuando un usuario toca un elemento en una lista, este se queda marcado/resaltado. Al poner SelectedItem = null, se borra esa selección activa para que no aparezca nada marcado por error al regresar.<br>• Borra la imagen (Punto 3): Quita la foto o carátula que estuviera cargada en el control ImagenPortada (Source = null), dejándolo transparente o vacío.<br>• Reinicia los filtros (Punto 4): Si el usuario había marcado un filtro (por ejemplo, buscar por &quot;Autor&quot; o por &quot;Editorial&quot;), los <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216452" title="Radiobutton">RadioButton</a> vuelven a su estado inicial desmarcado (IsChecked = false).</p>
+<h6 id="por-qué-es-una-buena-práctica-ponerlo-aquí-y-no-en-el-constructor"><strong>¿Por qué es una buena práctica ponerlo aquí y no en el Constructor?</strong></h6>
+<p>Si pusieras este código dentro de public Consulta(), solo se ejecutaría la primerísima vez que la página se crea.<br>Al ponerlo en OnAppearing, te aseguras de que si el usuario va a otra pantalla y luego regresa a la pantalla de Consulta, la pantalla no mantendrá los datos viejos de la última búsqueda, sino que estará lista y limpia para una nueva consulta.</p>
+<p><strong>Adjuntos de la tarea:</strong></p>
+<ul>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/Astronomy.otf">Astronomy.otf</a> — publicado el 13 de octubre de 2026, 10:51</p>
+</li>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/Best-Quality.otf">Best-Quality.otf</a> — publicado el 13 de octubre de 2026, 10:51</p>
+</li>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/imagenbiblioteca.jpg">imagenbiblioteca.jpg</a> — publicado el 13 de octubre de 2026, 10:51</p>
+</li>
+<li><p><a href="../../../fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad%203%20-%20Biblioteca/Archivos/portadas.zip">portadas.zip</a> — publicado el 13 de octubre de 2026, 10:51</p>
+</li>
+</ul>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/assign/view.php?id=217077">tarea del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Enunciado conservado y revisado. La solución del profesor se ha leído archivo por archivo (revisión documental, 2026-11-30); <strong>no se ha compilado ni ejecutado</strong> ninguna aplicación MAUI: en este equipo no hay SDK de .NET y la solución apunta a plataformas móviles y Windows. Los defectos señalados son de lectura del código.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Código del enunciado escrito como texto</p>
+<p>El enunciado del aula escribe el código del doble clic y de <code>OnAppearing</code> como prosa en negrita y cursiva (así viene del aula). Transcripción en un bloque C#, fuera del texto docente y sin cambiar el código:</p>
+<pre><code class="language-csharp">private const int TiempoDobleClic = 300; // Tiempo en milisegundos para considerar un doble clic
+private DateTime _ultimaHoraClic;
+private object _ultimoElementoClicado;
+
+<p>private void lvTitulo_ItemTapped(object sender, ItemTappedEventArgs e)
+{
+    var horaActual = DateTime.Now;
+    var diferenciaTiempo = (horaActual - _ultimaHoraClic).TotalMilliseconds;</p>
+<pre><code>if (_ultimoElementoClicado == e.Item &amp;amp;&amp;amp; diferenciaTiempo &amp;lt;= TiempoDobleClic)
+{
+    // Se detectó un doble clic
+    _ultimaHoraClic = DateTime.MinValue;
+    _ultimoElementoClicado = null;
+    AlHacerDobleClicEnElemento(e.Item); // Método para manejar el doble clic
+}
+else
+{
+    // Primer clic
+    _ultimaHoraClic = horaActual;
+    _ultimoElementoClicado = e.Item;
+}
+</code></pre>
+<p>}</p>
+<p>private void AlHacerDobleClicEnElemento(object elemento)
+{
+    if (elemento != null)
+    {
+        string tituloSeleccionado = elemento.ToString();
+        var libroSeleccionado = Biblioteca.Libros[tituloSeleccionado];</p>
+<pre><code>    // Cargar la imagen de la portada
+    ImagenPortada.Source = ImageSource.FromFile(libroSeleccionado.ImagenPortada);
+}
+</code></pre>
+<p>}</p>
+<p>protected override void OnAppearing()
+{
+    base.OnAppearing();
+    Limpiar();
+}
+</code></pre></p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Aclaración — Comparación de `e.Item`</p>
+<p>El doble clic compara <code>_ultimoElementoClicado == e.Item</code> como <code>object</code>: para cadenas compara referencias, que coinciden porque <code>ItemsSource</code> es la misma lista de títulos; funciona, aunque <code>Equals</code> expresaría mejor la intención.</p>
+</div>
+
+
+<h2 id="mapa-de-la-solución-del-profesor">Mapa de la solución del profesor</h2>
+<p>Cada archivo relevante tiene su nota con el código literal, qué hace, paso a paso y puntos de atención. Se omiten las plantillas sin cambios (<code>Platforms</code>, estilos, <code>MauiProgram.cs</code>). Los proyectos completos y los ZIP originales están en <code>Fuentes/DI/aula-virtual/Actividades/Soluciones del profesor</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Qué contiene</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AppShell.xaml</code></td>
+<td><code>TabBar</code> con Principal, Alta y Consulta</td>
+</tr>
+<tr>
+<td><code>MainPage.xaml</code></td>
+<td>Portada con imagen de fondo</td>
+</tr>
+<tr>
+<td><code>Libro.cs</code></td>
+<td>Modelo: título, autor, editorial y ruta de la portada</td>
+</tr>
+<tr>
+<td><code>Biblioteca.cs</code></td>
+<td>Colección estática compartida (<code>SortedDictionary</code>)</td>
+</tr>
+<tr>
+<td><code>Alta.xaml</code></td>
+<td>Formulario en <code>Grid</code> de tres columnas</td>
+</tr>
+<tr>
+<td><code>Alta.xaml.cs</code></td>
+<td>Validar, guardar, limpiar y elegir la portada</td>
+</tr>
+<tr>
+<td><code>Consulta.xaml</code></td>
+<td><code>RadioButton</code>, dos <code>ListView</code> e imagen</td>
+</tr>
+<tr>
+<td><code>Consulta.xaml.cs</code></td>
+<td>Filtrado con LINQ y portada al tocar un título</td>
+</tr>
+</tbody></table>
+<h2 id="lectura-crítica-de-la-solución-del-profesor">Lectura crítica de la solución del profesor</h2>
+<div class="callout callout-warning"><p class="callout-titulo">Portada anterior tras «Limpiar»</p>
+<p><code>rutaImagenPortada</code> no se limpia en <code>LimpiarCampos</code>: el siguiente libro puede guardarse con la portada anterior sin elegir imagen, saltándose la validación.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Flujo sin liberar</p>
+<p>El <code>Stream</code> de <code>OpenReadAsync</code> se entrega a <code>ImageSource.FromStream(() =&gt; stream)</code> y nunca se libera; además, la lambda devuelve siempre el mismo flujo ya leído si la imagen se vuelve a cargar.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Toque simple en lugar de doble clic</p>
+<p><code>lvTitulo_ItemTapped</code> muestra la portada con un solo toque; no implementa el doble clic que pide el enunciado (el código de ayuda sí lo hace).</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Sin `OnAppearing` de limpieza</p>
+<p><code>Consulta</code> no limpia la página al volver, a diferencia del <code>OnAppearing</code> que describe el enunciado: al regresar se ven la selección y la portada anteriores, y los autores nuevos no aparecen hasta cambiar de <code>RadioButton</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Campo sin uso</p>
+<p>El <code>SortedDictionary</code> <code>biblioteca</code> de <code>Alta</code> no se usa; los libros van a <code>Biblioteca.Libros</code>.</p>
+</div>
+
+
+<div class="callout callout-warning"><p class="callout-titulo">Codificación de los archivos</p>
+<p><code>Alta.xaml.cs</code> y <code>Consulta.xaml.cs</code> están en Windows‑1252.</p>
+</div>
+
+
+<h2 id="dónde-está-mi-solución">Dónde está mi solución</h2>
+<p>Repositorio de laboratorios, carpeta <code>dam2-2026-27-di-labs/practicas/03-biblioteca/</code>: <code>mi-solucion/</code> (mi proyecto), <code>solucion-profesor/</code> (copia de la del profesor) y <code>README.md</code> con el enunciado. Mi proyecto es <code>Biblioteca</code> (con <code>DatosBiblioteca.cs</code>). La comparación detallada no se ha hecho en esta incorporación.</p>
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> el catálogo de controles y herramientas, para localizar el apartado concreto sin duplicar la teoría.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/?view=net-maui-9.0">Controles de .NET MAUI</a> · <a href="https://learn.microsoft.com/es-es/dotnet/maui/fundamentals/shell/?view=net-maui-9.0">Shell</a>. Referencias de .NET MAUI 9.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li><strong>Utiliza</strong> colecciones ordenadas y <a href="../Fundamentos%20de%20CSharp/CSharp%20desde%20Cero/DI%20-%20CSharp%20desde%20Cero%20-%2013%20-%20Consultas%20con%20LINQ.html">LINQ</a>.</li>
+<li><strong>Continúa en</strong> <a href="DI%20-%20Actividad%204%20-%20TienDaApp.html">la Actividad 4</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p>Fuente preparada íntegra: <code>Fuentes/DI/aula-virtual/Actividades/Enunciados/Actividad 3 - Biblioteca/Actividad 3 - Biblioteca - Enunciado.md</code>. Consulta también la cobertura.</p>
+</main>
+</body>
+</html>

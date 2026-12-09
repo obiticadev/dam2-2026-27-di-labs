@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🪟 Navegación Modal en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-navegación-modal-en-net-maui">🪟 Navegación Modal en .NET MAUI</h1>
+<p>PushModalAsync y PopModalAsync: páginas que se superponen sin barra de navegación</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#concepto">El concepto de modal</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#metodos">Métodos de navegación modal</a></li>
+<li><a href="#sin-parametros">Modal sin parámetros</a></li>
+<li><a href="#con-parametros">Modal con parámetros</a></li>
+<li><a href="#cerrar">Formas de cerrar un modal</a></li>
+<li><a href="#ejemplo">Ejemplo práctico completo</a></li>
+<li><a href="#comparativa">Modal vs PushAsync (no modal)</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>La <strong>navegación modal</strong> muestra una página <strong>encima de la actual</strong>, cubriendo la pantalla completa pero manteniendo la página anterior por debajo. Es la navegación típica para:</p>
+<ul>
+<li>Pantallas de <strong>login</strong> o registro.</li>
+<li><strong>Formularios</strong> que el usuario debe completar o cancelar.</li>
+<li><strong>Confirmaciones</strong> o diálogos complejos.</li>
+<li><strong>Páginas temporales</strong> que interrumpen el flujo normal.</li>
+<li><strong>Vistas previas</strong> de imágenes, PDFs, etc.</li>
+</ul>
+<p><img src="assets/modal/01-representacion-visual-modal.png" alt="📱 Representación Visual — Modal"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Modal</p>
+<ul>
+<li>✕</li>
+</ul>
+<p>Iniciar sesión</p>
+<p>🔐 Iniciar sesión</p>
+<p>Esta página está en modo modal. No tiene botón &quot;atrás&quot;, sino un botón &quot;cerrar&quot; o &quot;cancelar&quot;.</p>
+<p> <code>Email</code> 
+ <code>Contraseña</code> </p>
+<ul>
+<li><p>Entrar</p>
+</li>
+<li><p>Cancelar</p>
+</li>
+</ul>
+<p>El modal se cierra con un botón explícito (✕, &quot;Cancelar&quot; o &quot;Cerrar&quot;)</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> Un <strong>modal no forma parte de la pila de navegación</strong> del <code>NavigationPage</code>. Es una capa independiente que se superpone. Por eso:</p>
+<ul>
+<li>No aparece el botón &quot;atrás&quot; automático.</li>
+<li>No se puede volver con gestos del sistema.</li>
+<li>Debe cerrarse explícitamente con <code>PopModalAsync()</code>.</li>
+</ul>
+<h3 id="cuándo-usar-modal">¿Cuándo usar modal?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar modal?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login / registro de usuario</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Formulario que se puede cancelar</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Confirmaciones con muchos datos</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Vista previa de imagen / PDF</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Navegación jerárquica (lista → detalle)</td>
+<td>❌ No (usa <code>PushAsync</code>)</td>
+</tr>
+<tr>
+<td>Flujo con múltiples pasos que el usuario puede abandonar</td>
+<td>✅ Sí</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="concepto"></a></p>
+<h2 id="2-el-concepto-de-modal">2. El concepto de modal</h2>
+<p>Imagina que la navegación con <code>PushAsync</code> es como <strong>apilar platos</strong>. La navegación modal es como <strong>poner un plato encima de la mesa</strong>: no forma parte de la pila, es independiente.</p>
+<p><img src="assets/modal/02-pila-de-navegacion-vs-capa-modal.png" alt="📚 Pila de navegación vs capa modal"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📚 Pila de navegación vs capa modal</p>
+<p>Navegación jerárquica (Push)</p>
+<p>Página 2 (visible)</p>
+<p>↑</p>
+<p>Página 1</p>
+<p>La Página 2 <strong>forma parte</strong> de la pila</p>
+<p>Navegación modal (PushModal)</p>
+<p>Modal (visible)</p>
+<p>↓</p>
+<p>Página 1 (por debajo)</p>
+<p>El modal está <strong>encima</strong>, no en la pila</p>
+</details>
+
+<h3 id="pila-de-modales">Pila de modales</h3>
+<p>Al igual que la pila de navegación, los modales tienen su propia pila. Puedes apilar varios modales uno encima de otro.</p>
+<p><img src="assets/modal/03-pila-de-modales.png" alt="Pila de modales"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>PushModalAsync(LoginPage)</p>
+<p>↓</p>
+<p>Pila de modales: [LoginPage]</p>
+<p>↓</p>
+<p>PushModalAsync(RegistroPage)</p>
+<p>↓</p>
+<p>Pila de modales: [LoginPage, RegistroPage]</p>
+<p>↓</p>
+<p>PopModalAsync()</p>
+<p>↓</p>
+<p>Pila de modales: [LoginPage]</p>
+</details>
+
+<p><strong>📌 Nota importante:</strong> La pila de modales es <strong>independiente</strong> de la pila de navegación. Son dos pilas separadas que coexisten.</p>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="3-estructura-básica">3. Estructura básica</h2>
+<p>La navegación modal <strong>no requiere configuración inicial especial</strong>. Funciona tanto si la app usa <code>NavigationPage</code> como si no. Los métodos están disponibles en cualquier <code>ContentPage</code>.</p>
+<h3 id="xaml-del-modal-ejemplo-mínimo">XAML del modal (ejemplo mínimo)</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.LoginPage&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;15&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;🔐 Iniciar sesión&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Entry Placeholder=&quot;Email&quot; /&gt;
+        &lt;Entry Placeholder=&quot;Contraseña&quot; IsPassword=&quot;True&quot; /&gt;
+
+        &lt;Button Text=&quot;Entrar&quot;
+                Clicked=&quot;OnEntrarClicked&quot; /&gt;
+
+        &lt;Button Text=&quot;Cancelar&quot;
+                Clicked=&quot;OnCancelarClicked&quot;
+                BackgroundColor=&quot;#F0F0F0&quot;
+                TextColor=&quot;#512BD4&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="code-behind-del-modal">Code-behind del modal</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class LoginPage : ContentPage
+{
+    public LoginPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnEntrarClicked(object sender, EventArgs e)
+    {
+        // Simular login
+        await Task.Delay(1000);
+
+        // Cerrar el modal
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        // Cerrar el modal sin hacer login
+        await Navigation.PopModalAsync();
+    }
+}
+</code></pre>
+<p><strong>💡 Nota clave:</strong> Un modal <strong>no tiene botón &quot;atrás&quot; automático</strong>. Por eso es obligatorio ofrecer una forma de cerrarlo: un botón &quot;Cancelar&quot;, una &quot;✕&quot; en la barra, o similar.</p>
+<hr>
+<p><a id="metodos"></a></p>
+<h2 id="4-métodos-de-navegación-modal">4. Métodos de navegación modal</h2>
+<p>Los métodos modales se llaman, al igual que los de navegación, desde la propiedad <code>Navigation</code> de cualquier página.</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+<th>Async</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Navigation.PushModalAsync(page)</code></td>
+<td>Muestra la página en modo modal</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PushModalAsync(page, animated)</code></td>
+<td>Igual, pero con/sin animación</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PopModalAsync()</code></td>
+<td>Cierra el modal actual y vuelve a la página inferior</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.PopModalAsync(animated)</code></td>
+<td>Igual, pero con/sin animación</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><code>Navigation.ModalStack</code></td>
+<td>Colección con las páginas modales apiladas</td>
+<td>❌ No (propiedad)</td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> <code>Navigation.PushAsync</code> y <code>Navigation.PushModalAsync</code> son <strong>completamente independientes</strong>. Las pilas <code>NavigationStack</code> y <code>ModalStack</code> no se mezclan.</p>
+<h3 id="métodos-de-cierre-alternativos">Métodos de cierre alternativos</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Navigation.PopModalAsync()</code></td>
+<td>Cierra el último modal de la pila</td>
+</tr>
+<tr>
+<td><code>Navigation.PopToRootAsync()</code></td>
+<td>⚠️ No aplica a modales. Es solo para la pila de navegación.</td>
+</tr>
+<tr>
+<td><code>Application.Current.MainPage = ...</code></td>
+<td>Reemplaza toda la app (se pierde el modal)</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="sin-parametros"></a></p>
+<h2 id="5-modal-sin-parámetros">5. Modal sin parámetros</h2>
+<p>El caso más sencillo: abrir un modal desde una página sin pasarle datos.</p>
+<h3 id="mainpagexaml--botón-para-abrir-el-modal">MainPage.xaml — Botón para abrir el modal</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.MainPage&quot;
+             Title=&quot;Inicio&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;🏠 Página principal&quot;
+               FontSize=&quot;24&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Button Text=&quot;🔐 Iniciar sesión (modal)&quot;
+                Clicked=&quot;OnAbrirLoginClicked&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="mainpagexamlcs">MainPage.xaml.cs</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class MainPage : ContentPage
+{
+    public MainPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnAbrirLoginClicked(object sender, EventArgs e)
+    {
+        // Abrir el modal
+        await Navigation.PushModalAsync(new LoginPage());
+    }
+}
+</code></pre>
+<h3 id="loginpagexamlcs--cerrar-el-modal">LoginPage.xaml.cs — Cerrar el modal</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class LoginPage : ContentPage
+{
+    public LoginPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnEntrarClicked(object sender, EventArgs e)
+    {
+        // Lógica de login...
+
+        // Cerrar el modal
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        // Cerrar sin hacer nada
+        await Navigation.PopModalAsync();
+    }
+}
+</code></pre>
+<p><img src="assets/modal/04-flujo-modal-sin-parametros.png" alt="📱 Flujo modal sin parámetros"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Flujo modal sin parámetros</p>
+<p>🏠 Página principal</p>
+<p>Botón: &quot;Iniciar sesión (modal)&quot;</p>
+<ul>
+<li>✕</li>
+</ul>
+<p>Iniciar sesión</p>
+<p>🔐 Iniciar sesión</p>
+<p> <code>Email</code> 
+ <code>Contraseña</code> </p>
+<ul>
+<li><p>Entrar</p>
+</li>
+<li><p>Cancelar</p>
+</li>
+</ul>
+<p>El modal cubre la pantalla completa. La página de fondo queda visible por debajo.</p>
+</details>
+
+<hr>
+<p><a id="con-parametros"></a></p>
+<h2 id="6-modal-con-parámetros">6. Modal con parámetros</h2>
+<p>Al igual que con <code>PushAsync</code>, para pasar datos a un modal se usa el <strong>constructor parametrizado</strong>. Es la forma más limpia y tipada.</p>
+<h3 id="ejemplo-modal-de-confirmación-con-datos">Ejemplo: modal de confirmación con datos</h3>
+<h4 id="mainpagexamlcs--abrir-modal-pasando-datos">MainPage.xaml.cs — Abrir modal pasando datos</h4>
+<pre><code class="language-csharp">private async void OnEliminarProductoClicked(object sender, EventArgs e)
+{
+    var producto = new Producto
+    {
+        Id = 1,
+        Nombre = &quot;Laptop Pro 15&quot;,
+        Precio = 1299.99m
+    };
+
+    // Abrir modal pasando el producto por constructor
+    bool confirmado = await ConfirmarEliminacionAsync(producto);
+
+    if (confirmado)
+    {
+        await DisplayAlert(&quot;Eliminado&quot;, $&quot;Producto eliminado: {producto.Nombre}&quot;, &quot;OK&quot;);
+    }
+}
+
+// Helper que devuelve un bool según la elección del usuario
+private async Task&lt;bool&gt; ConfirmarEliminacionAsync(Producto producto)
+{
+    var confirmacionPage = new ConfirmarEliminacionPage(producto);
+
+    // Escuchar el resultado a través de un TaskCompletionSource
+    var resultado = await confirmacionPage.EsperarConfirmacionAsync();
+
+    return resultado;
+}
+</code></pre>
+<h4 id="confirmareliminacionpagexaml">ConfirmarEliminacionPage.xaml</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ConfirmarEliminacionPage&quot;&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;30&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Center&quot;&gt;
+
+        &lt;Label Text=&quot;⚠️&quot;
+               FontSize=&quot;60&quot;
+               HorizontalOptions=&quot;Center&quot; /&gt;
+
+        &lt;Label Text=&quot;¿Eliminar producto?&quot;
+               FontSize=&quot;22&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+        &lt;Label x:Name=&quot;ProductoLabel&quot;
+               FontSize=&quot;14&quot;
+               TextColor=&quot;Gray&quot;
+               HorizontalTextAlignment=&quot;Center&quot; /&gt;
+
+        &lt;Grid ColumnDefinitions=&quot;*, *&quot; ColumnSpacing=&quot;10&quot; Margin=&quot;0,20,0,0&quot;&gt;
+            &lt;Button Grid.Column=&quot;0&quot;
+                    Text=&quot;Cancelar&quot;
+                    Clicked=&quot;OnCancelarClicked&quot;
+                    BackgroundColor=&quot;#F0F0F0&quot;
+                    TextColor=&quot;#512BD4&quot; /&gt;
+
+            &lt;Button Grid.Column=&quot;1&quot;
+                    Text=&quot;Eliminar&quot;
+                    Clicked=&quot;OnConfirmarClicked&quot;
+                    BackgroundColor=&quot;#DC3545&quot; /&gt;
+        &lt;/Grid&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="confirmareliminacionpagexamlcs">ConfirmarEliminacionPage.xaml.cs</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class ConfirmarEliminacionPage : ContentPage
+{
+    private readonly Producto _producto;
+    private TaskCompletionSource&lt;bool&gt; _tcs;
+
+    // El constructor recibe el producto
+    public ConfirmarEliminacionPage(Producto producto)
+    {
+        InitializeComponent();
+
+        _producto = producto;
+        ProductoLabel.Text = $&quot;{producto.Nombre} · {producto.Precio:C}&quot;;
+    }
+
+    // Método que la página anterior llama para esperar el resultado
+    public Task&lt;bool&gt; EsperarConfirmacionAsync()
+    {
+        _tcs = new TaskCompletionSource&lt;bool&gt;();
+        return _tcs.Task;
+    }
+
+    private async void OnConfirmarClicked(object sender, EventArgs e)
+    {
+        // Devolver true y cerrar el modal
+        _tcs?.TrySetResult(true);
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        // Devolver false y cerrar el modal
+        _tcs?.TrySetResult(false);
+        await Navigation.PopModalAsync();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        // Si el modal se cierra de alguna otra forma, devolver false
+        _tcs?.TrySetResult(false);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong> El patrón <code>TaskCompletionSource</code> permite que la página que abre el modal <strong>espere de forma asíncrona</strong> el resultado, como si fuera una llamada a un método. Es muy útil para modales de confirmación.</p>
+<h3 id="alternativa-callback-más-simple-para-casos-pequeños">Alternativa: callback (más simple para casos pequeños)</h3>
+<pre><code class="language-csharp">// En MainPage.xaml.cs
+private async void OnEliminarProductoClicked(object sender, EventArgs e)
+{
+    var producto = new Producto { Nombre = &quot;Laptop Pro 15&quot; };
+
+    var confirmarPage = new ConfirmarEliminacionPage(
+        producto,
+        onConfirmado: async () =&gt;
+        {
+            await DisplayAlert(&quot;Éxito&quot;, &quot;Producto eliminado&quot;, &quot;OK&quot;);
+        });
+
+    await Navigation.PushModalAsync(confirmarPage);
+}
+</code></pre>
+<pre><code class="language-csharp">// En ConfirmarEliminacionPage.xaml.cs
+public partial class ConfirmarEliminacionPage : ContentPage
+{
+    private readonly Producto _producto;
+    private readonly Func&lt;Task&gt; _onConfirmado;
+
+    public ConfirmarEliminacionPage(Producto producto, Func&lt;Task&gt; onConfirmado)
+    {
+        InitializeComponent();
+        _producto = producto;
+        _onConfirmado = onConfirmado;
+        ProductoLabel.Text = producto.Nombre;
+    }
+
+    private async void OnConfirmarClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopModalAsync();
+        await _onConfirmado?.Invoke();
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopModalAsync();
+    }
+}
+</code></pre>
+<p><strong>📌 Cuándo usar cada forma:</strong></p>
+<ul>
+<li><strong>Constructor parametrizado:</strong> Para pasar datos <em>hacia</em> el modal.</li>
+<li><strong>Callback:</strong> Para que el modal notifique a la página anterior (casos simples).</li>
+<li><strong>TaskCompletionSource:</strong> Para esperar el resultado de forma asíncrona como si fuera una llamada a un método (casos más complejos).</li>
+</ul>
+<hr>
+<p><a id="cerrar"></a></p>
+<h2 id="7-formas-de-cerrar-un-modal">7. Formas de cerrar un modal</h2>
+<p>Un modal <strong>no tiene botón &quot;atrás&quot; automático</strong>. Hay que ofrecer al usuario una forma explícita de cerrarlo. Estas son las formas habituales:</p>
+<h3 id="71-botón-cancelar--cerrar-en-el-contenido">7.1 Botón &quot;Cancelar&quot; / &quot;Cerrar&quot; en el contenido</h3>
+<p>La más sencilla y común. Un botón al final del contenido del modal.</p>
+<pre><code class="language-xml">&lt;Button Text=&quot;Cancelar&quot;
+        Clicked=&quot;OnCancelarClicked&quot;
+        BackgroundColor=&quot;#F0F0F0&quot;
+        TextColor=&quot;#512BD4&quot; /&gt;
+</code></pre>
+<h3 id="72-botón--en-la-barra-superior">7.2 Botón &quot;✕&quot; en la barra superior</h3>
+<p>Un botón de cerrar en la parte superior del modal. Da más sensación de &quot;ventana&quot;.</p>
+<pre><code class="language-xml">&lt;Grid RowDefinitions=&quot;Auto, *&quot;&gt;
+
+    &lt;!-- Barra superior --&gt;
+    &lt;Grid Grid.Row=&quot;0&quot;
+          BackgroundColor=&quot;#512BD4&quot;
+          Padding=&quot;10&quot;&gt;
+
+        &lt;Button Text=&quot;✕&quot;
+                HorizontalOptions=&quot;Start&quot;
+                BackgroundColor=&quot;Transparent&quot;
+                TextColor=&quot;White&quot;
+                FontSize=&quot;18&quot;
+                Clicked=&quot;OnCerrarClicked&quot; /&gt;
+
+        &lt;Label Text=&quot;Iniciar sesión&quot;
+               TextColor=&quot;White&quot;
+               FontAttributes=&quot;Bold&quot;
+               HorizontalOptions=&quot;Center&quot;
+               VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;/Grid&gt;
+
+    &lt;!-- Contenido --&gt;
+    &lt;VerticalStackLayout Grid.Row=&quot;1&quot; Padding=&quot;20&quot;&gt;
+        &lt;!-- ... --&gt;
+    &lt;/VerticalStackLayout&gt;
+
+&lt;/Grid&gt;
+</code></pre>
+<h3 id="73-toolbaritem-dentro-de-un-navigationpage-modal">7.3 ToolbarItem dentro de un NavigationPage modal</h3>
+<p>Puedes envolver el modal en su propio <code>NavigationPage</code> para tener una barra de navegación dentro del modal.</p>
+<pre><code class="language-csharp">// Abrir el modal dentro de un NavigationPage
+var modalPage = new LoginPage();
+
+await Navigation.PushModalAsync(new NavigationPage(modalPage)
+{
+    BarBackgroundColor = Color.FromArgb(&quot;#512BD4&quot;),
+    BarTextColor = Colors.White
+});
+</code></pre>
+<p>Y en el modal, usar <code>ToolbarItems</code> para añadir acciones:</p>
+<pre><code class="language-xml">&lt;ContentPage ...&gt;
+
+    &lt;ContentPage.ToolbarItems&gt;
+        &lt;ToolbarItem Text=&quot;Cancelar&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;0&quot;
+                     Clicked=&quot;OnCancelarClicked&quot; /&gt;
+    &lt;/ContentPage.ToolbarItems&gt;
+
+    &lt;!-- Contenido --&gt;
+
+&lt;/ContentPage&gt;
+</code></pre>
+<p><img src="assets/modal/05-modal-dentro-de-un-navigationpage.png" alt="📱 Modal dentro de un NavigationPage"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Modal dentro de un NavigationPage</p>
+<p>Iniciar sesión
+Cancelar</p>
+<p>🔐 Iniciar sesión</p>
+<p> <code>Email</code> 
+ <code>Contraseña</code> </p>
+<ul>
+<li>Entrar</li>
+</ul>
+<p>El modal tiene su propia barra de navegación con el botón &quot;Cancelar&quot;</p>
+</details>
+
+<p><strong>💡 Consejo:</strong> Envolver el modal en un <code>NavigationPage</code> es muy útil cuando necesitas:</p>
+<ul>
+<li>Una barra superior con título y botones.</li>
+<li>Navegación interna dentro del propio modal (por ejemplo, un wizard de varios pasos).</li>
+<li>Aspecto visual más &quot;de app&quot; y menos &quot;de pantalla completa&quot;.</li>
+</ul>
+<h3 id="comparativa-de-las-formas-de-cierre">Comparativa de las formas de cierre</h3>
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Cuándo usar</th>
+<th>Complejidad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Botón &quot;Cancelar&quot;</td>
+<td>Formularios simples</td>
+<td>🟢 Baja</td>
+</tr>
+<tr>
+<td>Botón &quot;✕&quot; en la barra</td>
+<td>Modales tipo &quot;ventana&quot;</td>
+<td>🟢 Baja</td>
+</tr>
+<tr>
+<td>NavigationPage + ToolbarItems</td>
+<td>Modales complejos o con navegación interna</td>
+<td>🟡 Media</td>
+</tr>
+<tr>
+<td>Gesto &quot;swipe down&quot; (iOS)</td>
+<td>Modales tipo &quot;hoja&quot; (sheet)</td>
+<td>🟡 Media (requiere configuración)</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="8-ejemplo-práctico-completo">8. Ejemplo práctico completo</h2>
+<p>Vamos a crear una pantalla con una lista de tareas. Al pulsar sobre una tarea, se abre un <strong>modal</strong> para editarla. El modal puede <strong>guardar</strong> o <strong>cancelar</strong>, y la lista principal se actualiza con el resultado.</p>
+<p><img src="assets/modal/06-flujo-del-ejemplo.png" alt="📱 Flujo del ejemplo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Flujo del ejemplo</p>
+<p>Mis tareas</p>
+<p>✅ Comprar pan</p>
+<p>⏳ Llamar al médico</p>
+<p>✅ Estudiar MAUI</p>
+<ol>
+<li>Lista</li>
+</ol>
+<p>→</p>
+<ul>
+<li>✕</li>
+</ul>
+<p>Editar tarea</p>
+<p><code>Comprar pan</code> </p>
+<ul>
+<li><p>Guardar</p>
+</li>
+<li><p>Cancelar</p>
+</li>
+</ul>
+<ol start="2">
+<li>Modal de edición</li>
+</ol>
+</details>
+
+<h3 id="modelo--tarea">Modelo — Tarea</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public class Tarea
+{
+    public int Id { get; set; }
+    public string Titulo { get; set; }
+    public bool Completada { get; set; }
+}
+</code></pre>
+<h3 id="appxamlcs">App.xaml.cs</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class App : Application
+{
+    public App()
+    {
+        InitializeComponent();
+
+        MainPage = new NavigationPage(new TareasPage())
+        {
+            BarBackgroundColor = Color.FromArgb(&quot;#512BD4&quot;),
+            BarTextColor = Colors.White
+        };
+    }
+}
+</code></pre>
+<h3 id="tareaspagexaml--lista-de-tareas">TareasPage.xaml — Lista de tareas</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.TareasPage&quot;
+             Title=&quot;Mis tareas&quot;&gt;
+
+    &lt;Grid RowDefinitions=&quot;*, Auto&quot;&gt;
+
+        &lt;CollectionView Grid.Row=&quot;0&quot;
+                        x:Name=&quot;TareasCollectionView&quot;
+                        SelectionMode=&quot;Single&quot;
+                        SelectionChanged=&quot;OnTareaSeleccionada&quot;&gt;
+
+            &lt;CollectionView.ItemTemplate&gt;
+                &lt;DataTemplate&gt;
+                    &lt;Border Stroke=&quot;LightGray&quot;
+                            Padding=&quot;15&quot;
+                            Margin=&quot;10,5&quot;&gt;
+                        &lt;Border.StrokeShape&gt;
+                            &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                        &lt;/Border.StrokeShape&gt;
+
+                        &lt;HorizontalStackLayout Spacing=&quot;15&quot;&gt;
+                            &lt;Label Text=&quot;{Binding Completada, Converter={StaticResource CheckConverter}}&quot;
+                                   FontSize=&quot;20&quot;
+                                   VerticalOptions=&quot;Center&quot; /&gt;
+                            &lt;Label Text=&quot;{Binding Titulo}&quot;
+                                   FontSize=&quot;16&quot;
+                                   VerticalOptions=&quot;Center&quot; /&gt;
+                        &lt;/HorizontalStackLayout&gt;
+                    &lt;/Border&gt;
+                &lt;/DataTemplate&gt;
+            &lt;/CollectionView.ItemTemplate&gt;
+
+        &lt;/CollectionView&gt;
+
+        &lt;Button Grid.Row=&quot;1&quot;
+                Text=&quot;➕ Nueva tarea&quot;
+                Clicked=&quot;OnNuevaTareaClicked&quot;
+                Margin=&quot;20&quot;
+                BackgroundColor=&quot;#512BD4&quot; /&gt;
+
+    &lt;/Grid&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="tareaspagexamlcs">TareasPage.xaml.cs</h3>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class TareasPage : ContentPage
+{
+    public ObservableCollection&lt;Tarea&gt; Tareas { get; set; }
+
+    public TareasPage()
+    {
+        InitializeComponent();
+
+        Tareas = new ObservableCollection&lt;Tarea&gt;
+        {
+            new Tarea { Id = 1, Titulo = &quot;Comprar pan&quot;, Completada = true },
+            new Tarea { Id = 2, Titulo = &quot;Llamar al médico&quot;, Completada = false },
+            new Tarea { Id = 3, Titulo = &quot;Estudiar MAUI&quot;, Completada = true }
+        };
+
+        TareasCollectionView.ItemsSource = Tareas;
+    }
+
+    // Al pulsar sobre una tarea, abrir modal de edición
+    private async void OnTareaSeleccionada(object sender, SelectionChangedEventArgs e)
+    {
+        var tarea = e.CurrentSelection.FirstOrDefault() as Tarea;
+
+        if (tarea == null) return;
+
+        // Limpiar la selección
+        TareasCollectionView.SelectedItem = null;
+
+        // Abrir el modal de edición
+        await AbrirModalEdicionAsync(tarea);
+    }
+
+    private async Task AbrirModalEdicionAsync(Tarea tarea)
+    {
+        // Crear el modal con la tarea y un callback para cuando se guarde
+        var editarPage = new EditarTareaPage(tarea, (tituloEditado) =&gt;
+        {
+            // Este código se ejecuta cuando el modal confirma los cambios
+            tarea.Titulo = tituloEditado;
+
+            // Refrescar la lista
+            var indice = Tareas.IndexOf(tarea);
+            Tareas[indice] = tarea;
+        });
+
+        // Envolver en un NavigationPage para tener una barra con título
+        var navigationModal = new NavigationPage(editarPage)
+        {
+            BarBackgroundColor = Color.FromArgb(&quot;#2B0B98&quot;),
+            BarTextColor = Colors.White
+        };
+
+        // Abrir como modal
+        await Navigation.PushModalAsync(navigationModal);
+    }
+
+    // Crear una nueva tarea desde un modal vacío
+    private async void OnNuevaTareaClicked(object sender, EventArgs e)
+    {
+        var nuevaTarea = new Tarea
+        {
+            Id = Tareas.Count + 1,
+            Titulo = &quot;&quot;,
+            Completada = false
+        };
+
+        var editarPage = new EditarTareaPage(nuevaTarea, (tituloEditado) =&gt;
+        {
+            nuevaTarea.Titulo = tituloEditado;
+            Tareas.Add(nuevaTarea);
+        });
+
+        var navigationModal = new NavigationPage(editarPage)
+        {
+            BarBackgroundColor = Color.FromArgb(&quot;#2B0B98&quot;),
+            BarTextColor = Colors.White
+        };
+
+        await Navigation.PushModalAsync(navigationModal);
+    }
+}
+</code></pre>
+<h3 id="editartareapagexaml--modal-de-edición">EditarTareaPage.xaml — Modal de edición</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.EditarTareaPage&quot;
+             Title=&quot;Editar tarea&quot;&gt;
+
+    &lt;ContentPage.ToolbarItems&gt;
+        &lt;ToolbarItem Text=&quot;Cancelar&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;0&quot;
+                     Clicked=&quot;OnCancelarClicked&quot; /&gt;
+
+        &lt;ToolbarItem Text=&quot;Guardar&quot;
+                     Order=&quot;Primary&quot;
+                     Priority=&quot;1&quot;
+                     Clicked=&quot;OnGuardarClicked&quot; /&gt;
+    &lt;/ContentPage.ToolbarItems&gt;
+
+    &lt;VerticalStackLayout Padding=&quot;20&quot;
+                         Spacing=&quot;20&quot;
+                         VerticalOptions=&quot;Start&quot;&gt;
+
+        &lt;Label Text=&quot;Título de la tarea:&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+
+        &lt;Entry x:Name=&quot;TituloEntry&quot;
+               Placeholder=&quot;Ej: Comprar pan&quot;
+               ClearButtonVisibility=&quot;WhileEditing&quot;
+               ReturnType=&quot;Done&quot;
+               Completed=&quot;OnGuardarClicked&quot; /&gt;
+
+        &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+            &lt;Switch x:Name=&quot;CompletadaSwitch&quot; /&gt;
+            &lt;Label Text=&quot;Marcar como completada&quot;
+                   VerticalOptions=&quot;Center&quot; /&gt;
+        &lt;/HorizontalStackLayout&gt;
+
+        &lt;Button Text=&quot;Guardar cambios&quot;
+                Clicked=&quot;OnGuardarClicked&quot;
+                Margin=&quot;0,20,0,0&quot;
+                BackgroundColor=&quot;#512BD4&quot; /&gt;
+
+        &lt;Button Text=&quot;Cancelar&quot;
+                Clicked=&quot;OnCancelarClicked&quot;
+                BackgroundColor=&quot;#F0F0F0&quot;
+                TextColor=&quot;#512BD4&quot; /&gt;
+
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="editartareapagexamlcs">EditarTareaPage.xaml.cs</h3>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class EditarTareaPage : ContentPage
+{
+    private readonly Tarea _tarea;
+    private readonly Action&lt;string&gt; _onGuardado;
+
+    public EditarTareaPage(Tarea tarea, Action&lt;string&gt; onGuardado)
+    {
+        InitializeComponent();
+
+        _tarea = tarea;
+        _onGuardado = onGuardado;
+
+        // Rellenar los campos con los datos actuales
+        TituloEntry.Text = tarea.Titulo;
+        CompletadaSwitch.IsToggled = tarea.Completada;
+    }
+
+    private async void OnGuardarClicked(object sender, EventArgs e)
+    {
+        string titulo = TituloEntry.Text?.Trim() ?? &quot;&quot;;
+
+        if (string.IsNullOrEmpty(titulo))
+        {
+            await DisplayAlert(&quot;Aviso&quot;, &quot;El título no puede estar vacío&quot;, &quot;OK&quot;);
+            return;
+        }
+
+        // Actualizar la tarea
+        _tarea.Titulo = titulo;
+        _tarea.Completada = CompletadaSwitch.IsToggled;
+
+        // Avisar a la página anterior
+        _onGuardado?.Invoke(titulo);
+
+        // Cerrar el modal
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnCancelarClicked(object sender, EventArgs e)
+    {
+        // Cerrar el modal sin guardar
+        await Navigation.PopModalAsync();
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li>El modal se abre con <code>PushModalAsync</code>.</li>
+<li>Está envuelto en un <code>NavigationPage</code> para tener barra con título y <code>ToolbarItems</code>.</li>
+<li>El &quot;Cancelar&quot; y el &quot;Guardar&quot; están en la barra superior.</li>
+<li>El callback <code>_onGuardado</code> permite que la página principal actualice la lista cuando el modal confirma.</li>
+<li>Al cancelar, no se llama al callback y el modal simplemente se cierra.</li>
+<li>El modal recibe la tarea por constructor y un callback para devolver el resultado.</li>
+</ul>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="9-modal-vs-pushasync-no-modal">9. Modal vs PushAsync (no modal)</h2>
+<h4 id="-modal-pushmodalasync">🪟 Modal (PushModalAsync)</h4>
+<ul>
+<li>Se superpone a la página actual</li>
+<li>No tiene botón &quot;atrás&quot; automático</li>
+<li>Pila independiente</li>
+<li>Ideal para login, formularios, confirmaciones</li>
+<li>No tiene historial de navegación</li>
+</ul>
+<h4 id="-push-pushasync">🧭 Push (PushAsync)</h4>
+<ul>
+<li>Forma parte de la pila de navegación</li>
+<li>Botón &quot;atrás&quot; automático</li>
+<li>Barra de navegación</li>
+<li>Ideal para flujos jerárquicos</li>
+<li>No tan &quot;interruptivo&quot;</li>
+</ul>
+<h3 id="tabla-comparativa-detallada">Tabla comparativa detallada</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Modal (PushModalAsync)</th>
+<th>Push (PushAsync)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Botón &quot;atrás&quot; automático</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Barra de navegación</strong></td>
+<td>❌ No (a menos que envuelvas en NavigationPage)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Pila independiente</strong></td>
+<td>✅ Sí (ModalStack)</td>
+<td>✅ Sí (NavigationStack)</td>
+</tr>
+<tr>
+<td><strong>Requiere cerrar explícitamente</strong></td>
+<td>✅ Sí</td>
+<td>❌ No (el usuario puede volver atrás)</td>
+</tr>
+<tr>
+<td><strong>Se puede navegar dentro</strong></td>
+<td>✅ Sí (con NavigationPage)</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Sensación visual</strong></td>
+<td>&quot;Ventana encima&quot;</td>
+<td>&quot;Siguiente página&quot;</td>
+</tr>
+<tr>
+<td><strong>Caso de uso</strong></td>
+<td>Login, formularios, confirmaciones</td>
+<td>Lista → detalle, wizards</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿Es un flujo que el usuario puede &quot;cancelar&quot;? → <strong>Modal</strong></li>
+<li>¿Es una pantalla que interrumpe el flujo? → <strong>Modal</strong></li>
+<li>¿Es una navegación secuencial con posibilidad de volver atrás? → <strong>Push</strong></li>
+<li>¿Es un flujo jerárquico (lista → detalle)? → <strong>Push</strong></li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Ofrece siempre una forma clara de cerrar el modal (botón &quot;Cancelar&quot;, &quot;✕&quot;, o <code>ToolbarItem</code>).</li>
+<li>Envuelve el modal en un <code>NavigationPage</code> cuando necesites una barra superior con título y acciones.</li>
+<li>Usa el constructor parametrizado para pasar datos al modal.</li>
+<li>Usa callbacks o <code>TaskCompletionSource</code> para devolver resultados.</li>
+<li>Llama siempre a <code>PopModalAsync()</code> con <code>await</code> para evitar cierres prematuros.</li>
+<li>En modales críticos (eliminaciones, compras), pide confirmación o hazlo reversible.</li>
+<li>Usa <code>OnDisappearing</code> para manejar el caso de cierre inesperado.</li>
+<li>Diferencia visualmente el modal (color de barra distinto, fondo, etc.).</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>No ofrecer forma de cerrar el modal:</strong> El usuario queda atrapado sin poder volver.</li>
+<li><strong>Usar <code>PopAsync</code> para cerrar un modal:</strong> No funciona. Debe ser <code>PopModalAsync</code>.</li>
+<li><strong>Usar <code>PopModalAsync</code> cuando no hay modales:</strong> Lanza una excepción.</li>
+<li><strong>Olvidar el <code>await</code>:</strong> Puede provocar comportamientos extraños si el usuario interactúa rápidamente.</li>
+<li><strong>Abrir un modal desde un modal sin control:</strong> Puedes acabar con una pila de modales difícil de manejar.</li>
+<li><strong>No manejar el caso &quot;cerrar sin confirmar&quot;:</strong> Si el usuario cierra el modal de forma inesperada, la página anterior puede quedar esperando indefinidamente.</li>
+<li><strong>Usar modales para flujos jerárquicos:</strong> Para &quot;lista → detalle&quot; usa <code>PushAsync</code>, no modales.</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;Button Text=&quot;Cancelar&quot;
+        Clicked=&quot;OnCancelarClicked&quot;
+        SemanticProperties.Description=&quot;Cancelar y cerrar la ventana modal&quot; /&gt;
+</code></pre>
+<h3 id="ejemplo-confirmación-antes-de-cerrar-el-modal">Ejemplo: confirmación antes de cerrar el modal</h3>
+<pre><code class="language-csharp">private bool _hayCambiosSinGuardar = false;
+
+private async void OnCancelarClicked(object sender, EventArgs e)
+{
+    if (_hayCambiosSinGuardar)
+    {
+        bool confirmar = await DisplayAlert(
+            &quot;Descartar cambios&quot;,
+            &quot;¿Seguro que quieres salir sin guardar?&quot;,
+            &quot;Sí, descartar&quot;,
+            &quot;No, seguir editando&quot;);
+
+        if (!confirmar) return;
+    }
+
+    await Navigation.PopModalAsync();
+}
+</code></pre>
+<p><strong>📌 Patrón común:</strong> Antes de cerrar un modal con cambios sin guardar, pedir confirmación con <code>DisplayAlert</code>. Evita que el usuario pierda datos por accidente.</p>
+<h3 id="ejemplo-deshabilitar-el-botón-de-cerrar-mientras-se-procesa">Ejemplo: deshabilitar el botón de cerrar mientras se procesa</h3>
+<pre><code class="language-csharp">private async void OnGuardarClicked(object sender, EventArgs e)
+{
+    // Deshabilitar el botón para evitar dobles pulsaciones
+    var boton = (Button)sender;
+    boton.IsEnabled = false;
+
+    try
+    {
+        // Simular operación larga
+        await Task.Delay(2000);
+
+        // Cerrar el modal
+        await Navigation.PopModalAsync();
+    }
+    finally
+    {
+        // Restaurar el botón (por si algo falla)
+        boton.IsEnabled = true;
+    }
+}
+</code></pre>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="11-resumen">11. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Mostrar una página encima de la actual, sin historial de navegación</td>
+</tr>
+<tr>
+<td><strong>Abrir modal</strong></td>
+<td><code>await Navigation.PushModalAsync(new MiPagina())</code></td>
+</tr>
+<tr>
+<td><strong>Abrir modal con NavigationPage</strong></td>
+<td><code>await Navigation.PushModalAsync(new NavigationPage(new MiPagina()))</code></td>
+</tr>
+<tr>
+<td><strong>Cerrar modal</strong></td>
+<td><code>await Navigation.PopModalAsync()</code></td>
+</tr>
+<tr>
+<td><strong>Paso de parámetros</strong></td>
+<td>Por constructor: <code>new MiPagina(dato)</code></td>
+</tr>
+<tr>
+<td><strong>Devolver resultado</strong></td>
+<td>Callback (<code>Action&lt;T&gt;</code>) o <code>TaskCompletionSource</code></td>
+</tr>
+<tr>
+<td><strong>Cerrar el modal</strong></td>
+<td>Botón &quot;Cancelar&quot;, &quot;✕&quot;, o <code>ToolbarItem</code></td>
+</tr>
+<tr>
+<td><strong>Barra de navegación</strong></td>
+<td>No la tiene por defecto. Envuélvelo en <code>NavigationPage</code></td>
+</tr>
+<tr>
+<td><strong>Pila</strong></td>
+<td><code>Navigation.ModalStack</code> (independiente de <code>NavigationStack</code>)</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Login, formularios, confirmaciones, vistas previas</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>PushAsync</code> (navegación jerárquica), <code>DisplayAlert</code> (diálogos simples)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <strong>modales</strong> cuando necesites una página que <strong>interrumpa el flujo</strong> y que el usuario deba <strong>cerrar explícitamente</strong> (login, formularios, confirmaciones). Ofrece siempre una forma clara de cerrarlos. Si necesitas barra superior con acciones, envuélvelos en un <code>NavigationPage</code>. Para flujos jerárquicos (lista → detalle), usa <code>PushAsync</code> en su lugar.</p>
+<p>Guía de Navegación Modal en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/292179/mod_resource/content/2/Modal.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216837">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

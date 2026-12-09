@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 4 · Fusión D01–D04 navegable</title>
+<link rel="stylesheet" href="../_marco/marco.css">
+<link rel="stylesheet" href="nav.css">
+</head>
+<body data-dia="4" data-tipo="fusion">
+<div class="app-ventana" data-titulo="Club Deportivo">
+  <div class="m-shell" data-modo="flyout" id="shell">
+    <nav class="m-nav" id="flyout" aria-label="Flyout del Shell">
+      <button class="m-hamburguesa" type="button" id="hamburguesa" aria-expanded="true" aria-label="Abrir o cerrar el menú"></button>
+      <p class="m-label" id="flyout-cabecera">Club Deportivo</p>
+      <button class="m-nav-item" type="button" data-flyout="club">Club</button>
+      <button class="m-nav-item" type="button" data-flyout="acerca">Acerca del club</button>
+      <button class="m-nav-item" type="button" id="menu-ayuda">Ayuda</button>
+    </nav>
+    <div class="m-contenido">
+      <div class="m-shell" data-modo="tabbar" id="pestanas">
+        <nav class="m-nav" aria-label="Pestañas de Club">
+          <button class="m-nav-item" type="button" data-tab="lista">Socios</button>
+          <button class="m-nav-item" type="button" data-tab="alta">Alta</button>
+        </nav>
+        <div class="m-contenido">
+
+          <section class="pantalla" data-pantalla="lista" data-nombre="Pestaña Socios · lista">
+            <div class="m-barra">
+              <span class="m-barra-titulo" id="titulo-socios" data-solo-temario>Socios</span>
+              <div class="m-titleview" id="titleview" data-ampliacion="Shell.TitleView" data-ancla="#5-ampliación-profesional">
+                <span class="m-logo"></span>
+                <strong>Socios</strong>
+                <span class="m-label" id="titleview-total"></span>
+              </div>
+              <div class="m-toolbar">
+                <button class="m-toolbar-item" type="button" id="nuevo-socio">Nuevo socio</button>
+                <button class="m-toolbar-item m-mas" type="button" id="mas-opciones" aria-label="Más opciones" aria-expanded="false" aria-controls="menu-secundario"></button>
+                <div class="m-menu" id="menu-secundario" hidden>
+                  <button class="m-toolbar-item" type="button">Ayuda</button>
+                </div>
+              </div>
+            </div>
+            <div class="m-pagina">
+              <p class="m-label">Un toque selecciona. Dos toques sobre la misma fila abren su ficha por ruta.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="ejemplos">Cargar ejemplos</button>
+              </div>
+              <div class="m-lista" id="lista" role="listbox" aria-label="Socios" aria-multiselectable="false"></div>
+              <p class="m-vacio" id="vacio">Todavía no hay socios. Pulsa Nuevo socio para dar el primero de alta.</p>
+              <p class="m-label" id="seleccion" aria-live="polite">Ningún socio seleccionado.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="abrir-ficha" disabled>Abrir ficha</button>
+                <button class="m-button" type="button" id="editar" disabled>Editar seleccionado</button>
+                <button class="m-button" type="button" id="borrar" disabled>Borrar seleccionado</button>
+              </div>
+              <p class="m-label">Cargar ejemplos añade dos socios ficticios solo si la lista está vacía. Todo se reinicia al recargar.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="alta" data-nombre="Pestaña Alta">
+            <div class="m-barra"><span class="m-barra-titulo">Alta de socios</span></div>
+            <div class="m-pagina">
+              <h1 class="m-headline">Nuevo socio</h1>
+              <div class="m-grid m-formulario">
+                <label class="m-label" for="nombre">Nombre</label>
+                <input class="m-entry" id="nombre" maxlength="40" placeholder="Nombre y apellidos" aria-describedby="caracteres error">
+                <p class="m-label m-columna" id="caracteres">0 / 40 caracteres</p>
+                <label class="m-label" for="edad">Edad</label>
+                <input class="m-entry" id="edad" inputmode="numeric" placeholder="Entre 16 y 99 años" aria-describedby="error">
+              </div>
+              <p class="m-error" id="error" role="alert" hidden></p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="guardar">Dar de alta</button>
+                <button class="m-button" type="button" id="limpiar">Limpiar</button>
+              </div>
+              <div class="m-pila" aria-live="polite">
+                <p class="m-label" id="total">Socios en esta sesión: 0</p>
+                <p class="m-label" id="sin-altas">Todavía no has dado de alta a ningún socio.</p>
+                <div id="resumen" hidden>
+                  <h2 class="m-subheadline">Último socio dado de alta</h2>
+                  <p class="m-label">Nombre: <span id="resumen-nombre"></span></p>
+                  <p class="m-label">Edad: <span id="resumen-edad"></span></p>
+                </div>
+              </div>
+              <p class="m-label">El resumen nunca lee el borrador. La ficha muestra el socio de la ruta.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="ficha" data-nombre="Detalle por ruta: ficha">
+            <div class="m-barra">
+              <button class="m-atras" type="button" aria-label="Atrás"></button>
+              <span class="m-barra-titulo">Ficha de socio</span>
+              <div class="m-toolbar"><button class="m-toolbar-item" type="button" id="editar-ficha">Editar</button></div>
+            </div>
+            <div class="m-pagina">
+              <p class="m-label" id="sin-ficha">Sin socio en la ruta: abre una ficha desde la pestaña Socios.</p>
+              <div class="m-pila" id="con-ficha" hidden>
+                <p class="m-label" id="ficha-ruta"></p>
+                <div class="m-border m-ficha" id="tarjeta">
+                  <img class="m-imagen m-foto" id="foto-ficha" alt="Foto del socio" hidden>
+                  <p class="m-label" id="sin-foto-ficha">Sin foto</p>
+                  <h2 class="m-subheadline" id="ficha-nombre"></h2>
+                  <p class="m-label" id="ficha-edad"></p>
+                  <p class="m-label" id="ficha-tipo"></p>
+                  <p class="m-label" id="ficha-ventaja"></p>
+                </div>
+                <div class="m-fila m-acciones">
+                  <button class="m-button" type="button" id="vip" aria-pressed="false">Activar VIP</button>
+                  <button class="m-button" type="button" id="bloquear" aria-pressed="false">Bloquear edición</button>
+                </div>
+                <div class="m-pila">
+                  <label class="m-label" for="nombre-carne">Nombre del carné</label>
+                  <input class="m-entry" id="nombre-carne" maxlength="40" aria-describedby="error-ficha">
+                  <p class="m-error" id="error-ficha" role="alert" hidden></p>
+                  <div class="m-fila"><button class="m-button" type="button" id="aplicar">Aplicar nombre</button></div>
+                </div>
+              </div>
+              <div class="m-fila m-acciones">
+                <p class="m-label m-muestra" id="recurso-estatico">Color fijo al abrir</p>
+                <p class="m-label m-muestra" id="recurso-dinamico">Color actual del club</p>
+                <button class="m-button" type="button" id="color">Cambiar color del club</button>
+              </div>
+              <p class="m-label">El color fijo conserva el valor inicial; el actual cambia sin reconstruir la ficha.</p>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="tema">Simular Windows oscuro</button>
+                <p class="m-label" id="tema-actual">Tema del sistema simulado: claro.</p>
+              </div>
+              <p class="m-label">El botón simula el ajuste de Windows: no añade UserAppTheme al ejercicio MAUI.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="acerca" data-nombre="Flyout: Acerca del club">
+            <div class="m-barra"><span class="m-barra-titulo">Acerca del club</span></div>
+            <div class="m-pagina">
+              <p class="m-label">Club Deportivo de barrio, abierto de lunes a sábado.</p>
+              <p class="m-label">Esta sección es otro FlyoutItem: no tiene pestañas.</p>
+            </div>
+          </section>
+
+          <section class="pantalla" data-pantalla="edicion" data-nombre="Modal: editar socio">
+            <div class="m-pagina">
+              <h1 class="m-headline">Editar socio</h1>
+              <p class="m-label" id="sin-edicion">Selecciona un socio en la lista para editarlo.</p>
+              <div class="m-pila" id="con-edicion" hidden>
+                <div class="m-grid m-formulario">
+                  <label class="m-label" for="edit-nombre">Nombre</label>
+                  <input class="m-entry" id="edit-nombre" maxlength="40" aria-describedby="error-edicion">
+                  <label class="m-label" for="edit-edad">Edad</label>
+                  <input class="m-entry" id="edit-edad" inputmode="numeric" aria-describedby="error-edicion">
+                </div>
+                <p class="m-error" id="error-edicion" role="alert" hidden></p>
+                <div class="m-fila m-acciones">
+                  <img class="m-imagen m-foto" id="foto-borrador" alt="Foto del borrador" hidden>
+                  <p class="m-label" id="sin-foto-borrador">Sin foto</p>
+                  <button class="m-button" type="button" id="elegir-foto">Elegir foto local</button>
+                  <input type="file" id="archivo-foto" accept="image/png,image/jpeg" hidden>
+                </div>
+                <p class="m-error" id="error-foto" role="alert" hidden></p>
+                <p class="m-label">Simulación HTML de FilePicker: PNG o JPEG local, sin subidas. La vista previa no se guarda hasta confirmar.</p>
+              </div>
+              <div class="m-fila m-acciones">
+                <button class="m-button" type="button" id="guardar-edicion">Guardar cambios</button>
+                <button class="m-button" type="button" id="cancelar-edicion">Cancelar</button>
+              </div>
+              <p class="m-label">Página modal: Guardar y Cancelar la cierran y vuelven a la página de debajo.</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../_marco/marco.js"></script>
+<script src="dia4.js"></script>
+</body>
+</html>

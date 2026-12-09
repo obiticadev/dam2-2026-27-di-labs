@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🔍 SearchBar en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-searchbar-en-net-maui">🔍 SearchBar en .NET MAUI</h1>
+<p>Guía completa: propiedades, eventos, binding básico y buenas prácticas</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#propiedades">Propiedades principales</a></li>
+<li><a href="#eventos">Eventos</a></li>
+<li><a href="#binding">Binding básico</a></li>
+<li><a href="#filtrado">Filtrado de datos en tiempo real</a></li>
+<li><a href="#ejemplo">Ejemplo práctico completo</a></li>
+<li><a href="#comparativa">SearchBar vs Entry</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>El control <code>SearchBar</code> (barra de búsqueda) es un campo de texto <strong>especializado en búsquedas</strong>. Proporciona una interfaz nativa con icono de búsqueda, texto de sugerencia (<em>placeholder</em>) y botón de borrado. Es el control ideal para filtrar listas, buscar elementos o realizar consultas.</p>
+<p><img src="assets/searchbar/01-representacion-visual-searchbar.png" alt="📱 Representación Visual — SearchBar"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — SearchBar</p>
+<p>🔍 Buscar contactos</p>
+<p>🔍
+Juan
+✕</p>
+<p>👤</p>
+<p>Juan Delgado</p>
+<p><a href="mailto:juan.delgado@email.com">juan.delgado@email.com</a></p>
+<p>👤</p>
+<p>Juanita Pérez</p>
+<p><a href="mailto:juanita.perez@email.com">juanita.perez@email.com</a></p>
+<p>👤</p>
+<p>Juan Carlos Ruiz</p>
+<p><a href="mailto:jc.ruiz@email.com">jc.ruiz@email.com</a></p>
+<p>El SearchBar filtra la lista según el texto introducido</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> El <code>SearchBar</code> es funcionalmente similar a un <code>Entry</code>, pero está <strong>optimizado para búsquedas</strong>: tiene icono nativo, botón de limpiar, y dispara eventos específicos como <code>SearchButtonPressed</code> cuando el usuario pulsa la tecla &quot;Buscar&quot; del teclado.</p>
+<h3 id="cuándo-usar-searchbar">¿Cuándo usar SearchBar?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar SearchBar?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Buscar/filtrar elementos en una lista</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Buscar en una base de datos o API</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Introducir un texto cualquiera (formularios)</td>
+<td>❌ No (usa <code>Entry</code>)</td>
+</tr>
+<tr>
+<td>Introducir contraseña</td>
+<td>❌ No (usa <code>Entry</code> con <code>IsPassword</code>)</td>
+</tr>
+<tr>
+<td>Búsqueda con filtros avanzados</td>
+<td>⚠️ Combina <code>SearchBar</code> + otros controles</td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="2-estructura-básica">2. Estructura básica</h2>
+<h3 id="xaml">XAML</h3>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;SearchBar x:Name=&quot;BusquedaBar&quot;
+               Placeholder=&quot;Buscar contactos...&quot;
+               TextChanged=&quot;OnTextoCambiado&quot;
+               SearchButtonPressed=&quot;OnBuscarPulsado&quot; /&gt;
+
+    &lt;Label x:Name=&quot;ResultadoLabel&quot;
+           Text=&quot;Introduce un texto para buscar&quot;
+           FontSize=&quot;16&quot; /&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h3 id="código-c-equivalente">Código C# equivalente</h3>
+<pre><code class="language-csharp">var searchBar = new SearchBar
+{
+    Placeholder = &quot;Buscar contactos...&quot;
+};
+
+searchBar.TextChanged += (sender, e) =&gt;
+{
+    string texto = e.NewTextValue;
+};
+
+searchBar.SearchButtonPressed += (sender, e) =&gt;
+{
+    // El usuario pulsó &quot;Buscar&quot; en el teclado
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> El <code>SearchBar</code> tiene una apariencia nativa en cada plataforma. En Android muestra un icono de búsqueda a la izquierda, en iOS un campo redondeado con icono, en Windows un campo con icono. No necesitas dibujar nada.</p>
+<hr>
+<p><a id="propiedades"></a></p>
+<h2 id="3-propiedades-principales">3. Propiedades principales</h2>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Text</code></td>
+<td><code>string</code></td>
+<td>Texto actual del SearchBar</td>
+<td><code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>Placeholder</code></td>
+<td><code>string</code></td>
+<td>Texto de sugerencia cuando está vacío</td>
+<td><code>&quot;&quot;</code></td>
+</tr>
+<tr>
+<td><code>PlaceholderColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto del placeholder</td>
+<td>Gris por defecto</td>
+</tr>
+<tr>
+<td><code>TextColor</code></td>
+<td><code>Color</code></td>
+<td>Color del texto introducido</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>CancelButtonColor</code></td>
+<td><code>Color</code></td>
+<td>Color del botón de cancelar (iOS)</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>SearchCommand</code></td>
+<td><code>ICommand</code></td>
+<td>Comando que se ejecuta al pulsar el botón de búsqueda</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>SearchCommandParameter</code></td>
+<td><code>object</code></td>
+<td>Parámetro del SearchCommand</td>
+<td><code>null</code></td>
+</tr>
+<tr>
+<td><code>FontSize</code></td>
+<td><code>double</code></td>
+<td>Tamaño de la fuente</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>FontAttributes</code></td>
+<td><code>FontAttributes</code></td>
+<td>Bold, Italic, None</td>
+<td><code>None</code></td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Habilita o deshabilita el control</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Muestra u oculta el control</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota:</strong> <code>SearchCommand</code> es la alternativa MVVM al evento <code>SearchButtonPressed</code>. Como estamos trabajando sin MVVM, usaremos el evento directamente.</p>
+<h3 id="personalización-de-colores">Personalización de colores</h3>
+<pre><code class="language-xml">&lt;SearchBar Placeholder=&quot;Buscar...&quot;
+           TextColor=&quot;#512BD4&quot;
+           PlaceholderColor=&quot;#999999&quot;
+           CancelButtonColor=&quot;#DC3545&quot; /&gt;
+</code></pre>
+<hr>
+<p><a id="eventos"></a></p>
+<h2 id="4-eventos">4. Eventos</h2>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TextChanged</code></td>
+<td>Se dispara cada vez que el texto cambia (mientras el usuario escribe)</td>
+</tr>
+<tr>
+<td><code>SearchButtonPressed</code></td>
+<td>Se dispara cuando el usuario pulsa el botón &quot;Buscar&quot; del teclado</td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-con-textchanged">Ejemplo con TextChanged</h3>
+<pre><code class="language-xml">&lt;SearchBar x:Name=&quot;BusquedaBar&quot;
+           Placeholder=&quot;Buscar...&quot;
+           TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+&lt;Label x:Name=&quot;ResultadoLabel&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+{
+    // e.OldTextValue: texto anterior
+    // e.NewTextValue: texto nuevo
+    string texto = e.NewTextValue;
+
+    ResultadoLabel.Text = $&quot;Buscando: {texto}&quot;;
+}
+</code></pre>
+<h3 id="ejemplo-con-searchbuttonpressed">Ejemplo con SearchButtonPressed</h3>
+<pre><code class="language-csharp">private void OnBuscarPulsado(object sender, EventArgs e)
+{
+    var searchBar = (SearchBar)sender;
+
+    // Solo buscar cuando el usuario pulse el botón
+    BuscarEnBaseDeDatos(searchBar.Text);
+}
+
+private async void BuscarEnBaseDeDatos(string termino)
+{
+    if (string.IsNullOrWhiteSpace(termino))
+        return;
+
+    await DisplayAlert(&quot;Buscando&quot;, $&quot;Buscando: {termino}&quot;, &quot;OK&quot;);
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> Usa <code>TextChanged</code> si quieres filtrar en tiempo real mientras el usuario escribe (búsqueda local). Usa <code>SearchButtonPressed</code> si quieres esperar a que el usuario pulse &quot;Buscar&quot; (búsqueda en servidor).</p>
+<hr>
+<p><a id="binding"></a></p>
+<h2 id="5-binding-básico">5. Binding básico</h2>
+<p>El binding permite <strong>conectar el SearchBar con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer el texto.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong>. No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h3 id="xaml-con-binding">XAML con Binding</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;SearchBar Placeholder=&quot;Buscar...&quot;
+               Text=&quot;{Binding TextoBusqueda}&quot;
+               TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+    &lt;Label x:Name=&quot;ResultadoLabel&quot;
+           Text=&quot;Introduce un texto&quot;
+           FontSize=&quot;16&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class BusquedaPage : ContentPage
+{
+    // Propiedad normal donde se guarda el texto
+    public string TextoBusqueda { get; set; }
+
+    public BusquedaPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private void OnTextoCambiado(object sender, TextChangedEventArgs e)
+    {
+        ResultadoLabel.Text = $&quot;Buscando: {e.NewTextValue}&quot;;
+    }
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> El binding <code>Text</code> con <code>BindingContext = this</code> es <strong>TwoWay</strong> por defecto en <code>SearchBar</code>. Es decir, cuando el usuario escribe, la propiedad <code>TextoBusqueda</code> se actualiza automáticamente. Cuando tú cambias la propiedad desde C#, el SearchBar se actualiza también.</p>
+<h3 id="ejemplo-limpiar-el-searchbar-desde-código">Ejemplo: limpiar el SearchBar desde código</h3>
+<pre><code class="language-xml">&lt;SearchBar x:Name=&quot;BusquedaBar&quot;
+           Placeholder=&quot;Buscar...&quot;
+           TextChanged=&quot;OnTextoCambiado&quot; /&gt;
+
+&lt;Button Text=&quot;Limpiar búsqueda&quot;
+        Clicked=&quot;OnLimpiarClicked&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnLimpiarClicked(object sender, EventArgs e)
+{
+    // Limpiar el texto del SearchBar
+    BusquedaBar.Text = string.Empty;
+}
+</code></pre>
+<hr>
+<p><a id="filtrado"></a></p>
+<h2 id="6-filtrado-de-datos-en-tiempo-real">6. Filtrado de datos en tiempo real</h2>
+<p>El uso más común del <code>SearchBar</code> es <strong>filtrar una lista en tiempo real</strong>. Aquí es donde <code>ObservableCollection&lt;T&gt;</code> brilla: cuando reemplazamos su contenido, el <code>CollectionView</code> se actualiza automáticamente.</p>
+<p><strong>📌 Patrón de filtrado:</strong></p>
+<ul>
+<li>Mantén dos colecciones: <strong>original</strong> (sin filtrar) y <strong>filtrada</strong> (mostrada en la UI).</li>
+<li>Al escribir en el SearchBar, filtra la colección original y asigna el resultado a la colección filtrada.</li>
+<li>Cuando el SearchBar esté vacío, restaura la colección completa.</li>
+</ul>
+<h3 id="modelo">Modelo</h3>
+<pre><code class="language-csharp">public class Contacto
+{
+    public string Nombre { get; set; }
+    public string Email { get; set; }
+    public string Telefono { get; set; }
+}
+</code></pre>
+<h3 id="xaml-1">XAML</h3>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;10&quot;&gt;
+
+    &lt;SearchBar x:Name=&quot;BusquedaBar&quot;
+               Placeholder=&quot;Buscar contacto por nombre...&quot;
+               TextChanged=&quot;OnBusquedaChanged&quot; /&gt;
+
+    &lt;CollectionView x:Name=&quot;ContactosCollectionView&quot;&gt;
+        &lt;CollectionView.ItemTemplate&gt;
+            &lt;DataTemplate&gt;
+                &lt;HorizontalStackLayout Padding=&quot;15&quot; Spacing=&quot;15&quot;&gt;
+                    &lt;Label Text=&quot;👤&quot; FontSize=&quot;24&quot; VerticalOptions=&quot;Center&quot; /&gt;
+                    &lt;VerticalStackLayout VerticalOptions=&quot;Center&quot;&gt;
+                        &lt;Label Text=&quot;{Binding Nombre}&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                        &lt;Label Text=&quot;{Binding Email}&quot; TextColor=&quot;Gray&quot; FontSize=&quot;12&quot; /&gt;
+                    &lt;/VerticalStackLayout&gt;
+                &lt;/HorizontalStackLayout&gt;
+            &lt;/DataTemplate&gt;
+        &lt;/CollectionView.ItemTemplate&gt;
+    &lt;/CollectionView&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h3 id="code-behind">Code-Behind</h3>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class ContactosPage : ContentPage
+{
+    // Colección original (todos los contactos)
+    private List&lt;Contacto&gt; _todosLosContactos;
+
+    // Colección filtrada (la que se muestra en la UI)
+    private ObservableCollection&lt;Contacto&gt; _contactosFiltrados;
+
+    public ContactosPage()
+    {
+        InitializeComponent();
+
+        // Cargar los contactos en la colección original
+        _todosLosContactos = new List&lt;Contacto&gt;
+        {
+            new Contacto { Nombre = &quot;Ana Martínez&quot;, Email = &quot;ana@email.com&quot; },
+            new Contacto { Nombre = &quot;Bruno Ramírez&quot;, Email = &quot;bruno@email.com&quot; },
+            new Contacto { Nombre = &quot;Carla López&quot;, Email = &quot;carla@email.com&quot; },
+            new Contacto { Nombre = &quot;David Sánchez&quot;, Email = &quot;david@email.com&quot; },
+            new Contacto { Nombre = &quot;Elena García&quot;, Email = &quot;elena@email.com&quot; },
+            new Contacto { Nombre = &quot;Juan Delgado&quot;, Email = &quot;juan@email.com&quot; },
+            new Contacto { Nombre = &quot;Juanita Pérez&quot;, Email = &quot;juanita@email.com&quot; },
+            new Contacto { Nombre = &quot;María Fernández&quot;, Email = &quot;maria@email.com&quot; },
+            new Contacto { Nombre = &quot;Pedro Ruiz&quot;, Email = &quot;pedro@email.com&quot; }
+        };
+
+        // Inicialmente, la colección filtrada es igual a la original
+        _contactosFiltrados = new ObservableCollection&lt;Contacto&gt;(_todosLosContactos);
+
+        // Asignar la colección filtrada al CollectionView
+        ContactosCollectionView.ItemsSource = _contactosFiltrados;
+    }
+
+    private void OnBusquedaChanged(object sender, TextChangedEventArgs e)
+    {
+        // Texto introducido por el usuario
+        string texto = e.NewTextValue?.Trim() ?? &quot;&quot;;
+
+        // Limpiar la colección filtrada
+        _contactosFiltrados.Clear();
+
+        // Filtrar
+        IEnumerable&lt;Contacto&gt; resultado;
+
+        if (string.IsNullOrEmpty(texto))
+        {
+            // Si no hay texto, mostrar todos los contactos
+            resultado = _todosLosContactos;
+        }
+        else
+        {
+            // Filtrar por nombre (case-insensitive)
+            resultado = _todosLosContactos.Where(c =&gt;
+                c.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Añadir el resultado a la colección filtrada
+        foreach (var contacto in resultado)
+        {
+            _contactosFiltrados.Add(contacto);
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><code>_todosLosContactos</code> es la lista completa (nunca se modifica).</li>
+<li><code>_contactosFiltrados</code> es una <code>ObservableCollection</code> que se asigna al <code>CollectionView</code>.</li>
+<li>En cada cambio de texto, limpiamos la colección filtrada y añadimos los resultados que coinciden.</li>
+<li>Usamos <code>StringComparison.OrdinalIgnoreCase</code> para búsqueda insensible a mayúsculas.</li>
+<li>El <code>CollectionView</code> se actualiza automáticamente al modificar <code>ObservableCollection</code>.</li>
+</ul>
+<hr>
+<p><a id="ejemplo"></a></p>
+<h2 id="7-ejemplo-práctico-completo">7. Ejemplo práctico completo</h2>
+<p>Vamos a crear una pantalla de <strong>lista de contactos con búsqueda en tiempo real</strong> y estado de resultados (con contador y mensaje cuando no hay coincidencias).</p>
+<p><img src="assets/searchbar/02-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Resultado visual del ejemplo</p>
+<p>👥 Contactos</p>
+<p>🔍
+Juan
+✕</p>
+<p>2 resultados</p>
+<p>👤</p>
+<p>Juan Delgado</p>
+<p><a href="mailto:juan@email.com">juan@email.com</a></p>
+<p>👤</p>
+<p>Juanita Pérez</p>
+<p><a href="mailto:juanita@email.com">juanita@email.com</a></p>
+</details>
+
+<h3 id="xaml-completo">XAML completo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.ContactosPage&quot;
+             Title=&quot;Contactos&quot;&gt;
+
+    &lt;Grid RowDefinitions=&quot;Auto, Auto, *&quot; Padding=&quot;20&quot; RowSpacing=&quot;10&quot;&gt;
+
+        &lt;!-- Título --&gt;
+        &lt;Label Grid.Row=&quot;0&quot;
+               Text=&quot;👥 Contactos&quot;
+               FontSize=&quot;22&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+
+        &lt;!-- SearchBar --&gt;
+        &lt;SearchBar Grid.Row=&quot;1&quot;
+                   x:Name=&quot;BusquedaBar&quot;
+                   Placeholder=&quot;Buscar contacto por nombre...&quot;
+                   TextChanged=&quot;OnBusquedaChanged&quot; /&gt;
+
+        &lt;!-- Lista de contactos --&gt;
+        &lt;Grid Grid.Row=&quot;2&quot;&gt;
+
+            &lt;CollectionView x:Name=&quot;ContactosCollectionView&quot;&gt;
+                &lt;CollectionView.ItemTemplate&gt;
+                    &lt;DataTemplate&gt;
+                        &lt;Border Stroke=&quot;LightGray&quot;
+                                Padding=&quot;15&quot;
+                                Margin=&quot;0,3&quot;&gt;
+                            &lt;Border.StrokeShape&gt;
+                                &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                            &lt;/Border.StrokeShape&gt;
+
+                            &lt;HorizontalStackLayout Spacing=&quot;15&quot;&gt;
+                                &lt;Label Text=&quot;👤&quot; FontSize=&quot;24&quot; VerticalOptions=&quot;Center&quot; /&gt;
+                                &lt;VerticalStackLayout VerticalOptions=&quot;Center&quot;&gt;
+                                    &lt;Label Text=&quot;{Binding Nombre}&quot; FontAttributes=&quot;Bold&quot; /&gt;
+                                    &lt;Label Text=&quot;{Binding Email}&quot; TextColor=&quot;Gray&quot; FontSize=&quot;12&quot; /&gt;
+                                &lt;/VerticalStackLayout&gt;
+                            &lt;/HorizontalStackLayout&gt;
+                        &lt;/Border&gt;
+                    &lt;/DataTemplate&gt;
+                &lt;/CollectionView.ItemTemplate&gt;
+            &lt;/CollectionView&gt;
+
+            &lt;!-- Estado vacío --&gt;
+            &lt;VerticalStackLayout x:Name=&quot;EstadoVacioPanel&quot;
+                                 IsVisible=&quot;False&quot;
+                                 HorizontalOptions=&quot;Center&quot;
+                                 VerticalOptions=&quot;Center&quot;
+                                 Spacing=&quot;10&quot;&gt;
+                &lt;Label Text=&quot;🔍&quot;
+                       FontSize=&quot;48&quot;
+                       HorizontalOptions=&quot;Center&quot; /&gt;
+                &lt;Label Text=&quot;No se encontraron contactos&quot;
+                       FontAttributes=&quot;Bold&quot;
+                       HorizontalTextAlignment=&quot;Center&quot; /&gt;
+                &lt;Label Text=&quot;Prueba con otro término de búsqueda&quot;
+                       TextColor=&quot;Gray&quot;
+                       FontSize=&quot;12&quot;
+                       HorizontalTextAlignment=&quot;Center&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+        &lt;/Grid&gt;
+
+        &lt;!-- Contador de resultados --&gt;
+        &lt;Label Grid.Row=&quot;3&quot;
+               x:Name=&quot;ContadorLabel&quot;
+               Text=&quot;&quot;
+               FontSize=&quot;12&quot;
+               TextColor=&quot;Gray&quot;
+               HorizontalOptions=&quot;End&quot; /&gt;
+
+    &lt;/Grid&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="code-behind-completo">Code-Behind completo</h3>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class ContactosPage : ContentPage
+{
+    // Colección original (nunca se modifica)
+    private List&lt;Contacto&gt; _todosLosContactos;
+
+    // Colección filtrada (la que se muestra en la UI)
+    private ObservableCollection&lt;Contacto&gt; _contactosFiltrados;
+
+    public ContactosPage()
+    {
+        InitializeComponent();
+
+        // Cargar contactos
+        _todosLosContactos = new List&lt;Contacto&gt;
+        {
+            new Contacto { Nombre = &quot;Ana Martínez&quot;, Email = &quot;ana@email.com&quot; },
+            new Contacto { Nombre = &quot;Bruno Ramírez&quot;, Email = &quot;bruno@email.com&quot; },
+            new Contacto { Nombre = &quot;Carla López&quot;, Email = &quot;carla@email.com&quot; },
+            new Contacto { Nombre = &quot;David Sánchez&quot;, Email = &quot;david@email.com&quot; },
+            new Contacto { Nombre = &quot;Elena García&quot;, Email = &quot;elena@email.com&quot; },
+            new Contacto { Nombre = &quot;Juan Delgado&quot;, Email = &quot;juan@email.com&quot; },
+            new Contacto { Nombre = &quot;Juanita Pérez&quot;, Email = &quot;juanita@email.com&quot; },
+            new Contacto { Nombre = &quot;María Fernández&quot;, Email = &quot;maria@email.com&quot; },
+            new Contacto { Nombre = &quot;Pedro Ruiz&quot;, Email = &quot;pedro@email.com&quot; }
+        };
+
+        // Asignar todos los contactos al inicio
+        _contactosFiltrados = new ObservableCollection&lt;Contacto&gt;(_todosLosContactos);
+        ContactosCollectionView.ItemsSource = _contactosFiltrados;
+
+        // Actualizar contador inicial
+        ActualizarContador(_contactosFiltrados.Count);
+    }
+
+    private void OnBusquedaChanged(object sender, TextChangedEventArgs e)
+    {
+        string texto = e.NewTextValue?.Trim() ?? &quot;&quot;;
+
+        // Limpiar la colección filtrada
+        _contactosFiltrados.Clear();
+
+        // Determinar qué contactos mostrar
+        IEnumerable&lt;Contacto&gt; resultado;
+
+        if (string.IsNullOrEmpty(texto))
+        {
+            resultado = _todosLosContactos;
+        }
+        else
+        {
+            resultado = _todosLosContactos.Where(c =&gt;
+                c.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Añadir los resultados
+        foreach (var contacto in resultado)
+        {
+            _contactosFiltrados.Add(contacto);
+        }
+
+        // Actualizar el contador y el estado vacío
+        ActualizarContador(_contactosFiltrados.Count);
+    }
+
+    private void ActualizarContador(int cantidad)
+    {
+        // Actualizar el contador
+        if (cantidad == 0)
+        {
+            ContadorLabel.Text = &quot;&quot;;
+            EstadoVacioPanel.IsVisible = true;
+        }
+        else
+        {
+            ContadorLabel.Text = cantidad == 1
+                ? &quot;1 resultado&quot;
+                : $&quot;{cantidad} resultados&quot;;
+
+            EstadoVacioPanel.IsVisible = false;
+        }
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li>El contador se actualiza tras cada filtrado.</li>
+<li>Cuando no hay resultados, se muestra un panel de &quot;estado vacío&quot;.</li>
+<li>El <code>ObservableCollection</code> se limpia y rellena en cada cambio de texto.</li>
+<li>La búsqueda es insensible a mayúsculas/minúsculas gracias a <code>StringComparison.OrdinalIgnoreCase</code>.</li>
+</ul>
+<p><strong>⚠️ Rendimiento:</strong> Con listas muy largas (miles de elementos), filtrar en cada pulsación de tecla puede ser costoso. Para esos casos, considera:</p>
+<ul>
+<li>Usar <code>SearchButtonPressed</code> en lugar de <code>TextChanged</code>.</li>
+<li>Añadir un retraso (<em>debounce</em>) antes de filtrar.</li>
+<li>Realizar la búsqueda en un hilo secundario.</li>
+</ul>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="8-searchbar-vs-entry">8. SearchBar vs Entry</h2>
+<h4 id="-searchbar">🔍 SearchBar</h4>
+<ul>
+<li>Icono de búsqueda nativo</li>
+<li>Botón de limpiar integrado</li>
+<li>Evento <code>SearchButtonPressed</code></li>
+<li>Optimizado para búsquedas</li>
+<li>Menos personalizable</li>
+<li>No soporta <code>IsPassword</code></li>
+</ul>
+<h4 id="-entry">⌨️ Entry</h4>
+<ul>
+<li>Campo de texto genérico</li>
+<li>Compatible con <code>IsPassword</code></li>
+<li>Compatible con <code>Keyboard</code> específico</li>
+<li>Más personalizable</li>
+<li>Sin icono de búsqueda</li>
+<li>Sin evento específico de búsqueda</li>
+</ul>
+<h3 id="tabla-comparativa-detallada">Tabla comparativa detallada</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>SearchBar</th>
+<th>Entry</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Icono de búsqueda</strong></td>
+<td>✅ Integrado</td>
+<td>❌ Manual</td>
+</tr>
+<tr>
+<td><strong>Botón de limpiar</strong></td>
+<td>✅ Integrado</td>
+<td>❌ Manual</td>
+</tr>
+<tr>
+<td><strong>Evento SearchButtonPressed</strong></td>
+<td>✅ Sí</td>
+<td>❌ No (usa <code>Completed</code>)</td>
+</tr>
+<tr>
+<td><strong>IsPassword</strong></td>
+<td>❌ No</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Keyboard específico</strong></td>
+<td>⚠️ Limitado</td>
+<td>✅ Amplio</td>
+</tr>
+<tr>
+<td><strong>Placeholder</strong></td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td><strong>Caso de uso típico</strong></td>
+<td>Búsquedas y filtrado</td>
+<td>Formularios, login, comentarios</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿Es un campo de búsqueda o filtrado? → <code>SearchBar</code></li>
+<li>¿Es un campo de formulario (nombre, email, contraseña)? → <code>Entry</code></li>
+<li>¿Necesitas icono de búsqueda y botón de limpiar integrados? → <code>SearchBar</code></li>
+<li>¿Necesitas <code>IsPassword</code> o <code>Keyboard</code> específico? → <code>Entry</code></li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="9-buenas-prácticas-y-errores-comunes">9. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa un <code>Placeholder</code> descriptivo (ej. &quot;Buscar contactos por nombre...&quot;).</li>
+<li>Decide entre <code>TextChanged</code> (tiempo real) o <code>SearchButtonPressed</code> (al pulsar buscar).</li>
+<li>Mantén dos colecciones: original y filtrada.</li>
+<li>Usa <code>ObservableCollection&lt;T&gt;</code> para la colección filtrada.</li>
+<li>Usa <code>StringComparison.OrdinalIgnoreCase</code> para búsquedas insensibles a mayúsculas.</li>
+<li>Muestra un estado vacío cuando no hay resultados.</li>
+<li>Muestra un contador de resultados para dar feedback.</li>
+<li>Considera un <em>debounce</em> si filtras en tiempo real en listas muy largas.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Filtrar la colección original directamente:</strong> Modifica la colección original y pierdes los datos. Usa dos colecciones.</li>
+<li><strong>No limpiar la colección filtrada antes de rellenarla:</strong> Se duplican los resultados.</li>
+<li><strong>Búsqueda sensible a mayúsculas:</strong> Usa <code>StringComparison.OrdinalIgnoreCase</code> o convierte ambos a minúsculas.</li>
+<li><strong>Filtrar en cada pulsación con listas muy largas:</strong> Puede ser lento. Usa debounce o <code>SearchButtonPressed</code>.</li>
+<li><strong>No mostrar estado vacío:</strong> El usuario piensa que la app está rota si no ve nada.</li>
+<li><strong>Usar SearchBar para contraseñas:</strong> No soporta <code>IsPassword</code>. Usa <code>Entry</code>.</li>
+<li><strong>Olvidar el <code>BindingContext = this</code>:</strong> Si usas <code>{Binding ...}</code> pero no asignas el contexto, el binding no funcionará.</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;SearchBar x:Name=&quot;BusquedaBar&quot;
+           Placeholder=&quot;Buscar contactos...&quot;
+           TextChanged=&quot;OnBusquedaChanged&quot;
+           SemanticProperties.Description=&quot;Buscar contactos por nombre o email&quot; /&gt;
+</code></pre>
+<h3 id="ejemplo-debounce-retraso-antes-de-filtrar">Ejemplo: debounce (retraso antes de filtrar)</h3>
+<pre><code class="language-csharp">private CancellationTokenSource _debounceToken;
+
+private async void OnBusquedaChanged(object sender, TextChangedEventArgs e)
+{
+    // Cancelar el filtrado anterior
+    _debounceToken?.Cancel();
+    _debounceToken = new CancellationTokenSource();
+
+    try
+    {
+        // Esperar 300ms antes de filtrar
+        await Task.Delay(300, _debounceToken.Token);
+
+        // Si llegamos aquí, el usuario ha dejado de escribir
+        FiltrarContactos(e.NewTextValue);
+    }
+    catch (TaskCanceledException)
+    {
+        // El usuario ha seguido escribiendo; ignorar
+    }
+}
+
+private void FiltrarContactos(string texto)
+{
+    // ... lógica de filtrado
+}
+</code></pre>
+<p><strong>📌 ¿Qué es debounce?</strong> Es una técnica que <strong>retrasa la ejecución de una acción</strong> hasta que el usuario deja de escribir durante un tiempo. Es muy útil para búsquedas en servidor o filtrados pesados en listas grandes.</p>
+<h3 id="ejemplo-búsqueda-en-múltiples-campos">Ejemplo: búsqueda en múltiples campos</h3>
+<pre><code class="language-csharp">private void OnBusquedaChanged(object sender, TextChangedEventArgs e)
+{
+    string texto = e.NewTextValue?.Trim() ?? &quot;&quot;;
+
+    _contactosFiltrados.Clear();
+
+    IEnumerable&lt;Contacto&gt; resultado;
+
+    if (string.IsNullOrEmpty(texto))
+    {
+        resultado = _todosLosContactos;
+    }
+    else
+    {
+        // Buscar en nombre O email
+        resultado = _todosLosContactos.Where(c =&gt;
+            c.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
+            c.Email.Contains(texto, StringComparison.OrdinalIgnoreCase));
+    }
+
+    foreach (var contacto in resultado)
+    {
+        _contactosFiltrados.Add(contacto);
+    }
+}
+</code></pre>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="10-resumen">10. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Campo de texto especializado para búsquedas y filtrado</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Icono de búsqueda nativo + botón de limpiar integrados</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Text</code>, <code>Placeholder</code>, <code>PlaceholderColor</code>, <code>TextColor</code></td>
+</tr>
+<tr>
+<td><strong>Eventos principales</strong></td>
+<td><code>TextChanged</code>, <code>SearchButtonPressed</code></td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Text=&quot;{Binding TextoBusqueda}&quot;</code> con <code>BindingContext = this</code></td>
+</tr>
+<tr>
+<td><strong>Tipo de dato</strong></td>
+<td><code>string</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Buscar/filtrar listas, búsquedas en base de datos</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>Entry</code> (formularios), <code>Editor</code> (texto multilínea)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>SearchBar</code> cuando necesites que el usuario busque o filtre información. Decide entre <code>TextChanged</code> (tiempo real) o <code>SearchButtonPressed</code> (al pulsar buscar). Mantén dos colecciones (original y filtrada), usa <code>ObservableCollection&lt;T&gt;</code>, y muestra siempre un estado vacío y un contador de resultados.</p>
+<p>Guía de SearchBar en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291690/mod_resource/content/1/SearchBar.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216468">actividad del aula</a>.</p>
+</main>
+</body>
+</html>

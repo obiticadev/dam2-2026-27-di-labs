@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DI — ProgressBar</title>
+<link rel="stylesheet" href="../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="di--progressbar">DI — ProgressBar</h1>
+<p>Inicio · Desarrollo de Interfaces · Tema 1</p>
+<h2 id="navegación">Navegación</h2>
+<ul>
+<li><a href="DI%20-%20ProgressBar.html#qué-puedes-hacer">Qué puedes hacer</a></li>
+<li><a href="DI%20-%20ProgressBar.html#guía-visual-del-bloque">Guía visual del bloque</a></li>
+<li><a href="DI%20-%20ProgressBar.html#1-introducción">1. Introducción</a></li>
+<li><a href="DI%20-%20ProgressBar.html#2-estructura-básica">2. Estructura básica</a></li>
+<li><a href="DI%20-%20ProgressBar.html#3-propiedades-principales">3. Propiedades principales</a></li>
+<li><a href="DI%20-%20ProgressBar.html#4-progressbar-determinado">4. ProgressBar determinado</a></li>
+<li><a href="DI%20-%20ProgressBar.html#5-progressbar-indeterminado">5. ProgressBar indeterminado</a></li>
+<li><a href="DI%20-%20ProgressBar.html#6-animación-de-progreso">6. Animación de progreso</a></li>
+<li><a href="DI%20-%20ProgressBar.html#7-binding-básico">7. Binding básico</a></li>
+<li><a href="DI%20-%20ProgressBar.html#8-ejemplo-práctico-completo">8. Ejemplo práctico completo</a></li>
+<li><a href="DI%20-%20ProgressBar.html#9-progressbar-vs-activityindicator">9. ProgressBar vs ActivityIndicator</a></li>
+<li><a href="DI%20-%20ProgressBar.html#10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</a></li>
+<li><a href="DI%20-%20ProgressBar.html#11-resumen">11. Resumen</a></li>
+<li><a href="DI%20-%20ProgressBar.html#desarrollo-docente-completo">Desarrollo docente completo</a></li>
+<li><a href="DI%20-%20ProgressBar.html#aclaraciones-técnicas">Aclaraciones técnicas</a></li>
+<li><a href="DI%20-%20ProgressBar.html#conexiones-y-consulta">Conexiones y consulta</a></li>
+<li><a href="DI%20-%20ProgressBar.html#documentación-oficial">Documentación oficial</a></li>
+</ul>
+<h2 id="qué-puedes-hacer">Qué puedes hacer</h2>
+<p>Mostrar una proporción de trabajo completado.</p>
+<ul>
+<li><a href="DI%20-%20ProgressBar.html#ejemplo-activar-y-desactivar-el-modo-indeterminado">Ejemplo: activar y desactivar el modo indeterminado</a></li>
+<li><a href="DI%20-%20ProgressBar.html#ejemplo-de-animación-completa">Ejemplo de animación completa</a></li>
+<li><a href="DI%20-%20ProgressBar.html#8-ejemplo-práctico-completo">8. Ejemplo práctico completo</a></li>
+</ul>
+<h2 id="guía-visual-del-bloque">Guía visual del bloque</h2>
+<h3 id="modelo-y-decisiones">Modelo y decisiones</h3>
+<pre><code class="language-text">completado / total → proporción
+0 → inicio; 0.5 → mitad; 1 → completo
+Progress → longitud visible
+</code></pre>
+<div class="callout callout-warning"><p class="callout-titulo">Distinción importante</p>
+<p>Si el total no se conoce, un indicador indeterminado comunica mejor la situación. La animación no realiza el trabajo.</p>
+</div>
+
+
+<h3 id="comprobación-de-comprensión">Comprobación de comprensión</h3>
+<div class="callout callout-question"><p class="callout-titulo">Pregunta añadida, no oficial</p>
+<p>Si has procesado 3 de 12 elementos, ¿qué proporción corresponde?</p>
+</div>
+
+
+<div class="callout callout-success"><p class="callout-titulo">Solución razonada</p>
+<p>3/12 = 0.25. No asignar 25 cuando la propiedad espera una proporción entre 0 y 1.</p>
+</div>
+
+
+<h2 id="desarrollo-docente-completo">Desarrollo docente completo</h2>
+<div class="callout callout-info"><p class="callout-titulo">Procedencia</p>
+<p>Material docente conservado. Las guías, conexiones y aclaraciones están identificadas como elaboración de la wiki.</p>
+</div>
+
+
+<!-- BEGIN DOCENTE -->
+<h3 id="-progressbar-en-net-maui">📊 ProgressBar en .NET MAUI</h3>
+<p>Guía completa: propiedades, animaciones, binding básico y buenas prácticas</p>
+<h3 id="1-introducción">1. Introducción</h3>
+<p>El control <code>ProgressBar</code> (barra de progreso) permite <strong>mostrar visualmente el avance de una operación</strong>. Es el control ideal para indicar al usuario cuánto falta para completar una tarea: descarga de archivos, carga de datos, procesamiento, etc.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/progressbar/01-representacion-visual-progressbar.png" alt="📱 Representación Visual — ProgressBar"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Representación Visual — ProgressBar</p>
+<p>📥 Descargando archivo...</p>
+<p>Progreso
+65%</p>
+<p>3.2 MB de 5.0 MB · 1.8 MB/s</p>
+<p>⏳ Procesando datos...</p>
+<p>Conectando con el servidor...</p>
+<p>El ProgressBar puede ser determinado o indeterminado</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El <code>ProgressBar</code> tiene <strong>dos modos</strong>:</p>
+<ul>
+<li><strong>Determinado</strong>: muestra un porcentaje concreto (0 a 1). Ideal para descargas, subidas.</li>
+<li><strong>Indeterminado</strong>: muestra una animación continua sin porcentaje. Ideal para operaciones de duración desconocida.</li>
+</ul>
+<h4 id="cuándo-usar-progressbar">¿Cuándo usar ProgressBar?</h4>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar ProgressBar?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Descarga/subida de archivos con porcentaje conocido</td>
+<td>✅ Sí (determinado)</td>
+</tr>
+<tr>
+<td>Procesamiento por pasos (ej. 3 de 10 completados)</td>
+<td>✅ Sí (determinado)</td>
+</tr>
+<tr>
+<td>Operación de duración desconocida</td>
+<td>✅ Sí (indeterminado)</td>
+</tr>
+<tr>
+<td>Conexión a un servidor</td>
+<td>✅ Sí (indeterminado)</td>
+</tr>
+<tr>
+<td>Solo indicar que algo está cargando (sin barra)</td>
+<td>⚠️ Considera <code>ActivityIndicator</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="2-estructura-básica">2. Estructura básica</h3>
+<h4 id="xaml">XAML</h4>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Progreso:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;ProgressBar x:Name=&quot;ProgresoBar&quot;
+                 Progress=&quot;0.5&quot;
+                 ProgressColor=&quot;#512BD4&quot; /&gt;
+
+    &lt;Label x:Name=&quot;ProgresoLabel&quot;
+           Text=&quot;50%&quot;
+           HorizontalOptions=&quot;Center&quot; /&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h4 id="código-c-equivalente">Código C# equivalente</h4>
+<pre><code class="language-csharp">var progressBar = new ProgressBar
+{
+    Progress = 0.5,  // 50%
+    ProgressColor = Color.FromArgb(&quot;#512BD4&quot;)
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> El valor de <code>Progress</code> es un <code>double</code> entre <strong>0 y 1</strong> (no 0-100). Para mostrar un 50%, se asigna <code>0.5</code>.</p>
+<hr>
+<h3 id="3-propiedades-principales">3. Propiedades principales</h3>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Progress</code></td>
+<td><code>double</code></td>
+<td>Valor del progreso entre 0 y 1</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>ProgressColor</code></td>
+<td><code>Color</code></td>
+<td>Color de la barra de progreso</td>
+<td>Por defecto de la plataforma</td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Habilita o deshabilita el control</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Muestra u oculta el control</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> <code>ProgressBar</code> no tiene eventos propios. El progreso se actualiza asignando valores a <code>Progress</code> desde el código. El control <strong>no notifica</strong> cuándo cambia el progreso; simplemente refleja el valor que le asignes.</p>
+<h4 id="personalización-de-color">Personalización de color</h4>
+<pre><code class="language-xml">&lt;ProgressBar Progress=&quot;0.7&quot;
+             ProgressColor=&quot;#512BD4&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">var progressBar = new ProgressBar
+{
+    Progress = 0.7,
+    ProgressColor = Color.FromArgb(&quot;#512BD4&quot;)
+};
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/progressbar/02-personalizacion-de-colores.png" alt="🎨 Personalización de colores"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>🎨 Personalización de colores</p>
+<p>ProgressColor = #512BD4</p>
+<p>ProgressColor = #28a745</p>
+<p>ProgressColor = #dc3545</p>
+</div>
+
+
+<hr>
+<h3 id="4-progressbar-determinado">4. ProgressBar determinado</h3>
+<p>El modo <strong>determinado</strong> se usa cuando <strong>conoces el porcentaje de avance</strong> de la operación. Es el uso más habitual del control.</p>
+<h4 id="cálculo-del-progreso">Cálculo del progreso</h4>
+<p>El valor de <code>Progress</code> se calcula normalmente dividiendo el trabajo completado entre el trabajo total:</p>
+<pre><code class="language-csharp">// Ejemplo: descargar 10 archivos
+int total = 10;
+
+for (int i = 1; i &lt;= total; i++)
+{
+    // Simular descarga de cada archivo
+    await Task.Delay(500);
+
+    // Calcular el progreso
+    double progreso = (double)i / total;
+
+    // Actualizar la barra
+    ProgresoBar.Progress = progreso;
+    ProgresoLabel.Text = $&quot;{progreso:P0}&quot;;  // P0 formatea como porcentaje
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> El formato <code>P0</code> en C# formatea un decimal como porcentaje. Ejemplo: <code>0.5.ToString(&quot;P0&quot;)</code> → <code>&quot;50%&quot;</code>.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/progressbar/03-progressbar-determinado-animacion.png" alt="📊 ProgressBar determinado — Animación"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📊 ProgressBar determinado — Animación</p>
+<p>Descargando...
+30%</p>
+<p>El progreso se actualiza con valores concretos entre 0 y 1</p>
+</div>
+
+
+<hr>
+<h3 id="5-progressbar-indeterminado">5. ProgressBar indeterminado</h3>
+<p>El modo <strong>indeterminado</strong> se usa cuando <strong>NO conoces el porcentaje de avance</strong>, pero quieres indicar al usuario que algo está en progreso. Para activarlo, asigna <code>Progress = -1</code> (o cualquier valor negativo).</p>
+<pre><code class="language-xml">&lt;!-- ProgressBar indeterminado --&gt;
+&lt;ProgressBar x:Name=&quot;ProgresoIndeterminado&quot;
+             Progress=&quot;-1&quot;
+             ProgressColor=&quot;#512BD4&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">// Activar modo indeterminado
+ProgresoBar.Progress = -1;
+
+// Volver a modo determinado
+ProgresoBar.Progress = 0.5;
+</code></pre>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/progressbar/04-progressbar-indeterminado-animacion-continua.png" alt="⏳ ProgressBar indeterminado — Animación continua"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>⏳ ProgressBar indeterminado — Animación continua</p>
+<p>La barra se mueve continuamente sin mostrar un porcentaje concreto</p>
+</div>
+
+
+<p><strong>📌 Idea clave:</strong> El modo indeterminado es perfecto para <strong>operaciones de duración desconocida</strong> (conexión a internet, procesamiento de datos, espera de respuesta del servidor). Es como decir &quot;esto está trabajando, pero no sé cuánto falta&quot;.</p>
+<h4 id="ejemplo-activar-y-desactivar-el-modo-indeterminado">Ejemplo: activar y desactivar el modo indeterminado</h4>
+<pre><code class="language-xml">&lt;ProgressBar x:Name=&quot;ConexionBar&quot;
+             Progress=&quot;-1&quot;
+             ProgressColor=&quot;#512BD4&quot;
+             IsVisible=&quot;False&quot; /&gt;
+
+&lt;Button Text=&quot;Conectar&quot;
+        Clicked=&quot;OnConectarClicked&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private async void OnConectarClicked(object sender, EventArgs e)
+{
+    // Mostrar la barra indeterminada
+    ConexionBar.IsVisible = true;
+
+    // Simular conexión
+    await Task.Delay(3000);
+
+    // Ocultar la barra cuando termine
+    ConexionBar.IsVisible = false;
+
+    await DisplayAlert(&quot;Conexión&quot;, &quot;Conectado correctamente&quot;, &quot;OK&quot;);
+}
+</code></pre>
+<hr>
+<h3 id="6-animación-de-progreso">6. Animación de progreso</h3>
+<p>Para que la barra de progreso se vea fluida, es común animar el cambio del valor <code>Progress</code>. MAUI proporciona el método <code>ProgressTo</code> para esto.</p>
+<h4 id="animación-con-progressto">Animación con ProgressTo</h4>
+<pre><code class="language-csharp">// Sintaxis: ProgressTo(valor, duración_en_ms, easing)
+await ProgresoBar.ProgressTo(0.75, 500, Easing.Linear);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>value</code></td>
+<td><code>double</code></td>
+<td>Valor final del progreso (entre 0 y 1)</td>
+</tr>
+<tr>
+<td><code>length</code></td>
+<td><code>uint</code></td>
+<td>Duración de la animación en milisegundos</td>
+</tr>
+<tr>
+<td><code>easing</code></td>
+<td><code>Easing</code></td>
+<td>Curva de animación (<code>Linear</code>, <code>CubicIn</code>, <code>CubicOut</code>, etc.)</td>
+</tr>
+</tbody></table>
+<h4 id="ejemplo-de-animación-completa">Ejemplo de animación completa</h4>
+<pre><code class="language-xml">&lt;ProgressBar x:Name=&quot;ProgresoBar&quot;
+             Progress=&quot;0&quot;
+             ProgressColor=&quot;#512BD4&quot; /&gt;
+
+&lt;Button Text=&quot;Iniciar&quot;
+        Clicked=&quot;OnIniciarClicked&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private async void OnIniciarClicked(object sender, EventArgs e)
+{
+    // Resetear al inicio
+    ProgresoBar.Progress = 0;
+
+    // Animar hasta el 100% en 2 segundos
+    await ProgresoBar.ProgressTo(1.0, 2000, Easing.Linear);
+
+    await DisplayAlert(&quot;Completado&quot;, &quot;¡Proceso terminado!&quot;, &quot;OK&quot;);
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> <code>ProgressTo</code> es <code>async</code> y devuelve un <code>Task</code>. Puedes esperar a que termine con <code>await</code> para encadenar acciones después de la animación.</p>
+<hr>
+<h3 id="7-binding-básico">7. Binding básico</h3>
+<p>El binding permite <strong>conectar el ProgressBar con una propiedad de la propia página</strong> sin necesidad de escribir código C# para actualizar el valor constantemente.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong>. No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h4 id="xaml-con-binding">XAML con Binding</h4>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Progreso:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;ProgressBar Progress=&quot;{Binding Progreso}&quot;
+                 ProgressColor=&quot;#512BD4&quot; /&gt;
+
+    &lt;Label Text=&quot;{Binding Progreso, StringFormat=&#39;{0:P0}&#39;}&quot;
+           HorizontalOptions=&quot;Center&quot;
+           FontSize=&quot;18&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;Button Text=&quot;Simular progreso&quot;
+            Clicked=&quot;OnSimularClicked&quot; /&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class ProgresoPage : ContentPage
+{
+    // Propiedad normal donde se guarda el progreso
+    public double Progreso { get; set; }
+
+    public ProgresoPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private async void OnSimularClicked(object sender, EventArgs e)
+    {
+        // Resetear
+        Progreso = 0;
+
+        // Simular 10 pasos
+        for (int i = 1; i &lt;= 10; i++)
+        {
+            await Task.Delay(300);
+            Progreso = i / 10.0;
+        }
+
+        await DisplayAlert(&quot;Completado&quot;, &quot;¡Proceso terminado!&quot;, &quot;OK&quot;);
+    }
+}
+</code></pre>
+<p><strong>⚠️ Nota importante:</strong> Con propiedades normales (sin <code>INotifyPropertyChanged</code>), el binding es <strong>OneWay</strong> por defecto. Los cambios en la propiedad <strong>NO se reflejan automáticamente</strong> en la UI. Para que el ProgressBar se actualice, deberías:</p>
+<ul>
+<li>Asignar directamente al control: <code>ProgresoBar.Progress = valor;</code>, o</li>
+<li>Usar <code>INotifyPropertyChanged</code> (que veremos más adelante).</li>
+</ul>
+<p><strong>💡 Recomendación práctica:</strong> Para <code>ProgressBar</code>, lo más habitual es asignar directamente al control (<code>ProgresoBar.Progress = ...</code>) desde el code-behind, porque el progreso cambia muchas veces y necesitas control total sobre cuándo actualizarlo.</p>
+<hr>
+<h3 id="8-ejemplo-práctico-completo">8. Ejemplo práctico completo</h3>
+<p>Vamos a crear una pantalla que simula una <strong>descarga de archivos</strong> con barra de progreso determinada, porcentaje en texto y estado de la operación.</p>
+<p><img src="../../../fuentes/DI/aula-virtual/Controles/assets/progressbar/05-resultado-visual-del-ejemplo.png" alt="📱 Resultado visual del ejemplo"></p>
+<div class="callout callout-info"><p class="callout-titulo">Contenido textual de la representación</p>
+<p>📱 Resultado visual del ejemplo</p>
+<p>📥 Descarga de archivos</p>
+<p>Progreso
+60%</p>
+<p>Descargando: archivo_06.zip (3 de 5)</p>
+<ul>
+<li>Iniciar descarga</li>
+</ul>
+<p><strong>Estado:</strong> Descargando...</p>
+</div>
+
+
+<h4 id="xaml-completo">XAML completo</h4>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.DescargaPage&quot;
+             Title=&quot;Descarga de archivos&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;20&quot;&gt;
+
+            &lt;Label Text=&quot;📥 Descarga de archivos&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Barra de progreso --&gt;
+            &lt;VerticalStackLayout Spacing=&quot;8&quot;&gt;
+                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                    &lt;Label Text=&quot;Progreso:&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                    &lt;Label x:Name=&quot;ProgresoLabel&quot;
+                           Text=&quot;0%&quot;
+                           TextColor=&quot;#512BD4&quot;
+                           FontAttributes=&quot;Bold&quot; /&gt;
+                &lt;/HorizontalStackLayout&gt;
+
+                &lt;ProgressBar x:Name=&quot;ProgresoBar&quot;
+                             Progress=&quot;0&quot;
+                             ProgressColor=&quot;#512BD4&quot; /&gt;
+
+                &lt;Label x:Name=&quot;EstadoLabel&quot;
+                       Text=&quot;Listo para descargar&quot;
+                       FontSize=&quot;14&quot;
+                       TextColor=&quot;Gray&quot; /&gt;
+            &lt;/VerticalStackLayout&gt;
+
+            &lt;!-- Botones --&gt;
+            &lt;Button x:Name=&quot;IniciarButton&quot;
+                    Text=&quot;Iniciar descarga&quot;
+                    Clicked=&quot;OnIniciarClicked&quot; /&gt;
+
+            &lt;Button x:Name=&quot;CancelarButton&quot;
+                    Text=&quot;Cancelar&quot;
+                    IsEnabled=&quot;False&quot;
+                    Clicked=&quot;OnCancelarClicked&quot; /&gt;
+
+            &lt;!-- Resultado final --&gt;
+            &lt;Border x:Name=&quot;ResultadoBorder&quot;
+                    IsVisible=&quot;False&quot;
+                    Stroke=&quot;#28a745&quot;
+                    StrokeThickness=&quot;2&quot;
+                    BackgroundColor=&quot;#d4edda&quot;
+                    Padding=&quot;15&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+                    &lt;Label Text=&quot;✅ Descarga completada&quot;
+                           FontAttributes=&quot;Bold&quot;
+                           TextColor=&quot;#155724&quot; /&gt;
+                    &lt;Label x:Name=&quot;ResultadoLabel&quot;
+                           Text=&quot;&quot;
+                           TextColor=&quot;#155724&quot; /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/Border&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h4 id="code-behind-completo">Code-Behind completo</h4>
+<pre><code class="language-csharp">namespace MiApp;
+
+public partial class DescargaPage : ContentPage
+{
+    // Control de cancelación
+    private CancellationTokenSource _cancelacionToken;
+
+    // Número total de archivos a descargar
+    private const int TotalArchivos = 5;
+
+    public DescargaPage()
+    {
+        InitializeComponent();
+    }
+
+    private async void OnIniciarClicked(object sender, EventArgs e)
+    {
+        // Preparar UI
+        IniciarButton.IsEnabled = false;
+        CancelarButton.IsEnabled = true;
+        ResultadoBorder.IsVisible = false;
+        ProgresoBar.Progress = 0;
+        ProgresoLabel.Text = &quot;0%&quot;;
+        EstadoLabel.Text = &quot;Iniciando descarga...&quot;;
+
+        // Crear token de cancelación
+        _cancelacionToken = new CancellationTokenSource();
+
+        try
+        {
+            // Simular descarga de archivos uno a uno
+            for (int i = 1; i &lt;= TotalArchivos; i++)
+            {
+                // Comprobar si se ha cancelado
+                if (_cancelacionToken.Token.IsCancellationRequested)
+                {
+                    EstadoLabel.Text = &quot;Descarga cancelada&quot;;
+                    return;
+                }
+
+                // Actualizar estado
+                EstadoLabel.Text = $&quot;Descargando: archivo_{i:D2}.zip ({i} de {TotalArchivos})&quot;;
+
+                // Simular la descarga de un archivo (1 segundo)
+                await Task.Delay(1000, _cancelacionToken.Token);
+
+                // Calcular el progreso
+                double progreso = (double)i / TotalArchivos;
+
+                // Actualizar la barra y el porcentaje
+                ProgresoBar.Progress = progreso;
+                ProgresoLabel.Text = $&quot;{progreso:P0}&quot;;
+            }
+
+            // Mostrar resultado final
+            EstadoLabel.Text = &quot;Descarga completada&quot;;
+            ResultadoBorder.IsVisible = true;
+            ResultadoLabel.Text = $&quot;{TotalArchivos} archivos descargados correctamente.&quot;;
+        }
+        catch (TaskCanceledException)
+        {
+            EstadoLabel.Text = &quot;Descarga cancelada&quot;;
+        }
+        finally
+        {
+            // Restaurar botones
+            IniciarButton.IsEnabled = true;
+            CancelarButton.IsEnabled = false;
+        }
+    }
+
+    private void OnCancelarClicked(object sender, EventArgs e)
+    {
+        // Cancelar la descarga
+        _cancelacionToken?.Cancel();
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li>El progreso se calcula como <code>(double)i / TotalArchivos</code> → valores entre 0 y 1.</li>
+<li>El porcentaje se formatea con <code>P0</code> → <code>&quot;60%&quot;</code>.</li>
+<li>Se usa <code>CancellationTokenSource</code> para poder cancelar la operación.</li>
+<li>El bucle <code>for</code> simula la descarga con <code>Task.Delay</code>.</li>
+<li>Después del bucle, se muestra el resultado final.</li>
+<li>El bloque <code>finally</code> restaura los botones aunque haya error o cancelación.</li>
+</ul>
+<h4 id="ejemplo-progressbar-indeterminado-durante-conexión">Ejemplo: ProgressBar indeterminado durante conexión</h4>
+<pre><code class="language-csharp">private async void OnConectarClicked(object sender, EventArgs e)
+{
+    // Activar modo indeterminado
+    ProgresoBar.Progress = -1;
+    EstadoLabel.Text = &quot;Conectando con el servidor...&quot;;
+
+    try
+    {
+        // Simular conexión
+        await Task.Delay(3000);
+
+        // Éxito
+        ProgresoBar.Progress = 1;
+        EstadoLabel.Text = &quot;Conexión establecida&quot;;
+    }
+    catch (Exception ex)
+    {
+        ProgresoBar.Progress = 0;
+        EstadoLabel.Text = $&quot;Error: {ex.Message}&quot;;
+    }
+}
+</code></pre>
+<hr>
+<h3 id="9-progressbar-vs-activityindicator">9. ProgressBar vs ActivityIndicator</h3>
+<h5 id="-progressbar">📊 ProgressBar</h5>
+<ul>
+<li>Muestra el porcentaje de avance</li>
+<li>Modo determinado (0-1)</li>
+<li>Modo indeterminado (-1)</li>
+<li>Ideal para descargas, subidas</li>
+<li>Ocupa espacio horizontal</li>
+</ul>
+<h5 id="-activityindicator">⏳ ActivityIndicator</h5>
+<ul>
+<li>Solo indica que algo está cargando</li>
+<li>No muestra porcentaje</li>
+<li>Animación circular continua</li>
+<li>Ideal para operaciones rápidas</li>
+<li>No indica cuánto falta</li>
+</ul>
+<h4 id="tabla-comparativa-detallada">Tabla comparativa detallada</h4>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>ProgressBar</th>
+<th>ActivityIndicator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Muestra porcentaje</strong></td>
+<td>✅ Sí</td>
+<td>❌ No</td>
+</tr>
+<tr>
+<td><strong>Modo indeterminado</strong></td>
+<td>✅ Sí (<code>Progress = -1</code>)</td>
+<td>✅ Siempre</td>
+</tr>
+<tr>
+<td><strong>Forma</strong></td>
+<td>Barra horizontal</td>
+<td>Círculo giratorio</td>
+</tr>
+<tr>
+<td><strong>Ideal para</strong></td>
+<td>Descargas, subidas, procesos largos</td>
+<td>Operaciones rápidas, esperas</td>
+</tr>
+<tr>
+<td><strong>Propiedad clave</strong></td>
+<td><code>Progress</code></td>
+<td><code>IsRunning</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿Conoces el porcentaje de avance? → <code>ProgressBar</code> determinado</li>
+<li>¿No conoces el porcentaje pero quieres mostrar una barra? → <code>ProgressBar</code> indeterminado</li>
+<li>¿Solo quieres indicar que algo está cargando? → <code>ActivityIndicator</code></li>
+</ul>
+<hr>
+<h3 id="10-buenas-prácticas-y-errores-comunes">10. Buenas prácticas y errores comunes</h3>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Usa <code>Progress</code> siempre entre <strong>0 y 1</strong> (nunca 0-100).</li>
+<li>Usa <code>Progress = -1</code> para el modo indeterminado.</li>
+<li>Muestra el porcentaje en un <code>Label</code> junto a la barra para dar más información.</li>
+<li>Usa <code>ProgressTo</code> para animar los cambios de progreso.</li>
+<li>Bloquea los botones de la operación mientras está en progreso.</li>
+<li>Usa <code>CancellationTokenSource</code> para permitir cancelar la operación.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Asignar valores fuera de 0-1:</strong> Si asignas <code>50</code> pensando que es 50%, la barra se queda al máximo (1).</li>
+<li><strong>Asignar valores negativos sin querer:</strong> Cualquier valor negativo activa el modo indeterminado. Cuidado con operaciones matemáticas.</li>
+<li><strong>No actualizar el Label del porcentaje:</strong> La barra se mueve pero el usuario no ve el número.</li>
+<li><strong>Olvidar restaurar los botones:</strong> Tras una operación, si no vuelves a habilitar los botones, el usuario queda bloqueado.</li>
+<li><strong>No manejar cancelaciones:</strong> Si el usuario cierra la página o pulsa cancelar, la operación puede seguir ejecutándose.</li>
+<li><strong>Actualizar el progreso desde un hilo secundario:</strong> Las actualizaciones de UI deben hacerse en el hilo principal. Usa <code>MainThread.BeginInvokeOnMainThread(...)</code> si es necesario.</li>
+</ul>
+<h4 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h4>
+<pre><code class="language-xml">&lt;ProgressBar x:Name=&quot;ProgresoBar&quot;
+             Progress=&quot;0&quot;
+             ProgressColor=&quot;#512BD4&quot;
+             SemanticProperties.Description=&quot;Progreso de la descarga&quot; /&gt;
+</code></pre>
+<h4 id="ejemplo-actualizar-desde-un-hilo-secundario">Ejemplo: actualizar desde un hilo secundario</h4>
+<pre><code class="language-csharp">private async Task DescargarAsync()
+{
+    for (int i = 1; i &lt;= 100; i++)
+    {
+        // Simular trabajo en hilo secundario
+        await Task.Run(() =&gt; Thread.Sleep(50));
+
+        // Actualizar la UI en el hilo principal
+        double progreso = i / 100.0;
+
+        MainThread.BeginInvokeOnMainThread(() =&gt;
+        {
+            ProgresoBar.Progress = progreso;
+            ProgresoLabel.Text = $&quot;{progreso:P0}&quot;;
+        });
+    }
+}
+</code></pre>
+<h4 id="ejemplo-progressbar-con-steps">Ejemplo: ProgressBar con Steps</h4>
+<p>Si tienes un proceso con pasos discretos, puedes calcular el progreso paso a paso:</p>
+<pre><code class="language-csharp">private async void OnProcesarClicked(object sender, EventArgs e)
+{
+    string[] pasos = { &quot;Conectando&quot;, &quot;Descargando&quot;, &quot;Descomprimiendo&quot;, &quot;Instalando&quot;, &quot;Finalizando&quot; };
+
+    for (int i = 0; i &lt; pasos.Length; i++)
+    {
+        EstadoLabel.Text = $&quot;{pasos[i]}...&quot;;
+
+        // Simular el paso
+        await Task.Delay(800);
+
+        // Actualizar progreso
+        double progreso = (double)(i + 1) / pasos.Length;
+        await ProgresoBar.ProgressTo(progreso, 300, Easing.Linear);
+
+        ProgresoLabel.Text = $&quot;{progreso:P0}&quot;;
+    }
+
+    EstadoLabel.Text = &quot;Proceso completado&quot;;
+}
+</code></pre>
+<hr>
+<h3 id="11-resumen">11. Resumen</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Mostrar el avance de una operación</td>
+</tr>
+<tr>
+<td><strong>Modos</strong></td>
+<td>Determinado (0-1) e Indeterminado (-1)</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Progress</code>, <code>ProgressColor</code></td>
+</tr>
+<tr>
+<td><strong>Eventos</strong></td>
+<td>Ninguno (se actualiza desde código)</td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Progress=&quot;{Binding Progreso}&quot;</code> con <code>BindingContext = this</code></td>
+</tr>
+<tr>
+<td><strong>Animación</strong></td>
+<td><code>await ProgressBar.ProgressTo(valor, duración, easing)</code></td>
+</tr>
+<tr>
+<td><strong>Rango de valor</strong></td>
+<td>0 (vacío) a 1 (lleno). Negativo = indeterminado</td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Descargas, subidas, procesamiento por pasos</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>ActivityIndicator</code> (sin porcentaje), <code>Label</code> (porcentaje en texto)</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>ProgressBar</code> cuando necesites mostrar el avance de una operación. El valor de <code>Progress</code> siempre entre <strong>0 y 1</strong> (nunca 0-100). Usa <code>Progress = -1</code> para modo indeterminado. Muestra el porcentaje en un <code>Label</code> aparte, usa <code>ProgressTo</code> para animar los cambios, y bloquea los botones mientras la operación esté en progreso.</p>
+<p>Guía de ProgressBar en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291689/mod_resource/content/1/ProgressBar.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216467">actividad del aula</a>.</p>
+<!-- END DOCENTE -->
+
+<h2 id="aclaraciones-técnicas">Aclaraciones técnicas</h2>
+<div class="callout callout-info"><p class="callout-titulo">Qué se ha comprobado</p>
+<p>Se conserva el material y se comprueban su cobertura, sus enlaces y recursos. El código original sigue siendo material de estudio: no se ha compilado ni ejecutado una aplicación MAUI ni probado sus plataformas. Los fragmentos que dependen de modelos, recursos o métodos auxiliares necesitan ese contexto; las capturas son representaciones didácticas del material, no evidencias de ejecución.</p>
+</div>
+
+
+<h2 id="conexiones-y-consulta">Conexiones y consulta</h2>
+<p><strong>Se aplica en</strong> los objetivos de interfaz, que permiten partir del resultado buscado. <strong>Se consulta mediante</strong> las propiedades y eventos del material, para localizar el apartado concreto sin duplicar la teoría.</p>
+<p><strong>Utiliza</strong> la separación entre estructura, apariencia e interacción para elegir el mecanismo que corresponde al objetivo.</p>
+<h2 id="documentación-oficial">Documentación oficial</h2>
+<p><a href="https://learn.microsoft.com/es-es/dotnet/maui/user-interface/controls/progressbar?view=net-maui-9.0">Guía oficial de ProgressBar</a>. Referencia MAUI 9 enlazada por el curso; contrasta la versión de tu proyecto.</p>
+<h3 id="relaciones-para-seguir-estudiando">Relaciones para seguir estudiando</h3>
+<ul>
+<li>Se diferencia de comunicar una espera cuyo total se desconoce. Consulta ActivityIndicator.</li>
+<li>Representa el avance; no ejecuta ni convierte por sí misma una operación en asíncrona. Consulta <a href="../Navegaci%C3%B3n%20y%20asincron%C3%ADa/DI%20-%20Asincron%C3%ADa%20y%20estado%20de%20interfaz.html#74-ejemplo-completo-cargar-datos-con-todas-las-buenas-prácticas">Asincronía y estado de interfaz</a>.</li>
+</ul>
+<h2 id="fuente-del-bloque">Fuente del bloque</h2>
+<p><a href="../../../fuentes/DI/aula-virtual/Controles/ProgressBar.html">Fuente preparada íntegra</a>. Consulte también la cobertura.</p>
+</main>
+</body>
+</html>

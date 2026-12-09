@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>➖➕ Stepper en .NET MAUI</title>
+<link rel="stylesheet" href="../../../../talleres/_marco/documento.css">
+</head>
+<body>
+<main class="documento">
+<h1 id="-stepper-en-net-maui">➖➕ Stepper en .NET MAUI</h1>
+<p>Guía completa: propiedades, eventos, binding básico y buenas prácticas</p>
+<h3 id="-contenido">📑 Contenido</h3>
+<ol>
+<li><a href="#intro">Introducción</a></li>
+<li><a href="#estructura">Estructura básica</a></li>
+<li><a href="#propiedades">Propiedades principales</a></li>
+<li><a href="#eventos">Eventos</a></li>
+<li><a href="#binding">Binding básico</a></li>
+<li><a href="#colecciones">Stepper con colecciones (ObservableCollection)</a></li>
+<li><a href="#comparativa">Stepper vs Slider vs Entry numérico</a></li>
+<li><a href="#buenas-practicas">Buenas prácticas y errores comunes</a></li>
+<li><a href="#resumen">Resumen</a></li>
+</ol>
+<p><a id="intro"></a></p>
+<h2 id="1-introducción">1. Introducción</h2>
+<p>El control <code>Stepper</code> (contador incremental) permite al usuario <strong>incrementar o decrementar un valor numérico</strong> pulsando botones de suma (+) o resta (−). Es ideal para ajustes discretos donde el usuario necesita <strong>precisión</strong> pero no quiere escribir el valor manualmente.</p>
+<p><img src="assets/stepper/01-representacion-visual-stepper.png" alt="📱 Representación Visual — Stepper"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Representación Visual — Stepper</p>
+<p>🛒 Carrito de compras</p>
+<p>📱 Smartphone</p>
+<ul>
+<li>−</li>
+</ul>
+<p>2</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p>🎧 Auriculares</p>
+<ul>
+<li>−</li>
+</ul>
+<p>1</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p>⌚ Smartwatch</p>
+<ul>
+<li>−</li>
+</ul>
+<p>3</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p>🔌 Cargador</p>
+<ul>
+<li>−</li>
+</ul>
+<p>1</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p>El Stepper ajusta valores incrementales con precisión</p>
+</details>
+
+<p><strong>📌 Idea clave:</strong> El <code>Stepper</code> es ideal cuando el usuario necesita <strong>ajustar un valor numérico con precisión</strong> (por ejemplo, cantidades, edades, incrementos). A diferencia del <code>Slider</code> (que es continuo), el Stepper ajusta valores <strong>discretos</strong> definidos por la propiedad <code>Increment</code>.</p>
+<h3 id="cuándo-usar-stepper">¿Cuándo usar Stepper?</h3>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>¿Usar Stepper?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cantidad de productos en un carrito</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Edad, número de personas, habitaciones</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Valores exactos con incrementos definidos</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Ajustes continuos (volumen, brillo)</td>
+<td>❌ No (usa <code>Slider</code>)</td>
+</tr>
+<tr>
+<td>Valores muy precisos con decimales</td>
+<td>⚠️ Considera <code>Entry</code> numérico</td>
+</tr>
+<tr>
+<td>Rangos muy amplios (1 a 1000)</td>
+<td>⚠️ Considera <code>Slider</code> o <code>Entry</code></td>
+</tr>
+</tbody></table>
+<hr>
+<p><a id="estructura"></a></p>
+<h2 id="2-estructura-básica">2. Estructura básica</h2>
+<h3 id="xaml">XAML</h3>
+<pre><code class="language-xml">&lt;StackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Cantidad:&quot;
+           FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+        &lt;Stepper x:Name=&quot;CantidadStepper&quot;
+                 Minimum=&quot;1&quot;
+                 Maximum=&quot;10&quot;
+                 Increment=&quot;1&quot;
+                 Value=&quot;1&quot;
+                 ValueChanged=&quot;OnCantidadChanged&quot; /&gt;
+
+        &lt;Label x:Name=&quot;CantidadLabel&quot;
+               Text=&quot;1&quot;
+               VerticalOptions=&quot;Center&quot;
+               FontSize=&quot;18&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+&lt;/StackLayout&gt;
+</code></pre>
+<h3 id="código-c-equivalente">Código C# equivalente</h3>
+<pre><code class="language-csharp">var stepper = new Stepper
+{
+    Minimum = 1,
+    Maximum = 10,
+    Increment = 1,
+    Value = 1
+};
+
+stepper.ValueChanged += (sender, e) =&gt;
+{
+    double nuevoValor = e.NewValue;
+    double valorAnterior = e.OldValue;
+};
+</code></pre>
+<p><strong>📌 Nota:</strong> El <code>Stepper</code> <strong>no tiene propiedad <code>Content</code></strong>. Si quieres mostrar el valor actual junto al control, debes usar un <code>Label</code> aparte y actualizarlo mediante binding o en el evento <code>ValueChanged</code>.</p>
+<p><img src="assets/stepper/02-anatomia-del-stepper.png" alt="🎛️ Anatomía del Stepper"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>🎛️ Anatomía del Stepper</p>
+<ul>
+<li>−</li>
+</ul>
+<p>5</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p>← Botón decrementar</p>
+<p>← Valor actual</p>
+<p>← Botón incrementar</p>
+</details>
+
+<hr>
+<p><a id="propiedades"></a></p>
+<h2 id="3-propiedades-principales">3. Propiedades principales</h2>
+<table>
+<thead>
+<tr>
+<th>Propiedad</th>
+<th>Tipo</th>
+<th>Descripción</th>
+<th>Valor por defecto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Value</code></td>
+<td><code>double</code></td>
+<td>Valor actual del Stepper</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Minimum</code></td>
+<td><code>double</code></td>
+<td>Valor mínimo del rango</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>Maximum</code></td>
+<td><code>double</code></td>
+<td>Valor máximo del rango</td>
+<td><code>100</code></td>
+</tr>
+<tr>
+<td><code>Increment</code></td>
+<td><code>double</code></td>
+<td>Cantidad que se suma o resta al pulsar + o −</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>IsEnabled</code></td>
+<td><code>bool</code></td>
+<td>Indica si el control está habilitado</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>IsVisible</code></td>
+<td><code>bool</code></td>
+<td>Indica si el control es visible</td>
+<td><code>true</code></td>
+</tr>
+</tbody></table>
+<p><strong>📌 Nota importante:</strong> El valor de <code>Value</code> debe estar siempre entre <code>Minimum</code> y <code>Maximum</code>. Los botones + y − se deshabilitan automáticamente al alcanzar los límites del rango.</p>
+<h3 id="ejemplo-con-diferentes-incrementos">Ejemplo con diferentes incrementos</h3>
+<pre><code class="language-xml">&lt;!-- Incremento de 1 en 1 --&gt;
+&lt;Stepper Minimum=&quot;0&quot; Maximum=&quot;100&quot; Increment=&quot;1&quot; /&gt;
+
+&lt;!-- Incremento de 5 en 5 --&gt;
+&lt;Stepper Minimum=&quot;0&quot; Maximum=&quot;100&quot; Increment=&quot;5&quot; /&gt;
+
+&lt;!-- Incremento de 0.5 en 0.5 (decimales) --&gt;
+&lt;Stepper Minimum=&quot;0&quot; Maximum=&quot;5&quot; Increment=&quot;0.5&quot; /&gt;
+</code></pre>
+<p><strong>💡 Consejo:</strong> Aunque <code>Value</code>, <code>Minimum</code>, <code>Maximum</code> e <code>Increment</code> son de tipo <code>double</code>, es recomendable usar valores enteros cuando trabajes con cantidades (productos, personas, etc.) para evitar problemas de precisión.</p>
+<hr>
+<p><a id="eventos"></a></p>
+<h2 id="4-eventos">4. Eventos</h2>
+<p>El evento principal de <code>Stepper</code> es <code>ValueChanged</code>, que se dispara cada vez que el valor cambia.</p>
+<table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ValueChanged</code></td>
+<td>Se dispara cuando cambia el valor de <code>Value</code></td>
+</tr>
+</tbody></table>
+<h3 id="ejemplo-con-valuechanged">Ejemplo con ValueChanged</h3>
+<pre><code class="language-xml">&lt;Stepper x:Name=&quot;CantidadStepper&quot;
+        Minimum=&quot;1&quot;
+        Maximum=&quot;10&quot;
+        Increment=&quot;1&quot;
+        Value=&quot;1&quot;
+        ValueChanged=&quot;OnCantidadChanged&quot; /&gt;
+
+&lt;Label x:Name=&quot;CantidadLabel&quot;
+       Text=&quot;1&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnCantidadChanged(object sender, ValueChangedEventArgs e)
+{
+    // e.NewValue contiene el nuevo valor
+    // e.OldValue contiene el valor anterior
+    double nuevaCantidad = e.NewValue;
+
+    // Actualizar el Label
+    CantidadLabel.Text = $&quot;Cantidad: {nuevaCantidad:F0}&quot;;
+
+    // Actualizar el total del carrito
+    // ActualizarPrecioTotal(nuevaCantidad);
+}
+</code></pre>
+<p><strong>💡 Consejo:</strong> A diferencia del <code>Slider</code>, el <code>Stepper</code> solo dispara <code>ValueChanged</code> cuando el usuario pulsa + o −, por lo que <strong>no hay riesgo</strong> de disparos excesivos. Puedes usar el evento sin problemas para guardar en base de datos.</p>
+<h3 id="ejemplo-carrito-de-compras-básico">Ejemplo: Carrito de compras básico</h3>
+<pre><code class="language-csharp">private void OnCantidadChanged(object sender, ValueChangedEventArgs e)
+{
+    // El Stepper está asociado a un producto específico
+    // Solo actualizamos el Label con la cantidad actual
+    CantidadLabel.Text = $&quot;Cantidad: {e.NewValue:F0}&quot;;
+}
+</code></pre>
+<hr>
+<p><a id="binding"></a></p>
+<h2 id="5-binding-básico">5. Binding básico</h2>
+<p>El binding permite <strong>conectar el Stepper con una propiedad de la propia página</strong> sin necesidad de escribir código C# para leer el valor.</p>
+<p><strong>📌 ¿Qué es <code>BindingContext = this</code>?</strong> Es una forma sencilla de decirle al XAML que busque las propiedades <strong>en la propia clase de la página</strong> (el code-behind). No necesitamos crear un ViewModel ni usar <code>INotifyPropertyChanged</code>.</p>
+<h3 id="xaml-con-binding">XAML con Binding</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+    &lt;Label Text=&quot;Cantidad:&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+        &lt;Stepper Minimum=&quot;1&quot;
+                 Maximum=&quot;10&quot;
+                 Increment=&quot;1&quot;
+                 Value=&quot;{Binding Cantidad}&quot;
+                 ValueChanged=&quot;OnCantidadChanged&quot; /&gt;
+
+        &lt;Label x:Name=&quot;CantidadLabel&quot;
+               Text=&quot;Cantidad: 1&quot;
+               VerticalOptions=&quot;Center&quot;
+               FontSize=&quot;18&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class CarritoPage : ContentPage
+{
+    // Propiedad normal donde se guarda el valor del Stepper
+    public int Cantidad { get; set; } = 1;
+
+    public CarritoPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+
+    private void OnCantidadChanged(object sender, ValueChangedEventArgs e)
+    {
+        // Actualizar el Label con el nuevo valor
+        CantidadLabel.Text = $&quot;Cantidad: {e.NewValue:F0}&quot;;
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong> El binding actualiza la propiedad <code>Cantidad</code> de la página, y el evento <code>ValueChanged</code> se encarga de actualizar el Label con el nuevo valor.</p>
+<hr>
+<p><a id="colecciones"></a></p>
+<h2 id="6-stepper-con-colecciones-observablecollection">6. Stepper con colecciones (ObservableCollection)</h2>
+<p>El escenario más común del <code>Stepper</code> es dentro de una <strong>lista de productos</strong> (un carrito de compras). Aquí es donde <code>ObservableCollection&lt;T&gt;</code> brilla: cuando añadimos o eliminamos productos, la UI se actualiza automáticamente.</p>
+<p><strong>📌 ¿Qué es <code>ObservableCollection&lt;T&gt;</code>?</strong> Es una colección especial de .NET que <strong>notifica automáticamente a la UI</strong> cuando se añaden o eliminan elementos. No es MVVM; es parte del framework base. Se usa ampliamente en code-behind puro.</p>
+<p><img src="assets/stepper/03-carrito-con-observablecollection.png" alt="📱 Carrito con ObservableCollection"></p>
+<details>
+<summary>Contenido textual de la representación</summary>
+
+<p>📱 Carrito con ObservableCollection</p>
+<p>🛒 Carrito de compras</p>
+<p>📱 Smartphone
+199.99€</p>
+<ul>
+<li>−</li>
+</ul>
+<p>2</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p>🎧 Auriculares
+79.99€</p>
+<ul>
+<li>−</li>
+</ul>
+<p>1</p>
+<ul>
+<li><ul>
+<li></li>
+</ul>
+</li>
+</ul>
+<p><strong>Total del carrito:</strong><br>479,97€</p>
+</details>
+
+<h3 id="modelo-del-producto">Modelo del producto</h3>
+<pre><code class="language-csharp">public class Producto
+{
+    public string Nombre { get; set; }
+    public decimal PrecioUnitario { get; set; }
+    public int Cantidad { get; set; } = 1;
+}
+</code></pre>
+<p><strong>📌 Nota:</strong> Aquí <code>Producto</code> es una clase simple (POCO). No implementa <code>INotifyPropertyChanged</code>. La propiedad <code>Cantidad</code> la actualizaremos manualmente desde el evento <code>ValueChanged</code> del Stepper.</p>
+<h3 id="xaml-completo">XAML completo</h3>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot; ?&gt;
+&lt;ContentPage xmlns=&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;
+             xmlns:x=&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;
+             x:Class=&quot;MiApp.CarritoPage&quot;
+             Title=&quot;Carrito de compras&quot;&gt;
+
+    &lt;ScrollView&gt;
+        &lt;VerticalStackLayout Padding=&quot;20&quot; Spacing=&quot;15&quot;&gt;
+
+            &lt;Label Text=&quot;🛒 Carrito de compras&quot;
+                   FontSize=&quot;22&quot;
+                   FontAttributes=&quot;Bold&quot; /&gt;
+
+            &lt;!-- Lista de productos --&gt;
+            &lt;CollectionView x:Name=&quot;ProductosCollectionView&quot;&gt;
+                &lt;CollectionView.ItemTemplate&gt;
+                    &lt;DataTemplate&gt;
+                        &lt;Border Stroke=&quot;LightGray&quot;
+                                Padding=&quot;15&quot;
+                                Margin=&quot;0,5&quot;&gt;
+                            &lt;Border.StrokeShape&gt;
+                                &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                            &lt;/Border.StrokeShape&gt;
+
+                            &lt;VerticalStackLayout Spacing=&quot;10&quot;&gt;
+                                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                                    &lt;Label Text=&quot;{Binding Nombre}&quot;
+                                           FontAttributes=&quot;Bold&quot;
+                                           FontSize=&quot;16&quot; /&gt;
+                                    &lt;Label Text=&quot;{Binding PrecioUnitario, StringFormat=&#39;{0:C}&#39;}&quot;
+                                           TextColor=&quot;Green&quot;
+                                           FontAttributes=&quot;Bold&quot;
+                                           HorizontalOptions=&quot;EndAndExpand&quot; /&gt;
+                                &lt;/HorizontalStackLayout&gt;
+
+                                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                                    &lt;Label Text=&quot;Cantidad:&quot;
+                                           VerticalOptions=&quot;Center&quot; /&gt;
+                                    &lt;Stepper Minimum=&quot;1&quot;
+                                             Maximum=&quot;10&quot;
+                                             Increment=&quot;1&quot;
+                                             Value=&quot;{Binding Cantidad}&quot;
+                                             ValueChanged=&quot;OnCantidadChanged&quot; /&gt;
+                                    &lt;Label Text=&quot;{Binding Cantidad, StringFormat=&#39;{0:F0}&#39;}&quot;
+                                           VerticalOptions=&quot;Center&quot;
+                                           FontAttributes=&quot;Bold&quot;
+                                           FontSize=&quot;16&quot; /&gt;
+                                &lt;/HorizontalStackLayout&gt;
+
+                                &lt;Label Text=&quot;{Binding PrecioUnitario, StringFormat=&#39;Subtotal: {0:C}&#39;}&quot;
+                                       FontAttributes=&quot;Bold&quot;
+                                       FontSize=&quot;14&quot; /&gt;
+                            &lt;/VerticalStackLayout&gt;
+                        &lt;/Border&gt;
+                    &lt;/DataTemplate&gt;
+                &lt;/CollectionView.ItemTemplate&gt;
+            &lt;/CollectionView&gt;
+
+            &lt;!-- Total --&gt;
+            &lt;Border Stroke=&quot;#512BD4&quot;
+                    StrokeThickness=&quot;2&quot;
+                    BackgroundColor=&quot;#E8E0FF&quot;
+                    Padding=&quot;15&quot;&gt;
+                &lt;Border.StrokeShape&gt;
+                    &lt;RoundRectangle CornerRadius=&quot;10&quot; /&gt;
+                &lt;/Border.StrokeShape&gt;
+
+                &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+                    &lt;Label Text=&quot;Total del carrito:&quot;
+                           FontAttributes=&quot;Bold&quot;
+                           FontSize=&quot;18&quot;
+                           VerticalOptions=&quot;Center&quot; /&gt;
+                    &lt;Label x:Name=&quot;TotalLabel&quot;
+                           Text=&quot;0,00€&quot;
+                           FontSize=&quot;22&quot;
+                           FontAttributes=&quot;Bold&quot;
+                           TextColor=&quot;#512BD4&quot;
+                           HorizontalOptions=&quot;EndAndExpand&quot;
+                           VerticalOptions=&quot;Center&quot; /&gt;
+                &lt;/HorizontalStackLayout&gt;
+            &lt;/Border&gt;
+
+        &lt;/VerticalStackLayout&gt;
+    &lt;/ScrollView&gt;
+&lt;/ContentPage&gt;
+</code></pre>
+<h3 id="code-behind-completo">Code-Behind completo</h3>
+<pre><code class="language-csharp">using System.Collections.ObjectModel;
+
+namespace MiApp;
+
+public partial class CarritoPage : ContentPage
+{
+    // ObservableCollection notifica a la UI cuando se añaden/eliminan elementos
+    public ObservableCollection&lt;Producto&gt; Productos { get; set; }
+
+    public CarritoPage()
+    {
+        InitializeComponent();
+
+        // Inicializar la colección con productos
+        Productos = new ObservableCollection&lt;Producto&gt;
+        {
+            new Producto { Nombre = &quot;📱 Smartphone&quot;, PrecioUnitario = 199.99m, Cantidad = 1 },
+            new Producto { Nombre = &quot;🎧 Auriculares&quot;, PrecioUnitario = 79.99m, Cantidad = 1 },
+            new Producto { Nombre = &quot;⌚ Smartwatch&quot;, PrecioUnitario = 149.99m, Cantidad = 1 }
+        };
+
+        // Asignar la colección al CollectionView
+        ProductosCollectionView.ItemsSource = Productos;
+
+        // Actualizar el total inicial
+        ActualizarTotal();
+    }
+
+    // Evento que se dispara cuando cambia la cantidad en cualquier Stepper
+    private void OnCantidadChanged(object sender, ValueChangedEventArgs e)
+    {
+        // El sender es el Stepper, y su BindingContext es el Producto asociado
+        var stepper = (Stepper)sender;
+        var producto = stepper.BindingContext as Producto;
+
+        if (producto != null)
+        {
+            // Actualizar la cantidad del producto
+            producto.Cantidad = (int)e.NewValue;
+
+            // Recalcular el total
+            ActualizarTotal();
+        }
+    }
+
+    private void ActualizarTotal()
+    {
+        // Calcular el total sumando los subtotales de cada producto
+        decimal total = 0;
+
+        foreach (var producto in Productos)
+        {
+            total += producto.PrecioUnitario * producto.Cantidad;
+        }
+
+        // Actualizar el Label del total con formato de moneda
+        TotalLabel.Text = total.ToString(&quot;C&quot;);
+    }
+}
+</code></pre>
+<p><strong>💡 Observa:</strong></p>
+<ul>
+<li><code>ObservableCollection&lt;Producto&gt;</code> notifica a la UI cuando se añaden o eliminan productos (no cuando cambian sus propiedades internas).</li>
+<li><code>ProductosCollectionView.ItemsSource = Productos</code> asigna la colección al CollectionView.</li>
+<li>En el evento <code>OnCantidadChanged</code>, obtenemos el <code>Producto</code> asociado usando <code>stepper.BindingContext</code>.</li>
+<li>Actualizamos manualmente <code>producto.Cantidad</code> y recalculamos el total.</li>
+<li>El total se recalcula con un bucle <code>foreach</code> sobre la colección.</li>
+</ul>
+<p><strong>⚠️ Nota importante:</strong> El <code>CollectionView</code> mostrará automáticamente los cambios en la colección (añadir/eliminar), pero <strong>no actualizará automáticamente</strong> los Labels dentro del DataTemplate cuando cambia <code>producto.Cantidad</code>. Por eso el <code>Stepper</code> actualiza su propio valor (la UI del Stepper sí se actualiza), pero si tuviéramos un Label que muestra <code>{Binding Cantidad}</code>, no se actualizaría sin <code>INotifyPropertyChanged</code>. Por eso usamos el propio <code>Stepper</code> para mostrar el valor, o actualizamos los Labels manualmente.</p>
+<h3 id="ejemplo-añadir-productos-dinámicamente">Ejemplo: añadir productos dinámicamente</h3>
+<p>Gracias a <code>ObservableCollection</code>, podemos añadir productos en tiempo real y el <code>CollectionView</code> los mostrará automáticamente:</p>
+<pre><code class="language-xml">&lt;Button Text=&quot;Añadir producto&quot;
+        Clicked=&quot;OnAñadirProductoClicked&quot; /&gt;
+</code></pre>
+<pre><code class="language-csharp">private int _contador = 1;
+
+private void OnAñadirProductoClicked(object sender, EventArgs e)
+{
+    // Añadir un nuevo producto a la colección
+    Productos.Add(new Producto
+    {
+        Nombre = $&quot;📦 Producto {_contador}&quot;,
+        PrecioUnitario = 9.99m * _contador,
+        Cantidad = 1
+    });
+
+    _contador++;
+
+    // Recalcular el total
+    ActualizarTotal();
+}
+
+private void OnEliminarProductoClicked(object sender, EventArgs e)
+{
+    // El sender es el botón, y su BindingContext es el Producto
+    var boton = (Button)sender;
+    var producto = boton.BindingContext as Producto;
+
+    if (producto != null)
+    {
+        // Eliminar el producto de la colección
+        Productos.Remove(producto);
+
+        // Recalcular el total
+        ActualizarTotal();
+    }
+}
+</code></pre>
+<p><strong>📌 Observa:</strong> Al usar <code>ObservableCollection&lt;T&gt;</code>:</p>
+<ul>
+<li><code>Productos.Add(...)</code> → el CollectionView muestra el nuevo producto automáticamente.</li>
+<li><code>Productos.Remove(...)</code> → el CollectionView elimina el producto automáticamente.</li>
+<li>Pero los cambios internos en las propiedades del producto (como <code>Cantidad</code>) no se notifican automáticamente.</li>
+</ul>
+<hr>
+<p><a id="comparativa"></a></p>
+<h2 id="7-stepper-vs-slider-vs-entry-numérico">7. Stepper vs Slider vs Entry numérico</h2>
+<h4 id="-stepper">➖➕ Stepper</h4>
+<ul>
+<li>Valores discretos incrementales</li>
+<li>Precisión alta</li>
+<li>Botones +/- visibles</li>
+<li>Incrementos definidos (Step)</li>
+<li>Lento para rangos amplios</li>
+</ul>
+<h4 id="-slider">🎚️ Slider</h4>
+<ul>
+<li>Valores continuos</li>
+<li>Feedback visual excelente</li>
+<li>Rápido de ajustar</li>
+<li>Poca precisión</li>
+<li>Sin botones de ajuste fino</li>
+</ul>
+<h4 id="-entry-numérico">⌨️ Entry numérico</h4>
+<ul>
+<li>Precisión total</li>
+<li>Valores exactos</li>
+<li>Keyboard numérico</li>
+<li>Más fricción para el usuario</li>
+<li>Sin feedback visual</li>
+</ul>
+<h3 id="tabla-comparativa-detallada">Tabla comparativa detallada</h3>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Stepper</th>
+<th>Slider</th>
+<th>Entry numérico</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tipo de valores</strong></td>
+<td>Discretos incrementales</td>
+<td>Continuos</td>
+<td>Exactos</td>
+</tr>
+<tr>
+<td><strong>Precisión</strong></td>
+<td>Alta (con Step)</td>
+<td>Media</td>
+<td>Total</td>
+</tr>
+<tr>
+<td><strong>Feedback visual</strong></td>
+<td>⚠️ Limitado (solo el valor)</td>
+<td>✅ Excelente (posición del pulgar)</td>
+<td>❌ Ninguno</td>
+</tr>
+<tr>
+<td><strong>Velocidad de ajuste</strong></td>
+<td>Lenta (rangos amplios)</td>
+<td>Rápida</td>
+<td>Variable</td>
+</tr>
+<tr>
+<td><strong>Ideal para</strong></td>
+<td>Cantidad, edad, incrementos</td>
+<td>Volumen, brillo, opacidad</td>
+<td>Precio exacto, código</td>
+</tr>
+<tr>
+<td><strong>Rango definido</strong></td>
+<td>Sí (Minimum-Maximum)</td>
+<td>Sí (Minimum-Maximum)</td>
+<td>No (validación manual)</td>
+</tr>
+<tr>
+<td><strong>Puede tener decimales</strong></td>
+<td>✅ Sí (Increment)</td>
+<td>✅ Sí</td>
+<td>✅ Sí</td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de decisión:</strong></p>
+<ul>
+<li>¿El usuario debe <strong>incrementar/decrementar</strong> valores pequeños con precisión? → <code>Stepper</code></li>
+<li>¿El usuario debe <strong>ajustar visualmente</strong> un valor continuo? → <code>Slider</code></li>
+<li>¿El usuario debe <strong>escribir un valor exacto</strong>? → <code>Entry</code> numérico</li>
+</ul>
+<hr>
+<p><a id="buenas-practicas"></a></p>
+<h2 id="8-buenas-prácticas-y-errores-comunes">8. Buenas prácticas y errores comunes</h2>
+<p><strong>✅ Buenas prácticas:</strong></p>
+<ul>
+<li>Define siempre <code>Minimum</code> y <code>Maximum</code> para evitar valores inesperados.</li>
+<li>Define <code>Increment</code> según la naturaleza del dato (1 para cantidades, 0.5 para precios, etc.).</li>
+<li>Muestra el valor actual con un <code>Label</code> junto al Stepper.</li>
+<li>Usa un único evento <code>ValueChanged</code> cuando varios Steppers comparten lógica.</li>
+<li>Usa <code>stepper.BindingContext</code> para obtener el objeto asociado cuando el Stepper está dentro de un DataTemplate.</li>
+<li>Usa <code>ObservableCollection&lt;T&gt;</code> para listas dinámicas de productos.</li>
+<li>Añade <code>SemanticProperties.Description</code> para accesibilidad.</li>
+</ul>
+<p><strong>❌ Errores comunes:</strong></p>
+<ul>
+<li><strong>Asignar un valor fuera del rango:</strong> Se ajusta al límite más cercano, pero puede confundir.</li>
+<li><strong>No mostrar el valor actual:</strong> El usuario no sabe qué valor ha seleccionado. Usa un <code>Label</code>.</li>
+<li><strong>Usar Stepper para rangos muy amplios:</strong> Es lento (ej. 1 a 1000). Usa <code>Slider</code> o <code>Entry</code>.</li>
+<li><strong>Olvidar el <code>BindingContext = this</code>:</strong> Si usas <code>{Binding ...}</code> pero no asignas el contexto, el binding no funcionará.</li>
+<li><strong>Asumir que el binding actualiza la UI automáticamente:</strong> Con propiedades normales, el binding <code>OneWay</code> no notifica cambios. Para actualizaciones en tiempo real necesitarías <code>INotifyPropertyChanged</code> (que veremos más adelante).</li>
+<li><strong>Confundir ObservableCollection con notificación de propiedades:</strong> <code>ObservableCollection</code> notifica cuando se añaden/eliminan elementos, pero NO cuando cambian las propiedades internas de los elementos.</li>
+</ul>
+<h3 id="ejemplo-con-accesibilidad">Ejemplo con accesibilidad</h3>
+<pre><code class="language-xml">&lt;Stepper Minimum=&quot;1&quot;
+        Maximum=&quot;10&quot;
+        Increment=&quot;1&quot;
+        Value=&quot;{Binding Cantidad}&quot;
+        SemanticProperties.Description=&quot;Ajustar la cantidad del producto&quot; /&gt;
+</code></pre>
+<h3 id="ejemplo-stepper-con-formato-personalizado">Ejemplo: Stepper con formato personalizado</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Spacing=&quot;5&quot;&gt;
+    &lt;Label Text=&quot;Número de personas&quot; FontAttributes=&quot;Bold&quot; /&gt;
+
+    &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+        &lt;Stepper x:Name=&quot;PersonasStepper&quot;
+                 Minimum=&quot;1&quot;
+                 Maximum=&quot;20&quot;
+                 Increment=&quot;1&quot;
+                 Value=&quot;1&quot;
+                 ValueChanged=&quot;OnPersonasChanged&quot; /&gt;
+
+        &lt;Label x:Name=&quot;PersonasLabel&quot;
+               Text=&quot;1 persona&quot;
+               VerticalOptions=&quot;Center&quot;
+               FontAttributes=&quot;Bold&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">private void OnPersonasChanged(object sender, ValueChangedEventArgs e)
+{
+    int numeroPersonas = (int)e.NewValue;
+    PersonasLabel.Text = numeroPersonas == 1
+        ? &quot;1 persona&quot;
+        : $&quot;{numeroPersonas} personas&quot;;
+}
+</code></pre>
+<h3 id="ejemplo-stepper-que-deshabilita-otros-controles">Ejemplo: Stepper que deshabilita otros controles</h3>
+<pre><code class="language-xml">&lt;VerticalStackLayout Spacing=&quot;10&quot;&gt;
+
+    &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+        &lt;Switch x:Name=&quot;ModoAvanzadoSwitch&quot;
+                IsToggled=&quot;{Binding ModoAvanzado}&quot; /&gt;
+        &lt;Label Text=&quot;Modo avanzado&quot;
+               VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+    &lt;!-- Este Stepper solo se habilita si el Switch está activado --&gt;
+    &lt;HorizontalStackLayout Spacing=&quot;10&quot;&gt;
+        &lt;Stepper Minimum=&quot;0&quot;
+                 Maximum=&quot;100&quot;
+                 Increment=&quot;5&quot;
+                 Value=&quot;{Binding NivelAvanzado}&quot;
+                 IsEnabled=&quot;{Binding ModoAvanzado}&quot; /&gt;
+        &lt;Label Text=&quot;{Binding NivelAvanzado, StringFormat=&#39;Nivel: {0:F0}&#39;}&quot;
+               VerticalOptions=&quot;Center&quot; /&gt;
+    &lt;/HorizontalStackLayout&gt;
+
+&lt;/VerticalStackLayout&gt;
+</code></pre>
+<pre><code class="language-csharp">public partial class AvanzadoPage : ContentPage
+{
+    public bool ModoAvanzado { get; set; }
+    public double NivelAvanzado { get; set; } = 50;
+
+    public AvanzadoPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+    }
+}
+</code></pre>
+<p><strong>📌 Patrón común:</strong> Usar un <code>Switch</code> para habilitar/deshabilitar un <code>Stepper</code> mediante binding a la propiedad <code>IsEnabled</code>.</p>
+<hr>
+<p><a id="resumen"></a></p>
+<h2 id="9-resumen">9. Resumen</h2>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Propósito</strong></td>
+<td>Incrementar o decrementar un valor numérico con precisión</td>
+</tr>
+<tr>
+<td><strong>Comportamiento</strong></td>
+<td>Ajuste discreto mediante botones + y −</td>
+</tr>
+<tr>
+<td><strong>Propiedades clave</strong></td>
+<td><code>Value</code>, <code>Minimum</code>, <code>Maximum</code>, <code>Increment</code></td>
+</tr>
+<tr>
+<td><strong>Eventos</strong></td>
+<td><code>ValueChanged</code></td>
+</tr>
+<tr>
+<td><strong>Binding básico</strong></td>
+<td><code>Value=&quot;{Binding PropiedadNumerica}&quot;</code> con <code>BindingContext = this</code></td>
+</tr>
+<tr>
+<td><strong>Valor por defecto</strong></td>
+<td><code>Value = 0</code>, <code>Minimum = 0</code>, <code>Maximum = 100</code>, <code>Increment = 1</code></td>
+</tr>
+<tr>
+<td><strong>Cuándo usar</strong></td>
+<td>Cantidades, edades, valores discretos incrementales</td>
+</tr>
+<tr>
+<td><strong>Alternativas</strong></td>
+<td><code>Slider</code> (valores continuos), <code>Entry</code> numérico (valores exactos)</td>
+</tr>
+<tr>
+<td><strong>Con colecciones</strong></td>
+<td>Usa <code>ObservableCollection&lt;T&gt;</code> y <code>stepper.BindingContext</code></td>
+</tr>
+</tbody></table>
+<p><strong>💡 Regla de oro:</strong> Usa <code>Stepper</code> cuando necesites que el usuario <strong>ajuste un valor numérico con precisión</strong> mediante incrementos pequeños. Muestra siempre el valor actual con un <code>Label</code> y define <code>Minimum</code>, <code>Maximum</code> e <code>Increment</code> adecuados. Si el valor es continuo, usa <code>Slider</code>. Si necesitas escribir un valor exacto, usa <code>Entry</code> numérico.</p>
+<p>Guía de Stepper en .NET MAUI</p>
+<hr>
+<p>Fuente: <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/291673/mod_resource/content/2/stepper.html">material original</a> · <a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/mod/resource/view.php?id=216457">actividad del aula</a>.</p>
+</main>
+</body>
+</html>
