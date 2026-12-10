@@ -4502,7 +4502,8 @@ pestana tab tabbar
 fecha date datetime
 contar count
 ordenar orderby
-filtrar filtro`;
+filtrar filtro
+registro elemento item fila`;
 // Palabras vacías: no aportan tema. «no» y «sin» NO lo son: cambian el sentido («no se guarda»,
 // «sin seleccionar») y se usan para puntuar la proximidad, aunque no cuentan como tema.
 const STOP = new Set('a al como con cual cuando de del donde el en es esa ese eso esta este esto estan hay hace hacer hago la las le les lo los me mi mis o para pero por puedo que quiero se si son su sus te tengo tu tus u un una unas unos y ya'.split(' '));
@@ -4524,6 +4525,9 @@ function stem(w) {
   else if (s.endsWith('iones')) s = s.slice(0, -2);
   else if (/[lrndjzy]es$/.test(s)) s = s.slice(0, -2);
   else if (/[^siu]s$/.test(s)) s = s.slice(0, -1);
+  // Sustantivo de acción → raíz del verbo (validación → valid, como validar). Raíz de 5 o más:
+  // las de 4 son ambiguas (animación y ánimo darían «anim»).
+  if (/[ai]cion$/.test(s) && s.length >= 10) return s.slice(0, -5);
   const m = /(?:iendo|ando|ado|ada|ido|ida|amos|emos|imos|ar|er|ir|an|en|a|o|e)$/.exec(s);
   if (m && s.length - m[0].length >= 4) s = s.slice(0, -m[0].length);
   return s;

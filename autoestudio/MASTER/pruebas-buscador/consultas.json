@@ -162,5 +162,9 @@
 {"q":"el mas caro","kind":"direct","split":"dev","accept":["linq-necesidad"]},
 {"q":"sumando importes","kind":"direct","split":"sonda","accept":["linq-necesidad"]},
 {"q":"EmptyView","kind":"direct","split":"dev","accept":["lista-vacia"]},
-{"q":"mensajes listas vacias","kind":"direct","split":"sonda","accept":["lista-vacia"]}
+{"q":"mensajes listas vacias","kind":"direct","split":"sonda","accept":["lista-vacia"]},
+{"q":"validacion del formulario","kind":"direct","split":"sonda","accept":["validar-formulario"]},
+{"q":"eliminacion de un cliente","kind":"direct","split":"sonda","accept":["crud-borrar"]},
+{"q":"actualizacion de la lista","kind":"direct","split":"sonda","accept":["refrescar-lista"]},
+{"q":"modificar un registro","kind":"direct","split":"sonda","accept":["crud-modificar","crud-lista"]}
 ]
