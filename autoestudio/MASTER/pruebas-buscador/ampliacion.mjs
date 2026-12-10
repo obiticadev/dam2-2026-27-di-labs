@@ -1,5 +1,6 @@
 // Validación de las recetas añadidas (las nueve de e598a8a y las nueve siguientes). No modifica la chuleta ni el ranking.
-// CHROME=/usr/bin/chromium node ampliacion.mjs [directorio de evidencias]
+// CHROME=/usr/bin/chromium [BASE=e598a8a] node ampliacion.mjs [directorio de evidencias]
+// BASE: commit con el que se comparan CSS, JS y consultas reservadas (por defecto HEAD).
 import { chromium } from 'playwright-core';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -11,12 +12,13 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const file = fileURLToPath(new URL('../Chuleta entregable/CHULETA.html', import.meta.url));
 const out = resolve(process.argv[2] || '/tmp/opencode/chuleta-validacion');
 mkdirSync(out, { recursive: true });
-const original = execFileSync('git', ['show', 'HEAD:autoestudio/MASTER/Chuleta entregable/CHULETA.html'], { cwd: here, encoding: 'utf8' });
+const BASE = process.env.BASE || 'HEAD';
+const original = execFileSync('git', ['show', `${BASE}:autoestudio/MASTER/Chuleta entregable/CHULETA.html`], { cwd: here, encoding: 'utf8' });
 const html = readFileSync(file, 'utf8');
 assert.equal(html.match(/<style>[\s\S]*?<\/style>/)[0], original.match(/<style>[\s\S]*?<\/style>/)[0], 'CSS intacto');
 assert.deepEqual(html.match(/<script>[\s\S]*?<\/script>/g), original.match(/<script>[\s\S]*?<\/script>/g), 'JavaScript, RANK, SINONIMOS y atajos intactos');
 const queries = JSON.parse(readFileSync(new URL('./consultas.json', import.meta.url)));
-const oldQueries = JSON.parse(execFileSync('git', ['show', 'HEAD:autoestudio/MASTER/pruebas-buscador/consultas.json'], { cwd: here, encoding: 'utf8' }));
+const oldQueries = JSON.parse(execFileSync('git', ['show', `${BASE}:autoestudio/MASTER/pruebas-buscador/consultas.json`], { cwd: here, encoding: 'utf8' }));
 for (const split of ['holdout', 'contexto']) assert.deepEqual(queries.filter(q => q.split === split), oldQueries.filter(q => q.split === split), `${split} intacto`);
 const previas = ['detalle-navegacion', 'resaltar-seleccionado', 'carrusel-clientes', 'iconos-shell', 'binding-controles', 'menu-superior', 'dialogos-opciones', 'hora-limites-fecha', 'indicador-carga'];
 const nuevas = ['tamano-ventana', 'entry-teclado', 'varios-botones-sender', 'suscribir-eventos', 'formato-numeros', 'toque-gesto', 'estados-boton', 'staticresource-dynamicresource', 'lista-vacia'];
