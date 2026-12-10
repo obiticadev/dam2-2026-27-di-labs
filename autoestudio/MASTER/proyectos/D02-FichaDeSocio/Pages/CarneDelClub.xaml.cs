@@ -1,17 +1,17 @@
-namespace D02_FichaDeSocio.Pages;
+﻿namespace D02_FichaDeSocio.Pages;
 
-using D02_FichaDeSocio.Modals;
 using System.Collections.ObjectModel;
+using D02_FichaDeSocio.Modals;
 
 public partial class CarneDelClub : ContentPage
 {
     ObservableCollection<Socio> socios = new ObservableCollection<Socio>();
-	public CarneDelClub()
-	{
-		InitializeComponent();
+    public CarneDelClub()
+    {
+        InitializeComponent();
         socios.Add(new Socio("Ana Ruiz", 28));
         start();
-	}
+    }
 
     public void start()
     {
@@ -45,7 +45,7 @@ public partial class CarneDelClub : ContentPage
 
         socios[0].Nombre = nombreDelCarne.Text.Trim();
         start();
-        
+
     }
 
     private void cambiarColor_Clicked(object sender, EventArgs e)

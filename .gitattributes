@@ -9,3 +9,6 @@
 *.jpeg binary
 *.gif binary
 *.jar binary
+*.cs text eol=crlf
+*.xaml text eol=crlf
+*.vsix binary
