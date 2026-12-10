@@ -1,0 +1,15 @@
+{
+  "name": "pruebas-buscador-chuleta",
+  "private": true,
+  "type": "module",
+  "description": "Evaluación y pruebas del buscador de la chuleta HTML. No forman parte del entregable.",
+  "scripts": {
+    "eval": "node eval.mjs",
+    "static": "node static.mjs",
+    "browser": "node browser.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "playwright-core": "^1.65.2"
+  }
+}
