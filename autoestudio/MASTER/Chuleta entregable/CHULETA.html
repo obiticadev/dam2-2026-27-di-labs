@@ -348,6 +348,15 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Que la lista se actualice tras un cambio</td><td><a href="#refrescar-lista">6.2 Refrescar la lista</a></td></tr>
 <tr><td>Un botón Eliminar dentro de cada fila</td><td><a href="#boton-en-fila">6.3 Botón dentro de cada fila</a></td></tr>
 <tr><td>Botones Anterior/Siguiente y búsqueda mientras escribo</td><td><a href="#recorrer-buscar">6.5 Recorrer y buscar</a></td></tr>
+<tr><td>Abrir el detalle de un cliente, pasar datos a otra página y volver atrás; alta modal</td><td><a href="#detalle-navegacion">2.9 Detalle, modal y rutas Shell</a></td></tr>
+<tr><td>Resaltar el seleccionado y cambiar el color de selección de la lista</td><td><a href="#resaltar-seleccionado">6.5 Resaltar seleccionado</a></td></tr>
+<tr><td>Consultar un carrusel de clientes con puntos y botones Anterior/Siguiente</td><td><a href="#carrusel-clientes">6.6 CarouselView + IndicatorView</a></td></tr>
+<tr><td>Poner iconos en las pestañas y el menú lateral, pie y colores de las barras</td><td><a href="#iconos-shell">2.4 Iconos y colores de Shell</a></td></tr>
+<tr><td>Mostrar el valor de otro control sin manejadores</td><td><a href="#binding-controles">4.5 Binding entre controles</a></td></tr>
+<tr><td>Crear un menú superior Archivo con submenús en Windows</td><td><a href="#menu-superior">2.7 Menú superior de escritorio</a></td></tr>
+<tr><td>Elegir entre varias opciones o pedir un texto al usuario</td><td><a href="#dialogos-opciones">4.8 Diálogos</a></td></tr>
+<tr><td>Seleccionar hora y limitar las fechas del calendario</td><td><a href="#hora-limites-fecha">4.5 TimePicker y límites</a></td></tr>
+<tr><td>Mostrar cargando durante una operación asíncrona</td><td><a href="#indicador-carga">4.9 ActivityIndicator</a></td></tr>
 <tr><td>Rellenar un <code>Picker</code> desde código o desde XAML</td><td><a href="#picker">4.4 Picker</a></td></tr>
 <tr><td><code>Slider</code> que mueve una <code>ProgressBar</code>, <code>Stepper</code></td><td><a href="#slider-progress">4.6 Slider, ProgressBar y Stepper</a></td></tr>
 <tr><td>Menú lateral, pestañas, botones en la barra superior</td><td><a href="#flyout">2.6 Flyout</a> · <a href="#toolbar">2.7 ToolbarItems</a></td></tr>
@@ -389,6 +398,15 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td><code>XamlParseException</code>: <em>StaticResource not found</em></td><td>La clave no existe o el recurso está declarado debajo</td><td>Declara el recurso en <code>ContentPage.Resources</code> o <code>App.xaml</code>. <a href="#convertidores">6.4</a></td></tr>
 <tr><td>El alert no espera y el código sigue</td><td>Falta <code>await</code> delante de <code>DisplayAlert</code></td><td>Manejador <code>async void</code> y <code>await DisplayAlert(...)</code>.</td></tr>
 <tr><td>El precio <code>12.5</code> no se convierte</td><td>En español el decimal es la coma</td><td>Escribe <code>12,5</code> o usa <code>CultureInfo.InvariantCulture</code>. <a href="#validar-formulario">7.1</a></td></tr>
+<tr><td>Al volver no se ve el cambio del detalle</td><td>La lista solo se pintó en el constructor</td><td>Refresca en <code>OnAppearing</code>, no justo después del push. <a href="#detalle-navegacion">2.9</a></td></tr>
+<tr><td>Navigation es null, PushAsync falla o no hay botón atrás</td><td>Página fuera de un host de navegación, raíz de la pila o barra oculta</td><td>Sin Shell, usa <code>NavigationPage</code>; con Shell no la anides. Comprueba pila y barra visible. <a href="#detalle-navegacion">2.9</a></td></tr>
+<tr><td>El seleccionado no se resalta</td><td>Selección desactivada o estados visuales fuera de la raíz de la plantilla</td><td><code>SelectionMode="Single"</code> y estados <code>Normal</code>/<code>Selected</code> en la raíz. <a href="#resaltar-seleccionado">6.5</a></td></tr>
+<tr><td>El carrusel vuelve al primero o los botones no cambian al deslizar</td><td>Bucle activado o falta actualizar en <code>PositionChanged</code></td><td><code>Loop="False"</code> y recalcula los extremos con cada posición. <a href="#carrusel-clientes">6.6</a></td></tr>
+<tr><td>Los iconos de las pestañas no salen; la imagen del proyecto no aparece</td><td>Nombre, recurso o nivel de Shell incorrectos; el aspecto nativo varía</td><td>Usa <code>Tab.Icon</code>/<code>FlyoutItem.Icon</code>, <code>MauiImage</code> en <code>Resources/Images</code>, minúsculas y sin guiones. <a href="#iconos-shell">2.4</a></td></tr>
+<tr><td>No aparece el menú superior en Android</td><td><code>MenuBarItems</code> es de escritorio</td><td>En móvil ofrece la acción con <code>ToolbarItems</code> o botones. <a href="#menu-superior">2.7</a></td></tr>
+<tr><td>Cancelar un diálogo acaba ejecutando una acción</td><td>No se comprobó el resultado cancelado</td><td>Comprueba <code>null</code> o «Cancelar» antes de actuar. <a href="#dialogos-opciones">4.8</a></td></tr>
+<tr><td>La hora no se puede asignar a DateTime</td><td><code>TimePicker.Time</code> es un <code>TimeSpan</code></td><td>Suma la hora a <code>pickerFecha.Date.Date</code>. <a href="#hora-limites-fecha">4.5</a></td></tr>
+<tr><td>El spinner no se apaga al fallar o no gira</td><td>Falta <code>finally</code> o se bloquea el hilo de interfaz</td><td>Usa <code>await</code> real y apaga <code>IsRunning</code>/<code>IsVisible</code> en <code>finally</code>. <a href="#indicador-carga">4.9</a></td></tr>
 </tbody></table></div>
 
 <h3 id="metodo-logica" data-k="logica metodo pasos como empezar boton pseudocodigo comentarios planificar no se por donde empezar"><span class="num">1.3</span>Método para escribir la lógica de un botón</h3>
@@ -571,6 +589,52 @@ Su <code>x:Class</code> debe coincidir con <code>D01_AltaSocios.Pages.Repaso</co
 <p>Shell cambia de página al seleccionar una pestaña, sin <code>Clicked</code> ni registro adicional de estas rutas en C#.
 La posición depende de la plataforma: en Windows se presenta arriba; no presupongas la misma ubicación en móvil.
 La barra de pestañas no es la barra de navegación del título y el botón de volver.</p>
+<h4 id="iconos-shell" data-k="iconos icon pestanas tabs lateral color barra colores shell backgroundcolor foregroundcolor titlecolor tabbarbackgroundcolor tabbartitlecolor tabbarforegroundcolor tabbarunselectedcolor flyoutfooter pie menuitem clicked imagen no aparece resources images mauiimage">Iconos, colores y acciones de Shell</h4>
+<p>Complementa <a href="#chuleta-tabs">2.4</a> y <a href="#flyout">2.6</a>. Con <code>xmlns:pages="clr-namespace:MiApp.Pages"</code>, usa un <code>Tab</code> explícito para el título y el icono. Dentro del <code>TabBar</code> (solo pestañas), o dentro de un <code>FlyoutItem</code> (menú con pestañas), coloca:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">AppShell.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Tab
+    Title="Altas"
+    Icon="altas.png"&gt;
+    &lt;ShellContent
+        ContentTemplate="{DataTemplate pages:AltaPage}"
+        Route="altas" /&gt;
+&lt;/Tab&gt;
+</code></pre></figure>
+<p>Alternativa de menú lateral: estos elementos van directamente dentro del <code>Shell</code>, no dentro de <code>TabBar</code>. El <code>FlyoutItem</code> abre una sección; el <code>MenuItem</code> ejecuta una acción y no crea una página.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">AppShell.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Shell.FlyoutFooter&gt;
+    &lt;Label
+        Padding="16"
+        Text="Mi tienda · DAM2" /&gt;
+&lt;/Shell.FlyoutFooter&gt;
+&lt;FlyoutItem
+    Title="Inicio"
+    Icon="home.png"&gt;
+    &lt;ShellContent
+        ContentTemplate="{DataTemplate pages:InicioPage}"
+        Route="inicio" /&gt;
+&lt;/FlyoutItem&gt;
+&lt;MenuItem
+    Text="Acerca de"
+    IconImageSource="info.png"
+    Clicked="OnAcercaClicked" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">AppShell.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnAcercaClicked(object? sender, EventArgs e)
+{
+    FlyoutIsPresented = false;
+    await DisplayAlert("Acerca de", "Mi tienda · DAM2", "OK");
+}
+</code></pre></figure>
+<p>Añade estos atributos al <code>&lt;Shell&gt;</code> existente (no crees una segunda raíz):</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">AppShell.xaml · atributos de Shell</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">Shell.BackgroundColor="#17324D"
+Shell.ForegroundColor="White"
+Shell.TitleColor="White"
+Shell.TabBarBackgroundColor="#17324D"
+Shell.TabBarTitleColor="White"
+Shell.TabBarForegroundColor="White"
+Shell.TabBarUnselectedColor="#B8C6D4"
+</code></pre></figure>
+<p><code>BackgroundColor</code> es el fondo de la barra de navegación; <code>ForegroundColor</code>, sus iconos; <code>TitleColor</code>, su título. Los cuatro <code>TabBar…</code> controlan fondo, texto seleccionado, icono seleccionado y texto/iconos no seleccionados de la barra de pestañas.</p>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Recursos y plataformas</b><p>Imágenes en <code>Resources/Images</code>, acción <code>MauiImage</code>, nombres en minúsculas y sin guiones (<code>altas.png</code>, no <code>Alta-Cliente.png</code>); para Android usa letras, números y guion bajo, empezando y terminando por letra. Un SVG se referencia como <code>.png</code>. Windows presenta las pestañas en la parte superior; en Android la posición depende del nivel de navegación. Los iconos y tintes dependen del control nativo. Un <code>Icon</code> no garantiza que todas las plataformas lo dibujen igual. Para la posición de las pestañas, ver <a href="#chuleta-tabs">2.4</a>; no mezcles <code>TabBar</code> con Flyout: ver 2.6.</p></aside>
+
 <h3 id="chuleta-titulos" data-k="titulo barra navegacion navbar title ocultar"><span class="num">2.5</span>Títulos y barra de navegación</h3>
 <h4 id="por-qué-aparece-carnedelclub-si-no-tengo-un-label-con-ese-texto" data-k="titulo barra navegacion title contentpage shellcontent aparece texto nombre pagina label">Por qué aparece «CarneDelClub» si no tengo un <code>Label</code> con ese texto</h4>
 <p>Shell dibuja automáticamente una <strong>barra de navegación</strong> sobre el contenido de la página. El título que muestra procede de <code>Title</code> en el <code>&lt;ContentPage&gt;</code>: no necesitas haber creado un <code>Label</code>.</p>
@@ -673,6 +737,28 @@ La barra de pestañas no es la barra de navegación del título y el botón de v
 <p>Se escriben dentro de la <code>ContentPage</code>, al mismo nivel que el contenido. Admiten <code>IconImageSource="anadir.png"</code> y <code>Order="Secondary"</code> para mandarlos al menú «⋯». El manejador tiene la misma firma que un <code>Clicked</code> de botón.</p>
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Si no se ven</b><p>Los <code>ToolbarItems</code> viven en la barra de navegación: si pusiste <code>Shell.NavBarIsVisible="False"</code>, desaparecen con ella.</p></aside>
 
+<h4 id="menu-superior" data-k="menu superior archivo escritorio windows menubaritem menuflyoutitem menuflyoutsubitem menuflyoutseparator contentpage.menubaritems submenus separador toolbar diferencia android">Menú superior de escritorio: MenuBarItems</h4>
+<p>En Windows (también Mac Catalyst), una página alojada en Shell o <code>NavigationPage</code> puede tener menú Archivo, submenús y separadores. Va al mismo nivel que el contenido de la página. No es el Flyout lateral ni los botones de <code>ToolbarItems</code>: estos últimos son acciones de la barra de navegación y sirven también en móvil. <code>MenuBarItems</code> no se muestra en Android/iOS; ofrece allí las acciones mediante botones o ToolbarItems.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;ContentPage.MenuBarItems&gt;
+    &lt;MenuBarItem
+        Text="Archivo"&gt;
+        &lt;MenuFlyoutItem
+            Text="Información"
+            Clicked="OnInformacionClicked" /&gt;
+        &lt;MenuFlyoutSeparator /&gt;
+        &lt;MenuFlyoutSubItem
+            Text="Ayuda"&gt;
+            &lt;MenuFlyoutItem
+                Text="Acerca de"
+                Clicked="OnInformacionClicked" /&gt;
+        &lt;/MenuFlyoutSubItem&gt;
+    &lt;/MenuBarItem&gt;
+&lt;/ContentPage.MenuBarItems&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnInformacionClicked(object? sender, EventArgs e)
+    =&gt; await DisplayAlert("Información", "Mi aplicación MAUI", "OK");
+</code></pre></figure>
+
 <h3 id="ciclo-vida" data-k="onappearing ondisappearing al entrar recargar pagina ciclo vida reloj temporizador timer dispatcher hora fecha tiempo real environment username usuario saludo"><span class="num">2.8</span>Al entrar en una página: OnAppearing, reloj y usuario</h3>
 <p>El constructor se ejecuta <strong>una vez</strong>. <code>OnAppearing</code> se ejecuta <strong>cada vez</strong> que la página se muestra: es el sitio para recargar datos que otra página pudo cambiar.</p>
 <figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/InicioPage.xaml.cs</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> MiApp.Pages;
@@ -707,6 +793,110 @@ La barra de pestañas no es la barra de navegación del título y el botón de v
 }
 </code></pre></figure>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Recordatorio</b><p>Escribe siempre <code>base.OnAppearing();</code> primero. El usuario del sistema es <code>Environment.UserName</code>: no se pide al usuario.</p></aside>
+<h3 id="detalle-navegacion" data-k="detalle abrir abriendo ficha cliente otra pagina pasar datos constructor navigation pushasync popasync volver atras modal alta confirmacion pushmodalasync popmodalasync shell routing registerroute gotoasync dictionary queryproperty iqueryattributable navigation null no hay boton atras"><span class="num">2.9</span>Abrir detalle, pasar un objeto y volver</h3>
+<p><strong>Elige una vía:</strong> por instancia y constructor para un detalle sencillo; por rutas si ya organizas la app con Shell; modal para una tarea cerrada (alta o confirmación con varios controles). No abras la misma pantalla por las dos vías a la vez. Las páginas de pestaña/Flyout permanecen en <code>AppShell.xaml</code>; los detalles no necesitan una entrada visible.</p>
+<p><strong>Por constructor:</strong> desde la página que tiene una <code>CollectionView x:Name="listaClientes"</code>, con <code>using MiApp.Models;</code> y ambas páginas en <code>MiApp.Pages</code>:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/ListaPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnAbrirDetalleClicked(object? sender, EventArgs e)
+{
+    if (listaClientes.SelectedItem is not Cliente c) return;
+    await Navigation.PushAsync(new DetallePage(c));
+}
+</code></pre></figure>
+<p>Crea <code>DetallePage</code> como ContentPage XAML. Este diseño sirve para las dos alternativas de recepción de abajo:</p>
+<figure class="snippet is-file"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/DetallePage.xaml</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs">&lt;ContentPage
+    x:Class="MiApp.Pages.DetallePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Detalle del cliente"&gt;
+    &lt;VerticalStackLayout
+        Padding="20"
+        Spacing="12"&gt;
+        &lt;Label
+            Text="{Binding Nombre}" /&gt;
+        &lt;Label
+            Text="{Binding Correo}" /&gt;
+        &lt;Button
+            Text="Volver"
+            Clicked="OnVolverClicked" /&gt;
+    &lt;/VerticalStackLayout&gt;
+&lt;/ContentPage&gt;
+</code></pre></figure>
+<figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/DetallePage.xaml.cs · opción constructor</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs">using MiApp.Models;
+
+namespace MiApp.Pages;
+
+public partial class DetallePage : ContentPage
+{
+    public DetallePage(Cliente cliente)
+    {
+        InitializeComponent();
+        BindingContext = cliente;
+    }
+
+    private async void OnVolverClicked(object? sender, EventArgs e)
+        =&gt; await Navigation.PopAsync();
+}
+</code></pre></figure>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Hace falta una pila de navegación</b><p>Sin Shell, el arranque en <code>App.CreateWindow</code> sería <code>return new Window(new NavigationPage(new MiApp.Pages.ListaPage()));</code>. Con Shell conserva <code>new AppShell()</code>: su propia <code>Navigation</code> admite <code>PushAsync</code>; no anides un <code>NavigationPage</code> dentro de Shell. Una página suelta puede tener un proxy de navegación sin host y fallar al hacer push (no siempre es literalmente null). La raíz no tiene botón atrás y ocultar la barra también lo oculta.</p></aside>
+<p><strong>Modal:</strong> crea <code>AltaPage</code> con sus botones Guardar/Cancelar. Desde la página de origen:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/ListaPage.xaml.cs · dentro de un manejador async</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">await Navigation.PushModalAsync(new AltaPage());
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/AltaPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnCancelarClicked(object? sender, EventArgs e)
+    =&gt; await Navigation.PopModalAsync();
+// Tras validar y guardar correctamente, cierra también con PopModalAsync().
+// Si falla el guardado, avisa y conserva abierto el formulario (7.2).
+</code></pre></figure>
+<p>El modal tiene una pila independiente: no lo cierres con <code>PopAsync</code>. Sin contenedor no aporta barra ni botón atrás automático: añade Cancelar/Cerrar en el contenido (también en Windows). <code>await PushModalAsync</code> espera la presentación, <strong>no</strong> la decisión del usuario ni el cierre. Para un simple Sí/No usa <a href="#dialogos-opciones">4.8 DisplayAlert</a>.</p>
+<p><strong>Alternativa Shell:</strong> registra la ruta en el constructor existente de <code>AppShell</code>, después de <code>InitializeComponent()</code>:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">AppShell.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">Routing.RegisterRoute("detalle", typeof(MiApp.Pages.DetallePage));
+</code></pre></figure>
+<p>Desde el origen, con el cliente seleccionado en <code>c</code>:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/ListaPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnAbrirDetalleClicked(object? sender, EventArgs e)
+{
+    if (listaClientes.SelectedItem is not Cliente c) return;
+    await Shell.Current.GoToAsync("detalle", new Dictionary&lt;string, object&gt;
+    {
+        ["Cliente"] = c
+    });
+}
+</code></pre></figure>
+<p>Para esta opción sustituye el code-behind del detalle por el siguiente (no pegues dos clases). Shell necesita poder crearlo sin el parámetro del constructor; los datos llegan <strong>después de construir</strong>, antes de <code>OnAppearing</code>. La clave <code>Cliente</code> debe coincidir exactamente:</p>
+<figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/DetallePage.xaml.cs · opción Shell</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs">using MiApp.Models;
+
+namespace MiApp.Pages;
+
+public partial class DetallePage : ContentPage, IQueryAttributable
+{
+    public DetallePage()
+    {
+        InitializeComponent();
+    }
+
+    public void ApplyQueryAttributes(IDictionary&lt;string, object&gt; query)
+    {
+        if (query.TryGetValue("Cliente", out object? dato) &amp;&amp; dato is Cliente c)
+            BindingContext = c;
+    }
+
+    private async void OnVolverClicked(object? sender, EventArgs e)
+        =&gt; await Shell.Current.GoToAsync("..");
+}
+</code></pre></figure>
+<p>Otra recepción posible: quita <code>IQueryAttributable</code> y su método, pon <code>[QueryProperty(nameof(ClienteRecibido), "Cliente")]</code> encima de la clase y añade esta propiedad dentro. El constructor vacío y Volver permanecen igual:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/DetallePage.xaml.cs · alternativa QueryProperty</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">public Cliente ClienteRecibido
+{
+    set =&gt; BindingContext = value;
+}
+</code></pre></figure>
+<p><code>IQueryAttributable</code> es preferible con recorte completo/Native AOT; <code>QueryProperty</code> usa reflexión y no es seguro con esas opciones. <code>detalle</code> añade un detalle a la pila; <code>..</code> vuelve; <code>//consulta</code> cambia a una sección declarada en Shell, no equivale a volver. No uses <code>//detalle</code> para una ruta registrada solo en C#.</p>
+<p><strong>Al regresar:</strong> no refresques justo después de <code>await PushAsync</code>/<code>GoToAsync</code>: terminan al navegar, no al volver. En la página anterior integra esto en su <code>OnAppearing</code> existente, sin crear un segundo override. Usa el <code>Refrescar()</code> de <a href="#refrescar-lista">6.2</a>, adaptado a clientes, y la carga/gestión de errores de <a href="#servicio-compartido">8.6</a>:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/ListaPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">protected override void OnAppearing()
+{
+    base.OnAppearing();
+    Refrescar();
+}
+</code></pre></figure>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><b>Pasar un objeto no lo copia ni lo guarda</b><p>Constructor y diccionario pasan la misma referencia al cliente. Editar ese objeto modifica la memoria compartida; guarda explícitamente y conserva/deshaz los valores si se cancela o falla, como en <a href="#crud-fallo">7.2</a>. Una copia para edición evita aplicar cambios antes de aceptar. Prueba abrir, volver, modificar/guardar y regresar: la lista debe mostrar el cambio sin reiniciar.</p></aside>
 </section>
 <section class="block" style="--h:#7a2fb5">
 <h2 id="formularios-csharp" data-k="formularios c# eventos entry null conversion texto"><span class="num">3</span>Formularios y C#</h2>
@@ -1166,6 +1356,31 @@ DateTime fecha = pickerFecha.Date.Date;         <span class="hljs-comment">// .D
 </code></pre></figure>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>.NET 9 frente a .NET 10</b><p>En .NET 9 <code>DatePicker.Date</code> es <code>DateTime</code>. En .NET 10 pasa a <code>DateTime?</code>: allí escribe <code>pickerFecha.Date ?? DateTime.Today</code>. Para comparar rangos mira <a href="#fechas">7.6</a>.</p></aside>
 
+<h4 id="hora-limites-fecha" data-k="timepicker seleccionar hora elegir hora timespan combinar fecha hora minimumdate maximumdate limitar fechas minimo maximo calendario rango">TimePicker y límites del calendario</h4>
+<p>Junto al <code>pickerFecha</code> de 4.5, coloca el selector de hora. En MAUI 9 <code>Time</code> es <code>TimeSpan</code>, mientras que <code>pickerFecha.Date</code> es <code>DateTime</code>. Windows y Android usan selectores nativos diferentes; el dato se lee igual.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;TimePicker
+    x:Name="pickerHora"
+    Format="HH:mm"
+    Time="14:30:00" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs · después de InitializeComponent</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">pickerFecha.MaximumDate = DateTime.Today;
+pickerFecha.MinimumDate = DateTime.Today.AddDays(-30);
+pickerFecha.Date = DateTime.Today;
+pickerHora.Time = new TimeSpan(14, 30, 0);
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs · al leer el formulario</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">TimeSpan hora = pickerHora.Time;
+DateTime fechaYHora = pickerFecha.Date.Date.Add(hora);
+string textoHora = hora.ToString(@"hh\:mm");
+</code></pre></figure>
+<p><code>MinimumDate &lt;= MaximumDate</code>: fija un rango válido antes de asignar <code>Date</code>. <code>Format="HH:mm"</code> es la presentación del control; para formatear el <code>TimeSpan</code> en C# usa <code>@"hh\:mm"</code>. No confundas una hora del día con una fecha completa; si el diario exige un registro por día, compara solo <code>.Date</code> (<a href="#fechas">7.6</a>).</p>
+
+<h4 id="binding-controles" data-k="binding controles x:reference source path value stringformat enlazar label valor energia mostrar valor otro control">Binding entre controles con x:Reference</h4>
+<p>Alternativa al evento que solo escribe una etiqueta: con el <code>stepperEnergia</code> de <a href="#slider-progress">4.6</a> ya declarado, añade este Label en el mismo ámbito de nombres XAML. No requiere <code>BindingContext = this</code> ni un manejador de cambio:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Label
+    Text="{Binding Source={x:Reference stepperEnergia}, Path=Value, StringFormat='Energía: {0}'}" /&gt;
+</code></pre></figure>
+<p><code>Source</code> elige el control por su <code>x:Name</code>, <code>Path=Value</code> lee su valor y <code>StringFormat</code> presenta el texto. <code>stepperEnergia</code> notifica sus cambios y la etiqueta se actualiza sola. No asignes también <code>Text</code> desde código: quitarías el binding. Dentro de un <code>DataTemplate</code> hay otro ámbito de nombres: no presupongas que una referencia de la página sirve igual.</p>
+
 <h3 id="slider-progress" data-k="slider deslizador progressbar barra progreso stepper contador mas menos valuechanged newvalue progress energia actividad nivel 0 10 1 5 progressto"><span class="num">4.6</span>Slider, ProgressBar y Stepper</h3>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Slider</span>
     <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;sliderActividad&quot;</span>
@@ -1247,6 +1462,71 @@ DateTime fecha = pickerFecha.Date.Date;         <span class="hljs-comment">// .D
 <tr><td><code>Switch</code></td><td><code>IsToggled</code></td><td><code>Toggled</code></td></tr>
 <tr><td><code>Editor</code></td><td><code>Text</code>, <code>MaxLength</code>, <code>AutoSize</code></td><td><code>TextChanged</code></td></tr>
 </tbody></table></div>
+<h3 id="dialogos-opciones" data-k="dialogos displayalert displayactionsheet displaypromptasync elegir opcion elegir entre varias opciones pedir pidiendo texto usuario preguntar entrada cancelar null opciones alerta confirmacion"><span class="num">4.8</span>Diálogos: avisar, elegir una opción y pedir texto</h3>
+<p>Usa <code>DisplayAlert</code> para informar o confirmar, <code>DisplayActionSheet</code> para elegir entre acciones y <code>DisplayPromptAsync</code> para un texto corto. Van en un manejador <code>async void</code> de la página; todos se esperan con <code>await</code>. Para formularios completos usa una página modal (<a href="#detalle-navegacion">2.9</a>).</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnDialogosClicked(object? sender, EventArgs e)
+{
+    await DisplayAlert("Aviso", "Selecciona una acción.", "OK");
+    string? opcion = await DisplayActionSheet(
+        "¿Qué quieres hacer?", "Cancelar", null, "Ver", "Renombrar");
+    if (opcion == null || opcion == "Cancelar") return;
+
+    if (opcion == "Ver")
+    {
+        await DisplayAlert("Consulta", "Has elegido Ver.", "OK");
+        return;
+    }
+    if (opcion != "Renombrar") return;
+
+    string? texto = await DisplayPromptAsync(
+        "Renombrar", "Nuevo nombre:", accept: "Aceptar", cancel: "Cancelar");
+    if (texto == null) return; // cancelar no es lo mismo que aceptar vacío
+    texto = texto.Trim();
+    if (texto.Length == 0)
+    {
+        await DisplayAlert("Error", "Escribe un nombre.", "OK");
+        return;
+    }
+    bool aceptar = await DisplayAlert("Confirmar", $"¿Usar «{texto}»?", "Sí", "No");
+    if (!aceptar) return;
+    // Aquí aplica el cambio y guarda con la receta de 7.2.
+}
+</code></pre></figure>
+<p>En MAUI 9 el nombre es <code>DisplayAlert</code>, sin «Async». La versión de tres argumentos devuelve <code>Task</code>; con Aceptar/Cancelar devuelve <code>Task&lt;bool&gt;</code>. <code>DisplayActionSheet</code> y <code>DisplayPromptAsync</code> devuelven <code>Task&lt;string&gt;</code>, pero trata los resultados nulos por cancelación/cierre. El tercer argumento de ActionSheet es la opción destructiva (aquí <code>null</code>: ninguna). En Windows la presentación nativa difiere de Android; no dependas de la posición o del color de una opción para decidir qué hace. Ver <a href="#crud-borrar">7.2 Borrar con confirmación</a>.</p>
+
+<h3 id="indicador-carga" data-k="activityindicator cargando mostrar cargando spinner esperando espera ocupado isrunning isvisible await asincrono try finally no gira no se apaga indicador carga"><span class="num">4.9</span>ActivityIndicator mientras esperas</h3>
+<p><code>IsRunning</code> controla el giro del indicador y <code>IsVisible</code> su presencia. Este ejemplo usa el servicio de clientes de <a href="#fichero-inicial">8.3</a>; añade <code>using MiApp.Services;</code>. El botón deshabilitado y la guarda evitan lanzar dos cargas a la vez.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;ActivityIndicator
+    x:Name="indicadorCarga"
+    IsRunning="False"
+    IsVisible="False" /&gt;
+&lt;Button
+    x:Name="botonCargar"
+    Text="Cargar"
+    Clicked="OnCargarClicked" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnCargarClicked(object? sender, EventArgs e)
+{
+    if (indicadorCarga.IsRunning) return;
+    botonCargar.IsEnabled = false;
+    indicadorCarga.IsVisible = indicadorCarga.IsRunning = true;
+    try
+    {
+        await ServicioClientes.CargarAsync();
+        // Pinta aquí ServicioClientes.Clientes en tu lista.
+    }
+    catch (Exception ex)
+    {
+        await DisplayAlert("No se pudo cargar", ex.Message, "OK");
+    }
+    finally
+    {
+        indicadorCarga.IsRunning = indicadorCarga.IsVisible = false;
+        botonCargar.IsEnabled = true;
+    }
+}
+</code></pre></figure>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>El indicador no hace asíncrona la operación</b><p>No uses <code>.Wait()</code>, <code>.Result</code> ni <code>Thread.Sleep</code>: bloquean la interfaz y el spinner no gira. Espera una API asíncrona real; <code>Task.Run</code> solo para cálculo costoso sin tocar controles desde el hilo de trabajo. Si la carga ya terminó o tarda muy poco, puede que el indicador no llegue a verse; no añadas retrasos artificiales. <code>finally</code> lo apaga incluso si hay excepción.</p></aside>
 </section>
 <section class="block" style="--h:#1d4ed8">
 <h2 id="estilos-temas" data-k="estilos recursos temas style resourcedictionary claro oscuro"><span class="num">5</span>Recursos, estilos y temas</h2>
@@ -1884,6 +2164,158 @@ clientes[i] = nuevoCliente;   <span class="hljs-comment">// reemplazo: la fila s
 <span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnSiguienteClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e) =&gt; Seleccionar(IndiceActual() + <span class="hljs-number">1</span>);
 </code></pre></figure>
 <p>En lugar de un <code>Entry</code> puedes usar un <code>SearchBar</code>: tiene el mismo <code>TextChanged</code>.</p>
+<p>Para ver el color de la selección que asigna <code>Seleccionar</code>, consulta <a href="#resaltar-seleccionado">6.5 Resaltar seleccionado</a>; si prefieres una sola ficha cada vez, <a href="#carrusel-clientes">6.6 Carrusel</a>.</p>
+<h4 id="resaltar-seleccionado" data-k="resaltar seleccionado color seleccionado seleccion fondo fila visualstatemanager visualstate selected normal single selecteditem no se resalta destacar marcar">Resaltar el seleccionado con estados visuales</h4>
+<p>La selección lógica (<code>SelectedItem</code>) y su apariencia no son lo mismo. Añade los estados a la <strong>raíz de la DataTemplate</strong> y activa <code>SelectionMode="Single"</code>. Este ejemplo usa los productos de 6.5: conserva su <code>ItemsSource</code> y los eventos que ya tengas.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;CollectionView
+    x:Name="listaProductos"
+    SelectionMode="Single"&gt;
+    &lt;CollectionView.ItemTemplate&gt;
+        &lt;DataTemplate&gt;
+            &lt;Grid
+                Padding="12"&gt;
+                &lt;VisualStateManager.VisualStateGroups&gt;
+                    &lt;VisualStateGroup
+                        x:Name="CommonStates"&gt;
+                        &lt;VisualState
+                            x:Name="Normal"&gt;
+                            &lt;VisualState.Setters&gt;
+                                &lt;Setter
+                                    Property="BackgroundColor"
+                                    Value="Transparent" /&gt;
+                            &lt;/VisualState.Setters&gt;
+                        &lt;/VisualState&gt;
+                        &lt;VisualState
+                            x:Name="Selected"&gt;
+                            &lt;VisualState.Setters&gt;
+                                &lt;Setter
+                                    Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light=#DDEBFF, Dark=#23466B}" /&gt;
+                            &lt;/VisualState.Setters&gt;
+                        &lt;/VisualState&gt;
+                    &lt;/VisualStateGroup&gt;
+                &lt;/VisualStateManager.VisualStateGroups&gt;
+                &lt;Label
+                    Text="{Binding Nombre}"
+                    TextColor="{AppThemeBinding Light=Black, Dark=White}" /&gt;
+            &lt;/Grid&gt;
+        &lt;/DataTemplate&gt;
+    &lt;/CollectionView.ItemTemplate&gt;
+&lt;/CollectionView&gt;
+</code></pre></figure>
+<p>Los botones Anterior/Siguiente de <a href="#recorrer-buscar">6.5</a> ya asignan <code>listaProductos.SelectedItem = visibles[indice]</code>: eso activa <code>Selected</code> sin pintar colores desde C#. Al seleccionar otra fila o asignar <code>null</code>, la anterior recupera <code>Normal</code>. No pongas los estados solo en el Label interior ni un fondo opaco de un hijo que tape la raíz. Prueba ratón, Anterior/Siguiente y quitar la selección.</p>
+
+<h3 id="carrusel-clientes" data-k="carrusel clientes carouselview indicatorview indicadores puntos ficha consulta individual anterior siguiente position positionchanged loop itemssource itemtemplate datatemplate deslizar desplazando fichas extremos isenabled"><span class="num">6.6</span>CarouselView + IndicatorView: una ficha cada vez</h3>
+<p>Usa un carrusel para consultar clientes como fichas individuales con deslizamiento/puntos (como <code>PaginaCarruselClientes</code> de la tienda). Usa <code>CollectionView</code> si quieres ver varias filas a la vez, seleccionar para CRUD, comparar o presentar una cuadrícula. <code>Position</code> es el índice de la ficha visible, empezando en 0; no es <code>SelectedItem</code>.</p>
+<p>Coloca este Grid como contenido de la página, sin ScrollView exterior. El indicador se declara antes del carrusel para que la referencia exista al cargarlo; su fila visual sigue estando debajo. El enlace conecta automáticamente los puntos y la posición.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/CarruselPage.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Grid
+    RowDefinitions="*,Auto,Auto"&gt;
+    &lt;IndicatorView
+        x:Name="indicador"
+        Grid.Row="1"
+        HorizontalOptions="Center"
+        IndicatorColor="Gray"
+        SelectedIndicatorColor="DodgerBlue" /&gt;
+    &lt;CarouselView
+        x:Name="carruselClientes"
+        Grid.Row="0"
+        IndicatorView="{x:Reference indicador}"
+        Loop="False"
+        PositionChanged="OnPosicionCambiada"&gt;
+        &lt;CarouselView.ItemTemplate&gt;
+            &lt;DataTemplate&gt;
+                &lt;VerticalStackLayout
+                    Padding="20"
+                    Spacing="12"&gt;
+                    &lt;Label
+                        Text="{Binding Nombre}"
+                        FontSize="24" /&gt;
+                    &lt;Label
+                        Text="{Binding Apellidos}" /&gt;
+                    &lt;Label
+                        Text="{Binding Ciudad}" /&gt;
+                    &lt;Label
+                        Text="{Binding Correo}" /&gt;
+                &lt;/VerticalStackLayout&gt;
+            &lt;/DataTemplate&gt;
+        &lt;/CarouselView.ItemTemplate&gt;
+    &lt;/CarouselView&gt;
+    &lt;HorizontalStackLayout
+        Grid.Row="2"
+        HorizontalOptions="Center"
+        Spacing="12"&gt;
+        &lt;Button
+            x:Name="botonAnterior"
+            Text="Anterior"
+            IsEnabled="False"
+            Clicked="OnAnteriorClicked" /&gt;
+        &lt;Button
+            x:Name="botonSiguiente"
+            Text="Siguiente"
+            IsEnabled="False"
+            Clicked="OnSiguienteClicked" /&gt;
+    &lt;/HorizontalStackLayout&gt;
+&lt;/Grid&gt;
+</code></pre></figure>
+<p>En el code-behind de <code>MiApp.Pages.CarruselPage</code>, con <code>using MiApp.Models;</code> y <code>using MiApp.Services;</code>. Usa el servicio de <a href="#fichero-inicial">8.3</a>; integra el override en el existente si ya lo hay:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/CarruselPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private List&lt;Cliente&gt; clientes = new();
+private bool preparandoCarrusel = true;
+
+protected override async void OnAppearing()
+{
+    base.OnAppearing();
+    preparandoCarrusel = true;
+    botonAnterior.IsEnabled = botonSiguiente.IsEnabled = false;
+    try
+    {
+        await ServicioClientes.CargarAsync();
+        clientes = ServicioClientes.Clientes
+            .OrderBy(c =&gt; c.Apellidos).ThenBy(c =&gt; c.Nombre).ToList();
+        carruselClientes.ItemsSource = null;
+        carruselClientes.ItemsSource = clientes;
+        if (clientes.Count &gt; 0) carruselClientes.Position = 0;
+    }
+    catch (Exception ex)
+    {
+        clientes = new();
+        carruselClientes.ItemsSource = clientes;
+        await DisplayAlert("No se pudo cargar", ex.Message, "OK");
+    }
+    finally
+    {
+        preparandoCarrusel = false;
+        ActualizarBotonesCarrusel();
+    }
+}
+
+private void OnPosicionCambiada(object? sender, PositionChangedEventArgs e)
+{
+    // También llega al deslizar o tocar los puntos, no solo al pulsar botones.
+    if (preparandoCarrusel) return;
+    ActualizarBotonesCarrusel();
+}
+
+private void ActualizarBotonesCarrusel()
+{
+    int i = carruselClientes.Position;
+    bool hayFicha = clientes.Count &gt; 0 &amp;&amp; i &gt;= 0 &amp;&amp; i &lt; clientes.Count;
+    botonAnterior.IsEnabled = hayFicha &amp;&amp; i &gt; 0;
+    botonSiguiente.IsEnabled = hayFicha &amp;&amp; i &lt; clientes.Count - 1;
+}
+
+private void OnAnteriorClicked(object? sender, EventArgs e)
+{
+    if (carruselClientes.Position &gt; 0) carruselClientes.Position--;
+    ActualizarBotonesCarrusel();
+}
+
+private void OnSiguienteClicked(object? sender, EventArgs e)
+{
+    if (carruselClientes.Position &lt; clientes.Count - 1) carruselClientes.Position++;
+    ActualizarBotonesCarrusel();
+}
+</code></pre></figure>
+<aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Extremos y carga</b><p>Con 0 o 1 clientes, ambos botones deshabilitados; con varios, Anterior apagado en el primero y Siguiente en el último. <code>Loop="False"</code> impide volver circularmente al primero. En Android prueba deslizar; en Windows prueba también ratón, puntos y botones. Al entrar de nuevo se refrescan los datos y se vuelve a la primera ficha; cargar una <code>List</code> no notifica cambios posteriores de sus objetos (ver <a href="#refrescar-lista">6.2</a>).</p></aside>
 </section>
 <section class="block" style="--h:#0e7490">
 <h2 id="logica" data-k="logica c# algoritmos"><span class="num">7</span>Lógica: validar, CRUD, LINQ y estadísticas</h2>

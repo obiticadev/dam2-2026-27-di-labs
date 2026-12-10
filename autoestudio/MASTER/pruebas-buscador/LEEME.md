@@ -7,9 +7,12 @@ pnpm install            # una vez: jsdom y playwright-core (no descarga navegado
 node eval.mjs --show    # ranking: top 1, top 3 y MRR sobre consultas.json
 node static.mjs         # sintaxis JS, IDs duplicados, anclas rotas, URLs externas
 node browser.mjs        # interfaz en Chrome headless con perfil temporal y red bloqueada
+CHROME=/usr/bin/chromium node ampliacion.mjs # recetas nuevas, índice, mapas y capturas claro/oscuro
 ```
 
 `eval.mjs` también admite `--split=dev|holdout|sonda|contexto`, `--set=SYN=0,W.anchor=0` (cambia un parámetro de `RANK` solo en memoria, útil para la ablación) y `--nostem`.
+
+`ampliacion.mjs` guarda ocho capturas y `comprobacion.json` en `/tmp/opencode/chuleta-validacion` (puedes pasar otro directorio como argumento). Comprueba las nueve recetas añadidas, el índice generado, los mapas y el desbordamiento de la página a 390, 768 y 1366 píxeles. Contrasta también con `HEAD` que CSS, JavaScript, `holdout` y `contexto` siguen intactos; esa comparación está pensada para revisar la ampliación antes de su commit.
 
 ## Conjuntos de consultas (`consultas.json`)
 
