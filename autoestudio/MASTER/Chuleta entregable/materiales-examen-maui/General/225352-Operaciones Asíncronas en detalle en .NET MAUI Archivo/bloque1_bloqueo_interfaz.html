@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bloque 1 · El bloqueo de la interfaz | Operaciones Asíncronas en .NET MAUI</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-barra-lateral: #0f172a;
+      --color-barra-texto: #cbd5e1;
+      --color-barra-activo: #38bdf8;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-claro: #eff6ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-error: #dc2626;
+      --color-error-claro: #fef2f2;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-codigo-fondo: #0f172a;
+      --color-codigo-texto: #e2e8f0;
+      --ancho-barra: 300px;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.68;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Botón flotante para volver a mostrar la barra lateral */
+    .boton-mostrar-barra {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1050;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      transition: all 0.25s ease;
+    }
+
+    .boton-mostrar-barra:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    body.barra-oculta .boton-mostrar-barra {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Barra lateral izquierda (apartados del bloque + enlace al índice) */
+    .barra-lateral {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--ancho-barra);
+      height: 100vh;
+      background-color: var(--color-barra-lateral);
+      color: var(--color-barra-texto);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.05rem;
+      overflow-y: auto;
+      z-index: 950;
+      border-right: 1px solid #1e293b;
+      transition: transform 0.3s ease;
+    }
+
+    body.barra-oculta .barra-lateral {
+      transform: translateX(-100%);
+    }
+
+    .fila-control-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .etiqueta-modulo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .boton-ocultar-barra {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .boton-ocultar-barra:hover {
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .cabecera-barra {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cabecera-barra h2 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .cabecera-barra p {
+      font-size: 0.79rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+    }
+
+    .enlace-volver-indice {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      margin-bottom: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .enlace-volver-indice:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .titulo-grupo-nav {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 0.2rem 0 0.45rem 0.4rem;
+    }
+
+    .navegacion-indice {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      flex: 1;
+      margin: 0;
+    }
+
+    .navegacion-indice li {
+      margin: 0;
+    }
+
+    .navegacion-indice a {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--color-barra-texto);
+      font-size: 0.85rem;
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+    }
+
+    .navegacion-indice a:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .navegacion-indice a.activo {
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--color-barra-activo);
+      font-weight: 600;
+      border-left-color: var(--color-barra-activo);
+    }
+
+    .num-apartado-nav {
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .pie-barra {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Contenido principal */
+    .contenido-principal {
+      margin-left: var(--ancho-barra);
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 2.3rem 3rem 5rem;
+      max-width: 1180px;
+      transition: margin-left 0.3s ease, max-width 0.3s ease;
+    }
+
+    body.barra-oculta .contenido-principal {
+      margin-left: 0;
+      max-width: 1320px;
+      padding-top: 3.6rem;
+    }
+
+    /* Migas de pan y cabecera del bloque */
+    .migas-pan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 1rem;
+    }
+
+    .migas-pan a {
+      color: var(--color-primario);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .migas-pan a:hover {
+      text-decoration: underline;
+    }
+
+    .cabecera-bloque {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2.2rem 2.5rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.13);
+    }
+
+    .etiqueta-bloque-hero {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #bae6fd;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.72rem;
+      border-radius: 99px;
+      margin-bottom: 0.75rem;
+    }
+
+    .cabecera-bloque h1 {
+      font-size: 2rem;
+      line-height: 1.24;
+      margin-bottom: 0.7rem;
+      font-weight: 800;
+    }
+
+    .cabecera-bloque p {
+      color: #e2e8f0;
+      font-size: 1.02rem;
+      max-width: 820px;
+      margin-bottom: 0;
+    }
+
+    /* Tarjetas de sección */
+    .tarjeta-seccion {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio);
+      padding: 2rem 2.25rem;
+      margin-bottom: 1.85rem;
+      box-shadow: var(--sombra);
+      scroll-margin-top: 1.4rem;
+      max-width: 100%;
+    }
+
+    .encabezado-seccion {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .numero-apartado {
+      background: var(--color-primario);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 8px;
+    }
+
+    .encabezado-seccion h2 {
+      font-size: 1.42rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: #0f172a;
+      margin: 1.35rem 0 0.55rem;
+    }
+
+    p {
+      margin-bottom: 0.95rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 1.15rem 1.45rem;
+    }
+
+    li {
+      margin-bottom: 0.42rem;
+    }
+
+    code.en-linea {
+      background: #f1f5f9;
+      color: #be123c;
+      padding: 0.13rem 0.42rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.87em;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Cajas de aviso pedagógico */
+    .caja-nota {
+      border-radius: 11px;
+      padding: 1.1rem 1.35rem;
+      margin: 1.25rem 0;
+      border-left: 5px solid var(--color-primario);
+      background: var(--color-primario-claro);
+    }
+
+    .caja-nota.exito {
+      border-left-color: var(--color-exito);
+      background: var(--color-exito-claro);
+    }
+
+    .caja-nota.aviso {
+      border-left-color: var(--color-aviso);
+      background: var(--color-aviso-claro);
+    }
+
+    .caja-nota.error {
+      border-left-color: var(--color-error);
+      background: var(--color-error-claro);
+    }
+
+    .titulo-nota {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+      color: #0f172a;
+    }
+
+    /* Esquema visual UI Thread */
+    .esquema-ui-thread {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 1.35rem 0;
+    }
+
+    @media (max-width: 860px) {
+      .esquema-ui-thread {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .caja-rol-ui {
+      background: #f8fafc;
+      border: 1px solid var(--color-borde);
+      border-radius: 12px;
+      padding: 1.15rem 1.25rem;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .caja-rol-ui .icono-rol {
+      font-size: 1.75rem;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .caja-rol-ui strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 0.3rem;
+      font-size: 0.98rem;
+    }
+
+    .caja-rol-ui span {
+      font-size: 0.87rem;
+      color: var(--color-texto-suave);
+    }
+
+    /* Línea temporal comparativa */
+    .comparativa-flujo {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      margin: 1.4rem 0;
+    }
+
+    .fila-flujo {
+      border: 1px solid var(--color-borde);
+      border-radius: 12px;
+      padding: 1.15rem 1.35rem;
+      background: #ffffff;
+    }
+
+    .fila-flujo.mal {
+      border-left: 5px solid var(--color-error);
+      background: #fffafa;
+    }
+
+    .fila-flujo.bien {
+      border-left: 5px solid var(--color-exito);
+      background: #f7fefb;
+    }
+
+    .cabecera-flujo {
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      font-size: 0.96rem;
+    }
+
+    .barra-tiempo {
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .segmento {
+      padding: 0.62rem 0.5rem;
+      color: #ffffff;
+    }
+
+    .seg-ui {
+      background: #2563eb;
+      flex: 1;
+    }
+
+    .seg-bloqueo {
+      background: #dc2626;
+      flex: 3;
+    }
+
+    .seg-espera-libre {
+      background: #10b981;
+      flex: 3;
+    }
+
+    /* Bloques de código */
+    .contenedor-codigo {
+      background: var(--color-codigo-fondo);
+      border-radius: 12px;
+      margin: 1.15rem 0 1.45rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      max-width: 100%;
+    }
+
+    .cabecera-codigo {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.52rem 1rem;
+      font-size: 0.8rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .etiqueta-archivo-codigo {
+      color: #e2e8f0;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-copiar {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+
+    .btn-copiar:hover {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    pre {
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      max-width: 100%;
+      color: var(--color-codigo-texto);
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.86rem;
+      line-height: 1.56;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .tp { color: #34d399; }
+    .st { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .mt { color: #c084fc; }
+
+    /* Laboratorio interactivo */
+    .laboratorio-ui {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 1.65rem;
+      margin: 1.35rem 0;
+    }
+
+    .panel-monitor-ui {
+      background: #ffffff;
+      border: 1px solid var(--color-borde);
+      border-radius: 12px;
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .indicador-latido {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .rueda-animada {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 4px solid #dbeafe;
+      border-top-color: #2563eb;
+      flex-shrink: 0;
+      transition: transform 0.05s linear;
+    }
+
+    .info-latido strong {
+      display: block;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .info-latido span {
+      font-size: 0.84rem;
+      color: var(--color-texto-suave);
+    }
+
+    .zona-prueba-clic {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-sim {
+      border: none;
+      border-radius: 9px;
+      padding: 0.65rem 1.1rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-sim:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-test-ui {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-test-ui:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .btn-test-ui:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-peligro {
+      background: var(--color-error);
+      color: #ffffff;
+    }
+
+    .btn-peligro:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-seguro {
+      background: var(--color-exito);
+      color: #ffffff;
+    }
+
+    .btn-seguro:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .contador-pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-weight: 800;
+      padding: 0.45rem 0.85rem;
+      border-radius: 99px;
+      font-size: 0.86rem;
+    }
+
+    .acciones-simulacion {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .estado-simulacion {
+      background: #ffffff;
+      border: 1px solid var(--color-borde);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .spinner-carga {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #d1fae5;
+      border-top-color: #059669;
+      border-radius: 50%;
+      animation: girar 0.75s linear infinite;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Rejilla de comparación */
+    .rejilla-dos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .rejilla-dos > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .rejilla-dos {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Tabla */
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--color-borde);
+      margin: 1.1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Autoevaluación */
+    .pregunta-quiz {
+      background: #f8fafc;
+      border: 1px solid var(--color-borde);
+      border-radius: 12px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .pregunta-quiz p {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.7rem;
+    }
+
+    .opciones-quiz {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .opcion-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.6rem 0.95rem;
+      font-size: 0.89rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--color-texto);
+    }
+
+    .opcion-btn:hover {
+      border-color: var(--color-primario);
+      background: #f8fafc;
+    }
+
+    .opcion-btn.correcta {
+      background: var(--color-exito-claro);
+      border-color: var(--color-exito);
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .opcion-btn.incorrecta {
+      background: var(--color-error-claro);
+      border-color: var(--color-error);
+      color: #991b1b;
+    }
+
+    .feedback-quiz {
+      margin-top: 0.6rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Navegación inferior entre bloques */
+    .pie-navegacion-bloque {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.4rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--color-borde);
+    }
+
+    .btn-nav-pie {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.75rem 1.3rem;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+
+    .btn-nav-pie.anterior {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-nav-pie.anterior:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-nav-pie.siguiente {
+      background: var(--color-primario);
+      color: #ffffff;
+    }
+
+    .btn-nav-pie.siguiente:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 920px) {
+      .barra-lateral {
+        transform: translateX(-100%);
+      }
+      body.barra-movil-abierta .barra-lateral {
+        transform: translateX(0);
+      }
+      .contenido-principal {
+        margin-left: 0;
+        padding: 3.6rem 1.2rem 4rem;
+      }
+      .boton-mostrar-barra {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Botón flotante para mostrar barra lateral -->
+<button class="boton-mostrar-barra" id="botonMostrarBarra" title="Mostrar barra de navegación">
+    ☰ Apartados del Bloque
+  </button>
+<!-- BARRA LATERAL (Enlace al índice + Apartados de este bloque) -->
+<aside class="barra-lateral" id="barraLateral">
+<div class="fila-control-barra">
+<span class="etiqueta-modulo">Bloque 1 · 2º DAM</span>
+<button class="boton-ocultar-barra" title="Ocultar barra lateral">
+        ◀ Ocultar
+      </button>
+</div>
+<div class="cabecera-barra">
+<h2>El bloqueo de la interfaz</h2>
+<p>Operaciones Asíncronas en .NET MAUI</p>
+</div>
+<a class="enlace-volver-indice" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">
+<span>🏠</span>
+<span>Índice general del curso</span>
+</a>
+<div class="titulo-grupo-nav">Apartados de este bloque</div>
+<ul class="navegacion-indice" id="listaApartados">
+<li>
+<a class="activo" href="#sec-1-1">
+<span class="num-apartado-nav">1.1</span>
+<span>El hilo de interfaz (UI Thread)</span>
+</a>
+</li>
+<li>
+<a href="#sec-1-2">
+<span class="num-apartado-nav">1.2</span>
+<span>Síncrono vs. Asíncrono</span>
+</a>
+</li>
+<li>
+<a href="#sec-1-3">
+<span class="num-apartado-nav">1.3</span>
+<span>Simulador interactivo de bloqueo</span>
+</a>
+</li>
+<li>
+<a href="#sec-1-4">
+<span class="num-apartado-nav">1.4</span>
+<span>El problema en Code-Behind</span>
+</a>
+</li>
+<li>
+<a href="#sec-1-5">
+<span class="num-apartado-nav">1.5</span>
+<span>Operaciones lentas habituales</span>
+</a>
+</li>
+<li>
+<a href="#sec-1-6">
+<span class="num-apartado-nav">1.6</span>
+<span>Autoevaluación rápida</span>
+</a>
+</li>
+</ul>
+<div class="pie-barra">
+      Desarrollo de Interfaces · 2º DAM<br/>
+      Bloque 1 · Fluidez en la UI
+    </div>
+</aside>
+<!-- CONTENIDO PRINCIPAL -->
+<main class="contenido-principal">
+<!-- MIGAS DE PAN -->
+<nav class="migas-pan">
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">Inicio del curso</a>
+<span>›</span>
+<span>Bloque 1 · El bloqueo de la interfaz y el hilo principal</span>
+</nav>
+<!-- CABECERA DEL BLOQUE -->
+<header class="cabecera-bloque">
+<span class="etiqueta-bloque-hero">Bloque 1 de 5 · Concepto visual y usabilidad</span>
+<h1>El bloqueo de la interfaz y el hilo principal</h1>
+<p>
+        Por qué una aplicación multiplataforma se congela al leer un fichero o consultar una base de datos de forma
+        síncrona, y cómo la espera asíncrona mantiene la ventana viva y receptiva para el usuario.
+      </p>
+</header>
+<!-- SECCIÓN 1.1 -->
+<section class="tarjeta-seccion" id="sec-1-1">
+<div class="encabezado-seccion">
+<span class="numero-apartado">1.1</span>
+<h2>¿Qué es el hilo de interfaz (<em>UI Thread</em>)?</h2>
+</div>
+<p>
+        Cuando arranca una aplicación creada con <strong>.NET MAUI</strong> (en Windows, Android, iOS o macOS), el sistema
+        operativo le asigna un hilo principal de ejecución conocido como <strong>hilo de interfaz de usuario</strong>
+        (<em>UI Thread</em> o <em>Main Thread</em>).
+      </p>
+<p>
+        Desde el punto de vista del desarrollo de interfaces, este único hilo tiene tres responsabilidades críticas que
+        debe atender constantemente, decenas de veces por segundo:
+      </p>
+<div class="esquema-ui-thread">
+<div class="caja-rol-ui">
+<span class="icono-rol">🖼️</span>
+<strong>1. Dibujar los controles</strong>
+<span>Renderiza etiquetas, botones, listas (<code class="en-linea">CollectionView</code>) y actualiza la pantalla a 60–120 FPS.</span>
+</div>
+<div class="caja-rol-ui">
+<span class="icono-rol">🖱️</span>
+<strong>2. Escuchar al usuario</strong>
+<span>Detecta clics, pulsaciones táctiles, escritura en cajas <code class="en-linea">Entry</code> y desplazamientos de scroll.</span>
+</div>
+<div class="caja-rol-ui">
+<span class="icono-rol">⏳</span>
+<strong>3. Animar estados</strong>
+<span>Mueve el giro de un <code class="en-linea">ActivityIndicator</code>, avanza una <code class="en-linea">ProgressBar</code> o ejecuta transiciones.</span>
+</div>
+</div>
+<p>
+        Todos los eventos que programamos en el código subyacente (<code class="en-linea">MainPage.xaml.cs</code>), como
+        <code class="en-linea">Clicked</code> o <code class="en-linea">TextChanged</code>, se ejecutan directamente sobre ese
+        mismo hilo principal.
+      </p>
+<div class="caja-nota error">
+<span class="titulo-nota">¿Qué ocurre si retenemos el hilo de interfaz?</span>
+        Si dentro del evento de un botón ejecutamos una operación lenta de forma tradicional (síncrona), el <em>UI Thread</em>
+        se queda detenido esperando a que termine. Mientras tanto, <strong>no puede redibujar ni un solo fotograma</strong>:
+        los botones no responden, el <code class="en-linea">ActivityIndicator</code> no gira y el sistema operativo acaba
+        mostrando el temido aviso de <em>«La aplicación no responde»</em> (o <em>ANR</em> en Android).
+      </div>
+</section>
+<!-- SECCIÓN 1.2 -->
+<section class="tarjeta-seccion" id="sec-1-2">
+<div class="encabezado-seccion">
+<span class="numero-apartado">1.2</span>
+<h2>Espera síncrona bloqueante vs. espera asíncrona fluida</h2>
+</div>
+<p>
+        En programación orientada a interfaces es fundamental distinguir entre <strong>esperar bloqueando</strong> y
+        <strong>esperar de forma asíncrona</strong>:
+      </p>
+<ul>
+<li>
+<strong>Ejecución síncrona (bloqueante):</strong> El hilo principal pide un dato al disco o a SQLite y se queda
+          inmovilizado hasta recibir la respuesta. La interfaz queda completamente congelada durante todo ese tiempo.
+        </li>
+<li>
+<strong>Ejecución asíncrona (no bloqueante):</strong> El hilo principal inicia la lectura del fichero o la consulta
+          a la base de datos y, mediante <code class="en-linea">await</code>, <strong>se libera inmediatamente</strong> para
+          seguir dibujando la ventana y atendiendo al usuario. Cuando el disco o la base de datos terminan su trabajo,
+          el método continúa en la línea siguiente.
+        </li>
+</ul>
+<div class="comparativa-flujo">
+<div class="fila-flujo mal">
+<div class="cabecera-flujo">❌ Flujo síncrono: el hilo principal queda atrapado</div>
+<div class="barra-tiempo">
+<div class="segmento seg-ui">Clic botón</div>
+<div class="segmento seg-bloqueo">⛔ UI CONGELADA (esperando disco / SQLite)</div>
+<div class="segmento seg-ui">Mostrar datos</div>
+</div>
+</div>
+<div class="fila-flujo bien">
+<div class="cabecera-flujo">✅ Flujo asíncrono con await: el hilo principal queda libre</div>
+<div class="barra-tiempo">
+<div class="segmento seg-ui">Clic + Spinner</div>
+<div class="segmento seg-espera-libre">✨ UI FLUIDA (el usuario puede mover/cancelar mientras el disco trabaja)</div>
+<div class="segmento seg-ui">Mostrar datos</div>
+</div>
+</div>
+</div>
+<div class="caja-nota">
+<span class="titulo-nota">Idea clave para Desarrollo de Interfaces</span>
+        Usar <code class="en-linea">async</code> y <code class="en-linea">await</code> al leer un fichero o consultar SQLite
+        <strong>no significa gestionar múltiples hilos manualmente</strong> (algo propio de programación concurrente de bajo nivel).
+        Significa simplemente <strong>no paralizar la pantalla</strong> mientras el sistema operativo realiza una operación de entrada/salida.
+      </div>
+</section>
+<!-- SECCIÓN 1.3 -->
+<section class="tarjeta-seccion" id="sec-1-3">
+<div class="encabezado-seccion">
+<span class="numero-apartado">1.3</span>
+<h2>Simulador interactivo: congelación vs. fluidez</h2>
+</div>
+<p>
+        Comprueba en primera persona la diferencia entre ambos comportamientos. Observa el indicador giratorio de fotogramas
+        y pulsa el botón <strong>«Comprobar respuesta UI»</strong> antes y durante cada simulación de 3 segundos:
+      </p>
+<div class="laboratorio-ui">
+<div class="panel-monitor-ui">
+<div class="indicador-latido">
+<div class="rueda-animada" id="ruedaUi"></div>
+<div class="info-latido">
+<strong>Monitor del Hilo de Interfaz (UI Thread)</strong>
+<span id="textoFps">Estado: Fluido · Fotogramas dibujados: 0</span>
+</div>
+</div>
+<div class="zona-prueba-clic">
+<button class="btn-sim btn-test-ui" id="btnProbarUi">
+              👆 Comprobar respuesta UI
+            </button>
+<span class="contador-pill" id="contadorClics">Clics atendidos: 0</span>
+</div>
+</div>
+<div class="acciones-simulacion">
+<button class="btn-sim btn-peligro" id="btnSimularBloqueo">
+            ⛔ Simular carga SÍNCRONA (3 s)
+          </button>
+<button class="btn-sim btn-seguro" id="btnSimularAsincrono">
+            ✅ Simular carga ASÍNCRONA con await (3 s)
+          </button>
+</div>
+<div class="estado-simulacion">
+<div class="spinner-carga" id="spinnerSim"></div>
+<span id="mensajeEstadoSim">Listo. Prueba primero la carga síncrona e intenta pulsar «Comprobar respuesta UI» mientras dura.</span>
+</div>
+</div>
+<p>
+        Como habrás observado, en la simulación síncrona la rueda azul deja de girar por completo y tus clics quedan
+        atrapados en cola hasta que pasan los 3 segundos. En cambio, con la carga asíncrona la interfaz sigue viva en
+        todo momento.
+      </p>
+</section>
+<!-- SECCIÓN 1.4 -->
+<section class="tarjeta-seccion" id="sec-1-4">
+<div class="encabezado-seccion">
+<span class="numero-apartado">1.4</span>
+<h2>El problema visto en Code-Behind (<code class="en-linea">.xaml.cs</code>)</h2>
+</div>
+<p>
+        Veamos cómo se traduce esta diferencia en una página real de .NET MAUI (<code class="en-linea">MainPage.xaml.cs</code>)
+        cuando pulsamos un botón para leer un archivo de texto con registros de clientes:
+      </p>
+<div class="rejilla-dos">
+<div>
+<h3>❌ Versión síncrona (Congela la app)</h3>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo">MainPage.xaml.cs (Incorrecto)</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private void</span> <span class="mt">OnCargarClientesClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    <span class="tp">string</span> ruta = <span class="tp">Path</span>.<span class="mt">Combine</span>(
+        <span class="tp">FileSystem</span>.AppDataDirectory, <span class="st">"clientes.json"</span>);
+
+    <span class="cm">// ⛔ BLOQUEO: El hilo de interfaz se detiene aquí</span>
+    <span class="cm">// hasta que el disco termine de leer todo el archivo.</span>
+    <span class="tp">string</span> contenido = <span class="tp">File</span>.<span class="mt">ReadAllText</span>(ruta);
+
+    resultadoLabel.Text = <span class="st">$"Leídos {contenido.Length} caracteres"</span>;
+}</pre>
+</div>
+</div>
+<div>
+<h3>✅ Versión asíncrona (Interfaz fluida)</h3>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo">MainPage.xaml.cs (Correcto)</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private async void</span> <span class="mt">OnCargarClientesClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    <span class="tp">string</span> ruta = <span class="tp">Path</span>.<span class="mt">Combine</span>(
+        <span class="tp">FileSystem</span>.AppDataDirectory, <span class="st">"clientes.json"</span>);
+
+    <span class="cm">// ✅ FLUIDO: await libera el hilo UI mientras lee</span>
+    <span class="cm">// y reanuda aquí abajo en cuanto los datos están listos.</span>
+    <span class="tp">string</span> contenido = <span class="kw">await</span> <span class="tp">File</span>.<span class="mt">ReadAllTextAsync</span>(ruta);
+
+    resultadoLabel.Text = <span class="st">$"Leídos {contenido.Length} caracteres"</span>;
+}</pre>
+</div>
+</div>
+</div>
+<div class="caja-nota aviso">
+<span class="titulo-nota">¡Cuidado con la trampa de <code class="en-linea">.Result</code> y <code class="en-linea">.Wait()</code>!</span>
+        Si tienes un método asíncrono como <code class="en-linea">File.ReadAllTextAsync(ruta)</code> y escribes
+        <code class="en-linea">File.ReadAllTextAsync(ruta).Result</code> para «ahorrarte» el <code class="en-linea">await</code>,
+        estás volviendo a bloquear el hilo principal e incluso puedes provocar un <strong>interbloqueo permanente (<em>deadlock</em>)</strong>
+        en el que la ventana nunca vuelve a responder. Usa siempre <code class="en-linea">await</code>.
+      </div>
+</section>
+<!-- SECCIÓN 1.5 -->
+<section class="tarjeta-seccion" id="sec-1-5">
+<div class="encabezado-seccion">
+<span class="numero-apartado">1.5</span>
+<h2>Operaciones habituales en .NET MAUI que requieren asincronía</h2>
+</div>
+<p>
+        En las interfaces modernas con .NET MAUI casi cualquier interacción con el almacenamiento o con ventanas emergentes
+        ofrece métodos terminados en <code class="en-linea">Async</code>:
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Tipo de tarea en la interfaz</th>
+<th>Método síncrono (Evitar)</th>
+<th>Alternativa asíncrona en .NET MAUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lectura y escritura de ficheros</strong></td>
+<td><code class="en-linea">File.ReadAllText</code> / <code class="en-linea">WriteAllText</code></td>
+<td><code class="en-linea">await File.ReadAllTextAsync(...)</code> / <code class="en-linea">WriteAllTextAsync(...)</code></td>
+</tr>
+<tr>
+<td><strong>Consultas a base de datos SQLite</strong></td>
+<td><code class="en-linea">ExecuteNonQuery()</code> / <code class="en-linea">ToList()</code></td>
+<td><code class="en-linea">await command.ExecuteNonQueryAsync()</code> / <code class="en-linea">ToListAsync()</code></td>
+</tr>
+<tr>
+<td><strong>Selección de archivos o fotos</strong></td>
+<td><em>No existe versión síncrona</em></td>
+<td><code class="en-linea">await FilePicker.Default.PickAsync()</code></td>
+</tr>
+<tr>
+<td><strong>Alertas y cuadros de confirmación</strong></td>
+<td><em>Bloquean el flujo visual</em></td>
+<td><code class="en-linea">await DisplayAlert("Aviso", "Mensaje", "OK")</code></td>
+</tr>
+<tr>
+<td><strong>Navegación entre páginas</strong></td>
+<td><em>Sin esperar transición</em></td>
+<td><code class="en-linea">await Navigation.PushAsync(new DetallePage())</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- SECCIÓN 1.6 -->
+<section class="tarjeta-seccion" id="sec-1-6">
+<div class="encabezado-seccion">
+<span class="numero-apartado">1.6</span>
+<h2>Comprueba lo aprendido</h2>
+</div>
+<p>Pon a prueba los conceptos clave de este primer bloque antes de pasar a la sintaxis de C#:</p>
+<div class="pregunta-quiz" id="quiz-1">
+<p>1. ¿Por qué se congela una ventana de .NET MAUI cuando ejecutamos <code>File.ReadAllText()</code> sobre un archivo grande dentro del evento <code>Clicked</code> de un botón?</p>
+<div class="opciones-quiz">
+<button class="opcion-btn">A) Porque .NET MAUI no permite leer archivos locales desde botones.</button>
+<button class="opcion-btn">B) Porque el evento Clicked se ejecuta en el hilo de interfaz (UI Thread) y queda detenido sin poder redibujar la pantalla hasta que acaba la lectura.</button>
+<button class="opcion-btn">C) Porque el compilador convierte automáticamente todos los eventos en bucles infinitos.</button>
+</div>
+<div class="feedback-quiz" id="feedback-1"></div>
+</div>
+<div class="pregunta-quiz" id="quiz-2">
+<p>2. ¿Qué ocurre si llamas a <code>.Result</code> sobre un método asíncrono (por ejemplo, <code>File.ReadAllTextAsync(ruta).Result</code>) dentro del Code-Behind de una página?</p>
+<div class="opciones-quiz">
+<button class="opcion-btn">A) Es equivalente a usar <code>await</code> y mantiene la pantalla fluida.</button>
+<button class="opcion-btn">B) Acelera la lectura del disco al darle máxima prioridad.</button>
+<button class="opcion-btn">C) Bloquea el hilo principal esperando el resultado y puede causar un interbloqueo (deadlock) que deje la app colgada.</button>
+</div>
+<div class="feedback-quiz" id="feedback-2"></div>
+</div>
+<div class="pregunta-quiz" id="quiz-3">
+<p>3. Cuando utilizamos <code>await File.ReadAllTextAsync(ruta)</code> en el evento de un botón, ¿qué hace el hilo de interfaz mientras el disco lee el fichero?</p>
+<div class="opciones-quiz">
+<button class="opcion-btn">A) Queda libre para seguir dibujando fotogramas, animando un ActivityIndicator y atendiendo otros controles.</button>
+<button class="opcion-btn">B) Se cierra la aplicación en segundo plano hasta que termina el disco.</button>
+<button class="opcion-btn">C) Ignora el resto de líneas que vengan después del await.</button>
+</div>
+<div class="feedback-quiz" id="feedback-3"></div>
+</div>
+</section>
+<!-- NAVEGACIÓN ENTRE BLOQUES -->
+<nav class="pie-navegacion-bloque">
+<a class="btn-nav-pie anterior" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">← Volver al Índice</a>
+<a class="btn-nav-pie siguiente" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque2_fundamentos_async.html">Bloque 2 · Fundamentos de async y await →</a>
+</nav>
+</main>
+
+</body>
+</html>

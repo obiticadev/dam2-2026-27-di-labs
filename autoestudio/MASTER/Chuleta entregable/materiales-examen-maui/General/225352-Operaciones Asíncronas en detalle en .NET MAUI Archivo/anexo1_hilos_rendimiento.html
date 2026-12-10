@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anexo I · Hilos secundarios, MainThread y Task.Run | Operaciones Asíncronas en .NET MAUI</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-barra-lateral: #0f172a;
+      --color-barra-texto: #cbd5e1;
+      --color-barra-activo: #c084fc;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-claro: #eff6ff;
+      --color-anexo: #7c3aed;
+      --color-anexo-oscuro: #5b21b6;
+      --color-anexo-claro: #f5f3ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-error: #dc2626;
+      --color-error-claro: #fef2f2;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-codigo-fondo: #0f172a;
+      --color-codigo-texto: #e2e8f0;
+      --ancho-barra: 305px;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.68;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Botón flotante para volver a mostrar la barra lateral */
+    .boton-mostrar-barra {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1050;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      transition: all 0.25s ease;
+    }
+
+    .boton-mostrar-barra:hover {
+      background: #1e293b;
+      border-color: #c084fc;
+    }
+
+    body.barra-oculta .boton-mostrar-barra {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Barra lateral izquierda */
+    .barra-lateral {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--ancho-barra);
+      height: 100vh;
+      background-color: var(--color-barra-lateral);
+      color: var(--color-barra-texto);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.05rem;
+      overflow-y: auto;
+      z-index: 950;
+      border-right: 1px solid #1e293b;
+      transition: transform 0.3s ease;
+    }
+
+    body.barra-oculta .barra-lateral {
+      transform: translateX(-100%);
+    }
+
+    .fila-control-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .etiqueta-modulo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.18);
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .boton-ocultar-barra {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .boton-ocultar-barra:hover {
+      background: rgba(192, 132, 252, 0.18);
+      color: #ffffff;
+      border-color: #c084fc;
+    }
+
+    .cabecera-barra {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cabecera-barra h2 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .cabecera-barra p {
+      font-size: 0.79rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+    }
+
+    .enlace-volver-indice {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      margin-bottom: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .enlace-volver-indice:hover {
+      background: rgba(192, 132, 252, 0.16);
+      border-color: rgba(192, 132, 252, 0.45);
+      color: #ffffff;
+    }
+
+    .titulo-grupo-nav {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 0.2rem 0 0.45rem 0.4rem;
+    }
+
+    .navegacion-indice {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      flex: 1;
+      margin: 0;
+    }
+
+    .navegacion-indice li {
+      margin: 0;
+    }
+
+    .navegacion-indice a {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--color-barra-texto);
+      font-size: 0.85rem;
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+    }
+
+    .navegacion-indice a:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .navegacion-indice a.activo {
+      background-color: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      font-weight: 600;
+      border-left-color: #a855f7;
+    }
+
+    .num-apartado-nav {
+      font-weight: 700;
+      color: #c084fc;
+      min-width: 1.95rem;
+      flex-shrink: 0;
+    }
+
+    .pie-barra {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Contenido principal */
+    .contenido-principal {
+      margin-left: var(--ancho-barra);
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 2.3rem 3rem 5rem;
+      max-width: 1200px;
+      transition: margin-left 0.3s ease, max-width 0.3s ease;
+    }
+
+    body.barra-oculta .contenido-principal {
+      margin-left: 0;
+      max-width: 1340px;
+      padding-top: 3.6rem;
+    }
+
+    /* Migas de pan y cabecera del bloque */
+    .migas-pan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 1rem;
+    }
+
+    .migas-pan a {
+      color: var(--color-anexo);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .migas-pan a:hover {
+      text-decoration: underline;
+    }
+
+    .cabecera-bloque {
+      background: linear-gradient(135deg, #0f172a 0%, #4c1d95 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2.2rem 2.5rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 12px 30px rgba(76, 29, 149, 0.16);
+    }
+
+    .etiqueta-bloque-hero {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f3e8ff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.72rem;
+      border-radius: 99px;
+      margin-bottom: 0.75rem;
+    }
+
+    .cabecera-bloque h1 {
+      font-size: 2rem;
+      line-height: 1.24;
+      margin-bottom: 0.7rem;
+      font-weight: 800;
+    }
+
+    .cabecera-bloque p {
+      color: #ede9fe;
+      font-size: 1.02rem;
+      max-width: 860px;
+      margin-bottom: 0;
+    }
+
+    /* Tarjetas de sección */
+    .tarjeta-seccion {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-top: 4px solid var(--color-anexo);
+      border-radius: var(--radio);
+      padding: 2rem 2.25rem;
+      margin-bottom: 1.95rem;
+      box-shadow: var(--sombra);
+      scroll-margin-top: 1.4rem;
+      max-width: 100%;
+    }
+
+    .encabezado-seccion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .titulo-seccion-izquierda {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .numero-apartado {
+      background: var(--color-anexo);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .encabezado-seccion h2 {
+      font-size: 1.4rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .etiqueta-objetivo {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--color-anexo-claro);
+      color: var(--color-anexo-oscuro);
+      border: 1px solid #ddd6fe;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: #0f172a;
+      margin: 1.35rem 0 0.55rem;
+    }
+
+    p {
+      margin-bottom: 0.95rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 1.15rem 1.45rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code.en-linea {
+      background: #f1f5f9;
+      color: #be123c;
+      padding: 0.13rem 0.42rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.87em;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Cajas de aviso pedagógico */
+    .caja-nota {
+      border-radius: 11px;
+      padding: 1.1rem 1.35rem;
+      margin: 1.25rem 0;
+      border-left: 5px solid var(--color-anexo);
+      background: var(--color-anexo-claro);
+    }
+
+    .caja-nota.exito {
+      border-left-color: var(--color-exito);
+      background: var(--color-exito-claro);
+    }
+
+    .caja-nota.aviso {
+      border-left-color: var(--color-aviso);
+      background: var(--color-aviso-claro);
+    }
+
+    .caja-nota.error {
+      border-left-color: var(--color-error);
+      background: var(--color-error-claro);
+    }
+
+    .titulo-nota {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+      color: #0f172a;
+    }
+
+    /* Rejillas */
+    .rejilla-dos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .rejilla-dos > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .rejilla-dos {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Bloques de código */
+    .contenedor-codigo {
+      background: var(--color-codigo-fondo);
+      border-radius: 12px;
+      margin: 1rem 0 1.35rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      max-width: 100%;
+    }
+
+    .cabecera-codigo {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.52rem 1rem;
+      font-size: 0.8rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .etiqueta-archivo-codigo {
+      color: #e2e8f0;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-lenguaje {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 0.45rem;
+    }
+
+    .badge-cs {
+      background: rgba(192, 132, 252, 0.22);
+      color: #e9d5ff;
+    }
+
+    .badge-mal {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .badge-bien {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .btn-copiar {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+
+    .btn-copiar:hover {
+      background: #c084fc;
+      color: #0f172a;
+      border-color: #c084fc;
+    }
+
+    pre {
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      max-width: 100%;
+      color: var(--color-codigo-texto);
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      line-height: 1.56;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .tp { color: #34d399; }
+    .st { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .mt { color: #c084fc; }
+    .at { color: #f472b6; }
+    .tg { color: #7dd3fc; }
+
+    /* Tablas comparativas */
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--color-borde);
+      margin: 1.1rem 0 1.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    th {
+      background: #1e1b4b;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.76rem 1rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #faf8ff;
+    }
+
+    /* Esquema visual de hilos */
+    .diagrama-hilos {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 13px;
+      padding: 1.35rem 1.5rem;
+      margin: 1.15rem 0;
+      border: 1px solid #312e81;
+    }
+
+    .carril-hilo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 9px;
+      margin-bottom: 0.65rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 4px solid #38bdf8;
+    }
+
+    .carril-hilo.worker {
+      border-left-color: #c084fc;
+    }
+
+    .etiqueta-carril {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      min-width: 175px;
+      color: #7dd3fc;
+    }
+
+    .carril-hilo.worker .etiqueta-carril {
+      color: #d8b4fe;
+    }
+
+    .paso-carril {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.32rem 0.68rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .paso-carril.peligro {
+      background: rgba(220, 38, 38, 0.25);
+      border: 1px solid #f87171;
+      color: #fecaca;
+    }
+
+    .paso-carril.seguro {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #34d399;
+      color: #a7f3d0;
+    }
+
+    /* Simuladores interactivos */
+    .simulador-maui {
+      background: linear-gradient(180deg, #f5f3ff 0%, #f8fafc 100%);
+      border: 2px dashed #c4b5fd;
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    .simulador-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge-sim {
+      background: #4c1d95;
+      color: #f3e8ff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ventana-mockup {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem;
+      max-width: 640px;
+      margin: 0 auto;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .fila-botones-sim {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .btn-maui {
+      background: var(--color-anexo);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-maui:hover:not(:disabled) {
+      background: var(--color-anexo-oscuro);
+    }
+
+    .btn-maui.peligro {
+      background: #dc2626;
+    }
+
+    .btn-maui.peligro:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-maui.secundario {
+      background: #0f172a;
+    }
+
+    .btn-maui.secundario:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .btn-maui:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .consola-sim {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.81rem;
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    .pulso-ui {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 0.35rem 0.75rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 0.8rem;
+    }
+
+    .punto-latido {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      transition: transform 0.12s ease;
+    }
+
+    /* Navegación inferior entre bloques */
+    .pie-navegacion-bloque {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.4rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--color-borde);
+    }
+
+    .btn-nav-pie {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.75rem 1.3rem;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+
+    .btn-nav-pie.anterior {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-nav-pie.anterior:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-nav-pie.siguiente {
+      background: var(--color-anexo);
+      color: #ffffff;
+    }
+
+    .btn-nav-pie.siguiente:hover {
+      background: var(--color-anexo-oscuro);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 920px) {
+      .barra-lateral {
+        transform: translateX(-100%);
+      }
+      body.barra-movil-abierta .barra-lateral {
+        transform: translateX(0);
+      }
+      .contenido-principal {
+        margin-left: 0;
+        padding: 3.6rem 1.2rem 4rem;
+      }
+      .boton-mostrar-barra {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Botón flotante para mostrar barra lateral -->
+<button class="boton-mostrar-barra" id="botonMostrarBarra" title="Mostrar barra de navegación">
+    ☰ Apartados del Anexo I
+  </button>
+<!-- BARRA LATERAL -->
+<aside class="barra-lateral" id="barraLateral">
+<div class="fila-control-barra">
+<span class="etiqueta-modulo">Anexo I · Avanzado</span>
+<button class="boton-ocultar-barra" title="Ocultar barra lateral">
+        ◀ Ocultar
+      </button>
+</div>
+<div class="cabecera-barra">
+<h2>Hilos, MainThread y Task.Run</h2>
+<p>Operaciones Asíncronas en .NET MAUI</p>
+</div>
+<a class="enlace-volver-indice" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">
+<span>🏠</span>
+<span>Índice general del curso</span>
+</a>
+<div class="titulo-grupo-nav">Contenidos del Anexo I</div>
+<ul class="navegacion-indice" id="listaApartados">
+<li>
+<a class="activo" href="#sec-a1-1">
+<span class="num-apartado-nav">A1.1</span>
+<span>Afinidad de hilo (Thread Affinity)</span>
+</a>
+</li>
+<li>
+<a href="#sec-a1-2">
+<span class="num-apartado-nav">A1.2</span>
+<span>MainThread.InvokeOnMainThreadAsync</span>
+</a>
+</li>
+<li>
+<a href="#sec-a1-3">
+<span class="num-apartado-nav">A1.3</span>
+<span>Dispatcher y temporizadores de UI</span>
+</a>
+</li>
+<li>
+<a href="#sec-a1-4">
+<span class="num-apartado-nav">A1.4</span>
+<span>Task.Run: CPU-bound vs. I/O-bound</span>
+</a>
+</li>
+<li>
+<a href="#sec-a1-5">
+<span class="num-apartado-nav">A1.5</span>
+<span>ConfigureAwait(false) y contexto</span>
+</a>
+</li>
+</ul>
+<div class="pie-barra">
+      Desarrollo de Interfaces · 2º DAM<br/>
+      Anexo I · Profundización técnica
+    </div>
+</aside>
+<!-- CONTENIDO PRINCIPAL -->
+<main class="contenido-principal">
+<!-- MIGAS DE PAN -->
+<nav class="migas-pan">
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">Inicio del curso</a>
+<span>›</span>
+<span>Anexo I · Hilos secundarios, MainThread y Task.Run</span>
+</nav>
+<!-- CABECERA DEL ANEXO -->
+<header class="cabecera-bloque">
+<span class="etiqueta-bloque-hero">Anexo Avanzado I · Concurrencia y rendimiento en .NET MAUI</span>
+<h1>Hilos secundarios, <code style="color:#f3e8ff;">MainThread</code> y <code style="color:#f3e8ff;">Task.Run</code></h1>
+<p>
+        Profundización técnica para resolver situaciones donde los hilos secundarios entran en escena:
+        reglas de afinidad de hilo de los controles visuales, retorno seguro al hilo principal mediante
+        <code style="color:#f3e8ff;">MainThread</code> y <code style="color:#f3e8ff;">Dispatcher</code>, descarga de cálculos
+        pesados de CPU con <code style="color:#f3e8ff;">Task.Run</code> y gestión del contexto con
+        <code style="color:#f3e8ff;">ConfigureAwait(false)</code>.
+      </p>
+</header>
+<!-- APARTADO A1.1: AFINIDAD DE HILO -->
+<section class="tarjeta-seccion" id="sec-a1-1">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A1.1</span>
+<h2>Afinidad de hilo (<em>Thread Affinity</em>) y excepciones entre hilos</h2>
+</div>
+<span class="etiqueta-objetivo">Regla fundamental de UI</span>
+</div>
+<p>
+        Todos los frameworks nativos sobre los que se apoya .NET MAUI (WinUI 3 en Windows, UIKit en iOS/macOS y Android SDK)
+        aplican el principio de <strong>afinidad de hilo (<em>Thread Affinity</em>)</strong>: los elementos visuales
+        (<code class="en-linea">Label</code>, <code class="en-linea">Button</code>, <code class="en-linea">CollectionView</code>,
+        <code class="en-linea">Navigation</code>) pertenecen en exclusiva al <strong>hilo principal de interfaz (<em>UI Thread</em>)</strong>
+        que los creó.
+      </p>
+<p>
+        Si un hilo secundario del <em>ThreadPool</em> (por ejemplo, lanzado con <code class="en-linea">Task.Run</code>, un evento
+        de un <code class="en-linea">System.Timers.Timer</code> o un callback de puerto serie/Bluetooth) intenta modificar
+        directamente una propiedad visual, el sistema operativo lanza una excepción en tiempo de ejecución:
+      </p>
+<ul>
+<li><strong>Windows (WinUI):</strong> <code class="en-linea">COMException (RPC_E_WRONG_THREAD)</code> — <em>«La aplicación llamó a una interfaz que estaba serializada para otro subproceso»</em>.</li>
+<li><strong>Android:</strong> <code class="en-linea">CalledFromWrongThreadException</code> — <em>«Only the original thread that created a view hierarchy can touch its views»</em>.</li>
+<li><strong>iOS / macOS:</strong> <code class="en-linea">UIKitThreadAccessException</code> — advertencia o cierre inmediato al tocar vistas fuera del hilo principal.</li>
+</ul>
+<div class="diagrama-hilos">
+<div class="carril-hilo">
+<span class="etiqueta-carril">Hilo Principal (UI #1)</span>
+<span class="paso-carril">Crea controles XAML</span>
+<span>→</span>
+<span class="paso-carril">Lanza Task.Run(...)</span>
+<span>→</span>
+<span class="paso-carril seguro">✔ Puede modificar lblEstado.Text</span>
+</div>
+<div class="carril-hilo worker">
+<span class="etiqueta-carril">Hilo Worker (Pool #7)</span>
+<span class="paso-carril">Procesa datos en segundo plano</span>
+<span>→</span>
+<span class="paso-carril peligro">✘ lblEstado.Text = "Fin" → CRASH</span>
+<span>→</span>
+<span class="paso-carril seguro">✔ MainThread.InvokeOnMainThreadAsync(...)</span>
+</div>
+</div>
+<p>
+        Para diagnosticar en tiempo de ejecución si el código actual se está ejecutando en el hilo de interfaz,
+        .NET MAUI ofrece la propiedad estática booleana <code class="en-linea">MainThread.IsMainThread</code>:
+      </p>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Comprobación de hilo actual con MainThread.IsMainThread</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> System.Diagnostics;
+
+<span class="kw">private void</span> <span class="mt">ActualizarMensajeSeguro</span>(<span class="tp">string</span> texto)
+{
+    <span class="kw">if</span> (<span class="tp">MainThread</span>.IsMainThread)
+    {
+        <span class="cm">// Ya estamos en el hilo de interfaz: acceso directo seguro</span>
+        lblEstado.Text = texto;
+    }
+    <span class="kw">else</span>
+    {
+        <span class="cm">// Estamos en un hilo secundario: encolamos el cambio en el hilo UI</span>
+        <span class="tp">MainThread</span>.<span class="mt">BeginInvokeOnMainThread</span>(() =&gt;
+        {
+            lblEstado.Text = texto;
+        });
+    }
+}</pre>
+</div>
+</section>
+<!-- APARTADO A1.2: MAINTHREAD.INVOKEONMAINTHREADASYNC -->
+<section class="tarjeta-seccion" id="sec-a1-2">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A1.2</span>
+<h2><code class="en-linea">MainThread.InvokeOnMainThreadAsync</code></h2>
+</div>
+<span class="etiqueta-objetivo">Sincronización asíncrona con UI</span>
+</div>
+<p>
+        La clase estática <code class="en-linea">Microsoft.Maui.ApplicationModel.MainThread</code> es el puente oficial y
+        multiplataforma para ejecutar acciones en el hilo de interfaz desde cualquier hilo secundario. Frente al antiguo
+        <code class="en-linea">BeginInvokeOnMainThread(Action)</code> (que es <em>fire-and-forget</em> y no permite esperar
+        ni capturar excepciones con <code class="en-linea">try/catch</code>), en código moderno se prefiere
+        <code class="en-linea">MainThread.InvokeOnMainThreadAsync</code>.
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Sobrecarga de <code>MainThread</code></th>
+<th>Qué recibe y qué devuelve</th>
+<th>Caso de uso recomendado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="en-linea">InvokeOnMainThreadAsync(Action)</code></td>
+<td>Recibe una acción síncrona y devuelve <code class="en-linea">Task</code>.</td>
+<td>Actualizar varios controles (<code class="en-linea">Label</code>, <code class="en-linea">ProgressBar</code>) y esperar a que se pinten antes de seguir.</td>
+</tr>
+<tr>
+<td><code class="en-linea">InvokeOnMainThreadAsync(Func&lt;Task&gt;)</code></td>
+<td>Recibe una lambda <code class="en-linea">async</code> y devuelve <code class="en-linea">Task</code>.</td>
+<td>Mostrar un diálogo <code class="en-linea">await DisplayAlert(...)</code> o ejecutar una animación <code class="en-linea">await FadeTo(...)</code> desde un hilo secundario.</td>
+</tr>
+<tr>
+<td><code class="en-linea">InvokeOnMainThreadAsync&lt;T&gt;(Func&lt;T&gt;)</code><br/><code class="en-linea">InvokeOnMainThreadAsync&lt;T&gt;(Func&lt;Task&lt;T&gt;&gt;)</code></td>
+<td>Devuelve <code class="en-linea">Task&lt;T&gt;</code> con el valor obtenido en la UI.</td>
+<td>Pedir confirmación al usuario con <code class="en-linea">DisplayAlert("¿Continuar?", ..., "Sí", "No")</code> y recibir el <code class="en-linea">bool</code> en el hilo worker.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Ejemplo completo: diálogo de confirmación invocado desde un hilo secundario</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private async void</span> <span class="mt">OnProcesarLoteClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    btnProcesar.IsEnabled = <span class="kw">false</span>;
+
+    <span class="kw">try</span>
+    {
+        <span class="kw">await</span> <span class="tp">Task</span>.<span class="mt">Run</span>(<span class="kw">async</span> () =&gt;
+        {
+            <span class="cm">// Estamos en un hilo secundario del ThreadPool (IsMainThread == false)</span>
+            <span class="kw">int</span> registrosConflictivos = <span class="mt">AnalizarRegistrosPesados</span>();
+
+            <span class="kw">if</span> (registrosConflictivos &gt; 0)
+            {
+                <span class="cm">// Saltamos al hilo UI para preguntar al usuario y esperamos su respuesta</span>
+                <span class="kw">bool</span> sobrescribir = <span class="kw">await</span> <span class="tp">MainThread</span>.<span class="mt">InvokeOnMainThreadAsync</span>(<span class="kw">async</span> () =&gt;
+                {
+                    <span class="kw">return await</span> <span class="mt">DisplayAlert</span>(
+                        <span class="st">"Conflictos detectados"</span>,
+                        $<span class="st">"Hay {registrosConflictivos} registros duplicados. ¿Sobrescribir?"</span>,
+                        <span class="st">"Sí, continuar"</span>,
+                        <span class="st">"Cancelar"</span>);
+                });
+
+                <span class="kw">if</span> (!sobrescribir) <span class="kw">return</span>;
+            }
+
+            <span class="cm">// Seguimos en el hilo secundario aplicando los cambios</span>
+            <span class="mt">AplicarCambiosEnMemoria</span>();
+
+            <span class="cm">// Volvemos al hilo UI para actualizar la etiqueta final</span>
+            <span class="kw">await</span> <span class="tp">MainThread</span>.<span class="mt">InvokeOnMainThreadAsync</span>(() =&gt;
+            {
+                lblResultado.Text = <span class="st">"Lote procesado y actualizado correctamente."</span>;
+            });
+        });
+    }
+    <span class="kw">finally</span>
+    {
+        btnProcesar.IsEnabled = <span class="kw">true</span>;
+    }
+}</pre>
+</div>
+<!-- Simulador interactivo de afinidad de hilo -->
+<div class="simulador-maui">
+<div class="simulador-cabecera">
+<span class="badge-sim">Laboratorio interactivo · Afinidad de hilo</span>
+<span style="font-size:0.83rem; color:#475569;">Compara tocar la UI desde un worker vs. usar <code>MainThread.InvokeOnMainThreadAsync</code></span>
+</div>
+<div class="ventana-mockup">
+<div class="fila-botones-sim">
+<button class="btn-maui peligro">1. Tocar Label directo desde Worker</button>
+<button class="btn-maui">2. Usar MainThread.InvokeOnMainThreadAsync</button>
+</div>
+<div class="consola-sim" id="consolaAfinidad">Pulsa uno de los botones para observar la traza de hilos (#1 UI vs #8 Worker)...</div>
+</div>
+</div>
+</section>
+<!-- APARTADO A1.3: DISPATCHER -->
+<section class="tarjeta-seccion" id="sec-a1-3">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A1.3</span>
+<h2><code class="en-linea">Dispatcher</code> y temporizadores de interfaz (<code class="en-linea">IDispatcherTimer</code>)</h2>
+</div>
+<span class="etiqueta-objetivo">Despacho vinculado a vista/ventana</span>
+</div>
+<p>
+        Además de la clase estática <code class="en-linea">MainThread</code>, todo elemento visual de .NET MAUI
+        (heredero de <code class="en-linea">BindableObject</code>, como <code class="en-linea">ContentPage</code>,
+        <code class="en-linea">Label</code> o <code class="en-linea">Application.Current</code>) expone la propiedad
+        <code class="en-linea">Dispatcher</code> de tipo <code class="en-linea">IDispatcher</code>.
+      </p>
+<div class="rejilla-dos">
+<div class="caja-nota" style="margin:0;">
+<span class="titulo-nota">¿En qué se diferencia <code>Dispatcher</code> de <code>MainThread</code>?</span>
+<p style="margin-bottom:0.5rem;">
+            En aplicaciones móviles de una sola ventana hacen prácticamente lo mismo. Sin embargo, en aplicaciones de
+            <strong>escritorio multi-ventana</strong> (Windows / macOS con varias <code class="en-linea">Window</code> abiertas),
+            cada ventana tiene su propio bucle de mensajes y su propio <code class="en-linea">IDispatcher</code>.
+          </p>
+<p style="margin-bottom:0;">
+            Además, <code class="en-linea">IDispatcher</code> es una interfaz inyectable en constructores (ideal para pruebas
+            unitarias o servicios desacoplados) e incluye soporte nativo para <strong>temporizadores seguros de UI</strong>.
+          </p>
+</div>
+<div class="caja-nota exito" style="margin:0;">
+<span class="titulo-nota">Temporizadores seguros: <code>Dispatcher.CreateTimer()</code></span>
+<p style="margin-bottom:0.5rem;">
+            Nunca uses <code class="en-linea">System.Timers.Timer</code> para actualizar un reloj o contador en pantalla,
+            porque su evento <code class="en-linea">Elapsed</code> se dispara en un hilo secundario y provocará un fallo
+            de afinidad de hilo.
+          </p>
+<p style="margin-bottom:0;">
+            Con <code class="en-linea">this.Dispatcher.CreateTimer()</code>, el evento <code class="en-linea">Tick</code>
+            se ejecuta directamente en el hilo de interfaz de la página.
+          </p>
+</div>
+</div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Uso de Dispatcher.DispatchAsync y Dispatcher.CreateTimer()</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">public partial class</span> <span class="tp">MonitorPage</span> : <span class="tp">ContentPage</span>
+{
+    <span class="kw">private</span> <span class="tp">IDispatcherTimer</span>? _relojUi;
+    <span class="kw">private int</span> _segundos = 0;
+
+    <span class="kw">public</span> <span class="mt">MonitorPage</span>()
+    {
+        <span class="mt">InitializeComponent</span>();
+
+        <span class="cm">// Temporizador vinculado al Dispatcher de esta ContentPage (seguro para UI)</span>
+        _relojUi = <span class="kw">this</span>.Dispatcher.<span class="mt">CreateTimer</span>();
+        _relojUi.Interval = <span class="tp">TimeSpan</span>.<span class="mt">FromSeconds</span>(1);
+        _relojUi.Tick += (s, e) =&gt;
+        {
+            _segundos++;
+            lblCronometro.Text = $<span class="st">"Tiempo activo: {_segundos} s"</span>;
+        };
+    }
+
+    <span class="kw">protected override void</span> <span class="mt">OnAppearing</span>()
+    {
+        <span class="kw">base</span>.<span class="mt">OnAppearing</span>();
+        _relojUi?.<span class="mt">Start</span>();
+    }
+
+    <span class="kw">protected override void</span> <span class="mt">OnDisappearing</span>()
+    {
+        <span class="kw">base</span>.<span class="mt">OnDisappearing</span>();
+        _relojUi?.<span class="mt">Stop</span>(); <span class="cm">// Buena práctica: detener el timer al salir de la página</span>
+    }
+
+    <span class="kw">private async</span> <span class="tp">Task</span> <span class="mt">ActualizarDesdeOtroHiloConDispatcherAsync</span>(<span class="tp">string</span> mensaje)
+    {
+        <span class="kw">if</span> (<span class="kw">this</span>.Dispatcher.IsDispatchRequired)
+        {
+            <span class="kw">await</span> <span class="kw">this</span>.Dispatcher.<span class="mt">DispatchAsync</span>(() =&gt; lblEstado.Text = mensaje);
+        }
+        <span class="kw">else</span>
+        {
+            lblEstado.Text = mensaje;
+        }
+    }
+}</pre>
+</div>
+</section>
+<!-- APARTADO A1.4: TASK.RUN -->
+<section class="tarjeta-seccion" id="sec-a1-4">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A1.4</span>
+<h2><code class="en-linea">Task.Run</code>: cálculos intensivos de CPU vs. operaciones de E/S</h2>
+</div>
+<span class="etiqueta-objetivo">Rendimiento del hilo UI</span>
+</div>
+<p>
+        Uno de los errores más frecuentes al aprender programación asíncrona en .NET es confundir <strong>asincronía de
+        Entrada/Salida (<em>I/O-bound</em>)</strong> con <strong>trabajo intensivo de procesador (<em>CPU-bound</em>)</strong>.
+        <code class="en-linea">Task.Run</code> toma un delegado y lo encola en un hilo secundario del <em>ThreadPool</em>
+        para que la CPU trabaje en paralelo sin detener el dibujado de la ventana.
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Tipo de operación</th>
+<th>Ejemplos reales en .NET MAUI</th>
+<th>¿Usar <code>Task.Run</code>?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>I/O-bound (Entrada / Salida)</strong></td>
+<td><code class="en-linea">HttpClient.GetAsync</code>, <code class="en-linea">File.ReadAllTextAsync</code>, consultas con <code class="en-linea">SQLiteAsyncConnection</code>.</td>
+<td><strong>NO.</strong> Estos métodos ya son asíncronos de forma nativa y no ocupan ningún hilo mientras esperan al disco o la red. Envolverlos en <code class="en-linea">Task.Run</code> solo desperdicia un hilo del pool.</td>
+</tr>
+<tr>
+<td><strong>CPU-bound (Cálculo intensivo)</strong></td>
+<td>Aplicar filtros a una imagen pixel a pixel, calcular hashes SHA-256 de archivos grandes, ordenar o filtrar 100.000 objetos en memoria, generar un PDF complejo.</td>
+<td><strong>SÍ.</strong> Si se ejecutan directamente en el evento <code class="en-linea">Clicked</code>, aunque el método lleve <code class="en-linea">async</code>, la CPU quedará ocupada al 100 % en el hilo UI y la ventana se congelará.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="rejilla-dos">
+<div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-mal">INCORRECTO</span>Bloquea la UI aunque sea async</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private async void</span> <span class="mt">OnCalcularClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    indicador.IsRunning = <span class="kw">true</span>;
+
+    <span class="cm">// ERROR: No hay ningún 'await' real dentro;</span>
+    <span class="cm">// este bucle de CPU se ejecuta en el hilo UI</span>
+    <span class="cm">// y congela la animación del ActivityIndicator.</span>
+    <span class="kw">long</span> total = <span class="mt">ContarPrimosHasta</span>(15_000_000);
+
+    lblResultado.Text = $<span class="st">"Primos: {total}"</span>;
+    indicador.IsRunning = <span class="kw">false</span>;
+}</pre>
+</div>
+</div>
+<div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-bien">CORRECTO</span>Descarga CPU con Task.Run y retorna</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private async void</span> <span class="mt">OnCalcularClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    btnCalcular.IsEnabled = <span class="kw">false</span>;
+    indicador.IsRunning = <span class="kw">true</span>;
+
+    <span class="kw">try</span>
+    {
+        <span class="cm">// Ejecuta el cálculo pesado en un hilo del pool</span>
+        <span class="cm">// y devuelve el resultado al hilo UI tras el await</span>
+        <span class="kw">long</span> total = <span class="kw">await</span> <span class="tp">Task</span>.<span class="mt">Run</span>(() =&gt; <span class="mt">ContarPrimosHasta</span>(15_000_000));
+
+        <span class="cm">// Aquí ya estamos de vuelta en el hilo UI</span>
+        lblResultado.Text = $<span class="st">"Primos encontrados: {total:N0}"</span>;
+    }
+    <span class="kw">finally</span>
+    {
+        indicador.IsRunning = <span class="kw">false</span>;
+        btnCalcular.IsEnabled = <span class="kw">true</span>;
+    }
+}</pre>
+</div>
+</div>
+</div>
+<div class="caja-nota">
+<span class="titulo-nota">Patrón limpio: devolver el resultado en lugar de tocar controles dentro de <code>Task.Run</code></span>
+        Observa en el bloque derecho que la lambda pasada a <code class="en-linea">Task.Run(() =&gt; ContarPrimosHasta(...))</code>
+<strong>no toca ningún control visual</strong>; simplemente calcula y devuelve un <code class="en-linea">long</code>.
+        Al esperar con <code class="en-linea">await</code> desde el manejador de evento de la página, C# retoma automáticamente la
+        ejecución en el hilo principal en la línea siguiente, permitiéndote escribir <code class="en-linea">lblResultado.Text = ...</code>
+        sin necesidad de llamadas extra a <code class="en-linea">MainThread</code>.
+      </div>
+<!-- Simulador interactivo CPU-bound -->
+<div class="simulador-maui">
+<div class="simulador-cabecera">
+<span class="badge-sim">Laboratorio interactivo · CPU-bound y Task.Run</span>
+<span style="font-size:0.83rem; color:#475569;">Observa el indicador de latido del hilo UI durante un cálculo intensivo</span>
+</div>
+<div class="ventana-mockup">
+<div class="pulso-ui">
+<span class="punto-latido" id="puntoLatidoUi"></span>
+<span id="textoLatidoUi">Hilo UI fluido (60 FPS)</span>
+</div>
+<div class="fila-botones-sim">
+<button class="btn-maui peligro" id="btnSimCpuBloqueo">Cálculo CPU en hilo UI (congela 1.5 s)</button>
+<button class="btn-maui" id="btnSimCpuTaskRun">Cálculo CPU con await Task.Run(...)</button>
+</div>
+<div class="consola-sim" id="consolaCpu">Listo para lanzar prueba de cálculo intensivo...</div>
+</div>
+</div>
+</section>
+<!-- APARTADO A1.5: CONFIGUREAWAIT(FALSE) -->
+<section class="tarjeta-seccion" id="sec-a1-5">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A1.5</span>
+<h2><code class="en-linea">ConfigureAwait(false)</code> y el <code class="en-linea">SynchronizationContext</code></h2>
+</div>
+<span class="etiqueta-objetivo">Optimización en capas internas</span>
+</div>
+<p>
+        Cuando ejecutas <code class="en-linea">await tarea;</code> en un proyecto .NET MAUI, el compilador consulta el
+        <code class="en-linea">SynchronizationContext</code> actual (el contexto del hilo de interfaz). Por defecto,
+        <code class="en-linea">await tarea</code> equivale a <code class="en-linea">await tarea.ConfigureAwait(true)</code>:
+        significa que, al terminar la tarea, la continuación se vuelve a encolar obligatoriamente en el hilo de interfaz.
+      </p>
+<p>
+        Si escribes <code class="en-linea">await tarea.ConfigureAwait(false)</code>, le indicas al runtime de .NET que
+        <strong>no necesitas volver al hilo de interfaz</strong> para ejecutar las líneas posteriores; la continuación puede
+        ejecutarse directamente en el mismo hilo del <em>ThreadPool</em> en el que completó la operación.
+      </p>
+<div class="rejilla-dos">
+<div class="caja-nota exito" style="margin:0;">
+<span class="titulo-nota">✔ Cuándo SÍ usar <code>ConfigureAwait(false)</code></span>
+<ul style="margin-bottom:0;">
+<li>Dentro de <strong>clases de servicio, repositorios o bibliotecas</strong> (<code class="en-linea">AgendaDatabase</code>, <code class="en-linea">ApiService</code>, parsers) que no conocen ni tocan controles de UI.</li>
+<li>Cuando encadenas varios <code class="en-linea">await</code> internos de red/disco/JSON antes de devolver un resultado final a la vista: evitas saltos innecesarios al hilo UI en cada paso intermedio.</li>
+<li>Previene bloqueos muertos (<em>deadlocks</em>) si alguna vez código legado llama síncronamente a tu librería.</li>
+</ul>
+</div>
+<div class="caja-nota error" style="margin:0;">
+<span class="titulo-nota">✘ Cuándo NO debes usar <code>ConfigureAwait(false)</code></span>
+<ul style="margin-bottom:0;">
+<li><strong>Nunca en el Code-Behind (<code class="en-linea">.xaml.cs</code>)</strong> si después del <code class="en-linea">await</code> vas a leer o modificar un control visual (<code class="en-linea">lblEstado.Text</code>, <code class="en-linea">DisplayAlert</code>, <code class="en-linea">Navigation</code>).</li>
+<li>Si pones <code class="en-linea">await servicio.CargarAsync().ConfigureAwait(false);</code> dentro de <code class="en-linea">OnCargarClicked</code>, la línea siguiente correrá en un hilo secundario y lanzará excepción de afinidad de hilo.</li>
+</ul>
+</div>
+</div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Combinación profesional: ConfigureAwait(false) en el servicio + await normal en la UI</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="cm">// 1. CAPA DE SERVICIO / DATOS (sin referencias a controles visuales)</span>
+<span class="kw">public class</span> <span class="tp">InformeService</span>
+{
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">string</span>&gt; <span class="mt">GenerarResumenDesdeFicheroAsync</span>(<span class="tp">string</span> ruta)
+    {
+        <span class="cm">// No necesitamos el hilo UI entre lectura y procesamiento: usamos ConfigureAwait(false)</span>
+        <span class="tp">string</span> crudo = <span class="kw">await</span> <span class="tp">File</span>.<span class="mt">ReadAllTextAsync</span>(ruta).<span class="mt">ConfigureAwait</span>(<span class="kw">false</span>);
+
+        <span class="tp">string</span>[] lineas = crudo.<span class="mt">Split</span>(<span class="st">'\n'</span>, <span class="tp">StringSplitOptions</span>.RemoveEmptyEntries);
+        <span class="kw">return</span> $<span class="st">"Total de registros procesados: {lineas.Length}"</span>;
+    }
+}
+
+<span class="cm">// 2. CAPA DE INTERFAZ (ContentPage.xaml.cs)</span>
+<span class="kw">private async void</span> <span class="mt">OnGenerarInformeClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    <span class="tp">string</span> ruta = <span class="tp">Path</span>.<span class="mt">Combine</span>(<span class="tp">FileSystem</span>.AppDataDirectory, <span class="st">"ventas.csv"</span>);
+
+    <span class="cm">// Aquí NO ponemos ConfigureAwait(false), porque el evento fue iniciado en el hilo UI</span>
+    <span class="cm">// y queremos que 'lblResumen.Text' se ejecute de vuelta en el hilo UI.</span>
+    <span class="tp">string</span> resumen = <span class="kw">await</span> _informeService.<span class="mt">GenerarResumenDesdeFicheroAsync</span>(ruta);
+
+    lblResumen.Text = resumen; <span class="cm">// ✔ Garantizado en el hilo UI</span>
+}</pre>
+</div>
+<div class="caja-nota aviso">
+<span class="titulo-nota">Resumen de oro sobre <code>ConfigureAwait(false)</code></span>
+        El uso de <code class="en-linea">ConfigureAwait(false)</code> afecta únicamente al <strong>método actual</strong> donde se escribe
+        ese <code class="en-linea">await</code>, no al método que lo llamó desde arriba. Por eso puedes usarlo libremente dentro
+        de tus clases de servicio y datos, mientras que en tus páginas <code class="en-linea">ContentPage</code> mantienes
+        el <code class="en-linea">await</code> estándar para regresar automáticamente al hilo de interfaz.
+      </div>
+</section>
+<!-- NAVEGACIÓN ENTRE BLOQUES -->
+<nav class="pie-navegacion-bloque">
+<a class="btn-nav-pie anterior" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque6_ejemplos_comentados.html">← Bloque 6 · Taller de ejemplos prácticos</a>
+<a class="btn-nav-pie siguiente" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo2_apis_httpclient.html">Anexo II · Consumo avanzado de APIs REST →</a>
+</nav>
+</main>
+
+</body>
+</html>

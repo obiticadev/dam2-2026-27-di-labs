@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bloque 5 · Buenas prácticas y reto final | Operaciones Asíncronas en .NET MAUI</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-barra-lateral: #0f172a;
+      --color-barra-texto: #cbd5e1;
+      --color-barra-activo: #38bdf8;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-claro: #eff6ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-error: #dc2626;
+      --color-error-claro: #fef2f2;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-codigo-fondo: #0f172a;
+      --color-codigo-texto: #e2e8f0;
+      --ancho-barra: 300px;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.68;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Botón flotante para volver a mostrar la barra lateral */
+    .boton-mostrar-barra {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1050;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      transition: all 0.25s ease;
+    }
+
+    .boton-mostrar-barra:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    body.barra-oculta .boton-mostrar-barra {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Barra lateral izquierda */
+    .barra-lateral {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--ancho-barra);
+      height: 100vh;
+      background-color: var(--color-barra-lateral);
+      color: var(--color-barra-texto);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.05rem;
+      overflow-y: auto;
+      z-index: 950;
+      border-right: 1px solid #1e293b;
+      transition: transform 0.3s ease;
+    }
+
+    body.barra-oculta .barra-lateral {
+      transform: translateX(-100%);
+    }
+
+    .fila-control-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .etiqueta-modulo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .boton-ocultar-barra {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .boton-ocultar-barra:hover {
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .cabecera-barra {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cabecera-barra h2 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .cabecera-barra p {
+      font-size: 0.79rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+    }
+
+    .enlace-volver-indice {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      margin-bottom: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .enlace-volver-indice:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+    }
+
+    .titulo-grupo-nav {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 0.2rem 0 0.45rem 0.4rem;
+    }
+
+    .navegacion-indice {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      flex: 1;
+      margin: 0;
+    }
+
+    .navegacion-indice li {
+      margin: 0;
+    }
+
+    .navegacion-indice a {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--color-barra-texto);
+      font-size: 0.85rem;
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+    }
+
+    .navegacion-indice a:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .navegacion-indice a.activo {
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--color-barra-activo);
+      font-weight: 600;
+      border-left-color: var(--color-barra-activo);
+    }
+
+    .num-apartado-nav {
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .pie-barra {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Contenido principal */
+    .contenido-principal {
+      margin-left: var(--ancho-barra);
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 2.3rem 3rem 5rem;
+      max-width: 1180px;
+      transition: margin-left 0.3s ease, max-width 0.3s ease;
+    }
+
+    body.barra-oculta .contenido-principal {
+      margin-left: 0;
+      max-width: 1320px;
+      padding-top: 3.6rem;
+    }
+
+    /* Migas de pan y cabecera del bloque */
+    .migas-pan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 1rem;
+    }
+
+    .migas-pan a {
+      color: var(--color-primario);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .migas-pan a:hover {
+      text-decoration: underline;
+    }
+
+    .cabecera-bloque {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #059669 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2.2rem 2.5rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.13);
+    }
+
+    .etiqueta-bloque-hero {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.22);
+      border: 1px solid rgba(110, 231, 183, 0.4);
+      color: #a7f3d0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.72rem;
+      border-radius: 99px;
+      margin-bottom: 0.75rem;
+    }
+
+    .cabecera-bloque h1 {
+      font-size: 2rem;
+      line-height: 1.24;
+      margin-bottom: 0.7rem;
+      font-weight: 800;
+    }
+
+    .cabecera-bloque p {
+      color: #e2e8f0;
+      font-size: 1.02rem;
+      max-width: 820px;
+      margin-bottom: 0;
+    }
+
+    /* Tarjetas de sección */
+    .tarjeta-seccion {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio);
+      padding: 2rem 2.25rem;
+      margin-bottom: 1.85rem;
+      box-shadow: var(--sombra);
+      scroll-margin-top: 1.4rem;
+      max-width: 100%;
+    }
+
+    .encabezado-seccion {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .numero-apartado {
+      background: var(--color-primario);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 8px;
+    }
+
+    .encabezado-seccion h2 {
+      font-size: 1.42rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: #0f172a;
+      margin: 1.35rem 0 0.55rem;
+    }
+
+    p {
+      margin-bottom: 0.95rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 1.15rem 1.45rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code.en-linea {
+      background: #f1f5f9;
+      color: #be123c;
+      padding: 0.13rem 0.42rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.87em;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Cajas de aviso pedagógico */
+    .caja-nota {
+      border-radius: 11px;
+      padding: 1.1rem 1.35rem;
+      margin: 1.25rem 0;
+      border-left: 5px solid var(--color-primario);
+      background: var(--color-primario-claro);
+    }
+
+    .caja-nota.exito {
+      border-left-color: var(--color-exito);
+      background: var(--color-exito-claro);
+    }
+
+    .caja-nota.aviso {
+      border-left-color: var(--color-aviso);
+      background: var(--color-aviso-claro);
+    }
+
+    .caja-nota.error {
+      border-left-color: var(--color-error);
+      background: var(--color-error-claro);
+    }
+
+    .titulo-nota {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+      color: #0f172a;
+    }
+
+    /* Rejillas */
+    .rejilla-dos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .rejilla-dos > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .rejilla-dos {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Bloques de código */
+    .contenedor-codigo {
+      background: var(--color-codigo-fondo);
+      border-radius: 12px;
+      margin: 1.15rem 0 1.45rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      max-width: 100%;
+    }
+
+    .cabecera-codigo {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.52rem 1rem;
+      font-size: 0.8rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .etiqueta-archivo-codigo {
+      color: #e2e8f0;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-copiar {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+
+    .btn-copiar:hover {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    pre {
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      max-width: 100%;
+      color: var(--color-codigo-texto);
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.86rem;
+      line-height: 1.56;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .tp { color: #34d399; }
+    .st { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .mt { color: #c084fc; }
+    .at { color: #f472b6; }
+
+    /* Tabla de anti-patrones */
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--color-borde);
+      margin: 1.1rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge-mal {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      margin-bottom: 0.25rem;
+    }
+
+    .badge-bien {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 5px;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Laboratorio comparador Task.WhenAll vs Secuencial */
+    .laboratorio-whenall {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin: 1.35rem 0;
+    }
+
+    .controles-whenall {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .grupo-botones-whenall {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn-sim {
+      border: none;
+      border-radius: 9px;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-sim.secuencial {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-sim.secuencial:hover:not(:disabled) {
+      background: #d97706;
+    }
+
+    .btn-sim.paralelo {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .btn-sim.paralelo:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-sim:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .cronometro-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.5rem 0.95rem;
+      border-radius: 9px;
+    }
+
+    .pistas-tareas {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .pista-item {
+      background: #ffffff;
+      border: 1px solid var(--color-borde);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+    }
+
+    .pista-cabecera {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .barra-progreso-bg {
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .barra-progreso-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--color-primario);
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    .barra-progreso-fill.completada {
+      background: var(--color-exito);
+    }
+
+    /* Reto final */
+    .tarjeta-reto {
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      padding: 1.5rem 1.7rem;
+      margin: 1.2rem 0;
+    }
+
+    .cabecera-reto {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge-reto {
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.7rem;
+      border-radius: 99px;
+    }
+
+    .checklist-reto {
+      list-style: none;
+      margin: 0.75rem 0 1.1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .checklist-reto li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      padding: 0.65rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+    }
+
+    .btn-revelar-solucion {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 0.68rem 1.2rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .btn-revelar-solucion:hover {
+      background: #1e293b;
+    }
+
+    .panel-solucion-reto {
+      display: none;
+      margin-top: 1.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px dashed #93c5fd;
+    }
+
+    .panel-solucion-reto.visible {
+      display: block;
+    }
+
+    /* Autoevaluación */
+    .pregunta-quiz {
+      background: #f8fafc;
+      border: 1px solid var(--color-borde);
+      border-radius: 12px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .pregunta-quiz p {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.7rem;
+    }
+
+    .opciones-quiz {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .opcion-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.6rem 0.95rem;
+      font-size: 0.89rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--color-texto);
+    }
+
+    .opcion-btn:hover {
+      border-color: var(--color-primario);
+      background: #f8fafc;
+    }
+
+    .opcion-btn.correcta {
+      background: var(--color-exito-claro);
+      border-color: var(--color-exito);
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .opcion-btn.incorrecta {
+      background: var(--color-error-claro);
+      border-color: var(--color-error);
+      color: #991b1b;
+    }
+
+    .feedback-quiz {
+      margin-top: 0.6rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Navegación inferior entre bloques */
+    .pie-navegacion-bloque {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.4rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--color-borde);
+    }
+
+    .btn-nav-pie {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.75rem 1.3rem;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+
+    .btn-nav-pie.anterior {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-nav-pie.anterior:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-nav-pie.siguiente {
+      background: var(--color-exito);
+      color: #ffffff;
+    }
+
+    .btn-nav-pie.siguiente:hover {
+      background: #047857;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 920px) {
+      .barra-lateral {
+        transform: translateX(-100%);
+      }
+      body.barra-movil-abierta .barra-lateral {
+        transform: translateX(0);
+      }
+      .contenido-principal {
+        margin-left: 0;
+        padding: 3.6rem 1.2rem 4rem;
+      }
+      .boton-mostrar-barra {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Botón flotante para mostrar barra lateral -->
+<button class="boton-mostrar-barra" id="botonMostrarBarra" title="Mostrar barra de navegación">
+    ☰ Apartados del Bloque
+  </button>
+<!-- BARRA LATERAL -->
+<aside class="barra-lateral" id="barraLateral">
+<div class="fila-control-barra">
+<span class="etiqueta-modulo">Bloque 5 · 2º DAM</span>
+<button class="boton-ocultar-barra" title="Ocultar barra lateral">
+        ◀ Ocultar
+      </button>
+</div>
+<div class="cabecera-barra">
+<h2>Buenas prácticas y reto final</h2>
+<p>Operaciones Asíncronas en .NET MAUI</p>
+</div>
+<a class="enlace-volver-indice" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">
+<span>🏠</span>
+<span>Índice general del curso</span>
+</a>
+<div class="titulo-grupo-nav">Apartados de este bloque</div>
+<ul class="navegacion-indice" id="listaApartados">
+<li>
+<a class="activo" href="#sec-5-1">
+<span class="num-apartado-nav">5.1</span>
+<span>Los 5 anti-patrones que debes evitar</span>
+</a>
+</li>
+<li>
+<a href="#sec-5-2">
+<span class="num-apartado-nav">5.2</span>
+<span>CancellationToken y Task.WhenAll</span>
+</a>
+</li>
+<li>
+<a href="#sec-5-3">
+<span class="num-apartado-nav">5.3</span>
+<span>Laboratorio: Secuencial vs WhenAll</span>
+</a>
+</li>
+<li>
+<a href="#sec-5-4">
+<span class="num-apartado-nav">5.4</span>
+<span>Reto final: App Offline-First</span>
+</a>
+</li>
+<li>
+<a href="#sec-5-5">
+<span class="num-apartado-nav">5.5</span>
+<span>Autoevaluación final del curso</span>
+</a>
+</li>
+</ul>
+<div class="pie-barra">
+      Desarrollo de Interfaces · 2º DAM<br/>
+      Bloque 5 · Cierre y Proyecto Final
+    </div>
+</aside>
+<!-- CONTENIDO PRINCIPAL -->
+<main class="contenido-principal">
+<!-- MIGAS DE PAN -->
+<nav class="migas-pan">
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">Inicio del curso</a>
+<span>›</span>
+<span>Bloque 5 · Buenas prácticas y reto final</span>
+</nav>
+<!-- CABECERA DEL BLOQUE -->
+<header class="cabecera-bloque">
+<span class="etiqueta-bloque-hero">Bloque 5 de 5 · Calidad profesional y proyecto integrador</span>
+<h1>Buenas prácticas, paralelismo y reto final</h1>
+<p>
+        Consolida lo aprendido evitando los errores más frecuentes en <code style="color:#a7f3d0;">async/await</code>,
+        acelerando cargas múltiples con <code style="color:#a7f3d0;">Task.WhenAll</code> y resolviendo el proyecto
+        integrador <strong>Offline-First</strong> con API REST, SQLite y JSON.
+      </p>
+</header>
+<!-- SECCIÓN 5.1 -->
+<section class="tarjeta-seccion" id="sec-5-1">
+<div class="encabezado-seccion">
+<span class="numero-apartado">5.1</span>
+<h2>Los 5 anti-patrones que debes evitar en .NET MAUI</h2>
+</div>
+<p>
+        Escribir <code class="en-linea">async</code> y <code class="en-linea">await</code> no garantiza por sí solo que una
+        aplicación sea estable. Revisa esta tabla de referencia antes de entregar cualquier práctica:
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th style="width:24%;">Anti-patrón</th>
+<th style="width:38%;">Código problemático</th>
+<th style="width:38%;">Solución recomendada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Bloqueo síncrono</strong><br/><span style="font-size:0.82rem; color:#64748b;">Provoca <em>deadlock</em> en la UI</span></td>
+<td>
+<span class="badge-mal">❌ Evitar</span><br/>
+<code>var datos = ObtenerAsync().Result;</code><br/>
+<code>GuardarAsync().Wait();</code>
+</td>
+<td>
+<span class="badge-bien">✅ Correcto</span><br/>
+<code>var datos = await ObtenerAsync();</code><br/>
+<code>await GuardarAsync();</code>
+</td>
+</tr>
+<tr>
+<td><strong>2. Abuso de <code>async void</code></strong><br/><span style="font-size:0.82rem; color:#64748b;">Excepciones no capturables</span></td>
+<td>
+<span class="badge-mal">❌ Evitar</span><br/>
+<code>private async void CargarDatos()</code><br/>
+                (en métodos auxiliares propios)
+              </td>
+<td>
+<span class="badge-bien">✅ Correcto</span><br/>
+<code>private async Task CargarDatosAsync()</code><br/>
+                Solo usa <code>async void</code> en eventos UI (<code>Clicked</code>, <code>OnAppearing</code>).
+              </td>
+</tr>
+<tr>
+<td><strong>3. Tocar la UI desde otro hilo</strong><br/><span style="font-size:0.82rem; color:#64748b;">Lanza excepción de hilo</span></td>
+<td>
+<span class="badge-mal">❌ Evitar</span><br/>
+<code>Task.Run(() =&gt; lblEstado.Text = "OK");</code>
+</td>
+<td>
+<span class="badge-bien">✅ Correcto</span><br/>
+<code>await MainThread.InvokeOnMainThreadAsync(() =&gt; lblEstado.Text = "OK");</code>
+</td>
+</tr>
+<tr>
+<td><strong>4. Ignorar la cancelación</strong><br/><span style="font-size:0.82rem; color:#64748b;">Resultados desordenados</span></td>
+<td>
+<span class="badge-mal">❌ Evitar</span><br/>
+                Lanzar peticiones HTTP en cada tecla de un <code>SearchBar</code> sin cancelar las previas.
+              </td>
+<td>
+<span class="badge-bien">✅ Correcto</span><br/>
+                Pasar un <code>CancellationToken</code> y cancelar el <code>CancellationTokenSource</code> anterior.
+              </td>
+</tr>
+<tr>
+<td><strong>5. Esperas secuenciales innecesarias</strong><br/><span style="font-size:0.82rem; color:#64748b;">Duplica el tiempo de carga</span></td>
+<td>
+<span class="badge-mal">❌ Evitar</span><br/>
+<code>var a = await ApiAAsync();</code><br/>
+<code>var b = await ApiBAsync();</code>
+</td>
+<td>
+<span class="badge-bien">✅ Correcto</span><br/>
+<code>await Task.WhenAll(tA, tB);</code><br/>
+                Ambas tareas se ejecutan a la vez.
+              </td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- SECCIÓN 5.2 -->
+<section class="tarjeta-seccion" id="sec-5-2">
+<div class="encabezado-seccion">
+<span class="numero-apartado">5.2</span>
+<h2>Cancelación de búsquedas y ejecución paralela (<code class="en-linea">Task.WhenAll</code>)</h2>
+</div>
+<div class="rejilla-dos">
+<div>
+<h3>1. Buscador en tiempo real con <code class="en-linea">CancellationTokenSource</code></h3>
+<p>
+            Si el usuario escribe rápido en un <code class="en-linea">SearchBar</code>, cancelamos la consulta anterior
+            antes de iniciar la nueva:
+          </p>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo">CatalogoPage.xaml.cs · Cancelación de consultas</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private</span> <span class="tp">CancellationTokenSource</span>? _ctsBusqueda;
+
+<span class="kw">private async void</span> <span class="mt">OnTextoBusquedaChanged</span>(<span class="kw">object</span> sender, <span class="tp">TextChangedEventArgs</span> e)
+{
+    <span class="cm">// Cancelamos la búsqueda anterior si seguía en curso</span>
+    _ctsBusqueda?.<span class="mt">Cancel</span>();
+    _ctsBusqueda?.<span class="mt">Dispose</span>();
+    _ctsBusqueda = <span class="kw">new</span> <span class="tp">CancellationTokenSource</span>();
+    <span class="tp">CancellationToken</span> token = _ctsBusqueda.Token;
+
+    <span class="kw">try</span>
+    {
+        <span class="cm">// Pequeño retardo (debounce) de 300 ms</span>
+        <span class="kw">await</span> <span class="tp">Task</span>.<span class="mt">Delay</span>(300, token);
+        <span class="kw">var</span> resultados = <span class="kw">await</span> _apiService.<span class="mt">BuscarAsync</span>(e.NewTextValue, token);
+        listaResultados.ItemsSource = resultados;
+    }
+    <span class="kw">catch</span> (<span class="tp">OperationCanceledException</span>)
+    {
+        <span class="cm">// Cancelación esperada: el usuario siguió escribiendo</span>
+    }
+}</pre>
+</div>
+</div>
+<div>
+<h3>2. Carga simultánea con <code class="en-linea">Task.WhenAll</code></h3>
+<p>
+            Cuando una pantalla necesita datos independientes (perfil, pedidos y configuración), inícialos todos a la
+            vez y espéralos juntos:
+          </p>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo">DashboardPage.xaml.cs · Paralelismo con WhenAll</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private async</span> <span class="tp">Task</span> <span class="mt">CargarDashboardAsync</span>()
+{
+    <span class="cm">// 1. Arrancamos las 3 tareas sin poner 'await' todavía</span>
+    <span class="tp">Task</span>&lt;<span class="tp">Usuario</span>&gt; tareaUsuario = _api.<span class="mt">ObtenerPerfilAsync</span>();
+    <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt;&gt; tareaPedidos = _db.<span class="mt">ObtenerPedidosAsync</span>();
+    <span class="tp">Task</span>&lt;<span class="tp">Config</span>&gt; tareaConfig = _json.<span class="mt">CargarConfigAsync</span>();
+
+    <span class="cm">// 2. Esperamos a que terminen todas en paralelo</span>
+    <span class="kw">await</span> <span class="tp">Task</span>.<span class="mt">WhenAll</span>(tareaUsuario, tareaPedidos, tareaConfig);
+
+    <span class="cm">// 3. Recogemos los resultados ya completados</span>
+    lblNombre.Text = (<span class="kw">await</span> tareaUsuario).Nombre;
+    pedidosView.ItemsSource = <span class="kw">await</span> tareaPedidos;
+}</pre>
+</div>
+</div>
+</div>
+</section>
+<!-- SECCIÓN 5.3 -->
+<section class="tarjeta-seccion" id="sec-5-3">
+<div class="encabezado-seccion">
+<span class="numero-apartado">5.3</span>
+<h2>Laboratorio interactivo: Secuencial vs <code class="en-linea">Task.WhenAll</code></h2>
+</div>
+<p>
+        Compara el tiempo total de arranque de una pantalla que consulta tres fuentes distintas (API REST, SQLite y JSON)
+        ejecutándolas una detrás de otra frente a lanzarlas en paralelo con <code class="en-linea">Task.WhenAll</code>:
+      </p>
+<div class="laboratorio-whenall">
+<div class="controles-whenall">
+<div class="grupo-botones-whenall">
+<button class="btn-sim secuencial" id="btnRunSeq">
+              🐢 Ejecutar Secuencial (await × 3)
+            </button>
+<button class="btn-sim paralelo" id="btnRunPar">
+              ⚡ Ejecutar con Task.WhenAll()
+            </button>
+</div>
+<div class="cronometro-box" id="cronometroWhenAll">Tiempo: 0.00 s</div>
+</div>
+<div class="pistas-tareas">
+<div class="pista-item">
+<div class="pista-cabecera">
+<span>🌐 1. API REST · ObtenerPerfilAsync() (900 ms)</span>
+<span id="estadoPista1">En espera</span>
+</div>
+<div class="barra-progreso-bg">
+<div class="barra-progreso-fill" id="barraPista1"></div>
+</div>
+</div>
+<div class="pista-item">
+<div class="pista-cabecera">
+<span>🗄️ 2. SQLite · ObtenerPedidosAsync() (700 ms)</span>
+<span id="estadoPista2">En espera</span>
+</div>
+<div class="barra-progreso-bg">
+<div class="barra-progreso-fill" id="barraPista2"></div>
+</div>
+</div>
+<div class="pista-item">
+<div class="pista-cabecera">
+<span>📄 3. Fichero JSON · CargarConfigAsync() (500 ms)</span>
+<span id="estadoPista3">En espera</span>
+</div>
+<div class="barra-progreso-bg">
+<div class="barra-progreso-fill" id="barraPista3"></div>
+</div>
+</div>
+</div>
+<p id="resumenSimulacion" style="margin-bottom:0; font-size:0.9rem; font-weight:600; color:#334155;">
+          Pulsa cualquiera de los dos botones para medir la diferencia real en el hilo de interfaz.
+        </p>
+</div>
+</section>
+<!-- SECCIÓN 5.4 -->
+<section class="tarjeta-seccion" id="sec-5-4">
+<div class="encabezado-seccion">
+<span class="numero-apartado">5.4</span>
+<h2>Reto final integrador: App «Gestor de Pedidos Offline-First»</h2>
+</div>
+<div class="tarjeta-reto">
+<div class="cabecera-reto">
+<span class="badge-reto">Proyecto Final · 2º DAM</span>
+<span style="font-size:0.84rem; font-weight:700; color:#1e3a8a;">Integra los Bloques 1, 2, 3, 4 y 5</span>
+</div>
+<p>
+          Construye una pantalla <code class="en-linea">PedidosPage</code> en .NET MAUI capaz de trabajar tanto con
+          conexión a Internet como en modo sin conexión (<strong>Offline-First</strong>), cumpliendo los siguientes
+          requisitos técnicos:
+        </p>
+<ul class="checklist-reto">
+<li>
+<span><strong>1. Carga inicial inmediata desde SQLite:</strong> Al entrar en la página (<code class="en-linea">OnAppearing</code>), muestra al instante los pedidos guardados en <code class="en-linea">tienda.db3</code> mediante <code class="en-linea">SQLiteAsyncConnection</code>.</span>
+</li>
+<li>
+<span><strong>2. Sincronización con API REST:</strong> Al pulsar el botón <em>«Sincronizar nube»</em>, descarga el listado actualizado desde un endpoint JSON con <code class="en-linea">HttpClient</code>, guarda los registros en SQLite y actualiza el <code class="en-linea">CollectionView</code>.</span>
+</li>
+<li>
+<span><strong>3. Feedback visual y tolerancia a fallos:</strong> Activa un <code class="en-linea">ActivityIndicator</code>, deshabilita el botón mientras sincroniza y, si falla la red (<code class="en-linea">HttpRequestException</code>), muestra un aviso amigable manteniendo visibles los datos locales en SQLite.</span>
+</li>
+<li>
+<span><strong>4. Exportación JSON asíncrona:</strong> Incluye un botón <em>«Exportar copia JSON»</em> que serialice la lista actual en <code class="en-linea">FileSystem.AppDataDirectory/pedidos_backup.json</code> usando <code class="en-linea">JsonSerializer.SerializeAsync</code>.</span>
+</li>
+</ul>
+<button class="btn-revelar-solucion" id="btnToggleSolucion">
+          👁️ Ver arquitectura y solución guía en C#
+        </button>
+<div class="panel-solucion-reto" id="panelSolucionReto">
+<div class="contenedor-codigo" style="margin-top:0;">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo">PedidosPage.xaml.cs · Solución completa Offline-First</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> System.Text.Json;
+
+<span class="kw">public partial class</span> <span class="tp">PedidosPage</span> : <span class="tp">ContentPage</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">HttpClient</span> _http = <span class="kw">new</span>() { Timeout = <span class="tp">TimeSpan</span>.<span class="mt">FromSeconds</span>(10) };
+    <span class="kw">private readonly</span> <span class="tp">DatabaseService</span> _db = <span class="kw">new</span>();
+    <span class="kw">private</span> <span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt; _pedidosActuales = <span class="kw">new</span>();
+
+    <span class="kw">public</span> <span class="mt">PedidosPage</span>()
+    {
+        <span class="mt">InitializeComponent</span>();
+    }
+
+    <span class="kw">protected override async void</span> <span class="mt">OnAppearing</span>()
+    {
+        <span class="kw">base</span>.<span class="mt">OnAppearing</span>();
+        <span class="cm">// 1. Mostramos primero la caché local de SQLite sin esperar a la red</span>
+        _pedidosActuales = <span class="kw">await</span> _db.<span class="mt">ObtenerPedidosAsync</span>();
+        pedidosCollection.ItemsSource = _pedidosActuales;
+    }
+
+    <span class="kw">private async void</span> <span class="mt">OnSincronizarClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+    {
+        btnSincronizar.IsEnabled = <span class="kw">false</span>;
+        spinnerSync.IsVisible = spinnerSync.IsRunning = <span class="kw">true</span>;
+
+        <span class="kw">try</span>
+        {
+            <span class="cm">// 2. Descargamos de la API REST</span>
+            <span class="kw">var</span> remotos = <span class="kw">await</span> _http.<span class="mt">GetFromJsonAsync</span>&lt;<span class="tp">List</span>&lt;<span class="tp">Pedido</span>&gt;&gt;(<span class="st">"https://api.ejemplo.com/pedidos"</span>);
+            <span class="kw">if</span> (remotos != <span class="kw">null</span>)
+            {
+                <span class="kw">await</span> _db.<span class="mt">ReemplazarPedidosAsync</span>(remotos);
+                _pedidosActuales = <span class="kw">await</span> _db.<span class="mt">ObtenerPedidosAsync</span>();
+                pedidosCollection.ItemsSource = _pedidosActuales;
+            }
+        }
+        <span class="kw">catch</span> (<span class="tp">HttpRequestException</span>)
+        {
+            <span class="kw">await</span> <span class="mt">DisplayAlert</span>(<span class="st">"Modo sin conexión"</span>,
+                <span class="st">"No se pudo contactar con el servidor. Se mantienen los datos locales."</span>, <span class="st">"Entendido"</span>);
+        }
+        <span class="kw">finally</span>
+        {
+            spinnerSync.IsVisible = spinnerSync.IsRunning = <span class="kw">false</span>;
+            btnSincronizar.IsEnabled = <span class="kw">true</span>;
+        }
+    }
+
+    <span class="kw">private async void</span> <span class="mt">OnExportarBackupClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+    {
+        <span class="tp">string</span> ruta = <span class="tp">Path</span>.<span class="mt">Combine</span>(<span class="tp">FileSystem</span>.AppDataDirectory, <span class="st">"pedidos_backup.json"</span>);
+        <span class="kw">await using</span> <span class="tp">FileStream</span> fs = <span class="tp">File</span>.<span class="mt">Create</span>(ruta);
+        <span class="kw">await</span> <span class="tp">JsonSerializer</span>.<span class="mt">SerializeAsync</span>(fs, _pedidosActuales, <span class="kw">new</span> <span class="tp">JsonSerializerOptions</span> { WriteIndented = <span class="kw">true</span> });
+        <span class="kw">await</span> <span class="mt">DisplayAlert</span>(<span class="st">"Copia exportada"</span>, $<span class="st">"Guardado en:
+{ruta}"</span>, <span class="st">"OK"</span>);
+    }
+}</pre>
+</div>
+</div>
+</div>
+</section>
+<!-- SECCIÓN 5.5 -->
+<section class="tarjeta-seccion" id="sec-5-5">
+<div class="encabezado-seccion">
+<span class="numero-apartado">5.5</span>
+<h2>Autoevaluación final del curso</h2>
+</div>
+<p>Comprueba tu dominio global de la programación asíncrona en .NET MAUI:</p>
+<div class="pregunta-quiz" id="quiz-1">
+<p>1. Necesitas ejecutar tres consultas independientes: <code>TareaA()</code> (1,2 s), <code>TareaB()</code> (0,8 s) y <code>TareaC()</code> (0,5 s). ¿Qué ocurre si las lanzas con <code>await Task.WhenAll(TareaA(), TareaB(), TareaC())</code>?</p>
+<div class="opciones-quiz">
+<button class="opcion-btn">A) Tardarán 2,5 segundos en total porque siempre se ejecutan una detrás de otra.</button>
+<button class="opcion-btn">B) Se inician concurrentemente y el tiempo total será aproximadamente el de la tarea más larga (~1,2 s).</button>
+<button class="opcion-btn">C) Se cancelan automáticamente las dos más rápidas al terminar la primera.</button>
+</div>
+<div class="feedback-quiz" id="feedback-1"></div>
+</div>
+<div class="pregunta-quiz" id="quiz-2">
+<p>2. ¿Qué excepción estándar debes capturar cuando una operación asíncrona se detiene intencionadamente mediante un <code>CancellationToken</code>?</p>
+<div class="opciones-quiz">
+<button class="opcion-btn">A) <code>OperationCanceledException</code> (o su subclase <code>TaskCanceledException</code>)</button>
+<button class="opcion-btn">B) <code>NullReferenceException</code></button>
+<button class="opcion-btn">C) <code>SQLiteException</code></button>
+</div>
+<div class="feedback-quiz" id="feedback-2"></div>
+</div>
+<div class="pregunta-quiz" id="quiz-3">
+<p>3. ¿Cuál de las siguientes firmas es la correcta para un método auxiliar reutilizable que guarda un pedido en SQLite?</p>
+<div class="opciones-quiz">
+<button class="opcion-btn">A) <code>public async void GuardarPedido(Pedido p)</code></button>
+<button class="opcion-btn">B) <code>public void GuardarPedido(Pedido p) =&gt; _db.InsertAsync(p).Wait();</code></button>
+<button class="opcion-btn">C) <code>public async Task&lt;int&gt; GuardarPedidoAsync(Pedido p)</code></button>
+</div>
+<div class="feedback-quiz" id="feedback-3"></div>
+</div>
+</section>
+<!-- NAVEGACIÓN ENTRE BLOQUES -->
+<nav class="pie-navegacion-bloque">
+<a class="btn-nav-pie anterior" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque4_ficheros_sqlite.html">← Bloque 4 · Ficheros y bases de datos SQLite</a>
+<a class="btn-nav-pie siguiente" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">🏠 Finalizar y volver al índice general</a>
+</nav>
+</main>
+
+</body>
+</html>

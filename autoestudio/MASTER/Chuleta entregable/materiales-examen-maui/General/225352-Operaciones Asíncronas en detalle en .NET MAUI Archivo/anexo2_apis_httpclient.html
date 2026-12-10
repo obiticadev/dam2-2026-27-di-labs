@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anexo II · Consumo avanzado de APIs REST y HttpClient | Operaciones Asíncronas en .NET MAUI</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-barra-lateral: #0f172a;
+      --color-barra-texto: #cbd5e1;
+      --color-barra-activo: #c084fc;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-claro: #eff6ff;
+      --color-anexo: #7c3aed;
+      --color-anexo-oscuro: #5b21b6;
+      --color-anexo-claro: #f5f3ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-error: #dc2626;
+      --color-error-claro: #fef2f2;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-codigo-fondo: #0f172a;
+      --color-codigo-texto: #e2e8f0;
+      --ancho-barra: 305px;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.68;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Botón flotante para volver a mostrar la barra lateral */
+    .boton-mostrar-barra {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1050;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      transition: all 0.25s ease;
+    }
+
+    .boton-mostrar-barra:hover {
+      background: #1e293b;
+      border-color: #c084fc;
+    }
+
+    body.barra-oculta .boton-mostrar-barra {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Barra lateral izquierda */
+    .barra-lateral {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--ancho-barra);
+      height: 100vh;
+      background-color: var(--color-barra-lateral);
+      color: var(--color-barra-texto);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.05rem;
+      overflow-y: auto;
+      z-index: 950;
+      border-right: 1px solid #1e293b;
+      transition: transform 0.3s ease;
+    }
+
+    body.barra-oculta .barra-lateral {
+      transform: translateX(-100%);
+    }
+
+    .fila-control-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .etiqueta-modulo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.18);
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .boton-ocultar-barra {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .boton-ocultar-barra:hover {
+      background: rgba(192, 132, 252, 0.18);
+      color: #ffffff;
+      border-color: #c084fc;
+    }
+
+    .cabecera-barra {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cabecera-barra h2 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .cabecera-barra p {
+      font-size: 0.79rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+    }
+
+    .enlace-volver-indice {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      margin-bottom: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .enlace-volver-indice:hover {
+      background: rgba(192, 132, 252, 0.16);
+      border-color: rgba(192, 132, 252, 0.45);
+      color: #ffffff;
+    }
+
+    .titulo-grupo-nav {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 0.2rem 0 0.45rem 0.4rem;
+    }
+
+    .navegacion-indice {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      flex: 1;
+      margin: 0;
+    }
+
+    .navegacion-indice li {
+      margin: 0;
+    }
+
+    .navegacion-indice a {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--color-barra-texto);
+      font-size: 0.85rem;
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+    }
+
+    .navegacion-indice a:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .navegacion-indice a.activo {
+      background-color: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      font-weight: 600;
+      border-left-color: #a855f7;
+    }
+
+    .num-apartado-nav {
+      font-weight: 700;
+      color: #c084fc;
+      min-width: 1.95rem;
+      flex-shrink: 0;
+    }
+
+    .pie-barra {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Contenido principal */
+    .contenido-principal {
+      margin-left: var(--ancho-barra);
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 2.3rem 3rem 5rem;
+      max-width: 1200px;
+      transition: margin-left 0.3s ease, max-width 0.3s ease;
+    }
+
+    body.barra-oculta .contenido-principal {
+      margin-left: 0;
+      max-width: 1340px;
+      padding-top: 3.6rem;
+    }
+
+    /* Migas de pan y cabecera del bloque */
+    .migas-pan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 1rem;
+    }
+
+    .migas-pan a {
+      color: var(--color-anexo);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .migas-pan a:hover {
+      text-decoration: underline;
+    }
+
+    .cabecera-bloque {
+      background: linear-gradient(135deg, #0f172a 0%, #4c1d95 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2.2rem 2.5rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 12px 30px rgba(76, 29, 149, 0.16);
+    }
+
+    .etiqueta-bloque-hero {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f3e8ff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.72rem;
+      border-radius: 99px;
+      margin-bottom: 0.75rem;
+    }
+
+    .cabecera-bloque h1 {
+      font-size: 2rem;
+      line-height: 1.24;
+      margin-bottom: 0.7rem;
+      font-weight: 800;
+    }
+
+    .cabecera-bloque p {
+      color: #ede9fe;
+      font-size: 1.02rem;
+      max-width: 860px;
+      margin-bottom: 0;
+    }
+
+    /* Tarjetas de sección */
+    .tarjeta-seccion {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-top: 4px solid var(--color-anexo);
+      border-radius: var(--radio);
+      padding: 2rem 2.25rem;
+      margin-bottom: 1.95rem;
+      box-shadow: var(--sombra);
+      scroll-margin-top: 1.4rem;
+      max-width: 100%;
+    }
+
+    .encabezado-seccion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .titulo-seccion-izquierda {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .numero-apartado {
+      background: var(--color-anexo);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .encabezado-seccion h2 {
+      font-size: 1.4rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .etiqueta-objetivo {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--color-anexo-claro);
+      color: var(--color-anexo-oscuro);
+      border: 1px solid #ddd6fe;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: #0f172a;
+      margin: 1.35rem 0 0.55rem;
+    }
+
+    p {
+      margin-bottom: 0.95rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 1.15rem 1.45rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code.en-linea {
+      background: #f1f5f9;
+      color: #be123c;
+      padding: 0.13rem 0.42rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.87em;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Cajas de aviso pedagógico */
+    .caja-nota {
+      border-radius: 11px;
+      padding: 1.1rem 1.35rem;
+      margin: 1.25rem 0;
+      border-left: 5px solid var(--color-anexo);
+      background: var(--color-anexo-claro);
+    }
+
+    .caja-nota.exito {
+      border-left-color: var(--color-exito);
+      background: var(--color-exito-claro);
+    }
+
+    .caja-nota.aviso {
+      border-left-color: var(--color-aviso);
+      background: var(--color-aviso-claro);
+    }
+
+    .caja-nota.error {
+      border-left-color: var(--color-error);
+      background: var(--color-error-claro);
+    }
+
+    .titulo-nota {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+      color: #0f172a;
+    }
+
+    /* Rejillas */
+    .rejilla-dos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .rejilla-dos > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .rejilla-dos {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Bloques de código */
+    .contenedor-codigo {
+      background: var(--color-codigo-fondo);
+      border-radius: 12px;
+      margin: 1rem 0 1.35rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      max-width: 100%;
+    }
+
+    .cabecera-codigo {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.52rem 1rem;
+      font-size: 0.8rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .etiqueta-archivo-codigo {
+      color: #e2e8f0;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-lenguaje {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 0.45rem;
+    }
+
+    .badge-cs {
+      background: rgba(192, 132, 252, 0.22);
+      color: #e9d5ff;
+    }
+
+    .badge-json {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+    }
+
+    .badge-mal {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .badge-bien {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .btn-copiar {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+
+    .btn-copiar:hover {
+      background: #c084fc;
+      color: #0f172a;
+      border-color: #c084fc;
+    }
+
+    pre {
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      max-width: 100%;
+      color: var(--color-codigo-texto);
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      line-height: 1.56;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .tp { color: #34d399; }
+    .st { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .mt { color: #c084fc; }
+    .at { color: #f472b6; }
+    .tg { color: #7dd3fc; }
+
+    /* Tablas comparativas */
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--color-borde);
+      margin: 1.1rem 0 1.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    th {
+      background: #1e1b4b;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.76rem 1rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #faf8ff;
+    }
+
+    /* Diagrama de flujo DI / HttpClientFactory */
+    .diagrama-arquitectura {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 13px;
+      padding: 1.35rem 1.5rem;
+      margin: 1.15rem 0;
+      border: 1px solid #312e81;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .nodo-arq {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 10px;
+      padding: 0.7rem 0.95rem;
+      flex: 1;
+      min-width: 185px;
+    }
+
+    .nodo-arq strong {
+      display: block;
+      color: #d8b4fe;
+      font-size: 0.85rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .nodo-arq span {
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      line-height: 1.38;
+      display: block;
+    }
+
+    .flecha-arq {
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    /* Simuladores interactivos */
+    .simulador-maui {
+      background: linear-gradient(180deg, #f5f3ff 0%, #f8fafc 100%);
+      border: 2px dashed #c4b5fd;
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    .simulador-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge-sim {
+      background: #4c1d95;
+      color: #f3e8ff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ventana-mockup {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem;
+      max-width: 650px;
+      margin: 0 auto;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .fila-botones-sim {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .btn-maui {
+      background: var(--color-anexo);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-maui:hover:not(:disabled) {
+      background: var(--color-anexo-oscuro);
+    }
+
+    .btn-maui.peligro {
+      background: #dc2626;
+    }
+
+    .btn-maui.peligro:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-maui.exito {
+      background: #059669;
+    }
+
+    .btn-maui.exito:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-maui:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .consola-sim {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.81rem;
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+      min-height: 98px;
+      line-height: 1.52;
+    }
+
+    .rejilla-sockets {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .socket-celda {
+      text-align: center;
+      padding: 0.32rem 0.2rem;
+      border-radius: 6px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+    }
+
+    .socket-celda.activo {
+      background: #dcfce7;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .socket-celda.timewait {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+
+    /* Navegación inferior entre bloques */
+    .pie-navegacion-bloque {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.4rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--color-borde);
+    }
+
+    .btn-nav-pie {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.75rem 1.3rem;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+
+    .btn-nav-pie.anterior {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-nav-pie.anterior:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-nav-pie.siguiente {
+      background: var(--color-anexo);
+      color: #ffffff;
+    }
+
+    .btn-nav-pie.siguiente:hover {
+      background: var(--color-anexo-oscuro);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 920px) {
+      .barra-lateral {
+        transform: translateX(-100%);
+      }
+      body.barra-movil-abierta .barra-lateral {
+        transform: translateX(0);
+      }
+      .contenido-principal {
+        margin-left: 0;
+        padding: 3.6rem 1.2rem 4rem;
+      }
+      .boton-mostrar-barra {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Botón flotante para mostrar barra lateral -->
+<button class="boton-mostrar-barra" id="botonMostrarBarra" title="Mostrar barra de navegación">
+    ☰ Apartados del Anexo II
+  </button>
+<!-- BARRA LATERAL -->
+<aside class="barra-lateral" id="barraLateral">
+<div class="fila-control-barra">
+<span class="etiqueta-modulo">Anexo II · Avanzado</span>
+<button class="boton-ocultar-barra" title="Ocultar barra lateral">
+        ◀ Ocultar
+      </button>
+</div>
+<div class="cabecera-barra">
+<h2>APIs REST y HttpClient</h2>
+<p>Operaciones Asíncronas en .NET MAUI</p>
+</div>
+<a class="enlace-volver-indice" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">
+<span>🏠</span>
+<span>Índice general del curso</span>
+</a>
+<div class="titulo-grupo-nav">Contenidos del Anexo II</div>
+<ul class="navegacion-indice" id="listaApartados">
+<li>
+<a class="activo" href="#sec-a2-1">
+<span class="num-apartado-nav">A2.1</span>
+<span>Ciclo de vida de HttpClient y sockets</span>
+</a>
+</li>
+<li>
+<a href="#sec-a2-2">
+<span class="num-apartado-nav">A2.2</span>
+<span>Registro global en MauiProgram.cs</span>
+</a>
+</li>
+<li>
+<a href="#sec-a2-3">
+<span class="num-apartado-nav">A2.3</span>
+<span>Peticiones GET y POST con JsonSerializer</span>
+</a>
+</li>
+<li>
+<a href="#sec-a2-4">
+<span class="num-apartado-nav">A2.4</span>
+<span>Timeout y cancelación del usuario</span>
+</a>
+</li>
+<li>
+<a href="#sec-a2-5">
+<span class="num-apartado-nav">A2.5</span>
+<span>Consumo completo desde ContentPage</span>
+</a>
+</li>
+</ul>
+<div class="pie-barra">
+      Desarrollo de Interfaces · 2º DAM<br/>
+      Anexo II · Servicios web y red
+    </div>
+</aside>
+<!-- CONTENIDO PRINCIPAL -->
+<main class="contenido-principal">
+<!-- MIGAS DE PAN -->
+<nav class="migas-pan">
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">Inicio del curso</a>
+<span>›</span>
+<span>Anexo II · Consumo avanzado de APIs REST y HttpClient</span>
+</nav>
+<!-- CABECERA DEL ANEXO -->
+<header class="cabecera-bloque">
+<span class="etiqueta-bloque-hero">Anexo Avanzado II · Red, JSON e Inyección de Dependencias</span>
+<h1>Consumo avanzado de APIs REST y registro de <code style="color:#f3e8ff;">HttpClient</code></h1>
+<p>
+        Cómo conectar tu aplicación .NET MAUI a servicios web externos de forma profesional:
+        configuración centralizada mediante <code style="color:#f3e8ff;">AddHttpClient</code> en
+        <code style="color:#f3e8ff;">MauiProgram.cs</code>, serialización y deserialización JSON con
+        <code style="color:#f3e8ff;">System.Text.Json</code>, control de tiempos límite (<em>Timeout</em>) y
+        gestión limpia de errores de red en <code style="color:#f3e8ff;">ContentPage</code>.
+      </p>
+</header>
+<!-- APARTADO A2.1: CICLO DE VIDA DE HTTPCLIENT -->
+<section class="tarjeta-seccion" id="sec-a2-1">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A2.1</span>
+<h2>Por qué no debes instanciar <code class="en-linea">new HttpClient()</code> en cada petición</h2>
+</div>
+<span class="etiqueta-objetivo">Gestión de conexiones</span>
+</div>
+<p>
+        Aunque <code class="en-linea">HttpClient</code> implementa <code class="en-linea">IDisposable</code>, envolverlo
+        en un bloque <code class="en-linea">using (var client = new HttpClient())</code> dentro de cada clic de botón
+        es uno de los anti-patrones más conocidos en .NET:
+      </p>
+<ul>
+<li><strong>Agotamiento de sockets (<em>Socket Exhaustion</em>):</strong> Cuando se llama a <code class="en-linea">Dispose()</code> sobre <code class="en-linea">HttpClient</code>, la conexión TCP subyacente no se libera al instante; el sistema operativo la mantiene en estado <code class="en-linea">TIME_WAIT</code> durante varios minutos. Si el usuario realiza muchas peticiones seguidas, se agotan los puertos disponibles y aparece <code class="en-linea">SocketException</code>.</li>
+<li><strong>Latencia por negociación TLS/SSL repetida:</strong> Cada nueva instancia obliga a repetir el saludo TCP y el cifrado HTTPS desde cero en lugar de reutilizar el canal abierto.</li>
+<li><strong>Problemas con cambios de DNS si se usa un único <code class="en-linea">static HttpClient</code>:</strong> Mantener una instancia estática eterna soluciona los sockets, pero nunca detecta si el servidor cambió de dirección IP en DNS.</li>
+</ul>
+<div class="diagrama-arquitectura">
+<div class="nodo-arq">
+<strong>1. MauiProgram.cs</strong>
+<span>Registra <code>AddHttpClient</code> en el contenedor de dependencias.</span>
+</div>
+<span class="flecha-arq">→</span>
+<div class="nodo-arq">
+<strong>2. IHttpClientFactory</strong>
+<span>Administra un pool de <code>HttpMessageHandler</code> reutilizables y los rota cada 2 min.</span>
+</div>
+<span class="flecha-arq">→</span>
+<div class="nodo-arq">
+<strong>3. Servicio API / Página</strong>
+<span>Recibe su <code>HttpClient</code> ya configurado por constructor y listo para usar.</span>
+</div>
+</div>
+<!-- Simulador interactivo de Sockets -->
+<div class="simulador-maui">
+<div class="simulador-cabecera">
+<span class="badge-sim">Laboratorio interactivo · Pool de sockets TCP</span>
+<span style="font-size:0.83rem; color:#475569;">Compara <code>using new HttpClient()</code> frente a <code>AddHttpClient</code></span>
+</div>
+<div class="ventana-mockup">
+<div class="rejilla-sockets" id="rejillaSockets"></div>
+<div class="fila-botones-sim">
+<button class="btn-maui peligro">Lanzar petición con new HttpClient()</button>
+<button class="btn-maui exito">Lanzar petición con AddHttpClient (Factory)</button>
+<button class="btn-maui" style="background:#475569;">Reiniciar</button>
+</div>
+<div class="consola-sim" id="consolaSockets">Haz varias pulsaciones seguidas en ambos botones para observar el estado de los 8 sockets disponibles...</div>
+</div>
+</div>
+</section>
+<!-- APARTADO A2.2: REGISTRO GLOBAL EN MAUIPROGRAM.CS -->
+<section class="tarjeta-seccion" id="sec-a2-2">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A2.2</span>
+<h2>Registro global con <code class="en-linea">AddHttpClient</code> en <code class="en-linea">MauiProgram.cs</code></h2>
+</div>
+<span class="etiqueta-objetivo">Configuración centralizada</span>
+</div>
+<p>
+        Para utilizar <code class="en-linea">AddHttpClient</code> en .NET MAUI añade el paquete NuGet oficial
+        <code class="en-linea">Microsoft.Extensions.Http</code>. Una vez instalado, puedes configurar la URL base, las
+        cabeceras por defecto (como <code class="en-linea">Accept: application/json</code> o <code class="en-linea">User-Agent</code>)
+        y el tiempo de espera global en un único lugar: <code class="en-linea">MauiProgram.cs</code>.
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Modalidad de registro</th>
+<th>Cómo se configura en <code>MauiProgram.cs</code></th>
+<th>Cuándo elegirla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cliente Tipado (<em>Typed Client</em>)</strong><br/><span style="color:#059669; font-weight:700; font-size:0.8rem;">Recomendado</span></td>
+<td><code class="en-linea">builder.Services.AddHttpClient&lt;CatalogoApiService&gt;(c =&gt; ...)</code></td>
+<td>Encapsula todos los endpoints de una API en una clase de servicio fuertemente tipada que luego inyectas en tus páginas.</td>
+</tr>
+<tr>
+<td><strong>Cliente con Nombre (<em>Named Client</em>)</strong></td>
+<td><code class="en-linea">builder.Services.AddHttpClient("ApiTienda", c =&gt; ...)</code></td>
+<td>Cuando quieres pedir un <code class="en-linea">HttpClient</code> directamente mediante <code class="en-linea">IHttpClientFactory.CreateClient("ApiTienda")</code> sin crear una clase intermedia.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>MauiProgram.cs · Registro de cliente tipado, cliente con nombre y páginas</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> Microsoft.Extensions.Logging;
+<span class="kw">using</span> AppAsyncMaui.Services;
+<span class="kw">using</span> AppAsyncMaui.Views;
+
+<span class="kw">namespace</span> AppAsyncMaui;
+
+<span class="kw">public static class</span> <span class="tp">MauiProgram</span>
+{
+    <span class="kw">public static</span> <span class="tp">MauiApp</span> <span class="mt">CreateMauiApp</span>()
+    {
+        <span class="kw">var</span> builder = <span class="tp">MauiApp</span>.<span class="mt">CreateBuilder</span>();
+        builder
+            .<span class="mt">UseMauiApp</span>&lt;<span class="tp">App</span>&gt;()
+            .<span class="mt">ConfigureFonts</span>(fonts =&gt;
+            {
+                fonts.<span class="mt">AddFont</span>(<span class="st">"OpenSans-Regular.ttf"</span>, <span class="st">"OpenSansRegular"</span>);
+            });
+
+        <span class="cm">// OPCIÓN 1 (Recomendada): Cliente tipado vinculado a CatalogoApiService</span>
+        builder.Services.<span class="mt">AddHttpClient</span>&lt;<span class="tp">CatalogoApiService</span>&gt;(client =&gt;
+        {
+            client.BaseAddress = <span class="kw">new</span> <span class="tp">Uri</span>(<span class="st">"https://api.ejemplo-dam.es/v1/"</span>);
+            client.Timeout = <span class="tp">TimeSpan</span>.<span class="mt">FromSeconds</span>(15);
+            client.DefaultRequestHeaders.<span class="mt">Add</span>(<span class="st">"Accept"</span>, <span class="st">"application/json"</span>);
+        });
+
+        <span class="cm">// OPCIÓN 2: Cliente con nombre (útil si consumes varias APIs distintas)</span>
+        builder.Services.<span class="mt">AddHttpClient</span>(<span class="st">"ApiMeteorologia"</span>, client =&gt;
+        {
+            client.BaseAddress = <span class="kw">new</span> <span class="tp">Uri</span>(<span class="st">"https://api.open-meteo.com/v1/"</span>);
+            client.Timeout = <span class="tp">TimeSpan</span>.<span class="mt">FromSeconds</span>(10);
+        });
+
+        <span class="cm">// Registramos también las páginas para que reciban sus servicios por constructor</span>
+        builder.Services.<span class="mt">AddTransient</span>&lt;<span class="tp">ProductosApiPage</span>&gt;();
+
+<span class="pp">#if DEBUG</span>
+        builder.Logging.<span class="mt">AddDebug</span>();
+<span class="pp">#endif</span>
+        <span class="kw">return</span> builder.<span class="mt">Build</span>();
+    }
+}</pre>
+</div>
+<div class="caja-nota aviso">
+<span class="titulo-nota">Detalle importante sobre <code>BaseAddress</code> y las barras inclinadas (<code>/</code>)</span>
+        Termina siempre <code class="en-linea">BaseAddress</code> con barra final (<code class="en-linea">"https://api.ejemplo-dam.es/v1/"</code>)
+        y escribe las rutas relativas <strong>sin barra inicial</strong> (<code class="en-linea">"productos"</code>, nunca
+        <code class="en-linea">"/productos"</code>). En .NET, una ruta relativa que empieza por <code class="en-linea">/</code>
+        descarta el segmento <code class="en-linea">/v1/</code> de la URL base y apunta directamente a la raíz del dominio.
+      </div>
+</section>
+<!-- APARTADO A2.3: PETICIONES GET Y POST CON JSONSERIALIZER -->
+<section class="tarjeta-seccion" id="sec-a2-3">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A2.3</span>
+<h2>Peticiones <code class="en-linea">GET</code> y <code class="en-linea">POST</code> con <code class="en-linea">JsonSerializer</code></h2>
+</div>
+<span class="etiqueta-objetivo">System.Text.Json</span>
+</div>
+<p>
+        En .NET moderno el serializador nativo <code class="en-linea">System.Text.Json</code> viene integrado sin
+        dependencias externas. Dado que las APIs REST suelen devolver propiedades en <em>camelCase</em>
+        (<code class="en-linea">"nombreProducto"</code>) y en C# utilizamos <em>PascalCase</em> (<code class="en-linea">NombreProducto</code>),
+        conviene definir una instancia reutilizable de <code class="en-linea">JsonSerializerOptions</code> con
+        <code class="en-linea">PropertyNameCaseInsensitive = true</code>.
+      </p>
+<div class="rejilla-dos">
+<div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Models/ProductoDto.cs</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> System.Text.Json.Serialization;
+
+<span class="kw">namespace</span> AppAsyncMaui.Models;
+
+<span class="kw">public class</span> <span class="tp">ProductoDto</span>
+{
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public string</span> Nombre { <span class="kw">get</span>; <span class="kw">set</span>; } = <span class="tp">string</span>.Empty;
+    <span class="kw">public decimal</span> Precio { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cm">// Mapeo explícito si el JSON usa otro nombre</span>
+    [<span class="tp">JsonPropertyName</span>(<span class="st">"en_stock"</span>)]
+    <span class="kw">public bool</span> EnStock { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+</div>
+</div>
+<div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-json">JSON</span>Respuesta típica de la API</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre>[
+  {
+    <span class="st">"id"</span>: 101,
+    <span class="st">"nombre"</span>: <span class="st">"Teclado Mecánico TKL"</span>,
+    <span class="st">"precio"</span>: 89.95,
+    <span class="st">"en_stock"</span>: <span class="kw">true</span>
+  },
+  {
+    <span class="st">"id"</span>: 102,
+    <span class="st">"nombre"</span>: <span class="st">"Monitor IPS 27\" QHD"</span>,
+    <span class="st">"precio"</span>: 279.00,
+    <span class="st">"en_stock"</span>: <span class="kw">false</span>
+  }
+]</pre>
+</div>
+</div>
+</div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Services/CatalogoApiService.cs · GET, POST y JsonSerializer</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> System.Text;
+<span class="kw">using</span> System.Text.Json;
+<span class="kw">using</span> AppAsyncMaui.Models;
+
+<span class="kw">namespace</span> AppAsyncMaui.Services;
+
+<span class="kw">public class</span> <span class="tp">CatalogoApiService</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">HttpClient</span> _httpClient;
+
+    <span class="cm">// Opciones reutilizables para serializar en camelCase y leer sin distinguir mayúsculas</span>
+    <span class="kw">private static readonly</span> <span class="tp">JsonSerializerOptions</span> _jsonOptions = <span class="kw">new</span>()
+    {
+        PropertyNameCaseInsensitive = <span class="kw">true</span>,
+        PropertyNamingPolicy = <span class="tp">JsonNamingPolicy</span>.CamelCase
+    };
+
+    <span class="cm">// El contenedor de dependencias inyecta el HttpClient configurado en MauiProgram.cs</span>
+    <span class="kw">public</span> <span class="mt">CatalogoApiService</span>(<span class="tp">HttpClient</span> httpClient)
+    {
+        _httpClient = httpClient;
+    }
+
+    <span class="cm">// PETICIÓN GET: Obtener lista de productos</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">List</span>&lt;<span class="tp">ProductoDto</span>&gt;&gt; <span class="mt">ObtenerProductosAsync</span>(<span class="tp">CancellationToken</span> ct = <span class="kw">default</span>)
+    {
+        <span class="kw">using</span> <span class="tp">HttpResponseMessage</span> response = <span class="kw">await</span> _httpClient.<span class="mt">GetAsync</span>(<span class="st">"productos"</span>, ct).<span class="mt">ConfigureAwait</span>(<span class="kw">false</span>);
+
+        <span class="cm">// Lanza HttpRequestException si el código HTTP no es 2xx (ej. 404, 500)</span>
+        response.<span class="mt">EnsureSuccessStatusCode</span>();
+
+        <span class="kw">await using</span> <span class="tp">Stream</span> stream = <span class="kw">await</span> response.Content.<span class="mt">ReadAsStreamAsync</span>(ct).<span class="mt">ConfigureAwait</span>(<span class="kw">false</span>);
+        <span class="kw">var</span> lista = <span class="kw">await</span> <span class="tp">JsonSerializer</span>.<span class="mt">DeserializeAsync</span>&lt;<span class="tp">List</span>&lt;<span class="tp">ProductoDto</span>&gt;&gt;(stream, _jsonOptions, ct).<span class="mt">ConfigureAwait</span>(<span class="kw">false</span>);
+
+        <span class="kw">return</span> lista ?? <span class="kw">new</span> <span class="tp">List</span>&lt;<span class="tp">ProductoDto</span>&gt;();
+    }
+
+    <span class="cm">// PETICIÓN POST: Enviar un nuevo producto serializado en JSON</span>
+    <span class="kw">public async</span> <span class="tp">Task</span>&lt;<span class="tp">ProductoDto</span>?&gt; <span class="mt">CrearProductoAsync</span>(<span class="tp">ProductoDto</span> nuevo, <span class="tp">CancellationToken</span> ct = <span class="kw">default</span>)
+    {
+        <span class="tp">string</span> jsonCuerpo = <span class="tp">JsonSerializer</span>.<span class="mt">Serialize</span>(nuevo, _jsonOptions);
+        <span class="kw">using var</span> contenido = <span class="kw">new</span> <span class="tp">StringContent</span>(jsonCuerpo, <span class="tp">Encoding</span>.UTF8, <span class="st">"application/json"</span>);
+
+        <span class="kw">using</span> <span class="tp">HttpResponseMessage</span> response = <span class="kw">await</span> _httpClient.<span class="mt">PostAsync</span>(<span class="st">"productos"</span>, contenido, ct).<span class="mt">ConfigureAwait</span>(<span class="kw">false</span>);
+        response.<span class="mt">EnsureSuccessStatusCode</span>();
+
+        <span class="tp">string</span> jsonRespuesta = <span class="kw">await</span> response.Content.<span class="mt">ReadAsStringAsync</span>(ct).<span class="mt">ConfigureAwait</span>(<span class="kw">false</span>);
+        <span class="kw">return</span> <span class="tp">JsonSerializer</span>.<span class="mt">Deserialize</span>&lt;<span class="tp">ProductoDto</span>&gt;(jsonRespuesta, _jsonOptions);
+    }
+}</pre>
+</div>
+<div class="caja-nota exito">
+<span class="titulo-nota">Atajos integrados en <code>System.Net.Http.Json</code></span>
+        En proyectos .NET modernos también dispones de los métodos de extensión directos
+        <code class="en-linea">_httpClient.GetFromJsonAsync&lt;List&lt;ProductoDto&gt;&gt;("productos", _jsonOptions, ct)</code> y
+        <code class="en-linea">_httpClient.PostAsJsonAsync("productos", nuevo, _jsonOptions, ct)</code>, que internamente
+        realizan exactamente la misma serialización y comprobación del flujo JSON en una sola línea.
+      </div>
+</section>
+<!-- APARTADO A2.4: TIMEOUT Y CANCELACIÓN -->
+<section class="tarjeta-seccion" id="sec-a2-4">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A2.4</span>
+<h2>Cancelación por tiempo límite (<em>Timeout</em>) o acción del usuario</h2>
+</div>
+<span class="etiqueta-objetivo">Resiliencia en movilidad</span>
+</div>
+<p>
+        En dispositivos móviles con cobertura intermitente, una petición HTTP sin límite de tiempo puede dejar
+        girando un <code class="en-linea">ActivityIndicator</code> indefinidamente. En .NET MAUI puedes combinar
+        <strong>dos causas de cancelación</strong> en un único <code class="en-linea">CancellationToken</code> mediante
+        <code class="en-linea">CancellationTokenSource.CreateLinkedTokenSource</code>:
+      </p>
+<ol>
+<li><strong>Cancelación por tiempo límite (<em>Timeout</em> por petición):</strong> un <code class="en-linea">CancellationTokenSource(TimeSpan.FromSeconds(5))</code> que dispara automáticamente la cancelación si el servidor tarda más de 5 segundos en responder.</li>
+<li><strong>Cancelación manual del usuario:</strong> un <code class="en-linea">CancellationTokenSource</code> vinculado al botón <em>«Cancelar»</em> o al evento <code class="en-linea">OnDisappearing()</code> si el usuario abandona la pantalla.</li>
+</ol>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Combinación de Timeout de 5 s + Cancelación manual con CreateLinkedTokenSource</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private</span> <span class="tp">CancellationTokenSource</span>? _ctsUsuario;
+
+<span class="kw">private async void</span> <span class="mt">OnSincronizarConTimeoutClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    _ctsUsuario = <span class="kw">new</span> <span class="tp">CancellationTokenSource</span>();
+    <span class="kw">using var</span> ctsTimeout = <span class="kw">new</span> <span class="tp">CancellationTokenSource</span>(<span class="tp">TimeSpan</span>.<span class="mt">FromSeconds</span>(5));
+
+    <span class="cm">// Vinculamos ambos tokens: si cualquiera de los dos se cancela, el token combinado se cancela</span>
+    <span class="kw">using var</span> ctsCombinado = <span class="tp">CancellationTokenSource</span>.<span class="mt">CreateLinkedTokenSource</span>(
+        _ctsUsuario.Token,
+        ctsTimeout.Token);
+
+    btnSincronizar.IsEnabled = <span class="kw">false</span>;
+    btnCancelar.IsEnabled = <span class="kw">true</span>;
+
+    <span class="kw">try</span>
+    {
+        <span class="kw">var</span> productos = <span class="kw">await</span> _apiService.<span class="mt">ObtenerProductosAsync</span>(ctsCombinado.Token);
+        lblEstado.Text = $<span class="st">"Sincronizados {productos.Count} productos."</span>;
+    }
+    <span class="kw">catch</span> (<span class="tp">OperationCanceledException</span>)
+    {
+        <span class="cm">// Distinguimos si fue por timeout o porque el usuario pulsó Cancelar</span>
+        <span class="kw">if</span> (ctsTimeout.IsCancellationRequested)
+            lblEstado.Text = <span class="st">"Tiempo límite agotado (5 s). El servidor no respondió a tiempo."</span>;
+        <span class="kw">else</span>
+            lblEstado.Text = <span class="st">"Sincronización cancelada por el usuario."</span>;
+    }
+    <span class="kw">finally</span>
+    {
+        _ctsUsuario.<span class="mt">Dispose</span>();
+        _ctsUsuario = <span class="kw">null</span>;
+        btnSincronizar.IsEnabled = <span class="kw">true</span>;
+        btnCancelar.IsEnabled = <span class="kw">false</span>;
+    }
+}
+
+<span class="kw">private void</span> <span class="mt">OnCancelarClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e) =&gt; _ctsUsuario?.<span class="mt">Cancel</span>();</pre>
+</div>
+<!-- Simulador interactivo de Timeout + Cancelación -->
+<div class="simulador-maui">
+<div class="simulador-cabecera">
+<span class="badge-sim">Laboratorio interactivo · CreateLinkedTokenSource</span>
+<span style="font-size:0.83rem; color:#475569;">Timeout configurado a <strong>3.0 segundos</strong> · Prueba a cancelar antes o esperar</span>
+</div>
+<div class="ventana-mockup">
+<div class="fila-botones-sim">
+<button class="btn-maui exito" id="btnApiRapida">Petición rápida (1.2 s)</button>
+<button class="btn-maui" id="btnApiLenta">Petición lenta (4.5 s → Timeout)</button>
+<button class="btn-maui peligro" disabled="" id="btnApiCancelar">Cancelar usuario</button>
+</div>
+<div class="consola-sim" id="consolaTimeout">Listo para simular llamadas REST con token combinado (Usuario + Timeout 3 s)...</div>
+</div>
+</div>
+</section>
+<!-- APARTADO A2.5: CONSUMO COMPLETO DESDE CONTENTPAGE -->
+<section class="tarjeta-seccion" id="sec-a2-5">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A2.5</span>
+<h2>Consumo completo desde <code class="en-linea">ContentPage</code> y diagnóstico de errores</h2>
+</div>
+<span class="etiqueta-objetivo">Integración en Code-Behind</span>
+</div>
+<p>
+        Al registrar tanto <code class="en-linea">CatalogoApiService</code> como <code class="en-linea">ProductosApiPage</code>
+        en <code class="en-linea">MauiProgram.cs</code>, puedes recibir el servicio directamente en el constructor de tu
+        página y diferenciar los distintos tipos de fallo que ocurren al consumir una API real:
+      </p>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Views/ProductosApiPage.xaml.cs · Inyección por constructor y manejo de excepciones</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> System.Text.Json;
+<span class="kw">using</span> AppAsyncMaui.Models;
+<span class="kw">using</span> AppAsyncMaui.Services;
+
+<span class="kw">namespace</span> AppAsyncMaui.Views;
+
+<span class="kw">public partial class</span> <span class="tp">ProductosApiPage</span> : <span class="tp">ContentPage</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">CatalogoApiService</span> _apiService;
+
+    <span class="cm">// .NET MAUI inyecta automáticamente CatalogoApiService al navegar a esta página</span>
+    <span class="kw">public</span> <span class="mt">ProductosApiPage</span>(<span class="tp">CatalogoApiService</span> apiService)
+    {
+        <span class="mt">InitializeComponent</span>();
+        _apiService = apiService;
+    }
+
+    <span class="kw">private async void</span> <span class="mt">OnCargarCatalogoClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+    {
+        <span class="cm">// Comprobación rápida previa de conectividad en el dispositivo</span>
+        <span class="kw">if</span> (<span class="tp">Connectivity</span>.Current.NetworkAccess != <span class="tp">NetworkAccess</span>.Internet)
+        {
+            <span class="kw">await</span> <span class="mt">DisplayAlert</span>(<span class="st">"Sin conexión"</span>, <span class="st">"Comprueba tu conexión Wi-Fi o datos móviles."</span>, <span class="st">"Aceptar"</span>);
+            <span class="kw">return</span>;
+        }
+
+        btnCargar.IsEnabled = <span class="kw">false</span>;
+        indicador.IsRunning = <span class="kw">true</span>;
+
+        <span class="kw">try</span>
+        {
+            <span class="tp">List</span>&lt;<span class="tp">ProductoDto</span>&gt; productos = <span class="kw">await</span> _apiService.<span class="mt">ObtenerProductosAsync</span>();
+            listaProductos.ItemsSource = productos;
+        }
+        <span class="kw">catch</span> (<span class="tp">HttpRequestException</span> ex)
+        {
+            <span class="cm">// Fallo DNS, servidor caído o código HTTP 4xx / 5xx</span>
+            <span class="kw">await</span> <span class="mt">DisplayAlert</span>(<span class="st">"Error del servidor"</span>, $<span class="st">"Código HTTP: {ex.StatusCode}\n{ex.Message}"</span>, <span class="st">"Cerrar"</span>);
+        }
+        <span class="kw">catch</span> (<span class="tp">JsonException</span>)
+        {
+            <span class="cm">// El servidor devolvió HTML o un formato distinto al modelo ProductoDto</span>
+            <span class="kw">await</span> <span class="mt">DisplayAlert</span>(<span class="st">"Error de formato"</span>, <span class="st">"La respuesta recibida no tiene el formato JSON esperado."</span>, <span class="st">"Cerrar"</span>);
+        }
+        <span class="kw">finally</span>
+        {
+            indicador.IsRunning = <span class="kw">false</span>;
+            btnCargar.IsEnabled = <span class="kw">true</span>;
+        }
+    }
+}</pre>
+</div>
+<div class="caja-nota">
+<span class="titulo-nota">Nota sobre desarrollo local con emulador Android y HTTPS</span>
+        Si pruebas tu API ASP.NET Core en <code class="en-linea">localhost</code> desde el emulador de Android, recuerda que
+        <code class="en-linea">localhost</code> dentro del emulador apunta al propio teléfono virtual; para alcanzar tu PC
+        de desarrollo debes usar la dirección especial <code class="en-linea">http://10.0.2.2:puerto/</code> (y habilitar
+        tráfico HTTP en desarrollo o confiar en el certificado de desarrollo).
+      </div>
+</section>
+<!-- NAVEGACIÓN ENTRE BLOQUES -->
+<nav class="pie-navegacion-bloque">
+<a class="btn-nav-pie anterior" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo1_hilos_rendimiento.html">← Anexo I · Hilos, MainThread y Task.Run</a>
+<a class="btn-nav-pie siguiente" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo3_ampliacion_mvvm.html">Anexo III · Asincronismo en patrón MVVM →</a>
+</nav>
+</main>
+
+</body>
+</html>

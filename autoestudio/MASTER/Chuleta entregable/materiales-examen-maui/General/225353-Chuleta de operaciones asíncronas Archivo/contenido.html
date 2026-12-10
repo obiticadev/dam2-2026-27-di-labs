@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chuleta rápida · Operaciones Asíncronas en C# y .NET MAUI</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-oscuro: #1d4ed8;
+      --color-primario-claro: #eff6ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-codigo-fondo: #0f172a;
+      --color-codigo-texto: #e2e8f0;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.62;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .contenedor {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    /* Barra superior de utilidades */
+    .barra-superior {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .btn-imprimir {
+      background: #0f172a;
+      color: #f8fafc;
+      border: none;
+      border-radius: 9px;
+      padding: 0.5rem 1rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background 0.16s ease;
+    }
+
+    .btn-imprimir:hover {
+      background: #1e293b;
+    }
+
+    /* Cabecera principal */
+    .cabecera-resumen {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2rem 2.3rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 12px 28px rgba(30, 58, 138, 0.16);
+    }
+
+    .etiqueta-hero {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #dbeafe;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.24rem 0.7rem;
+      border-radius: 99px;
+      margin-bottom: 0.7rem;
+    }
+
+    .cabecera-resumen h1 {
+      font-size: 1.85rem;
+      line-height: 1.25;
+      font-weight: 800;
+      margin-bottom: 0.55rem;
+    }
+
+    .cabecera-resumen p {
+      color: #dbeafe;
+      font-size: 0.98rem;
+      max-width: 790px;
+    }
+
+    /* Tarjetas de sección */
+    .tarjeta {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-top: 4px solid var(--color-primario);
+      border-radius: var(--radio);
+      padding: 1.7rem 2rem;
+      margin-bottom: 1.65rem;
+      box-shadow: var(--sombra);
+    }
+
+    .encabezado-tarjeta {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 1.05rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .num-badge {
+      background: var(--color-primario);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .encabezado-tarjeta h2 {
+      font-size: 1.28rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    /* Tablas */
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--color-borde);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.78rem 0.95rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    code.en-linea {
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 0.14rem 0.42rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.86em;
+      font-weight: 600;
+      border: 1px solid #dbeafe;
+      white-space: nowrap;
+    }
+
+    code.ejemplo {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.18rem 0.48rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.83em;
+      border: 1px solid #e2e8f0;
+      display: inline-block;
+    }
+
+    /* Bloque aclaratorio async Task vs Task */
+    .bloque-async-task {
+      margin-top: 1.25rem;
+      background: var(--color-primario-claro);
+      border: 1px solid #bfdbfe;
+      border-left: 5px solid var(--color-primario);
+      border-radius: 11px;
+      padding: 1.15rem 1.35rem;
+    }
+
+    .bloque-async-task h3 {
+      font-size: 1rem;
+      color: #1e3a8a;
+      margin-bottom: 0.5rem;
+    }
+
+    .bloque-async-task p {
+      font-size: 0.9rem;
+      color: #1e293b;
+      margin-bottom: 0.85rem;
+    }
+
+    .bloque-async-task .caja-tipo {
+      border-color: #bfdbfe;
+    }
+
+    .nota-cuidado {
+      margin-top: 0.85rem;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #dc2626;
+      border-radius: 8px;
+      padding: 0.7rem 0.95rem;
+      font-size: 0.85rem;
+      color: #1e293b;
+    }
+
+    .nota-cuidado strong {
+      color: #b91c1c;
+    }
+
+    .mini-pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.79rem;
+      line-height: 1.48;
+      overflow-x: auto;
+      margin-top: 0.45rem;
+    }
+
+    /* Bloque aclaratorio I/O vs CPU */
+    .bloque-io-cpu {
+      margin-top: 1.25rem;
+      background: var(--color-aviso-claro);
+      border: 1px solid #fde68a;
+      border-left: 5px solid var(--color-aviso);
+      border-radius: 11px;
+      padding: 1.15rem 1.35rem;
+    }
+
+    .bloque-io-cpu h3 {
+      font-size: 1rem;
+      color: #92400e;
+      margin-bottom: 0.55rem;
+    }
+
+    .bloque-io-cpu p {
+      font-size: 0.9rem;
+      color: #1e293b;
+      margin-bottom: 0.85rem;
+    }
+
+    .comparativa-dos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .caja-tipo {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+    }
+
+    .caja-tipo strong {
+      display: block;
+      color: #0f172a;
+      font-size: 0.88rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .caja-tipo span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Regla de oro */
+    .caja-regla-oro {
+      background: var(--color-exito-claro);
+      border: 1px solid #a7f3d0;
+      border-left: 6px solid var(--color-exito);
+      border-radius: var(--radio);
+      padding: 1.5rem 1.8rem;
+      box-shadow: var(--sombra);
+    }
+
+    .caja-regla-oro h3 {
+      color: #065f46;
+      font-size: 1.12rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .caja-regla-oro p {
+      color: #1e293b;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .pasos-ciclo {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .paso-item {
+      background: #ffffff;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .paso-item strong {
+      display: block;
+      color: #047857;
+      font-size: 0.86rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .paso-item span {
+      font-size: 0.85rem;
+      color: var(--color-texto-suave);
+    }
+
+    /* Bloque de código compacto */
+    .contenedor-codigo {
+      background: var(--color-codigo-fondo);
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .cabecera-codigo {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.78rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-copiar {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-copiar:hover {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    pre {
+      padding: 1rem 1.2rem;
+      overflow-x: auto;
+      color: var(--color-codigo-texto);
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .tp { color: #34d399; }
+    .st { color: #fbbf24; }
+    .cm { color: #94a3b8; font-style: italic; }
+    .mt { color: #c084fc; }
+
+    .pie-pagina {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 1.2rem 0.8rem 3rem;
+      }
+      .cabecera-resumen {
+        padding: 1.5rem 1.35rem;
+      }
+      .tarjeta {
+        padding: 1.3rem 1.1rem;
+      }
+      .pasos-ciclo,
+      .comparativa-dos {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .barra-superior, .btn-copiar {
+        display: none !important;
+      }
+      .cabecera-resumen {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .tarjeta, .caja-regla-oro, .bloque-io-cpu, .bloque-async-task {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="contenedor">
+<div class="barra-superior">
+<button class="btn-imprimir">🖨️ Imprimir / Guardar PDF</button>
+</div>
+<header class="cabecera-resumen">
+<span class="etiqueta-hero">Hoja de referencia rápida · C# y .NET MAUI</span>
+<h1>Chuleta de operaciones asíncronas</h1>
+<p>
+        Guía sintética de consulta rápida sobre <code style="color:#ffffff; font-weight:700;">async</code>,
+        <code style="color:#ffffff; font-weight:700;">await</code>, <code style="color:#ffffff; font-weight:700;">Task</code>,
+        <code style="color:#ffffff; font-weight:700;">Task.Run</code> y las clases esenciales para gestionar esperas,
+        cálculos pesados y cancelaciones sin congelar la interfaz.
+      </p>
+</header>
+<!-- TABLA 1 -->
+<section class="tarjeta">
+<div class="encabezado-tarjeta">
+<span class="num-badge">1</span>
+<h2>Palabras clave y tipos básicos</h2>
+</div>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Qué hace</th>
+<th>Ejemplo rápido</th>
+<th>Regla clave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="en-linea">async</code></td>
+<td>Habilita el uso de <code class="en-linea">await</code> dentro de un método. Por sí solo no crea hilos ni forma parte de interfaces.</td>
+<td><code class="ejemplo">async Task CargarAsync()</code></td>
+<td>Solo es obligatorio si vas a escribir <code class="en-linea">await</code> dentro del método (sin él, Visual Studio avisa en amarillo).</td>
+</tr>
+<tr>
+<td><code class="en-linea">await</code></td>
+<td>Pausa la ejecución del método <strong>sin congelar la pantalla</strong> hasta que la tarea termina y devuelve su resultado.</td>
+<td><code class="ejemplo">var txt = await LeerAsync();</code></td>
+<td>Solo puede escribirse dentro de un método marcado como <code class="en-linea">async</code>.</td>
+</tr>
+<tr>
+<td><code class="en-linea">Task</code></td>
+<td>Representa cualquier operación pendiente de terminar (espera de red/disco o trabajo) que <strong>no devuelve dato</strong>.</td>
+<td><code class="ejemplo">Task GuardarAsync()</code></td>
+<td>No necesita <code class="en-linea">async</code> si solo reenvía otro <code class="en-linea">Task</code>. No implica «tarea pesada de CPU».</td>
+</tr>
+<tr>
+<td><code class="en-linea">Task&lt;T&gt;</code></td>
+<td>Representa una operación asíncrona que <strong>devuelve un dato de tipo <code class="en-linea">T</code></strong> al completarse.</td>
+<td><code class="ejemplo">async Task&lt;int&gt; ContarAsync()</code></td>
+<td>Al hacer <code class="en-linea">await</code>, obtienes directamente el <code class="en-linea">int</code>, no el <code class="en-linea">Task</code>.</td>
+</tr>
+<tr>
+<td><code class="en-linea">async void</code></td>
+<td>Ejecuta una tarea sin devolver control ni permitir capturar sus excepciones desde fuera.</td>
+<td><code class="ejemplo">async void OnBotonClicked(...)</code></td>
+<td>Úsalo <strong>solo</strong> en manejadores de eventos de interfaz (<code class="en-linea">Clicked</code>, <code class="en-linea">OnAppearing</code>).</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Aclaración clave: async Task vs solo Task -->
+<div class="bloque-async-task">
+<h3>¿Cuándo poner <code>async Task</code> y cuándo solo <code>Task</code>?</h3>
+<p>
+<strong><code>Task</code> no siempre tiene que ir precedido de <code>async</code>.</strong>
+          Para quien llama al método con <code class="en-linea">await</code> da exactamente igual: lo único que importa es si dentro de las llaves <code class="en-linea">{ ... }</code> escribes <code class="en-linea">await</code> o no.
+        </p>
+<div class="comparativa-dos">
+<div class="caja-tipo">
+<strong>Con <code>async Task</code> → Hay <code>await</code> dentro</strong>
+<span>Cuando esperas una o varias tareas, haces acciones antes/después, o usas <code class="en-linea">try/catch</code> o <code class="en-linea">using</code>.</span>
+<pre class="mini-pre"><span class="kw">private async</span> <span class="tp">Task</span> <span class="mt">GuardarYNotificarAsync</span>()
+{
+    <span class="kw">await</span> database.<span class="mt">InsertAsync</span>(usuario);
+    <span class="kw">await</span> <span class="mt">DisplayAlert</span>(<span class="st">"OK"</span>, <span class="st">"Guardado"</span>, <span class="st">"Cerrar"</span>);
+}</pre>
+</div>
+<div class="caja-tipo">
+<strong>Solo <code>Task</code> (sin <code>async</code>) → Solo haces <code>return</code></strong>
+<span>Cuando el método es un intermediario que entrega la tarea tal cual, o devuelve <code class="en-linea">Task.CompletedTask</code> / <code class="en-linea">Task.FromResult(v)</code>.</span>
+<pre class="mini-pre"><span class="kw">private</span> <span class="tp">Task</span> <span class="mt">GuardarDirectoAsync</span>()
+{
+    <span class="cm">// Entrega el Task directamente sin await</span>
+    <span class="kw">return</span> database.<span class="mt">InsertAsync</span>(usuario);
+}</pre>
+</div>
+</div>
+<div class="nota-cuidado">
+<strong>⚠️ Cuándo NO quitar <code>async</code>/<code>await</code>:</strong>
+          Si el método tiene un bloque <code class="en-linea">try/catch</code> (no capturaría los errores de la tarea devuelta) o un <code class="en-linea">using</code> (cerraría el recurso antes de que la tarea termine), mantén siempre <code class="en-linea">async</code> y <code class="en-linea">await</code>.
+        </div>
+</div>
+</section>
+<!-- TABLA 2 -->
+<section class="tarjeta">
+<div class="encabezado-tarjeta">
+<span class="num-badge">2</span>
+<h2>Control de ejecución, hilos y cancelación</h2>
+</div>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Para qué sirve</th>
+<th>Ejemplo rápido</th>
+<th>Cuándo usarlo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="en-linea">Task.Run(() =&gt; ...)</code></td>
+<td>Envía un <strong>cálculo pesado de CPU</strong> a un hilo secundario para evitar que se congele la pantalla.</td>
+<td><code class="ejemplo">await Task.Run(() =&gt; Calcular());</code></td>
+<td>Solo en tareas intensivas de procesador (imágenes, cifrado, bucles largos). <strong>No</strong> en esperas de red o ficheros.</td>
+</tr>
+<tr>
+<td><code class="en-linea">Task.Delay(ms)</code></td>
+<td>Hace una pausa no bloqueante durante los milisegundos indicados.</td>
+<td><code class="ejemplo">await Task.Delay(2000);</code></td>
+<td>Esperas o simulaciones de carga (sustituye siempre a <code class="en-linea">Thread.Sleep</code>).</td>
+</tr>
+<tr>
+<td><code class="en-linea">Task.WhenAll</code></td>
+<td>Espera a que <strong>todas</strong> las tareas de un grupo terminen a la vez.</td>
+<td><code class="ejemplo">await Task.WhenAll(t1, t2);</code></td>
+<td>Ejecutar varias cargas independientes en paralelo para ahorrar tiempo.</td>
+</tr>
+<tr>
+<td><code class="en-linea">Task.WhenAny</code></td>
+<td>Espera únicamente a que termine la <strong>primera</strong> tarea en completarse.</td>
+<td><code class="ejemplo">await Task.WhenAny(t1, t2);</code></td>
+<td>Quedarse con la respuesta más rápida o controlar un tiempo límite.</td>
+</tr>
+<tr>
+<td><code class="en-linea">CancellationTokenSource</code></td>
+<td>Objeto controlador que crea la señal de cancelación y la dispara.</td>
+<td><code class="ejemplo">_cts.Cancel();</code></td>
+<td>En el evento de un botón <em>Cancelar</em> o al abandonar la pantalla.</td>
+</tr>
+<tr>
+<td><code class="en-linea">CancellationToken</code></td>
+<td>Testigo que recibe el método asíncrono para comprobar si debe detenerse.</td>
+<td><code class="ejemplo">await CargarAsync(_cts.Token);</code></td>
+<td>Como parámetro en cualquier operación larga que pueda abortarse.</td>
+</tr>
+<tr>
+<td><code class="en-linea">OperationCanceledException</code></td>
+<td>Excepción lanzada cuando una tarea se detiene a través de un token.</td>
+<td><code class="ejemplo">catch (OperationCanceledException)</code></td>
+<td>Para distinguir una cancelación del usuario de un fallo real.</td>
+</tr>
+<tr>
+<td><code class="en-linea">IProgress&lt;T&gt;</code> / <code class="en-linea">Progress&lt;T&gt;</code></td>
+<td>Comunica el porcentaje o mensaje de avance hacia los controles visuales.</td>
+<td><code class="ejemplo">progreso.Report(0.5);</code></td>
+<td>Actualizar una <code class="en-linea">ProgressBar</code> o una etiqueta paso a paso.</td>
+</tr>
+<tr>
+<td><code class="en-linea">finally</code></td>
+<td>Bloque que se ejecuta <strong>siempre</strong>, haya éxito, error o cancelación.</td>
+<td><code class="ejemplo">btn.IsEnabled = true;</code></td>
+<td>Apagar el <code class="en-linea">ActivityIndicator</code> y reactivar botones bloqueados.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Aclaración clave: Espera (I/O) vs Cálculo pesado (CPU) -->
+<div class="bloque-io-cpu">
+<h3>¿Cuándo basta con <code>await</code> y cuándo necesitas <code>Task.Run</code>?</h3>
+<p>
+<strong><code>Task</code> no es solo para tareas pesadas:</strong> representa cualquier operación que tarda en completarse.
+          Lo que decide si usas <code class="en-linea">Task.Run</code> es si la operación espera una respuesta externa o consume procesador:
+        </p>
+<div class="comparativa-dos">
+<div class="caja-tipo">
+<strong>Tareas de espera (I/O) → Solo <code>await</code></strong>
+<span>APIs REST, leer ficheros, consultar SQLite o <code>Task.Delay</code>. Liberan la pantalla mientras esperan sin gastar otro hilo.</span>
+<code class="ejemplo">string json = await http.GetStringAsync(url);</code>
+</div>
+<div class="caja-tipo">
+<strong>Tareas pesadas de cálculo (CPU) → <code>await Task.Run(...)</code></strong>
+<span>Procesar imágenes, cifrar archivos, ordenar millones de datos o bucles muy largos. Se mueven a otro hilo para no congelar la UI.</span>
+<code class="ejemplo">int r = await Task.Run(() =&gt; CalcularPrimos());</code>
+</div>
+</div>
+</div>
+</section>
+<!-- REGLA DE ORO -->
+<section class="caja-regla-oro">
+<h3>Patrón esencial para cualquier botón asíncrono en .NET MAUI</h3>
+<p>
+        Si solo recuerdas una estructura al programar una pantalla, aplica siempre este ciclo de tres pasos:
+      </p>
+<div class="pasos-ciclo">
+<div class="paso-item">
+<strong>1. Antes del await</strong>
+<span>Desactiva el botón para evitar dobles clics y enciende el <code>ActivityIndicator</code>.</span>
+</div>
+<div class="paso-item">
+<strong>2. Dentro de try / catch</strong>
+<span>Lanza la operación con <code>await</code> y captura cancelaciones o errores sin cerrar la app.</span>
+</div>
+<div class="paso-item">
+<strong>3. Dentro de finally</strong>
+<span>Apaga el indicador y vuelve a habilitar el botón pase lo que pase.</span>
+</div>
+</div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span>Plantilla mínima de evento Clicked (.xaml.cs)</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">private async void</span> <span class="mt">OnCargarClicked</span>(<span class="kw">object</span> sender, <span class="tp">EventArgs</span> e)
+{
+    btnCargar.IsEnabled = <span class="kw">false</span>;       <span class="cm">// 1. Preparar interfaz</span>
+    indicador.IsRunning = <span class="kw">true</span>;
+
+    <span class="kw">try</span>
+    {
+        <span class="kw">var</span> datos = <span class="kw">await</span> <span class="mt">CargarDatosAsync</span>(_cts.Token);  <span class="cm">// 2. Esperar sin bloquear</span>
+        lblEstado.Text = $<span class="st">"Cargados {datos.Count} elementos."</span>;
+    }
+    <span class="kw">catch</span> (<span class="tp">OperationCanceledException</span>) { lblEstado.Text = <span class="st">"Cancelado."</span>; }
+    <span class="kw">catch</span> (<span class="tp">Exception</span> ex) { lblEstado.Text = $<span class="st">"Error: {ex.Message}"</span>; }
+    <span class="kw">finally</span>
+    {
+        indicador.IsRunning = <span class="kw">false</span>;   <span class="cm">// 3. Restaurar siempre la interfaz</span>
+        btnCargar.IsEnabled = <span class="kw">true</span>;
+    }
+}</pre>
+</div>
+</section>
+<footer class="pie-pagina">
+      Operaciones Asíncronas en C# y .NET MAUI · Hoja de consulta rápida
+    </footer>
+</div>
+
+</body>
+</html>

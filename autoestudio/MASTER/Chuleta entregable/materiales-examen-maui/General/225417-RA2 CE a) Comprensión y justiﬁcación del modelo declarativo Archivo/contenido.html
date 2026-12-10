@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="content-type"/>
+<title></title>
+<meta content="LibreOffice 7.3.7.2 (Linux)" name="generator"/>
+<meta content="2026-12-10T10:23:48.623366680" name="created"/>
+<meta content="2026-12-10T11:09:27.964127944" name="changed"/>
+<style type="text/css">
+		@page { size: 21cm 29.7cm; margin: 2cm }
+		p { line-height: 115%; margin-bottom: 0.25cm; background: transparent }
+		h2 { margin-top: 0.35cm; margin-bottom: 0.21cm; background: transparent; page-break-after: avoid }
+		h2.western { font-family: "Liberation Serif", serif; font-size: 18pt; font-weight: bold }
+		h2.cjk { font-family: "Noto Serif CJK SC"; font-size: 18pt; font-weight: bold }
+		h2.ctl { font-family: "Lohit Devanagari"; font-size: 18pt; font-weight: bold }
+		td p { orphans: 0; widows: 0; background: transparent }
+		h1 { margin-bottom: 0.21cm; background: transparent; page-break-after: avoid }
+		h1.western { font-family: "Liberation Sans", sans-serif; font-size: 18pt; font-weight: bold }
+		h1.cjk { font-family: "Noto Sans CJK SC"; font-size: 18pt; font-weight: bold }
+		h1.ctl { font-family: "Lohit Devanagari"; font-size: 18pt; font-weight: bold }
+		code.western { font-family: "Liberation Mono", monospace }
+		code.cjk { font-family: "Noto Sans Mono CJK SC", monospace }
+		code.ctl { font-family: "Liberation Mono", monospace }
+		strong { font-weight: bold }
+		a:link { color: #000080; text-decoration: underline }
+		a:visited { color: #800000; text-decoration: underline }
+	</style>
+</head>
+<body dir="ltr" lang="es-ES" link="#000080" vlink="#800000"><h1 class="western">
+<font size="4" style="font-size: 16pt"><u><b>RA2 CE a) Comprensión y
+justiﬁcación del modelo declarativo</b></u>. </font>
+</h1>
+<p align="justify" style="background: transparent"><font face="Liberation Serif, serif">Se
+valora que sepas explicar, con ejemplos del propio proyecto, las
+ventajas de separar la vista de la lógica, la reutilización de
+estilos y el uso de recursos. Para defender con éxito este criterio
+de evaluación (ya sea en una memoria escrita o en una exposición
+oral), </font><font face="Liberation Serif, serif">pue</font><font face="Liberation Serif, serif">des
+estructurar tu explicación en torno a los </font><font face="Liberation Serif, serif"><b>cuatro
+ejes de la rúbrica</b></font><font face="Liberation Serif, serif">,
+acompañando cada concepto teórico con fragmentos exactos de
+</font><code class="western"><font face="Liberation Serif, serif">App.xaml</font></code><font face="Liberation Serif, serif">,
+</font><code class="western"><font face="Liberation Serif, serif">MainPage.xaml</font></code><font face="Liberation Serif, serif">
+y </font><code class="western"><font face="Liberation Serif, serif">MainPage.xaml.cs</font></code><font face="Liberation Serif, serif">.</font></p>
+<h2 align="justify" class="western" style="line-height: 114%; margin-top: 0cm; margin-bottom: 0.25cm">
+<br/>
+<br/>
+</h2>
+<h2 align="justify" class="western" style="line-height: 114%; margin-top: 0cm; margin-bottom: 0.25cm">
+<font face="Ubuntu"><font size="4" style="font-size: 16pt">1.
+Justificación del modelo declarativo (XAML frente a C#)</font></font></h2>
+<p align="justify" style="line-height: 114%"><font face="Ubuntu"><font size="2" style="font-size: 10pt">El
+modelo declarativo de <b>XAML</b> permite describir <i>qué</i>
+elementos componen la interfaz y cómo se organizan jerárquicamente,
+delegando en el motor de .NET MAUI el <i>cómo</i> instanciar y
+renderizar los controles nativos de cada sistema operativo (Android,
+iOS, Windows o macOS).</font></font></p>
+<ul>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Claridad
+	estructural y jerarquía visual:</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	En </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">MainPage.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	la anidación de etiquetas refleja directamente el árbol visual de
+	la pantalla: </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ContentPage</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	contiene un </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">VerticalStackLayout</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	que a su vez agrupa los </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Label</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	el contenedor </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Border</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	(la tarjeta) y el </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">HorizontalStackLayout</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	de los botones.</font></font></p>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Reducción
+	de código repetitivo (</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i><b>boilerplate</b></i></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>):</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	Definir la tarjeta con bordes redondeados (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">&lt;Border
+	... Padding="20" StrokeShape="RoundRectangle 12"&gt;</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">)
+	ocupa unas pocas líneas declarativas en XAML. Construir esa misma
+	jerarquía de forma imperativa en C# obligaría a instanciar
+	manualmente cada objeto, configurar sus propiedades una a una y
+	añadirlos a las colecciones </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">.Children</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	ocultando la estructura visual del diseño.</font></font></p>
+</li></li></ul>
+<h2 align="justify" class="western" style="line-height: 114%; margin-top: 0cm; margin-bottom: 0.25cm">
+<font face="Ubuntu"><font size="4" style="font-size: 16pt">2.
+Ventajas de separar la vista de la lógica</font></font></h2>
+<p align="justify" style="line-height: 114%"><font face="Ubuntu"><font size="2" style="font-size: 10pt">El
+proyecto aplica el patrón de separación de responsabilidades
+dividiendo la interfaz (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">App.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+y </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">MainPage.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">)
+del comportamiento (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">MainPage.xaml.cs</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">):</font></font></p>
+<ul>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Desacoplamiento
+	entre lógica y controles concretos:</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	En </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">MainPage.xaml.cs</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	los métodos </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">AlPulsarTemaClaro</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	y </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">AlPulsarTemaOscuro</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+</font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>no
+	manipulan directamente los controles visuales</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	(no existen instrucciones acopladas como </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">EtiquetaTitulo.TextColor
+	= ...</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	o </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Tarjeta.BackgroundColor
+	= ...</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">).
+	La lógica se limita a actualizar valores en el diccionario global
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Application.Current.Resources</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	y es la vista la que reacciona de forma autónoma.</font></font></p>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Mantenibilidad
+	sin riesgo de errores:</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	Puedes rediseñar por completo </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">MainPage.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	(añadir diez nuevos </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Label</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	cambiar el </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Border</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	por un </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Grid</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	o sustituir los </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Button</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	por un control </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Switch</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">)
+	sin modificar una sola línea de C#, siempre que se mantenga la
+	suscripción a las claves de recursos y los eventos </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Clicked</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">.</font></font></p>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Colaboración
+	en equipo:</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	Un diseñador de interfaces puede trabajar sobre los archivos </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	ajustando márgenes, fuentes o paletas de color mientras un
+	programador desarrolla la lógica en </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">.xaml.cs</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	sin interferir entre sí.</font></font></p>
+</li></li></li></ul>
+<h2 align="justify" class="western" style="line-height: 114%; margin-top: 0cm; margin-bottom: 0.25cm">
+<font face="Ubuntu"><font size="4" style="font-size: 16pt">3.
+Reutilización de estilos y centralización visual</font></font></h2>
+<p align="justify" style="line-height: 114%"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Centralizar
+la apariencia evita duplicar configuraciones en cada pantalla y
+garantiza coherencia visual en toda la aplicación (<i>Single Source
+of Truth</i>):</font></font></p>
+<ul>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Diccionarios
+	combinados (</b></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>MergedDictionaries</b></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>):</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	En </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">App.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	se integran </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Resources/Styles/Colors.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	y </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Resources/Styles/Styles.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	lo que permite heredar los estilos base de .NET MAUI y extenderlos
+	con nuestras propias definiciones globales.</font></font></p>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Reutilización
+	semántica de claves:</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	En lugar de escribir códigos hexadecimales fijos (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">#1A1A1A</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	o </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">#555555</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">)
+	en cada control de </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">MainPage.xaml</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	se asignan roles semánticos (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoPrincipal</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	para títulos y </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoSecundario</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	para subtítulos y bordes). Si mañana decides cambiar el color
+	corporativo de los botones, basta con modificar </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorFondoBoton</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	en un único lugar para que ambos botones (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Tema
+	Claro</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	y </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Tema
+	Oscuro</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">)
+	cambien a la vez.</font></font></p>
+</li></li></ul>
+<p align="justify" style="line-height: 114%"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>(</i></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>S</i></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>i
+quieres llevar este punto un paso más allá, puedes mencionar que en
+</i></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>App.xaml</i></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>
+también es posible agrupar propiedades repetidas —como
+</i></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>WidthRequest="140"</i></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>,
+</i></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>BackgroundColor</i></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>
+y </i></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>TextColor</i></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>
+en los dos botones— dentro de una etiqueta </i></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>&lt;Style
+TargetType="Button"&gt;</i></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>
+para no repetirlas en </i></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>MainPage.xaml</i></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><i>).</i></font></font></p>
+<h2 align="justify" class="western" style="line-height: 114%; margin-top: 0cm">
+<font face="Ubuntu"><font size="4" style="font-size: 16pt">4. Uso de
+recursos: </font></font><code class="western"><font face="Ubuntu"><font size="4" style="font-size: 16pt">StaticResource</font></font></code><font face="Ubuntu"><font size="4" style="font-size: 16pt">
+vs. </font></font><code class="western"><font face="Ubuntu"><font size="4" style="font-size: 16pt">DynamicResource</font></font></code></h2>
+<p align="justify" style="line-height: 114%"><font face="Ubuntu"><font size="2" style="font-size: 10pt">La
+elección de </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">DynamicResource</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+es la pieza clave que hace posible el cambio de tema en tiempo real
+sin reiniciar la aplicación:</font></font></p>
+<table cellpadding="2" cellspacing="2">
+<thead>
+<tr>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<strong><font face="Ubuntu"><font size="2" style="font-size: 10pt">Característica</font></font></strong></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<strong><font face="Ubuntu"><font size="2" style="font-size: 10pt">StaticResource</font></font></strong></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<strong><font face="Ubuntu"><font size="2" style="font-size: 10pt">DynamicResource
+				(usado en el proyecto)</font></font></strong></p>
+</td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Momento
+				de evaluación</b></font></font></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt">Se
+				resuelve <b>una sola vez</b> al cargar el XAML.</font></font></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt">Mantiene
+				una <b>suscripción activa</b> durante toda la vida de la vista.</font></font></p>
+</td>
+</tr>
+<tr>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Reacción
+				a cambios en C#</b></font></font></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt">Ignora
+				modificaciones posteriores en </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Application.Resources</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">.</font></font></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt">Actualiza
+				la propiedad visual <b>al instante</b> al cambiar el diccionario.</font></font></p>
+</td>
+</tr>
+<tr>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Caso
+				de uso ideal</b></font></font></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt">Constantes
+				fijas (márgenes, tamaños de fuente invariables).</font></font></p>
+</td>
+<td style="border: 1px solid #c4c7c5; padding: 0.21cm 0.32cm"><p align="left">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt">Temas
+				claro/oscuro, accesibilidad o personalización en ejecución.</font></font></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p align="justify" style="line-height: 114%"><br/>
+<br/>
+</p>
+<p align="justify" style="line-height: 114%"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Trazabilidad
+completa en el código del proyecto:</b></font></font></p>
+<ol>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Definición
+	inicial (</b></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>App.xaml</b></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>):</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	Se declaran las 8 claves globales (</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorFondoPagina</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorFondoTarjeta</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoPrincipal</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoSecundario</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorFondoBoton</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoBoton</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorFondoBarraNavegacion</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	y </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoBarraNavegacion</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">)
+	con los valores iniciales del tema claro.</font></font></p>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Suscripción
+	en la vista (</b></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>MainPage.xaml</b></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>):</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	Todas las propiedades de color se enlazan mediante </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">{DynamicResource
+	...}</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">.
+	Destaca el uso de </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">&lt;Shell.TitleView&gt;</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	con un </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Label</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	vinculado a </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">ColorTextoBarraNavegacion</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">,
+	resolviendo la limitación nativa de </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Shell.TitleColor</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	para que la barra superior también cambie su color de texto
+	dinámicamente.</font></font></p>
+<li><p align="justify" style="line-height: 114%; border: none; padding: 0cm">
+<font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>Mutación
+	en tiempo de ejecución (</b></font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>MainPage.xaml.cs</b></font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt"><b>):</b></font></font><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	Al pulsar cualquiera de los botones, el manejador accede a
+	</font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">Application.Current?.Resources</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">
+	y sobrescribe cada clave (por ejemplo, </font></font><code class="western"><font face="Ubuntu"><font size="2" style="font-size: 10pt">recursos["ColorFondoPagina"]
+	= Color.FromArgb("#121212");</font></font></code><font face="Ubuntu"><font size="2" style="font-size: 10pt">),
+	disparando la notificación automática a todos los controles
+	suscritos.</font></font></p>
+</li></li></li></ol>
+<p align="justify" style="line-height: 100%; margin-bottom: 0cm"><br/>
+</p>
+</body>
+</html>

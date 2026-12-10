@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Anexo III · Asincronismo en patrón MVVM ([RelayCommand] e IsBusy) | Operaciones Asíncronas en .NET MAUI</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-barra-lateral: #0f172a;
+      --color-barra-texto: #cbd5e1;
+      --color-barra-activo: #c084fc;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-claro: #eff6ff;
+      --color-anexo: #7c3aed;
+      --color-anexo-oscuro: #5b21b6;
+      --color-anexo-claro: #f5f3ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-error: #dc2626;
+      --color-error-claro: #fef2f2;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-codigo-fondo: #0f172a;
+      --color-codigo-texto: #e2e8f0;
+      --ancho-barra: 305px;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.68;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Botón flotante para volver a mostrar la barra lateral */
+    .boton-mostrar-barra {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1050;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      transition: all 0.25s ease;
+    }
+
+    .boton-mostrar-barra:hover {
+      background: #1e293b;
+      border-color: #c084fc;
+    }
+
+    body.barra-oculta .boton-mostrar-barra {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Barra lateral izquierda */
+    .barra-lateral {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--ancho-barra);
+      height: 100vh;
+      background-color: var(--color-barra-lateral);
+      color: var(--color-barra-texto);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.05rem;
+      overflow-y: auto;
+      z-index: 950;
+      border-right: 1px solid #1e293b;
+      transition: transform 0.3s ease;
+    }
+
+    body.barra-oculta .barra-lateral {
+      transform: translateX(-100%);
+    }
+
+    .fila-control-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .etiqueta-modulo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.18);
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .boton-ocultar-barra {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .boton-ocultar-barra:hover {
+      background: rgba(192, 132, 252, 0.18);
+      color: #ffffff;
+      border-color: #c084fc;
+    }
+
+    .cabecera-barra {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cabecera-barra h2 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .cabecera-barra p {
+      font-size: 0.79rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+    }
+
+    .enlace-volver-indice {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      margin-bottom: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .enlace-volver-indice:hover {
+      background: rgba(192, 132, 252, 0.16);
+      border-color: rgba(192, 132, 252, 0.45);
+      color: #ffffff;
+    }
+
+    .titulo-grupo-nav {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 0.2rem 0 0.45rem 0.4rem;
+    }
+
+    .navegacion-indice {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      flex: 1;
+      margin: 0;
+    }
+
+    .navegacion-indice li {
+      margin: 0;
+    }
+
+    .navegacion-indice a {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      text-decoration: none;
+      color: var(--color-barra-texto);
+      font-size: 0.85rem;
+      padding: 0.52rem 0.7rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      line-height: 1.35;
+      border-left: 3px solid transparent;
+    }
+
+    .navegacion-indice a:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .navegacion-indice a.activo {
+      background-color: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      font-weight: 600;
+      border-left-color: #a855f7;
+    }
+
+    .num-apartado-nav {
+      font-weight: 700;
+      color: #c084fc;
+      min-width: 1.95rem;
+      flex-shrink: 0;
+    }
+
+    .pie-barra {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Contenido principal */
+    .contenido-principal {
+      margin-left: var(--ancho-barra);
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      padding: 2.3rem 3rem 5rem;
+      max-width: 1200px;
+      transition: margin-left 0.3s ease, max-width 0.3s ease;
+    }
+
+    body.barra-oculta .contenido-principal {
+      margin-left: 0;
+      max-width: 1340px;
+      padding-top: 3.6rem;
+    }
+
+    /* Migas de pan y cabecera del bloque */
+    .migas-pan {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 1rem;
+    }
+
+    .migas-pan a {
+      color: var(--color-anexo);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .migas-pan a:hover {
+      text-decoration: underline;
+    }
+
+    .cabecera-bloque {
+      background: linear-gradient(135deg, #0f172a 0%, #4c1d95 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2.2rem 2.5rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 12px 30px rgba(76, 29, 149, 0.16);
+    }
+
+    .etiqueta-bloque-hero {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f3e8ff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.72rem;
+      border-radius: 99px;
+      margin-bottom: 0.75rem;
+    }
+
+    .cabecera-bloque h1 {
+      font-size: 2rem;
+      line-height: 1.24;
+      margin-bottom: 0.7rem;
+      font-weight: 800;
+    }
+
+    .cabecera-bloque p {
+      color: #ede9fe;
+      font-size: 1.02rem;
+      max-width: 860px;
+      margin-bottom: 0;
+    }
+
+    /* Tarjetas de sección */
+    .tarjeta-seccion {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-top: 4px solid var(--color-anexo);
+      border-radius: var(--radio);
+      padding: 2rem 2.25rem;
+      margin-bottom: 1.95rem;
+      box-shadow: var(--sombra);
+      scroll-margin-top: 1.4rem;
+      max-width: 100%;
+    }
+
+    .encabezado-seccion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 2px solid #f1f5f9;
+    }
+
+    .titulo-seccion-izquierda {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .numero-apartado {
+      background: var(--color-anexo);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.28rem 0.68rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .encabezado-seccion h2 {
+      font-size: 1.4rem;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .etiqueta-objetivo {
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--color-anexo-claro);
+      color: var(--color-anexo-oscuro);
+      border: 1px solid #ddd6fe;
+      padding: 0.25rem 0.65rem;
+      border-radius: 99px;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      color: #0f172a;
+      margin: 1.35rem 0 0.55rem;
+    }
+
+    p {
+      margin-bottom: 0.95rem;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0 1.15rem 1.45rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    code.en-linea {
+      background: #f1f5f9;
+      color: #be123c;
+      padding: 0.13rem 0.42rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.87em;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Cajas de aviso pedagógico */
+    .caja-nota {
+      border-radius: 11px;
+      padding: 1.1rem 1.35rem;
+      margin: 1.25rem 0;
+      border-left: 5px solid var(--color-anexo);
+      background: var(--color-anexo-claro);
+    }
+
+    .caja-nota.exito {
+      border-left-color: var(--color-exito);
+      background: var(--color-exito-claro);
+    }
+
+    .caja-nota.aviso {
+      border-left-color: var(--color-aviso);
+      background: var(--color-aviso-claro);
+    }
+
+    .caja-nota.error {
+      border-left-color: var(--color-error);
+      background: var(--color-error-claro);
+    }
+
+    .titulo-nota {
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+      display: block;
+      color: #0f172a;
+    }
+
+    /* Rejillas */
+    .rejilla-dos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin: 1rem 0;
+    }
+
+    .rejilla-dos > div {
+      min-width: 0;
+    }
+
+    @media (max-width: 1080px) {
+      .rejilla-dos {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Bloques de código */
+    .contenedor-codigo {
+      background: var(--color-codigo-fondo);
+      border-radius: 12px;
+      margin: 1rem 0 1.35rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      max-width: 100%;
+    }
+
+    .cabecera-codigo {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.52rem 1rem;
+      font-size: 0.8rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .etiqueta-archivo-codigo {
+      color: #e2e8f0;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-lenguaje {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-right: 0.45rem;
+    }
+
+    .badge-cs {
+      background: rgba(192, 132, 252, 0.22);
+      color: #e9d5ff;
+    }
+
+    .badge-xaml {
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+    }
+
+    .badge-mal {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .badge-bien {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .btn-copiar {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+      transition: all 0.16s;
+    }
+
+    .btn-copiar:hover {
+      background: #c084fc;
+      color: #0f172a;
+      border-color: #c084fc;
+    }
+
+    pre {
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      max-width: 100%;
+      color: var(--color-codigo-texto);
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      line-height: 1.56;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .tp { color: #34d399; }
+    .st { color: #fbbf24; }
+    .cm { color: #64748b; font-style: italic; }
+    .mt { color: #c084fc; }
+    .at { color: #f472b6; }
+    .tg { color: #7dd3fc; }
+
+    /* Tablas comparativas */
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 11px;
+      border: 1px solid var(--color-borde);
+      margin: 1.1rem 0 1.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+    }
+
+    th {
+      background: #1e1b4b;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.76rem 1rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #faf8ff;
+    }
+
+    /* Diagrama MVVM */
+    .diagrama-mvvm {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 13px;
+      padding: 1.35rem 1.5rem;
+      margin: 1.15rem 0;
+      border: 1px solid #312e81;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 980px) {
+      .diagrama-mvvm {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .columna-mvvm {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .columna-mvvm h4 {
+      color: #d8b4fe;
+      font-size: 0.9rem;
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .columna-mvvm p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 0;
+      line-height: 1.45;
+    }
+
+    /* Simuladores interactivos */
+    .simulador-maui {
+      background: linear-gradient(180deg, #f5f3ff 0%, #f8fafc 100%);
+      border: 2px dashed #c4b5fd;
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      margin: 1.25rem 0 0.5rem;
+    }
+
+    .simulador-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .badge-sim {
+      background: #4c1d95;
+      color: #f3e8ff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ventana-mockup {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem;
+      max-width: 680px;
+      margin: 0 auto;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .panel-bindings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 0.95rem;
+    }
+
+    @media (max-width: 640px) {
+      .panel-bindings {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .tarjeta-prop {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.78rem;
+    }
+
+    .tarjeta-prop span.nombre-prop {
+      display: block;
+      color: #475569;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .valor-true {
+      color: #059669;
+      font-weight: 800;
+    }
+
+    .valor-false {
+      color: #dc2626;
+      font-weight: 800;
+    }
+
+    .fila-botones-sim {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .btn-maui {
+      background: var(--color-anexo);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-maui:hover:not(:disabled) {
+      background: var(--color-anexo-oscuro);
+    }
+
+    .btn-maui.peligro {
+      background: #dc2626;
+    }
+
+    .btn-maui.peligro:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-maui:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      opacity: 0.68;
+    }
+
+    .spinner-sim {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #e9d5ff;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: girar 0.75s linear infinite;
+      display: none;
+    }
+
+    .spinner-sim.visible {
+      display: inline-block;
+    }
+
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+
+    .consola-sim {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.81rem;
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+      min-height: 92px;
+      line-height: 1.5;
+    }
+
+    /* Navegación inferior entre bloques */
+    .pie-navegacion-bloque {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2.4rem;
+      padding-top: 1.5rem;
+      border-top: 2px solid var(--color-borde);
+    }
+
+    .btn-nav-pie {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.75rem 1.3rem;
+      border-radius: 10px;
+      transition: all 0.16s;
+    }
+
+    .btn-nav-pie.anterior {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-nav-pie.anterior:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-nav-pie.siguiente {
+      background: var(--color-anexo);
+      color: #ffffff;
+    }
+
+    .btn-nav-pie.siguiente:hover {
+      background: var(--color-anexo-oscuro);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 920px) {
+      .barra-lateral {
+        transform: translateX(-100%);
+      }
+      body.barra-movil-abierta .barra-lateral {
+        transform: translateX(0);
+      }
+      .contenido-principal {
+        margin-left: 0;
+        padding: 3.6rem 1.2rem 4rem;
+      }
+      .boton-mostrar-barra {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Botón flotante para mostrar barra lateral -->
+<button class="boton-mostrar-barra" id="botonMostrarBarra" title="Mostrar barra de navegación">
+    ☰ Apartados del Anexo III
+  </button>
+<!-- BARRA LATERAL -->
+<aside class="barra-lateral" id="barraLateral">
+<div class="fila-control-barra">
+<span class="etiqueta-modulo">Anexo III · Avanzado</span>
+<button class="boton-ocultar-barra" title="Ocultar barra lateral">
+        ◀ Ocultar
+      </button>
+</div>
+<div class="cabecera-barra">
+<h2>Asincronismo en MVVM</h2>
+<p>Operaciones Asíncronas en .NET MAUI</p>
+</div>
+<a class="enlace-volver-indice" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">
+<span>🏠</span>
+<span>Índice general del curso</span>
+</a>
+<div class="titulo-grupo-nav">Contenidos del Anexo III</div>
+<ul class="navegacion-indice" id="listaApartados">
+<li>
+<a class="activo" href="#sec-a3-1">
+<span class="num-apartado-nav">A3.1</span>
+<span>Del Code-Behind al patrón MVVM</span>
+</a>
+</li>
+<li>
+<a href="#sec-a3-2">
+<span class="num-apartado-nav">A3.2</span>
+<span>Comandos asíncronos con [RelayCommand]</span>
+</a>
+</li>
+<li>
+<a href="#sec-a3-3">
+<span class="num-apartado-nav">A3.3</span>
+<span>Estado de carga con IsBusy e IsNotBusy</span>
+</a>
+</li>
+<li>
+<a href="#sec-a3-4">
+<span class="num-apartado-nav">A3.4</span>
+<span>Ejemplo completo: ViewModel + XAML</span>
+</a>
+</li>
+<li>
+<a href="#sec-a3-5">
+<span class="num-apartado-nav">A3.5</span>
+<span>Buenas prácticas y errores frecuentes</span>
+</a>
+</li>
+</ul>
+<div class="pie-barra">
+      Desarrollo de Interfaces · 2º DAM<br/>
+      Anexo III · Arquitectura MVVM
+    </div>
+</aside>
+<!-- CONTENIDO PRINCIPAL -->
+<main class="contenido-principal">
+<!-- MIGAS DE PAN -->
+<nav class="migas-pan">
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">Inicio del curso</a>
+<span>›</span>
+<span>Anexo III · Traslado al patrón MVVM ([RelayCommand] e IsBusy)</span>
+</nav>
+<!-- CABECERA DEL ANEXO -->
+<header class="cabecera-bloque">
+<span class="etiqueta-bloque-hero">Anexo Avanzado III · Arquitectura limpia en .NET MAUI</span>
+<h1>Traslado de operaciones asíncronas al patrón MVVM (<code style="color:#f3e8ff;">[RelayCommand]</code> e <code style="color:#f3e8ff;">IsBusy</code>)</h1>
+<p>
+        Cómo migrar los manejadores <code style="color:#f3e8ff;">async void</code> del <em>Code-Behind</em> hacia
+        <em>ViewModels</em> desacoplados utilizando <code style="color:#f3e8ff;">CommunityToolkit.Mvvm</code>:
+        generación automática de <code style="color:#f3e8ff;">IAsyncRelayCommand</code>, protección nativa frente a
+        doble pulsación, cancelación declarativa y enlace de datos (<code style="color:#f3e8ff;">{Binding IsBusy}</code>).
+      </p>
+</header>
+<!-- APARTADO A3.1: DEL CODE-BEHIND AL PATRÓN MVVM -->
+<section class="tarjeta-seccion" id="sec-a3-1">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A3.1</span>
+<h2>Del <em>Code-Behind</em> al patrón MVVM en operaciones asíncronas</h2>
+</div>
+<span class="etiqueta-objetivo">Desacoplamiento Vista / Lógica</span>
+</div>
+<p>
+        En los bloques principales del curso hemos escrito la lógica asíncrona directamente en los eventos
+        <code class="en-linea">Clicked</code> del archivo <code class="en-linea">.xaml.cs</code> para centrarnos
+        en la mecánica de <code class="en-linea">async/await</code>, <code class="en-linea">Task</code> y los controles visuales.
+        En proyectos profesionales de .NET MAUI, esa responsabilidad se traslada al <strong>ViewModel</strong> mediante
+        el paquete oficial de Microsoft <code class="en-linea">CommunityToolkit.Mvvm</code>.
+      </p>
+<div class="diagrama-mvvm">
+<div class="columna-mvvm">
+<h4>1. View (.xaml) <span>UI</span></h4>
+<p>
+            No conoce cómo se obtienen los datos. Enlaza botones a comandos (<code style="color:#7dd3fc;">Command="{Binding CargarCommand}"</code>)
+            y controles visuales a propiedades (<code style="color:#7dd3fc;">IsRunning="{Binding IsBusy}"</code>).
+          </p>
+</div>
+<div class="columna-mvvm">
+<h4>2. ViewModel (.cs) <span>Estado</span></h4>
+<p>
+            Hereda de <code style="color:#34d399;">ObservableObject</code>. Expone propiedades reactivas con
+            <code style="color:#c084fc;">[ObservableProperty]</code> y acciones asíncronas con
+            <code style="color:#c084fc;">[RelayCommand]</code>.
+          </p>
+</div>
+<div class="columna-mvvm">
+<h4>3. Service / Model <span>Datos</span></h4>
+<p>
+            Ejecuta el acceso real a SQLite, ficheros o <code style="color:#34d399;">HttpClient</code> con
+            <code style="color:#c084fc;">ConfigureAwait(false)</code> y devuelve DTOs o entidades puras.
+          </p>
+</div>
+</div>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Aspecto técnico</th>
+<th>Enfoque Code-Behind (<code>.xaml.cs</code>)</th>
+<th>Enfoque MVVM (<code>CommunityToolkit.Mvvm</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Firma del disparador</strong></td>
+<td><code class="en-linea">private async void OnCargarClicked(...)</code></td>
+<td><code class="en-linea">[RelayCommand] private async Task CargarAsync()</code> (devuelve <code class="en-linea">Task</code> real, nunca <code class="en-linea">void</code>).</td>
+</tr>
+<tr>
+<td><strong>Control de doble clic</strong></td>
+<td>Manual: poner <code class="en-linea">btn.IsEnabled = false;</code> al inicio y <code class="en-linea">true</code> en <code class="en-linea">finally</code>.</td>
+<td><strong>Automático:</strong> <code class="en-linea">IAsyncRelayCommand</code> deshabilita el botón enlazado mientras la tarea está en ejecución.</td>
+</tr>
+<tr>
+<td><strong>Indicador de carga</strong></td>
+<td>Asignación imperativa: <code class="en-linea">spinner.IsRunning = true;</code></td>
+<td>Declarativo: <code class="en-linea">IsBusy = true;</code> notifica automáticamente a la vista vía <code class="en-linea">INotifyPropertyChanged</code>.</td>
+</tr>
+<tr>
+<td><strong>Pruebas unitarias</strong></td>
+<td>Difícil de probar sin instanciar la ventana gráfica.</td>
+<td>100 % testeable ejecutando <code class="en-linea">await vm.CargarCommand.ExecuteAsync(null);</code> desde xUnit/NUnit.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- APARTADO A3.2: [RELAYCOMMAND] -->
+<section class="tarjeta-seccion" id="sec-a3-2">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A3.2</span>
+<h2>Comandos asíncronos con <code class="en-linea">[RelayCommand]</code> (<code class="en-linea">IAsyncRelayCommand</code>)</h2>
+</div>
+<span class="etiqueta-objetivo">Source Generators</span>
+</div>
+<p>
+        Para que los generadores de código fuente (<em>Source Generators</em>) de <code class="en-linea">CommunityToolkit.Mvvm</code>
+        puedan crear las propiedades y comandos en tiempo de compilación, la clase del <em>ViewModel</em> debe declararse
+        con el modificador <code class="en-linea">partial</code> y heredar de <code class="en-linea">ObservableObject</code>.
+      </p>
+<p>
+        Al decorar un método <code class="en-linea">async Task</code> con <code class="en-linea">[RelayCommand]</code>, el compilador
+        genera automáticamente una propiedad pública eliminando el prefijo <code class="en-linea">On</code> (si lo hubiera)
+        y sustituyendo el sufijo <code class="en-linea">Async</code> por <code class="en-linea">Command</code>:
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Método escrito en el ViewModel</th>
+<th>Propiedad generada automáticamente</th>
+<th>Comportamiento integrado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="en-linea">[RelayCommand]<br/>private async Task SincronizarAsync()</code></td>
+<td><code class="en-linea">IAsyncRelayCommand SincronizarCommand</code></td>
+<td>Deshabilita el botón mientras se ejecuta (<code class="en-linea">AllowConcurrentExecutions = false</code> por defecto).</td>
+</tr>
+<tr>
+<td><code class="en-linea">[RelayCommand]<br/>private async Task EliminarTareaAsync(Tarea item)</code></td>
+<td><code class="en-linea">IAsyncRelayCommand&lt;Tarea&gt; EliminarTareaCommand</code></td>
+<td>Recibe el objeto seleccionado desde <code class="en-linea">CommandParameter="{Binding .}"</code> en XAML.</td>
+</tr>
+<tr>
+<td><code class="en-linea">[RelayCommand(IncludeCancelCommand = true)]<br/>private async Task DescargarAsync(CancellationToken ct)</code></td>
+<td><code class="en-linea">IAsyncRelayCommand DescargarCommand</code><br/><code class="en-linea">ICommand DescargarCancelCommand</code></td>
+<td>¡Crea <strong>dos comandos</strong>! Uno inicia la descarga inyectando el <code class="en-linea">CancellationToken</code> y el otro la cancela sin escribir ningún <code class="en-linea">CancellationTokenSource</code> manual.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="caja-nota exito">
+<span class="titulo-nota">Magia limpia: <code>[RelayCommand(IncludeCancelCommand = true)]</code></span>
+        Fíjate en la tercera fila de la tabla: si tu método asíncrono acepta un parámetro <code class="en-linea">CancellationToken ct</code>
+        y activas <code class="en-linea">IncludeCancelCommand = true</code>, el toolkit administra internamente el
+        <code class="en-linea">CancellationTokenSource</code>, habilita <code class="en-linea">DescargarCancelCommand</code>
+        solo mientras la tarea está corriendo y lo vuelve a deshabilitar al terminar o cancelarse.
+      </div>
+</section>
+<!-- APARTADO A3.3: ISBUSY E ISNOTBUSY -->
+<section class="tarjeta-seccion" id="sec-a3-3">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A3.3</span>
+<h2>Gestión de estado visual con <code class="en-linea">[ObservableProperty]</code> e <code class="en-linea">IsBusy</code></h2>
+</div>
+<span class="etiqueta-objetivo">Binding reactivo en UI</span>
+</div>
+<p>
+        Cuando una pantalla tiene <strong>varios botones o acciones</strong> (por ejemplo: <em>Sincronizar</em>,
+        <em>Guardar cambios</em> y <em>Borrar todo</em>), el bloqueo automático de un único comando no impide que el usuario
+        pulse otro botón distinto mientras el primero sigue trabajando. Para coordinar toda la vista se utiliza una
+        propiedad booleana compartida <code class="en-linea">IsBusy</code> junto con su inversa <code class="en-linea">IsNotBusy</code>:
+      </p>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Patrón estándar de IsBusy e IsNotBusy en un ViewModel base</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> CommunityToolkit.Mvvm.ComponentModel;
+
+<span class="kw">namespace</span> AppAsyncMaui.ViewModels;
+
+<span class="kw">public partial class</span> <span class="tp">BaseViewModel</span> : <span class="tp">ObservableObject</span>
+{
+    <span class="cm">// Genera automáticamente la propiedad pública 'IsBusy'</span>
+    <span class="cm">// y notifica también cuando cambia 'IsNotBusy'</span>
+    [<span class="tp">ObservableProperty</span>]
+    [<span class="tp">NotifyPropertyChangedFor</span>(<span class="kw">nameof</span>(IsNotBusy))]
+    <span class="kw">private bool</span> _isBusy;
+
+    [<span class="tp">ObservableProperty</span>]
+    <span class="kw">private string</span> _mensajeEstado = <span class="st">"Listo"</span>;
+
+    <span class="kw">public bool</span> IsNotBusy =&gt; !IsBusy;
+}</pre>
+</div>
+<p>
+        En la vista XAML, esta pareja de propiedades permite controlar simultáneamente cuatro elementos sin escribir ni una
+        sola línea de código en <code class="en-linea">.xaml.cs</code>:
+      </p>
+<ul>
+<li><code class="en-linea">&lt;ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" /&gt;</code> — muestra y anima el indicador de carga.</li>
+<li><code class="en-linea">&lt;RefreshView IsRefreshing="{Binding IsBusy}" Command="{Binding CargarTareasCommand}"&gt;</code> — sincroniza el gesto <em>pull-to-refresh</em> de la lista.</li>
+<li><code class="en-linea">&lt;Button Text="Guardar" Command="{Binding GuardarCommand}" IsEnabled="{Binding IsNotBusy}" /&gt;</code> — bloquea botones secundarios mientras hay una operación en curso.</li>
+<li><code class="en-linea">&lt;Label Text="{Binding MensajeEstado}" /&gt;</code> — informa del progreso o del resultado final.</li>
+</ul>
+</section>
+<!-- APARTADO A3.4: EJEMPLO COMPLETO INTEGRADO -->
+<section class="tarjeta-seccion" id="sec-a3-4">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A3.4</span>
+<h2>Ejemplo completo: ViewModel, XAML y Code-Behind limpio</h2>
+</div>
+<span class="etiqueta-objetivo">Arquitectura completa</span>
+</div>
+<p>
+        Observa cómo se conectan las tres piezas (<em>ViewModel</em>, <em>XAML</em> y <em>Code-Behind</em>) en una pantalla
+        real de gestión de tareas que consulta un servicio asíncrono, actualiza una <code class="en-linea">ObservableCollection&lt;Tarea&gt;</code>
+        y permite cancelar la operación en curso:
+      </p>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>ViewModels/TareasViewModel.cs</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> System.Collections.ObjectModel;
+<span class="kw">using</span> CommunityToolkit.Mvvm.ComponentModel;
+<span class="kw">using</span> CommunityToolkit.Mvvm.Input;
+<span class="kw">using</span> AppAsyncMaui.Models;
+<span class="kw">using</span> AppAsyncMaui.Services;
+
+<span class="kw">namespace</span> AppAsyncMaui.ViewModels;
+
+<span class="kw">public partial class</span> <span class="tp">TareasViewModel</span> : <span class="tp">BaseViewModel</span>
+{
+    <span class="kw">private readonly</span> <span class="tp">ITareasService</span> _tareasService;
+
+    <span class="kw">public</span> <span class="tp">ObservableCollection</span>&lt;<span class="tp">Tarea</span>&gt; Tareas { <span class="kw">get</span>; } = <span class="kw">new</span>();
+
+    [<span class="tp">ObservableProperty</span>]
+    <span class="kw">private string</span> _nuevoTitulo = <span class="tp">string</span>.Empty;
+
+    <span class="kw">public</span> <span class="mt">TareasViewModel</span>(<span class="tp">ITareasService</span> tareasService)
+    {
+        _tareasService = tareasService;
+    }
+
+    <span class="cm">// Genera 'CargarTareasCommand' y 'CargarTareasCancelCommand'</span>
+    [<span class="tp">RelayCommand</span>(IncludeCancelCommand = <span class="kw">true</span>)]
+    <span class="kw">private async</span> <span class="tp">Task</span> <span class="mt">CargarTareasAsync</span>(<span class="tp">CancellationToken</span> ct)
+    {
+        <span class="kw">if</span> (IsBusy) <span class="kw">return</span>;
+
+        IsBusy = <span class="kw">true</span>;
+        MensajeEstado = <span class="st">"Consultando tareas en el servidor..."</span>;
+
+        <span class="kw">try</span>
+        {
+            <span class="tp">List</span>&lt;<span class="tp">Tarea</span>&gt; datos = <span class="kw">await</span> _tareasService.<span class="mt">ObtenerTodasAsync</span>(ct);
+
+            Tareas.<span class="mt">Clear</span>();
+            <span class="kw">foreach</span> (<span class="kw">var</span> tarea <span class="kw">in</span> datos)
+            {
+                Tareas.<span class="mt">Add</span>(tarea);
+            }
+
+            MensajeEstado = $<span class="st">"Se cargaron {Tareas.Count} tareas correctamente."</span>;
+        }
+        <span class="kw">catch</span> (<span class="tp">OperationCanceledException</span>)
+        {
+            MensajeEstado = <span class="st">"Carga cancelada por el usuario."</span>;
+        }
+        <span class="kw">catch</span> (<span class="tp">Exception</span> ex)
+        {
+            MensajeEstado = $<span class="st">"Error al cargar: {ex.Message}"</span>;
+        }
+        <span class="kw">finally</span>
+        {
+            IsBusy = <span class="kw">false</span>;
+        }
+    }
+
+    <span class="cm">// Genera 'AgregarTareaCommand', vinculado a IsNotBusy</span>
+    [<span class="tp">RelayCommand</span>(CanExecute = <span class="kw">nameof</span>(IsNotBusy))]
+    <span class="kw">private async</span> <span class="tp">Task</span> <span class="mt">AgregarTareaAsync</span>()
+    {
+        <span class="kw">if</span> (<span class="tp">string</span>.<span class="mt">IsNullOrWhiteSpace</span>(NuevoTitulo)) <span class="kw">return</span>;
+
+        IsBusy = <span class="kw">true</span>;
+        <span class="kw">try</span>
+        {
+            <span class="kw">var</span> creada = <span class="kw">await</span> _tareasService.<span class="mt">CrearAsync</span>(NuevoTitulo.<span class="mt">Trim</span>());
+            Tareas.<span class="mt">Insert</span>(0, creada);
+            NuevoTitulo = <span class="tp">string</span>.Empty;
+            MensajeEstado = <span class="st">"Tarea añadida."</span>;
+        }
+        <span class="kw">finally</span>
+        {
+            IsBusy = <span class="kw">false</span>;
+        }
+    }
+}</pre>
+</div>
+<div class="rejilla-dos">
+<div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-xaml">XAML</span>Views/TareasPage.xaml</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="tg">&lt;ContentPage</span> <span class="at">xmlns</span>=<span class="st">"http://schemas.microsoft.com/dotnet/2021/maui"</span>
+             <span class="at">xmlns:x</span>=<span class="st">"http://schemas.microsoft.com/winfx/2009/xaml"</span>
+             <span class="at">xmlns:vm</span>=<span class="st">"clr-namespace:AppAsyncMaui.ViewModels"</span>
+             <span class="at">x:Class</span>=<span class="st">"AppAsyncMaui.Views.TareasPage"</span>
+             <span class="at">x:DataType</span>=<span class="st">"vm:TareasViewModel"</span>
+             <span class="at">Title</span>=<span class="st">"Tareas MVVM"</span><span class="tg">&gt;</span>
+
+  <span class="tg">&lt;VerticalStackLayout</span> <span class="at">Padding</span>=<span class="st">"20"</span> <span class="at">Spacing</span>=<span class="st">"12"</span><span class="tg">&gt;</span>
+
+    <span class="tg">&lt;HorizontalStackLayout</span> <span class="at">Spacing</span>=<span class="st">"10"</span><span class="tg">&gt;</span>
+      <span class="tg">&lt;Button</span> <span class="at">Text</span>=<span class="st">"Sincronizar"</span>
+              <span class="at">Command</span>=<span class="st">"{Binding CargarTareasCommand}"</span> <span class="tg">/&gt;</span>
+
+      <span class="cm">&lt;!-- Se habilita solo mientras CargarTareasCommand corre --&gt;</span>
+      <span class="tg">&lt;Button</span> <span class="at">Text</span>=<span class="st">"Cancelar"</span>
+              <span class="at">Command</span>=<span class="st">"{Binding CargarTareasCancelCommand}"</span>
+              <span class="at">BackgroundColor</span>=<span class="st">"#DC2626"</span> <span class="tg">/&gt;</span>
+
+      <span class="tg">&lt;ActivityIndicator</span> <span class="at">IsRunning</span>=<span class="st">"{Binding IsBusy}"</span>
+                         <span class="at">IsVisible</span>=<span class="st">"{Binding IsBusy}"</span> <span class="tg">/&gt;</span>
+    <span class="tg">&lt;/HorizontalStackLayout&gt;</span>
+
+    <span class="tg">&lt;Label</span> <span class="at">Text</span>=<span class="st">"{Binding MensajeEstado}"</span>
+           <span class="at">FontAttributes</span>=<span class="st">"Italic"</span> <span class="tg">/&gt;</span>
+
+    <span class="tg">&lt;CollectionView</span> <span class="at">ItemsSource</span>=<span class="st">"{Binding Tareas}"</span> <span class="tg">/&gt;</span>
+
+  <span class="tg">&lt;/VerticalStackLayout&gt;</span>
+<span class="tg">&lt;/ContentPage&gt;</span></pre>
+</div>
+</div>
+<div>
+<div class="contenedor-codigo">
+<div class="cabecera-codigo">
+<span class="etiqueta-archivo-codigo"><span class="badge-lenguaje badge-cs">C#</span>Views/TareasPage.xaml.cs · Code-Behind mínimo</span>
+<button class="btn-copiar">Copiar</button>
+</div>
+<pre><span class="kw">using</span> AppAsyncMaui.ViewModels;
+
+<span class="kw">namespace</span> AppAsyncMaui.Views;
+
+<span class="kw">public partial class</span> <span class="tp">TareasPage</span> : <span class="tp">ContentPage</span>
+{
+    <span class="kw">public</span> <span class="mt">TareasPage</span>(<span class="tp">TareasViewModel</span> viewModel)
+    {
+        <span class="mt">InitializeComponent</span>();
+        <span class="cm">// Toda la lógica asíncrona vive en el ViewModel</span>
+        BindingContext = viewModel;
+    }
+}</pre>
+</div>
+<div class="caja-nota" style="margin-top:0.5rem;">
+<span class="titulo-nota">Registro en MauiProgram.cs</span>
+            Recuerda registrar tanto el servicio como el <em>ViewModel</em> y la página:
+            <br/><code class="en-linea">builder.Services.AddSingleton&lt;ITareasService, TareasService&gt;();</code>
+<br/><code class="en-linea">builder.Services.AddTransient&lt;TareasViewModel&gt;();</code>
+<br/><code class="en-linea">builder.Services.AddTransient&lt;TareasPage&gt;();</code>
+</div>
+</div>
+</div>
+<!-- Simulador interactivo MVVM -->
+<div class="simulador-maui">
+<div class="simulador-cabecera">
+<span class="badge-sim">Laboratorio interactivo · Bindings MVVM en tiempo real</span>
+<span style="font-size:0.83rem; color:#475569;">Observa cómo cambian automáticamente <code>IsBusy</code>, <code>IsNotBusy</code> y el estado de los comandos</span>
+</div>
+<div class="ventana-mockup">
+<div class="panel-bindings">
+<div class="tarjeta-prop">
+<span class="nombre-prop">IsBusy</span>
+<span class="valor-false" id="valIsBusy">false</span>
+</div>
+<div class="tarjeta-prop">
+<span class="nombre-prop">IsNotBusy</span>
+<span class="valor-true" id="valIsNotBusy">true</span>
+</div>
+<div class="tarjeta-prop">
+<span class="nombre-prop">CancelCommand.CanExecute</span>
+<span class="valor-false" id="valCancelCan">false</span>
+</div>
+</div>
+<div class="fila-botones-sim">
+<button class="btn-maui" id="btnMvvmCargar">CargarTareasCommand</button>
+<button class="btn-maui" id="btnMvvmAgregar">AgregarTareaCommand (IsNotBusy)</button>
+<button class="btn-maui peligro" disabled="" id="btnMvvmCancelar">CargarTareasCancelCommand</button>
+<span class="spinner-sim" id="spinnerMvvm" title="ActivityIndicator IsRunning={Binding IsBusy}"></span>
+</div>
+<div class="consola-sim" id="consolaMvvm">[MensajeEstado]: Listo. Pulsa CargarTareasCommand (tarda 2.4 s) e intenta pulsar otros botones o Cancelar.</div>
+</div>
+</div>
+</section>
+<!-- APARTADO A3.5: BUENAS PRÁCTICAS Y ERRORES FRECUENTES -->
+<section class="tarjeta-seccion" id="sec-a3-5">
+<div class="encabezado-seccion">
+<div class="titulo-seccion-izquierda">
+<span class="numero-apartado">A3.5</span>
+<h2>Buenas prácticas y errores frecuentes en MVVM asíncrono</h2>
+</div>
+<span class="etiqueta-objetivo">Calidad de código</span>
+</div>
+<ol>
+<li>
+<strong>Sincronizar <code>CanExecute</code> cuando cambia <code>IsBusy</code>:</strong>
+          Si decoras otro comando con <code class="en-linea">[RelayCommand(CanExecute = nameof(IsNotBusy))]</code>,
+          añade también <code class="en-linea">[NotifyCanExecuteChangedFor(nameof(AgregarTareaCommand))]</code> sobre el campo
+          <code class="en-linea">_isBusy</code> para que la interfaz reevalúe automáticamente si el botón debe habilitarse o deshabilitarse.
+        </li>
+<li>
+<strong>No referenciar controles ni <code class="en-linea">DisplayAlert</code> directamente en el ViewModel:</strong>
+          Un <em>ViewModel</em> limpio nunca debe importar <code class="en-linea">Microsoft.Maui.Controls</code> para manipular
+          un <code class="en-linea">Label</code> o invocar <code class="en-linea">this.DisplayAlert(...)</code> (de hecho, no hereda de <code class="en-linea">Page</code>).
+          Si necesitas pedir confirmación al usuario, inyecta una interfaz propia <code class="en-linea">IDialogService</code> que envuelva
+          <code class="en-linea">Shell.Current.DisplayAlert(...)</code>.
+        </li>
+<li>
+<strong>Cargar datos al aparecer la página sin usar <code class="en-linea">async void</code> en el constructor:</strong>
+          Nunca lances una operación larga sin esperar dentro del constructor del <em>ViewModel</em>. En su lugar,
+          en XAML usa <code class="en-linea">EventToCommandBehavior</code> (de <code class="en-linea">CommunityToolkit.Maui</code>)
+          conectado al evento <code class="en-linea">Appearing</code> de la <code class="en-linea">ContentPage</code> para disparar
+          <code class="en-linea">CargarTareasCommand</code> de forma declarativa.
+        </li>
+<li>
+<strong>Modificar <code class="en-linea">ObservableCollection&lt;T&gt;</code> siempre en el hilo principal:</strong>
+          Si tu método del <em>ViewModel</em> utiliza <code class="en-linea">ConfigureAwait(false)</code> en una llamada intermedia,
+          asegúrate de regresar al hilo principal (<code class="en-linea">MainThread.InvokeOnMainThreadAsync</code>) antes de llamar
+          a <code class="en-linea">Tareas.Add(...)</code> o <code class="en-linea">Tareas.Clear()</code>, ya que la colección lanza
+          eventos <code class="en-linea">CollectionChanged</code> directamente hacia el <code class="en-linea">CollectionView</code>.
+        </li>
+</ol>
+<div class="caja-nota exito">
+<span class="titulo-nota">Cierre de los Anexos Avanzados</span>
+        Con este tercer anexo completas la transición desde los fundamentos de <code class="en-linea">async/await</code> en
+        <em>Code-Behind</em> hasta una arquitectura profesional en .NET MAUI basada en inyección de dependencias,
+        <code class="en-linea">IHttpClientFactory</code>, control explícito de hilos con <code class="en-linea">MainThread</code> y
+        comandos reactivos en MVVM.
+      </div>
+</section>
+<!-- NAVEGACIÓN ENTRE BLOQUES -->
+<nav class="pie-navegacion-bloque">
+<a class="btn-nav-pie anterior" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo2_apis_httpclient.html">← Anexo II · Consumo avanzado de APIs REST</a>
+<a class="btn-nav-pie siguiente" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/indiceAsync.html">Volver al índice general del curso 🏠</a>
+</nav>
+</main>
+
+</body>
+</html>

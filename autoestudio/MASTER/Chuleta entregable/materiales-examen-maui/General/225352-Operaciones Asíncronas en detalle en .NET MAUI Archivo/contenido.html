@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Operaciones Asíncronas en .NET MAUI · Desarrollo de Interfaces (2º DAM)</title>
+<style>
+    :root {
+      --color-fondo: #f8fafc;
+      --color-superficie: #ffffff;
+      --color-barra-lateral: #0f172a;
+      --color-barra-texto: #cbd5e1;
+      --color-barra-activo: #38bdf8;
+      --color-texto: #1e293b;
+      --color-texto-suave: #475569;
+      --color-borde: #e2e8f0;
+      --color-primario: #2563eb;
+      --color-primario-claro: #eff6ff;
+      --color-exito: #059669;
+      --color-exito-claro: #ecfdf5;
+      --color-aviso: #d97706;
+      --color-aviso-claro: #fffbeb;
+      --color-anexo: #7c3aed;
+      --color-anexo-claro: #f5f3ff;
+      --ancho-barra: 305px;
+      --radio: 14px;
+      --sombra: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+      background-color: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.65;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Botón flotante para volver a mostrar la barra lateral */
+    .boton-mostrar-barra {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1050;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      transition: all 0.25s ease;
+    }
+
+    .boton-mostrar-barra:hover {
+      background: #1e293b;
+      border-color: #38bdf8;
+    }
+
+    body.barra-oculta .boton-mostrar-barra {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Barra lateral izquierda */
+    .barra-lateral {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--ancho-barra);
+      height: 100vh;
+      background-color: var(--color-barra-lateral);
+      color: var(--color-barra-texto);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem 1.05rem;
+      overflow-y: auto;
+      z-index: 950;
+      border-right: 1px solid #1e293b;
+      transition: transform 0.3s ease;
+    }
+
+    body.barra-oculta .barra-lateral {
+      transform: translateX(-100%);
+    }
+
+    .fila-control-barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .etiqueta-modulo {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 0.24rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .boton-ocultar-barra {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .boton-ocultar-barra:hover {
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .cabecera-barra {
+      padding-bottom: 0.9rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .cabecera-barra h2 {
+      font-size: 1.02rem;
+      color: #f8fafc;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .cabecera-barra p {
+      font-size: 0.79rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+
+    .titulo-grupo-nav {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 0.65rem 0 0.35rem 0.5rem;
+    }
+
+    .navegacion-indice {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+      flex: 1;
+    }
+
+    .navegacion-indice a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--color-barra-texto);
+      font-size: 0.84rem;
+      padding: 0.48rem 0.68rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      line-height: 1.32;
+      border-left: 3px solid transparent;
+    }
+
+    .navegacion-indice a:hover {
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    .navegacion-indice a.activo {
+      background-color: rgba(56, 189, 248, 0.15);
+      color: var(--color-barra-activo);
+      font-weight: 600;
+      border-left-color: var(--color-barra-activo);
+    }
+
+    .enlace-izquierda {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .num-bloque {
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 1.55rem;
+    }
+
+    .num-anexo {
+      font-weight: 700;
+      color: #c084fc;
+      min-width: 1.55rem;
+    }
+
+    .badge-nav {
+      font-size: 0.65rem;
+      padding: 0.12rem 0.42rem;
+      border-radius: 99px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-actual {
+      background: rgba(56, 189, 248, 0.25);
+      color: #7dd3fc;
+    }
+
+    .badge-taller {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .badge-avanzado {
+      background: rgba(192, 132, 252, 0.22);
+      color: #d8b4fe;
+    }
+
+    .pie-barra {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: #64748b;
+    }
+
+    /* Contenido principal */
+    .contenido-principal {
+      margin-left: var(--ancho-barra);
+      flex: 1;
+      padding: 2.3rem 3rem 5rem;
+      max-width: 1220px;
+      transition: margin-left 0.3s ease, max-width 0.3s ease;
+    }
+
+    body.barra-oculta .contenido-principal {
+      margin-left: 0;
+      max-width: 1360px;
+      padding-top: 3.6rem;
+    }
+
+    /* Hero / Portada */
+    .cabecera-curso {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 62%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 2.5rem 2.7rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    .etiqueta-superior {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #bae6fd;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.28rem 0.75rem;
+      border-radius: 99px;
+      margin-bottom: 0.85rem;
+    }
+
+    .cabecera-curso h1 {
+      font-size: 2.15rem;
+      line-height: 1.22;
+      margin-bottom: 0.85rem;
+      font-weight: 800;
+    }
+
+    .cabecera-curso p {
+      color: #e2e8f0;
+      font-size: 1.04rem;
+      max-width: 860px;
+      margin-bottom: 1.4rem;
+    }
+
+    .botones-hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      transition: all 0.18s;
+    }
+
+    .btn-hero.primario {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-hero.primario:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+    }
+
+    .btn-hero.secundario {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-hero.secundario:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Enfoque pedagógico */
+    .rejilla-enfoque {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      margin-bottom: 2.1rem;
+    }
+
+    @media (max-width: 960px) {
+      .rejilla-enfoque {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tarjeta-enfoque {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--sombra);
+    }
+
+    .tarjeta-enfoque .icono-enfoque {
+      font-size: 1.5rem;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .tarjeta-enfoque h3 {
+      font-size: 1.04rem;
+      color: #0f172a;
+      margin-bottom: 0.4rem;
+    }
+
+    .tarjeta-enfoque p {
+      font-size: 0.9rem;
+      color: var(--color-texto-suave);
+    }
+
+    /* Títulos de sección */
+    .cabecera-seccion-indice {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.6rem;
+      margin: 2rem 0 1.1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid var(--color-borde);
+    }
+
+    .cabecera-seccion-indice h2 {
+      font-size: 1.45rem;
+      color: #0f172a;
+    }
+
+    .cabecera-seccion-indice span {
+      font-size: 0.86rem;
+      color: var(--color-texto-suave);
+      font-weight: 600;
+    }
+
+    /* Tarjetas de bloques principales */
+    .rejilla-bloques {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .tarjeta-bloque {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-top: 4px solid var(--color-primario);
+      border-radius: var(--radio);
+      padding: 1.5rem 1.6rem;
+      box-shadow: var(--sombra);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tarjeta-bloque:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+    }
+
+    .tarjeta-bloque.taller {
+      border-top-color: var(--color-exito);
+    }
+
+    .tarjeta-bloque.anexo {
+      border-top-color: var(--color-anexo);
+      background: #fcfaff;
+    }
+
+    .meta-tarjeta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.7rem;
+    }
+
+    .etiqueta-bloque {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.62rem;
+      border-radius: 6px;
+      background: var(--color-primario-claro);
+      color: var(--color-primario);
+    }
+
+    .tarjeta-bloque.taller .etiqueta-bloque {
+      background: var(--color-exito-claro);
+      color: var(--color-exito);
+    }
+
+    .tarjeta-bloque.anexo .etiqueta-bloque {
+      background: var(--color-anexo-claro);
+      color: var(--color-anexo);
+    }
+
+    .archivo-destino {
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.74rem;
+      color: #64748b;
+    }
+
+    .tarjeta-bloque h3 {
+      font-size: 1.18rem;
+      color: #0f172a;
+      margin-bottom: 0.55rem;
+      line-height: 1.32;
+    }
+
+    .tarjeta-bloque p {
+      font-size: 0.91rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 0.95rem;
+    }
+
+    .lista-contenidos-bloque {
+      list-style: none;
+      margin-bottom: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.36rem;
+    }
+
+    .lista-contenidos-bloque li {
+      font-size: 0.85rem;
+      color: #334155;
+      padding-left: 1.15rem;
+      position: relative;
+    }
+
+    .lista-contenidos-bloque li::before {
+      content: "•";
+      color: var(--color-primario);
+      font-weight: 800;
+      position: absolute;
+      left: 0;
+    }
+
+    .tarjeta-bloque.taller .lista-contenidos-bloque li::before {
+      color: var(--color-exito);
+    }
+
+    .tarjeta-bloque.anexo .lista-contenidos-bloque li::before {
+      color: var(--color-anexo);
+    }
+
+    .btn-abrir-bloque {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.62rem 1rem;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      transition: all 0.16s;
+    }
+
+    .btn-abrir-bloque:hover {
+      background: var(--color-primario);
+      color: #ffffff;
+      border-color: var(--color-primario);
+    }
+
+    .tarjeta-bloque.taller .btn-abrir-bloque:hover {
+      background: var(--color-exito);
+      border-color: var(--color-exito);
+    }
+
+    .tarjeta-bloque.anexo .btn-abrir-bloque:hover {
+      background: var(--color-anexo);
+      border-color: var(--color-anexo);
+    }
+
+    /* Tabla mapa rápido de operaciones en MAUI */
+    .seccion-mapa-rapido {
+      background: var(--color-superficie);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio);
+      padding: 1.8rem 2rem;
+      margin-top: 2rem;
+      box-shadow: var(--sombra);
+    }
+
+    .seccion-mapa-rapido h2 {
+      font-size: 1.32rem;
+      color: #0f172a;
+      margin-bottom: 0.45rem;
+    }
+
+    .seccion-mapa-rapido p {
+      font-size: 0.93rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 1.1rem;
+    }
+
+    .contenedor-tabla {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--color-borde);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 0.78rem 1rem;
+      font-weight: 700;
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--color-borde);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    code.en-linea {
+      background: #f1f5f9;
+      color: #be123c;
+      padding: 0.12rem 0.4rem;
+      border-radius: 5px;
+      font-family: 'Cascadia Code', Consolas, Monaco, monospace;
+      font-size: 0.86em;
+      border: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 920px) {
+      .barra-lateral {
+        transform: translateX(-100%);
+      }
+      body.barra-movil-abierta .barra-lateral {
+        transform: translateX(0);
+      }
+      .contenido-principal {
+        margin-left: 0;
+        padding: 3.6rem 1.2rem 4rem;
+      }
+      .boton-mostrar-barra {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Botón flotante para mostrar barra lateral -->
+<button class="boton-mostrar-barra" id="botonMostrarBarra" title="Mostrar barra de navegación">
+    ☰ Índice del Curso
+  </button>
+<!-- BARRA LATERAL -->
+<aside class="barra-lateral" id="barraLateral">
+<div class="fila-control-barra">
+<span class="etiqueta-modulo">2º DAM · Interfaces</span>
+<button class="boton-ocultar-barra" title="Ocultar barra lateral">
+        ◀ Ocultar
+      </button>
+</div>
+<div class="cabecera-barra">
+<h2>Operaciones Asíncronas en .NET MAUI</h2>
+<p>Guía práctica con Code-Behind</p>
+</div>
+<div class="titulo-grupo-nav">Temario principal (6 Bloques)</div>
+<ul class="navegacion-indice" id="listaNavegacion">
+<li>
+<a class="activo" href="#inicio-curso">
+<span class="enlace-izquierda"><span class="num-bloque">🏠</span><span>Índice general del curso</span></span>
+<span class="badge-nav badge-actual">Inicio</span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque1_bloqueo_interfaz.html">
+<span class="enlace-izquierda"><span class="num-bloque">B1</span><span>El bloqueo de la interfaz</span></span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque2_fundamentos_async.html">
+<span class="enlace-izquierda"><span class="num-bloque">B2</span><span>Fundamentos de async / await</span></span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque3_feedback_ui_ciclo_vida.html">
+<span class="enlace-izquierda"><span class="num-bloque">B3</span><span>Feedback visual y ciclo de vida</span></span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque4_ficheros_sqlite.html">
+<span class="enlace-izquierda"><span class="num-bloque">B4</span><span>Ficheros y bases de datos SQLite</span></span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque5_taller_ejemplos.html">
+<span class="enlace-izquierda"><span class="num-bloque">B5</span><span>Buenas prácticas y reto final</span></span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque6_ejemplos_comentados.html">
+<span class="enlace-izquierda"><span class="num-bloque">B6</span><span>Taller de ejemplos prácticos</span></span>
+<span class="badge-nav badge-taller">Taller</span>
+</a>
+</li>
+<div class="titulo-grupo-nav">Anexos avanzados (Opcionales)</div>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo1_hilos_rendimiento.html">
+<span class="enlace-izquierda"><span class="num-anexo">A1</span><span>Hilos, MainThread y Task.Run</span></span>
+<span class="badge-nav badge-avanzado">Anexo</span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo2_apis_httpclient.html">
+<span class="enlace-izquierda"><span class="num-anexo">A2</span><span>Consumo avanzado de APIs REST</span></span>
+<span class="badge-nav badge-avanzado">Anexo</span>
+</a>
+</li>
+<li>
+<a href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo3_ampliacion_mvvm.html">
+<span class="enlace-izquierda"><span class="num-anexo">A3</span><span>Asincronismo en patrón MVVM</span></span>
+<span class="badge-nav badge-avanzado">Anexo</span>
+</a>
+</li>
+</ul>
+<div class="pie-barra">
+      Desarrollo de Interfaces · 2º DAM<br/>
+      Enfoque práctico en ContentPage (.xaml.cs)
+    </div>
+</aside>
+<!-- CONTENIDO PRINCIPAL -->
+<main class="contenido-principal" id="inicio-curso">
+<!-- CABECERA DEL CURSO -->
+<header class="cabecera-curso">
+<span class="etiqueta-superior">Desarrollo de Interfaces · 2º DAM · .NET MAUI</span>
+<h1>Operaciones Asíncronas en .NET MAUI sin bloquear la interfaz</h1>
+<p>
+        Curso práctico centrado en la experiencia de usuario, la respuesta visual de los controles y el acceso
+        asíncrono a <strong>ficheros locales</strong> y <strong>bases de datos SQLite</strong> directamente desde el código
+        subyacente (<code style="color:#fff">.xaml.cs</code>), dejando la programación concurrente de bajo nivel para otros módulos.
+      </p>
+<div class="botones-hero">
+<a class="btn-hero primario" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque1_bloqueo_interfaz.html">
+          Comenzar por el Bloque 1 →
+        </a>
+<a class="btn-hero secundario" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque6_ejemplos_comentados.html">
+          Ir al Taller de Ejemplos Prácticos
+        </a>
+</div>
+</header>
+<!-- ENFOQUE DEL MÓDULO -->
+<section class="rejilla-enfoque">
+<div class="tarjeta-enfoque">
+<span class="icono-enfoque">🎨</span>
+<h3>Orientado a Interfaces (DI)</h3>
+<p>
+          El objetivo no es gestionar hilos a bajo nivel, sino evitar que la ventana se congele y ofrecer
+          <em>feedback</em> visual claro (<code class="en-linea">ActivityIndicator</code>, <code class="en-linea">ProgressBar</code>, alertas).
+        </p>
+</div>
+<div class="tarjeta-enfoque">
+<span class="icono-enfoque">💾</span>
+<h3>Ficheros y SQLite Local</h3>
+<p>
+          Aplicamos <code class="en-linea">async / await</code> en las operaciones reales más habituales de una app multiplataforma:
+          lectura/escritura de archivos y consultas CRUD en SQLite.
+        </p>
+</div>
+<div class="tarjeta-enfoque">
+<span class="icono-enfoque">🧩</span>
+<h3>Directo en Code-Behind (.xaml.cs)</h3>
+<p>
+          Todos los bloques principales trabajan directamente sobre <code class="en-linea">ContentPage</code> y eventos de controles,
+          dejando el patrón MVVM y los hilos avanzados en anexos opcionales.
+        </p>
+</div>
+</section>
+<!-- BLOQUES PRINCIPALES -->
+<div class="cabecera-seccion-indice">
+<h2>Bloques troncales del curso</h2>
+<span>6 unidades prácticas · Code-Behind en .NET MAUI</span>
+</div>
+<section class="rejilla-bloques">
+<!-- BLOQUE 1 -->
+<article class="tarjeta-bloque">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Bloque 1</span>
+<span class="archivo-destino">bloque1_bloqueo_interfaz.html</span>
+</div>
+<h3>1. El bloqueo de la interfaz y el hilo principal</h3>
+<p>
+            Por qué una operación lenta detiene el dibujado de la pantalla y cómo mantener la fluidez visual en aplicaciones de escritorio y móvil.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>El hilo de interfaz (<em>UI Thread</em>) y el refresco de pantalla.</li>
+<li>Diferencia entre bloqueo síncrono y espera asíncrona.</li>
+<li>Simulador interactivo de congelación vs. fluidez.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque1_bloqueo_interfaz.html">Abrir Bloque 1 →</a>
+</article>
+<!-- BLOQUE 2 -->
+<article class="tarjeta-bloque">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Bloque 2</span>
+<span class="archivo-destino">bloque2_fundamentos_async.html</span>
+</div>
+<h3>2. Fundamentos esenciales de <code class="en-linea">async</code> y <code class="en-linea">await</code></h3>
+<p>
+            Las piezas mínimas e imprescindibles de C# para esperar operaciones lentas sin detener la respuesta de los controles.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Qué representan <code class="en-linea">Task</code> y <code class="en-linea">Task&lt;T&gt;</code>.</li>
+<li>Cómo <code class="en-linea">await</code> libera el hilo principal y reanuda después.</li>
+<li>Por qué <code class="en-linea">async void</code> se usa solo en eventos (<code class="en-linea">Clicked</code>, <code class="en-linea">TextChanged</code>).</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque2_fundamentos_async.html">Abrir Bloque 2 →</a>
+</article>
+<!-- BLOQUE 3 -->
+<article class="tarjeta-bloque">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Bloque 3</span>
+<span class="archivo-destino">bloque3_feedback_ui_ciclo_vida.html</span>
+</div>
+<h3>3. <em>Feedback</em> visual, controles y ciclo de vida</h3>
+<p>
+            Diseño de interfaces que informan al usuario durante la espera y protegen los controles frente a pulsaciones repetidas.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li><code class="en-linea">ActivityIndicator</code>, <code class="en-linea">ProgressBar</code> y <code class="en-linea">RefreshView</code>.</li>
+<li>Deshabilitar botones y restaurar estado con <code class="en-linea">try - catch - finally</code>.</li>
+<li>Diálogos (<code class="en-linea">DisplayAlert</code>), navegación, animaciones (<code class="en-linea">FadeTo</code>) y <code class="en-linea">OnAppearing</code>.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque3_feedback_ui_ciclo_vida.html">Abrir Bloque 3 →</a>
+</article>
+<!-- BLOQUE 4 -->
+<article class="tarjeta-bloque">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Bloque 4</span>
+<span class="archivo-destino">bloque4_ficheros_sqlite.html</span>
+</div>
+<h3>4. Acceso asíncrono a ficheros y bases de datos</h3>
+<p>
+            Persistencia local sin congelar la interfaz: lectura/escritura en almacenamiento de la app y operaciones CRUD en SQLite.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Ficheros con <code class="en-linea">FileSystem.AppDataDirectory</code>, <code class="en-linea">File.ReadAllTextAsync</code> y <code class="en-linea">FileStream</code>.</li>
+<li>Selección de archivos con <code class="en-linea">FilePicker</code> y <code class="en-linea">MediaPicker</code>.</li>
+<li>SQLite asíncrono (<code class="en-linea">SqliteConnection</code> y <code class="en-linea">SQLiteAsyncConnection</code>) volcado a listas.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque4_ficheros_sqlite.html">Abrir Bloque 4 →</a>
+</article>
+<!-- BLOQUE 5 -->
+<article class="tarjeta-bloque">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Bloque 5</span>
+<span class="archivo-destino">bloque5_taller_ejemplos.html</span>
+</div>
+<h3>5. Buenas prácticas, paralelismo y reto final</h3>
+<p>
+            Cómo evitar los anti-patrones habituales en <code class="en-linea">async/await</code>, acelerar cargas múltiples y resolver un proyecto integrador <em>Offline-First</em>.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Los 5 anti-patrones que debes evitar (<code class="en-linea">.Result</code>, <code class="en-linea">async void</code>, UI en hilos).</li>
+<li>Cancelación de búsquedas con <code class="en-linea">CancellationTokenSource</code> y <code class="en-linea">Task.WhenAll</code>.</li>
+<li>Laboratorio secuencial vs. paralelo y reto final <em>Offline-First</em>.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque5_taller_ejemplos.html">Abrir Bloque 5 →</a>
+</article>
+<!-- BLOQUE 6 (TALLER DE EJEMPLOS PRÁCTICOS) -->
+<article class="tarjeta-bloque taller">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Bloque 6 · Taller práctico</span>
+<span class="archivo-destino">bloque6_ejemplos_comentados.html</span>
+</div>
+<h3>6. Taller de ejemplos prácticos comentados</h3>
+<p>
+            Recopilación estructurada y explicada paso a paso de los ejemplos de referencia (XAML + Code-Behind) listos para probar y adaptar en tus prácticas.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Ejemplo 1: Carga básica con botón, <code class="en-linea">ActivityIndicator</code> y gestión de errores.</li>
+<li>Ejemplo 2: Descarga con barra de progreso (<code class="en-linea">ProgressBar</code>) en tiempo real.</li>
+<li>Ejemplo 3: Tareas múltiples (<code class="en-linea">Task.WhenAll</code> y encadenadas) y cancelación (<code class="en-linea">CancellationToken</code>).</li>
+<li>Ejemplo 4: Agenda CRUD completa en SQLite local y decálogo de buenas prácticas.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/bloque6_ejemplos_comentados.html">Abrir Taller de Ejemplos →</a>
+</article>
+</section>
+<!-- ANEXOS AVANZADOS -->
+<div class="cabecera-seccion-indice">
+<h2>Anexos avanzados y de ampliación</h2>
+<span>Material opcional · Profundización técnica y arquitecturas</span>
+</div>
+<section class="rejilla-bloques">
+<!-- ANEXO 1 -->
+<article class="tarjeta-bloque anexo">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Anexo I · Avanzado</span>
+<span class="archivo-destino">anexo1_hilos_rendimiento.html</span>
+</div>
+<h3>Anexo I. Hilos secundarios, <code class="en-linea">MainThread</code> y <code class="en-linea">Task.Run</code></h3>
+<p>
+            Para cuando necesites ejecutar cálculos intensivos de CPU en segundo plano y volver con seguridad a actualizar controles visuales.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Afinidad de hilo (<em>Thread Affinity</em>) y excepciones entre hilos.</li>
+<li>Uso de <code class="en-linea">MainThread.InvokeOnMainThreadAsync</code> y <code class="en-linea">Dispatcher</code>.</li>
+<li>Cuándo usar <code class="en-linea">Task.Run</code> y optimización con <code class="en-linea">ConfigureAwait(false)</code>.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo1_hilos_rendimiento.html">Abrir Anexo I →</a>
+</article>
+<!-- ANEXO 2 -->
+<article class="tarjeta-bloque anexo">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Anexo II · Avanzado</span>
+<span class="archivo-destino">anexo2_apis_httpclient.html</span>
+</div>
+<h3>Anexo II. Consumo avanzado de APIs REST y <code class="en-linea">HttpClient</code></h3>
+<p>
+            Integración con servicios web externos, configuración global en <code class="en-linea">MauiProgram.cs</code> y deserialización JSON.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Configuración de <code class="en-linea">AddHttpClient</code> en <code class="en-linea">MauiProgram.cs</code>.</li>
+<li>Peticiones <code class="en-linea">GET</code> / <code class="en-linea">POST</code> con <code class="en-linea">JsonSerializer</code>.</li>
+<li>Cancelación por tiempo límite (<em>Timeout</em>) o acción del usuario.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo2_apis_httpclient.html">Abrir Anexo II →</a>
+</article>
+<!-- ANEXO 3 -->
+<article class="tarjeta-bloque anexo">
+<div>
+<div class="meta-tarjeta">
+<span class="etiqueta-bloque">Anexo III · Arquitectura</span>
+<span class="archivo-destino">anexo3_ampliacion_mvvm.html</span>
+</div>
+<h3>Anexo III. Asincronismo con patrón MVVM</h3>
+<p>
+            Cómo trasladar las operaciones asíncronas de ficheros y bases de datos a un <code class="en-linea">ViewModel</code> desacoplado de la vista.
+          </p>
+<ul class="lista-contenidos-bloque">
+<li>Comandos asíncronos con <code class="en-linea">[RelayCommand]</code> (CommunityToolkit.Mvvm).</li>
+<li>Enlace de propiedades <code class="en-linea">IsBusy</code> a <code class="en-linea">ActivityIndicator</code> en XAML.</li>
+<li>Comparativa directa entre Code-Behind y MVVM.</li>
+</ul>
+</div>
+<a class="btn-abrir-bloque" href="https://aulavirtual3.educa.madrid.org/ies.alonsodeavellan.alcala/pluginfile.php/301981/mod_resource/content/1/anexo3_ampliacion_mvvm.html">Abrir Anexo III →</a>
+</article>
+</section>
+<!-- MAPA RÁPIDO DE OPERACIONES ASÍNCRONAS EN MAUI -->
+<section class="seccion-mapa-rapido">
+<h2>Mapa rápido: Operaciones asíncronas habituales en .NET MAUI</h2>
+<p>
+        Referencia directa de las clases y métodos que encontrarás a lo largo del curso según el tipo de tarea que necesites resolver en tu interfaz:
+      </p>
+<div class="contenedor-tabla">
+<table>
+<thead>
+<tr>
+<th>Ámbito</th>
+<th>Clases / Métodos principales</th>
+<th>Dónde se estudia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Interfaz y navegación</strong></td>
+<td><code class="en-linea">DisplayAlert(...)</code>, <code class="en-linea">Navigation.PushAsync(...)</code>, <code class="en-linea">FadeTo(...)</code></td>
+<td>Bloque 3 y Bloque 6</td>
+</tr>
+<tr>
+<td><strong>Ficheros locales</strong></td>
+<td><code class="en-linea">File.ReadAllTextAsync(...)</code>, <code class="en-linea">File.WriteAllTextAsync(...)</code>, <code class="en-linea">FileStream.ReadAsync(...)</code></td>
+<td>Bloque 4 y Bloque 6</td>
+</tr>
+<tr>
+<td><strong>Selector de archivos / fotos</strong></td>
+<td><code class="en-linea">FilePicker.Default.PickAsync()</code>, <code class="en-linea">MediaPicker.PickPhotoAsync()</code></td>
+<td>Bloque 4</td>
+</tr>
+<tr>
+<td><strong>Base de datos SQLite</strong></td>
+<td><code class="en-linea">SqliteConnection</code> (<code class="en-linea">ExecuteNonQueryAsync</code>, <code class="en-linea">ExecuteReaderAsync</code>) y <code class="en-linea">SQLiteAsyncConnection</code> (<code class="en-linea">ToListAsync</code>, <code class="en-linea">InsertAsync</code>)</td>
+<td>Bloque 4 y Bloque 6</td>
+</tr>
+<tr>
+<td><strong>Red y servicios web</strong></td>
+<td><code class="en-linea">HttpClient.GetStringAsync(...)</code>, <code class="en-linea">GetAsync(...)</code>, <code class="en-linea">Task.WhenAll(...)</code></td>
+<td>Bloque 5, Bloque 6 y Anexo II</td>
+</tr>
+<tr>
+<td><strong>Hilos y cancelación</strong></td>
+<td><code class="en-linea">MainThread.InvokeOnMainThreadAsync(...)</code>, <code class="en-linea">Task.Run(...)</code>, <code class="en-linea">CancellationTokenSource</code></td>
+<td>Bloque 5, Bloque 6 y Anexo I</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+
+</body>
+</html>
