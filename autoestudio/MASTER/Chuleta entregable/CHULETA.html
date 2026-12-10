@@ -114,6 +114,22 @@ article li::marker{color:var(--hk)}
 .copy{margin-left:auto;min-height:2rem;padding:.35rem .65rem;border:1px solid #3d4047;border-radius:4px;background:transparent;color:#d4d1ca;font:600 .76rem/1 var(--sans);cursor:pointer}
 .copy:hover{background:#2a2c32;color:#fff}
 .copy:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.readme-template{overflow:visible;background:var(--leaf);color:var(--ink);border:1px solid var(--rule2)}
+.readme-template figcaption{background:#191a1e;border-radius:6px 6px 0 0}
+.markdown-preview{padding:1rem 1.2rem}
+.markdown-preview .md-heading{font-family:var(--head-font);font-weight:800;line-height:1.2;max-width:none;margin:1.5rem 0 .65rem}
+.markdown-preview .md-h1{font-size:1.8rem;margin-top:0}
+.markdown-preview .md-h2{font-size:1.4rem;border-bottom:1px solid var(--rule2);padding-bottom:.35rem}
+.markdown-preview .md-h3{font-size:1.12rem}
+.markdown-preview table{table-layout:fixed}
+.markdown-preview :is(th,td){overflow-wrap:anywhere}
+.copy-menu{position:relative;margin-left:auto}
+.copy-menu>summary{list-style:none;display:block}
+.copy-menu>summary::-webkit-details-marker{display:none}
+.copy-options{position:absolute;right:0;top:calc(100% + .35rem);z-index:10;min-width:13rem;padding:.3rem;background:var(--paper);border:1px solid var(--rule2);border-radius:5px;box-shadow:0 4px 16px #0003}
+.copy-options button{display:block;width:100%;padding:.65rem;text-align:left;background:none;border:0;color:var(--ink);font:500 .85rem var(--sans);cursor:pointer}
+.copy-options button:hover,.copy-options button:focus-visible{background:var(--hw)}
+@media print{.copy-menu{display:none!important}}
 .snippet pre{margin:0;padding:.85rem 1rem 1rem;overflow-x:auto;font:.875rem/1.6 var(--mono);tab-size:4;scrollbar-color:#4a4d55 transparent}
 .snippet pre:focus-visible{outline:2px solid #d7b8f3;outline-offset:-2px}
 .snippet code{font:inherit;background:none;border:0;padding:0}
@@ -150,6 +166,12 @@ th{text-align:left;vertical-align:bottom;font:780 .9rem/1.25 var(--head-font);fo
 td{padding:.55rem .7rem;vertical-align:top;border-bottom:1px solid var(--rule)}
 tbody tr:hover{background:var(--hw)}
 td:first-child>code:only-child{white-space:nowrap}
+.file-api-table{table-layout:fixed}
+.file-api-table col:nth-child(1){width:44%}
+.file-api-table col:nth-child(2){width:27%}
+.file-api-table col:nth-child(3){width:29%}
+.file-api-table td code,
+.file-api-table td:first-child>code:only-child{white-space:normal;overflow-wrap:anywhere}
 
 /* Índice */
 .panel{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--leaf);border-left:1px solid var(--rule);min-width:0;z-index:25}
@@ -611,10 +633,10 @@ Crear una página en <code>Pages</code> no la añade automáticamente a la naveg
 <h3 id="diagnostico-xaml" data-k="error namespace alias clr-namespace xmlns no encuentra clase no existe"><span class="num">2.3</span>Diagnóstico: namespaces y alias</h3>
 <h4 id="confundir-una-clase-con-una-ruta-de-carpetas" data-k="datatemplate ruta carpeta barra pages namespace punto error xaml clase no encontrada">Confundir una clase con una ruta de carpetas</h4>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">AppShell.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-comment">&lt;!-- Incorrecto: DataTemplate no recibe rutas de archivos. --&gt;</span>
-ContentTemplate=&quot;{DataTemplate local:Pages/AltaDeSocios}&quot;
+<span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate local:Pages/AltaDeSocios}&quot;</span>
 
 <span class="hljs-comment">&lt;!-- Correcto, si has declarado el alias pages. --&gt;</span>
-ContentTemplate=&quot;{DataTemplate pages:AltaDeSocios}&quot;
+<span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:AltaDeSocios}&quot;</span>
 </code></pre></figure>
 <p>La carpeta se expresa en el namespace como <code>.Pages</code>, no como <code>/Pages</code> dentro del <code>DataTemplate</code>.</p>
 <h4 id="usar-un-alias-sin-declararlo" data-k="xc0066 invalid xaml alias xmlns pages no declarado error compilacion">Usar un alias sin declararlo</h4>
@@ -2247,6 +2269,57 @@ Si el diccionario ya existe, añade los recursos dentro del existente.</p>
 <section class="block" style="--h:#a21caf">
 <h2 id="colecciones-datos" data-k="colecciones listas collectionview binding datos enlace"><span class="num">6</span>Colecciones y enlaces de datos</h2>
 <h3 id="chuleta-colecciones" data-k="collectionview lista itemssource datatemplate seleccion selectionchanged currentselection emptyview itemslayout observablecollection"><span class="num">6.1</span>CollectionView: datos, plantillas y selección</h3>
+<h4 id="binding-contextos" data-k="binding contexto origen destino path">Qué objeto lee un binding y dónde escribe</h4>
+<p><code>{Binding Nombre}</code> busca la propiedad <strong>pública</strong> <code>Nombre</code> en el <code>BindingContext</code> del control. Si el control no tiene uno propio, lo hereda de su contenedor; dentro de una plantilla, el contexto es <strong>el objeto de esa fila</strong>.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Escribes</th><th>Lee de</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td><code>{Binding Nombre}</code></td><td><code>BindingContext</code> heredado; en una fila, el objeto de la fila</td><td>Label de cada socio</td></tr>
+<tr><td><code>{Binding Path=Nombre}</code></td><td>lo mismo: <code>Path</code> es la propiedad</td><td>—</td></tr>
+<tr><td><code>{Binding .}</code></td><td>el objeto completo</td><td>lista de <code>string</code>; <code>CommandParameter=&quot;{Binding .}&quot;</code> (<a href="#boton-en-fila">6.3</a>)</td></tr>
+<tr><td><code>{Binding Value, Source={x:Reference sliderEnergia}}</code></td><td>otro control, sin C#: <code>Source</code></td><td><a href="#binding-controles">4.x</a></td></tr>
+<tr><td><code>{Binding Clientes}</code> + <code>BindingContext = this;</code></td><td>propiedad pública de la página</td><td><code>ItemsSource</code> de la página</td></tr>
+</tbody></table></div>
+<p><strong>Dos formas de llenar una lista.</strong> Usa <strong>una</strong> de las dos:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/PaginaClientes.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-comment">// Forma A · asignación directa (la habitual en esta chuleta): vale un campo privado</span>
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> List&lt;Cliente&gt; clientes = <span class="hljs-keyword">new</span>();
+
+<span class="hljs-keyword">public</span> PaginaClientes()
+{
+    InitializeComponent();
+    listaClientes.ItemsSource = clientes;
+}
+
+<span class="hljs-comment">// Forma B · binding: la página es el contexto y Clientes es una PROPIEDAD pública</span>
+<span class="hljs-keyword">public</span> List&lt;Cliente&gt; Clientes { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; } = <span class="hljs-keyword">new</span>();
+
+<span class="hljs-keyword">public</span> PaginaClientes()
+{
+    InitializeComponent();
+    BindingContext = <span class="hljs-keyword">this</span>;
+}
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/PaginaClientes.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-comment">&lt;!-- Forma A --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">CollectionView</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;listaClientes&quot;</span> /&gt;</span>
+
+<span class="hljs-comment">&lt;!-- Forma B: fuera de la fila se enlaza la colección; dentro, la propiedad del cliente --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">CollectionView</span> <span class="hljs-attr">ItemsSource</span>=<span class="hljs-string">&quot;{Binding Clientes}&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Nombre}&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView</span>&gt;</span>
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead><tr><th>Síntoma</th><th>Causa</th><th>Arreglo</th></tr></thead>
+<tbody>
+<tr><td>La lista sale vacía y no hay error</td><td><code>{Binding Clientes}</code> apunta a un campo privado o a otro nombre</td><td>propiedad pública <code>{ get; set; }</code> con ese nombre</td></tr>
+<tr><td>La fila sale en blanco</td><td><code>{Binding Clientes.Nombre}</code> dentro de la plantilla</td><td><code>{Binding Nombre}</code>: la fila ya es el cliente</td></tr>
+<tr><td>El binding deja de funcionar</td><td>asignas también <code>ItemsSource</code> desde C#</td><td>quédate con una sola forma</td></tr>
+<tr><td>Cambias <code>Clientes = otraLista;</code> y no se ve</td><td>el setter no avisa</td><td><code>OnPropertyChanged()</code> en el setter (<a href="#binding-notificar">6.2</a>)</td></tr>
+</tbody></table></div>
+
 <h4 id="las-piezas-y-su-función" data-k="collectionview collection view observablecollection itemssource itemtemplate datatemplate itemslayout emptyview binding">Las piezas y su función</h4>
 <div class="table-scroll"><table>
 <thead>
@@ -2351,7 +2424,7 @@ Si el enunciado pide además un identificador estable (<code>SocioId</code>) o u
 <p>Esta plantilla solo muestra el texto; si necesitas foto, añade la imagen opcional de 48×48 a otra columna del Grid y el doble toque a la raíz de la fila. El espaciado solicitado es <code>ItemSpacing=&quot;4&quot;</code> en <code>LinearItemsLayout</code>.</p>
 <p><strong>Al editar:</strong> se reemplaza el objeto en la colección por otro con el mismo <code>SocioId</code> para refrescar la fila. Para ubicar la lista dentro de la página, consulta <a href="#desplazamiento-coleccion">contenedor y desplazamiento</a>.</p>
 <aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Prueba</b><p>al iniciar aparece <code>EmptyView</code>; al cargar ejemplos aparecen Ana Ruiz / 28 años / Normal y Bruno Díaz / 37 años / VIP; una segunda pulsación no añade duplicados.</p></aside>
-<h4 id="seleccion-socio" data-k="currentselection selectionchanged seleccionado firstordefault as habilitar botones seleccion desactivar deshabilitar sin seleccion">Guardar el socio seleccionado con <code>CurrentSelection</code></h4>
+<h4 id="seleccion-socio" data-k="currentselection selectionchanged seleccionado firstordefault as habilitar botones seleccion desactivar deshabilitar sin seleccion seleccionar elemento lista elegir fila">Guardar el socio seleccionado con <code>CurrentSelection</code></h4>
 <p>En el <code>CollectionView</code> existente, conserva su contenido y conecta el evento una sola vez:</p>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/ListaDeSocios.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-attr">SelectionMode</span>=<span class="hljs-string">&quot;Single&quot;</span>
 <span class="hljs-attr">SelectionChanged</span>=<span class="hljs-string">&quot;listaDinamica_SelectionChanged&quot;</span>
@@ -2406,6 +2479,81 @@ Si el enunciado pide además un identificador estable (<code>SocioId</code>) o u
 <p>Los paréntesis <code>()</code> llaman al método. <code>FirstOrDefault</code> es genérico, pero aquí C# deduce el tipo <code>object</code> de los elementos de <code>CurrentSelection</code>; no hace falta escribir <code>FirstOrDefault&lt;object&gt;()</code>. Escribir <code>&lt;Socio&gt;</code> no convierte esos elementos: para obtener el socio usamos <code>as Socio</code>.</p>
 <p><strong>Qué se consigue:</strong> al seleccionar Paco, el campo guarda a Paco, el Label muestra su nombre y los tres botones se habilitan. Si la selección queda vacía, el campo pasa a <code>null</code>, se restaura el mensaje y los botones se deshabilitan. Los botones empiezan deshabilitados en XAML con <code>IsEnabled=&quot;False&quot;</code>.</p>
 <p><code>e.PreviousSelection</code> permite consultar la selección anterior. Este patrón usa la selección para los botones; el futuro doble toque debe obtener el socio del <code>BindingContext</code> de la fila tocada, no reutilizar a ciegas este campo.</p>
+<h4 id="binding-tipado" data-k="binding tipado datatype plantilla">x:DataType: declarar el tipo, no crear los datos</h4>
+<p><code>x:DataType</code> dice al compilador de qué tipo es el contexto: los <code>Path</code> mal escritos fallan al compilar y desaparece el aviso XC0022. <strong>No carga datos</strong>: el <code>ItemsSource</code> se sigue asignando igual.</p>
+<p>En la raíz de la página: <code>xmlns:models=&quot;clr-namespace:D03_ListaDeSocios.Clases&quot;</code>. En la plantilla:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/ListaDeSocios.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">CollectionView</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;listaDinamica&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span> <span class="hljs-attr">x:DataType</span>=<span class="hljs-string">&quot;models:Socio&quot;</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Nombre}&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView</span>&gt;</span>
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead><tr><th>Hace</th><th>No hace</th></tr></thead>
+<tbody>
+<tr><td>Comprueba al compilar que <code>Nombre</code> existe en <code>Socio</code></td><td>Crear socios ni asignar <code>listaDinamica.ItemsSource = listaSocios;</code></td></tr>
+<tr><td>Bindings compilados, más rápidos</td><td>Arreglar un <code>BindingContext</code> nulo o equivocado</td></tr>
+</tbody></table></div>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Tipo de la página en la raíz</b><p>Si la raíz lleva <code>x:DataType</code> de la página (por usar <code>BindingContext = this</code>), repítelo en cada <code>DataTemplate</code> con el tipo del elemento. Si no, compila <code>Nombre</code> contra la página: error XFC0045 «Property not found».</p></aside>
+
+<h4 id="binding-direcciones" data-k="binding modos seleccion twoway">Dirección del enlace y selección TwoWay sin MVVM</h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Modo</th><th>Sentido</th><th>Para qué</th><th>Por defecto en</th></tr></thead>
+<tbody>
+<tr><td><code>OneWay</code></td><td>propiedad → control</td><td>mostrar</td><td><code>Label.Text</code> y casi todo</td></tr>
+<tr><td><code>TwoWay</code></td><td>propiedad ↔ control</td><td>editar o seleccionar y que el valor vuelva a la propiedad</td><td><code>Entry.Text</code>, <code>Slider.Value</code>, <code>SelectedItem</code></td></tr>
+<tr><td><code>OneTime</code></td><td>propiedad → control, una vez</td><td>datos que no cambian</td><td>—</td></tr>
+<tr><td><code>OneWayToSource</code></td><td>control → propiedad</td><td>solo recoger lo que hace el usuario</td><td>—</td></tr>
+</tbody></table></div>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Sentido ≠ aviso</b><p>El modo dice hacia dónde viaja el valor. Que la pantalla se entere de un cambio hecho en C# depende del setter con <code>OnPropertyChanged()</code> (<a href="#binding-notificar">6.2</a>), también con <code>OneWay</code>.</p></aside>
+<p><strong>Selección TwoWay sin MVVM.</strong> Página nueva de Tienda <code>SeleccionClienteDemo</code> (<code>x:Class=&quot;TiendaApp.SeleccionClienteDemo&quot;</code>) con el modelo <code>Cliente</code> docente; no toques <code>PaginaClientes</code>. Sustituye el constructor de la plantilla y añade los miembros:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">SeleccionClienteDemo.xaml.cs · dentro de SeleccionClienteDemo</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">public</span> System.Collections.ObjectModel.ObservableCollection&lt;Cliente&gt; Clientes { <span class="hljs-keyword">get</span>; } = <span class="hljs-keyword">new</span>();
+<span class="hljs-keyword">private</span> Cliente? clienteSeleccionado;
+<span class="hljs-keyword">public</span> Cliente? ClienteSeleccionado
+{
+    <span class="hljs-keyword">get</span> =&gt; clienteSeleccionado;
+    <span class="hljs-keyword">set</span>
+    {
+        <span class="hljs-keyword">if</span> (clienteSeleccionado == value) <span class="hljs-keyword">return</span>;
+        clienteSeleccionado = value;
+        OnPropertyChanged();
+    }
+}
+
+<span class="hljs-keyword">public</span> SeleccionClienteDemo()
+{
+    InitializeComponent();
+    Clientes.Add(<span class="hljs-keyword">new</span> Cliente(<span class="hljs-string">&quot;Ana&quot;</span>, <span class="hljs-string">&quot;Ruiz&quot;</span>, <span class="hljs-string">&quot;Madrid&quot;</span>, <span class="hljs-string">&quot;ana@ejemplo.es&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-literal">false</span>));
+    Clientes.Add(<span class="hljs-keyword">new</span> Cliente(<span class="hljs-string">&quot;Luis&quot;</span>, <span class="hljs-string">&quot;Paz&quot;</span>, <span class="hljs-string">&quot;Sevilla&quot;</span>, <span class="hljs-string">&quot;luis@ejemplo.es&quot;</span>, <span class="hljs-string">&quot;&quot;</span>, <span class="hljs-literal">true</span>));
+    BindingContext = <span class="hljs-keyword">this</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> OnPrimeroClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)
+    =&gt; ClienteSeleccionado = Clientes.Count == <span class="hljs-number">0</span> ? <span class="hljs-literal">null</span> : Clientes[<span class="hljs-number">0</span>];
+</code></pre></figure><p>Contenido de la <code>ContentPage</code> (conserva su raíz):</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">SeleccionClienteDemo.xaml · contenido de ContentPage</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Grid</span> <span class="hljs-attr">RowDefinitions</span>=<span class="hljs-string">&quot;Auto,*&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Seleccionar primero&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnPrimeroClicked&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">ItemsSource</span>=<span class="hljs-string">&quot;{Binding Clientes}&quot;</span>
+                <span class="hljs-attr">SelectionMode</span>=<span class="hljs-string">&quot;Single&quot;</span>
+                <span class="hljs-attr">SelectedItem</span>=<span class="hljs-string">&quot;{Binding ClienteSeleccionado, Mode=TwoWay}&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Nombre}&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Grid</span>&gt;</span>
+</code></pre></figure><div class="table-scroll"><table>
+<thead><tr><th>Haces</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td>Tocas Luis en la lista</td><td><code>ClienteSeleccionado</code> = Luis (el binding escribe en el setter)</td></tr>
+<tr><td>Pulsas «Seleccionar primero»</td><td>C# asigna Ana y la lista la marca</td></tr>
+<tr><td>Lista vacía y pulsas el botón</td><td><code>ClienteSeleccionado</code> = <code>null</code>, sin excepción</td></tr>
+</tbody></table></div>
+<p>Ábrela desde otra página con la navegación modal de <a href="#detalle-navegacion">2.9</a>. La alternativa por eventos con <code>CurrentSelection</code> (<a href="#seleccion-socio">arriba</a>) sigue valiendo.</p>
+
 <h4 id="distribucion-coleccion" data-k="itemslayout linearitemslayout griditemslayout span columnas filas cuadricula itemspacing">Lista y cuadrícula: <code>ItemsLayout</code></h4>
 <figure class="ilustracion">
 <svg viewBox="0 0 320 72" width="320" height="72" role="img" aria-label="A la izquierda, una lista vertical de tres filas; a la derecha, una cuadrícula de cinco columnas y dos filas" style="display:block;max-width:100%;height:auto;color:var(--ink)"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="4" width="120" height="18" rx="6" fill="var(--leaf)" stroke="var(--rule2)"/><rect x="18" y="10.5" width="60" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.3"/><rect x="10" y="28" width="120" height="18" rx="6" fill="var(--leaf)" stroke="var(--rule2)"/><rect x="18" y="34.5" width="60" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.3"/><rect x="10" y="52" width="120" height="18" rx="6" fill="var(--leaf)" stroke="var(--rule2)"/><rect x="18" y="58.5" width="60" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.3"/><path d="M170 4h25v30h-25zM199 4h25v30h-25zM228 4h25v30h-25zM257 4h25v30h-25zM286 4h25v30h-25zM170 38h25v30h-25zM199 38h25v30h-25zM228 38h25v30h-25zM257 38h25v30h-25zM286 38h25v30h-25z" fill="var(--leaf)" stroke="var(--rule2)"/><path d="M150 6v60" stroke="var(--rule2)"/></g><g font-family="inherit" font-size="12" fill="currentColor"></g></svg>
@@ -2576,7 +2724,7 @@ Las cinco columnas se mantienen aunque estreches la ventana; no se adaptan autom
 <tbody>
 <tr><td><code>Add</code> / <code>Remove</code> en una <code>ObservableCollection</code> que es el <code>ItemsSource</code></td><td>Sí</td><td>Nada</td></tr>
 <tr><td><code>Add</code> / <code>Remove</code> en una <code>List&lt;T&gt;</code></td><td>No</td><td>Reasignar <code>ItemsSource</code></td></tr>
-<tr><td>Cambiar una propiedad de un objeto (<code>cliente.Nombre = …</code>)</td><td>No, si el modelo no implementa <code>INotifyPropertyChanged</code> (los de esta chuleta no lo hacen)</td><td>Reasignar <code>ItemsSource</code> o reemplazar por índice</td></tr>
+<tr><td>Cambiar una propiedad de un objeto (<code>cliente.Nombre = …</code>)</td><td>No, si el modelo no implementa <code>INotifyPropertyChanged</code> (los modelos sencillos anteriores no lo hacen)</td><td>Reasignar <code>ItemsSource</code> o reemplazar por índice</td></tr>
 <tr><td>Ordenar o filtrar (LINQ crea una lista nueva)</td><td>No</td><td>Asignar el resultado a <code>ItemsSource</code></td></tr>
 <tr><td>Otra página cambió los datos</td><td>No</td><td>Recargar en <code>OnAppearing</code></td></tr>
 </tbody></table></div>
@@ -2594,6 +2742,43 @@ Las cinco columnas se mantienen aunque estreches la ventana; no se adaptan autom
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-built_in">int</span> i = clientes.IndexOf(seleccionado);
 clientes[i] = nuevoCliente;   <span class="hljs-comment">// reemplazo: la fila se repinta</span>
 </code></pre></figure>
+<h4 id="binding-notificar" data-k="binding notificar propiedades calculadas">INotifyPropertyChanged: cambiar una propiedad sin reconstruir la fila</h4>
+<div class="table-scroll"><table>
+<thead><tr><th>Cambias…</th><th>¿Se ve solo?</th><th>Quién avisa</th></tr></thead>
+<tbody>
+<tr><td><code>listaSocios.Add(s)</code> · <code>Remove</code> · <code>listaSocios[i] = nuevo</code></td><td>Sí</td><td><code>ObservableCollection</code></td></tr>
+<tr><td><code>listaSocios[0].EsVIP = true;</code></td><td>Solo si <code>Socio</code> implementa <code>INotifyPropertyChanged</code></td><td>el setter del modelo</td></tr>
+<tr><td><code>Clientes = otraColeccion;</code> (propiedad enlazada)</td><td>Solo si el setter llama a <code>OnPropertyChanged()</code></td><td>la página</td></tr>
+</tbody></table></div>
+<p>Modelo que avisa: añade la interfaz a la declaración de <code>Socio</code> y sustituye <code>EsVIP</code> y <code>Tipo</code>; el resto de la clase no cambia.</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Clases/Socio.cs · adaptación de miembros</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">using</span> System.ComponentModel;
+<span class="hljs-keyword">using</span> System.Runtime.CompilerServices;
+
+<span class="hljs-comment">// Declaración existente: public class Socio : INotifyPropertyChanged</span>
+<span class="hljs-comment">// Dentro de esa clase:</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">event</span> PropertyChangedEventHandler? PropertyChanged;
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> esVIP;
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> EsVIP
+{
+    <span class="hljs-keyword">get</span> =&gt; esVIP;
+    <span class="hljs-keyword">set</span>
+    {
+        <span class="hljs-keyword">if</span> (esVIP == value) <span class="hljs-keyword">return</span>;
+        esVIP = value;
+        OnPropertyChanged();
+        OnPropertyChanged(<span class="hljs-keyword">nameof</span>(Tipo));
+    }
+}
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Tipo =&gt; EsVIP ? <span class="hljs-string">&quot;VIP&quot;</span> : <span class="hljs-string">&quot;Normal&quot;</span>;
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> OnPropertyChanged([CallerMemberName] <span class="hljs-built_in">string</span>? nombre = <span class="hljs-literal">null</span>)
+    =&gt; PropertyChanged?.Invoke(<span class="hljs-keyword">this</span>, <span class="hljs-keyword">new</span> PropertyChangedEventArgs(nombre));
+</code></pre></figure><ul>
+<li><code>listaSocios[0].EsVIP = true;</code> → la fila pasa de «Normal» a «VIP» sin reemplazar el socio.</li>
+<li><code>Tipo</code> depende de <code>EsVIP</code>: por eso el setter avisa también <code>nameof(Tipo)</code>.</li>
+<li><code>Nombre</code> y <code>Edad</code> solo avisan si les aplicas el mismo patrón.</li>
+<li>Es opcional: con modelos sencillos basta reasignar o reemplazar por índice (tabla de arriba).</li>
+</ul>
 
 <h3 id="boton-en-fila" data-k="boton fila eliminar borrar cada elemento commandparameter binding . registro lista sender plantilla datatemplate"><span class="num">6.3</span>Botón dentro de cada fila</h3>
 <figure class="ilustracion">
@@ -2877,6 +3062,100 @@ clientes[i] = nuevoCliente;   <span class="hljs-comment">// reemplazo: la fila s
 }
 </code></pre></figure>
 <aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Extremos y carga</b><p>Con 0 o 1 clientes, ambos botones deshabilitados; con varios, Anterior apagado en el primero y Siguiente en el último. <code>Loop="False"</code> impide volver circularmente al primero. En Android prueba deslizar; en Windows prueba también ratón, puntos y botones. Al entrar de nuevo se refrescan los datos y se vuelve a la primera ficha; cargar una <code>List</code> no notifica cambios posteriores de sus objetos (ver <a href="#refrescar-lista">6.2</a>).</p></aside>
+<h3 id="listas-dependientes" data-k="listas dependientes seleccion toque biblioteca"><span class="num">6.7</span>Listas dependientes: criterio → opciones → libros → portada</h3>
+<p>Biblioteca: el criterio (Autor/Editorial) llena las opciones, la opción filtra los libros y tocar un libro muestra su portada. <strong>Cada paso limpia lo que depende de él.</strong></p>
+<div class="table-scroll"><table>
+<thead><tr><th>Evento</th><th>Control</th><th>Te da</th><th>Salta</th></tr></thead>
+<tbody>
+<tr><td><code>ItemSelected</code></td><td><code>ListView</code></td><td><code>e.SelectedItem</code> (puede ser <code>null</code>)</td><td>al cambiar la selección</td></tr>
+<tr><td><code>ItemTapped</code></td><td><code>ListView</code></td><td><code>e.Item</code></td><td>en cada toque, también sobre el mismo</td></tr>
+<tr><td><code>SelectionChanged</code></td><td><code>CollectionView</code></td><td><code>e.CurrentSelection.FirstOrDefault()</code></td><td>al cambiar la selección; necesita <code>SelectionMode="Single"</code></td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Cambia…</th><th>Limpia</th></tr></thead>
+<tbody>
+<tr><td>el criterio</td><td>opciones, libros, portada y doble toque</td></tr>
+<tr><td>la opción</td><td>libro seleccionado, portada y doble toque; luego filtra</td></tr>
+</tbody></table></div>
+<p>Sustituye el contenido de <code>Consulta.xaml</code> (conserva raíz y <code>x:Class</code>):</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Consulta.xaml · contenido de ContentPage</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Grid</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;12&quot;</span> <span class="hljs-attr">RowDefinitions</span>=<span class="hljs-string">&quot;Auto,Auto,*,Auto&quot;</span> <span class="hljs-attr">ColumnDefinitions</span>=<span class="hljs-string">&quot;*,*&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">HorizontalStackLayout</span> <span class="hljs-attr">Grid.ColumnSpan</span>=<span class="hljs-string">&quot;2&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">RadioButton</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;radioAutor&quot;</span> <span class="hljs-attr">Content</span>=<span class="hljs-string">&quot;Autor&quot;</span> <span class="hljs-attr">GroupName</span>=<span class="hljs-string">&quot;Criterio&quot;</span>
+                     <span class="hljs-attr">CheckedChanged</span>=<span class="hljs-string">&quot;OnCriterioChanged&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">RadioButton</span> <span class="hljs-attr">Content</span>=<span class="hljs-string">&quot;Editorial&quot;</span> <span class="hljs-attr">GroupName</span>=<span class="hljs-string">&quot;Criterio&quot;</span>
+                     <span class="hljs-attr">CheckedChanged</span>=<span class="hljs-string">&quot;OnCriterioChanged&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">HorizontalStackLayout</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Autor / Editorial&quot;</span> <span class="hljs-attr">FontAttributes</span>=<span class="hljs-string">&quot;Bold&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Libros&quot;</span> <span class="hljs-attr">FontAttributes</span>=<span class="hljs-string">&quot;Bold&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ListView</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;listaOpciones&quot;</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;2&quot;</span>
+              <span class="hljs-attr">ItemSelected</span>=<span class="hljs-string">&quot;OnOpcionSelected&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ListView</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;listaLibros&quot;</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;2&quot;</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span>
+              <span class="hljs-attr">ItemTapped</span>=<span class="hljs-string">&quot;OnLibroTapped&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">ListView.ItemTemplate</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">TextCell</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Titulo}&quot;</span> /&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">ListView.ItemTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">ListView</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;portada&quot;</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;3&quot;</span> <span class="hljs-attr">Grid.ColumnSpan</span>=<span class="hljs-string">&quot;2&quot;</span>
+           <span class="hljs-attr">HeightRequest</span>=<span class="hljs-string">&quot;150&quot;</span> <span class="hljs-attr">Aspect</span>=<span class="hljs-string">&quot;AspectFit&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Grid</span>&gt;</span>
+</code></pre></figure><p>En <code>Consulta.xaml.cs</code>, tras <code>InitializeComponent()</code> añade <code>radioAutor.IsChecked = true;</code> y sustituye los manejadores por:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Consulta.xaml.cs · dentro de Consulta</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> porAutor;
+<span class="hljs-keyword">private</span> Libro? ultimoLibro;
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">long</span> ultimoToque;
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> LimpiarLibros()
+{
+    listaLibros.SelectedItem = <span class="hljs-literal">null</span>;
+    listaLibros.ItemsSource = <span class="hljs-literal">null</span>;
+    portada.Source = <span class="hljs-literal">null</span>;
+    ultimoLibro = <span class="hljs-literal">null</span>;
+    ultimoToque = <span class="hljs-number">0</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> OnCriterioChanged(<span class="hljs-built_in">object</span> sender, CheckedChangedEventArgs e)
+{
+    <span class="hljs-keyword">if</span> (!e.Value) <span class="hljs-keyword">return</span>; <span class="hljs-comment">// Ignorar la desmarcación del otro RadioButton.</span>
+    porAutor = ReferenceEquals(sender, radioAutor);
+    listaOpciones.SelectedItem = <span class="hljs-literal">null</span>;
+    LimpiarLibros();
+    listaOpciones.ItemsSource = Biblioteca.Libros.Values
+        .Select(l =&gt; porAutor ? l.Autor : l.Editorial)
+        .Distinct().OrderBy(texto =&gt; texto).ToList();
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">void</span> OnOpcionSelected(<span class="hljs-built_in">object</span> sender, SelectedItemChangedEventArgs e)
+{
+    LimpiarLibros();
+    <span class="hljs-keyword">if</span> (e.SelectedItem <span class="hljs-keyword">is not</span> <span class="hljs-built_in">string</span> opcion) <span class="hljs-keyword">return</span>;
+    listaLibros.ItemsSource = Biblioteca.Libros.Values
+        .Where(l =&gt; (porAutor ? l.Autor : l.Editorial) == opcion)
+        .OrderBy(l =&gt; l.Titulo).ToList();
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">void</span> OnLibroTapped(<span class="hljs-built_in">object</span> sender, ItemTappedEventArgs e)
+{
+    <span class="hljs-keyword">if</span> (e.Item <span class="hljs-keyword">is not</span> Libro libro) <span class="hljs-keyword">return</span>;
+    portada.Source = <span class="hljs-built_in">string</span>.IsNullOrWhiteSpace(libro.ImagenPortada)
+        ? <span class="hljs-literal">null</span> : ImageSource.FromFile(libro.ImagenPortada);
+
+    <span class="hljs-built_in">long</span> ahora = System.Diagnostics.Stopwatch.GetTimestamp();
+    <span class="hljs-built_in">bool</span> dobleToque = ReferenceEquals(ultimoLibro, libro)
+        &amp;&amp; System.Diagnostics.Stopwatch.GetElapsedTime(ultimoToque, ahora).TotalMilliseconds &lt;= <span class="hljs-number">350</span>;
+    ultimoLibro = dobleToque ? <span class="hljs-literal">null</span> : libro;
+    ultimoToque = ahora;
+    <span class="hljs-keyword">if</span> (dobleToque)
+        <span class="hljs-keyword">await</span> DisplayAlert(libro.Titulo, libro.Autor, <span class="hljs-string">&quot;OK&quot;</span>);
+}
+</code></pre></figure><ul>
+<li><strong>Doble toque</strong> = mismo <code>Libro</code> y ≤ 350 ms. <code>Stopwatch</code> no cambia si se ajusta la hora; <code>TotalMilliseconds</code> mide todo el intervalo (no solo <code>Milliseconds</code>).</li>
+<li>La segunda lista guarda objetos <code>Libro</code>, no títulos: el toque entrega el libro sin buscarlo.</li>
+<li>En <code>CollectionView</code> usa <code>TapGestureRecognizer NumberOfTapsRequired=&quot;2&quot;</code> en la raíz de la plantilla.</li>
+<li>En .NET 10 <code>ListView</code> está obsoleto; en .NET 9 se puede usar.</li>
+</ul>
+<aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación</b><p>Autor → elige uno → toca un libro: sale su portada. Cambia a Editorial: libros y portada desaparecen. Dos toques rápidos al mismo libro abren su ficha; en libros distintos, no. Deseleccionar no lanza excepción.</p></aside>
+
 </section>
 <section class="block" style="--h:#0e7490">
 <h2 id="logica" data-k="logica c# algoritmos"><span class="num">7</span>Lógica: validar, CRUD, LINQ y estadísticas</h2>
@@ -3148,7 +3427,7 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
     <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Éxito&quot;</span>, <span class="hljs-string">&quot;Producto añadido.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
 }
 </code></pre></figure>
-<h4 id="crud-modificar" data-k="modificar editar actualizar seleccionado duplicado otro ya existe a si mismo">Modificar</h4>
+<h4 id="crud-modificar" data-k="modificar editar actualizar seleccionado duplicado otro ya existe a si mismo registro cambiar datos">Modificar</h4>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnModificarClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e)
 {
     <span class="hljs-keyword">if</span> (ocupado) <span class="hljs-keyword">return</span>;
@@ -3419,12 +3698,310 @@ List&lt;RegistroDiario&gt; ultimos = registros
 <tr><td>En XAML</td><td><code>Text="{Binding Fecha, StringFormat='{0:dd/MM/yyyy}'}"</code></td></tr>
 </tbody></table></div>
 <aside class="note go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Registro de un día con reemplazo</b><p>Ejemplo completo con <code>Any</code> + <code>RemoveAll</code> + guardado en <code>Preferences</code>: <a href="#json-preferences">8.4</a>.</p></aside>
+
+<h3 id="estado-entre-eventos" data-k="estado campos eventos calculadora memoria cuestionario"><span class="num">7.7</span>Estado entre eventos: calculadora y cuestionario</h3>
+<p>Lo que debe recordarse de un clic al siguiente va en un <strong>campo</strong> de la página, no en una variable local del evento.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Dónde</th><th>Dura</th><th>Úsalo para</th></tr></thead>
+<tbody>
+<tr><td>variable local del evento</td><td>esa llamada</td><td>cálculos de ese clic</td></tr>
+<tr><td><code>private</code> campo de la página</td><td>mientras exista la página</td><td>operando, operador, memoria, aciertos</td></tr>
+<tr><td><code>static</code></td><td>toda la app, compartido</td><td>servicios compartidos; no para el estado de una pantalla</td></tr>
+<tr><td><code>Preferences</code> o archivo</td><td>entre ejecuciones</td><td>datos que sobreviven al cerrar (<a href="#persistencia">8</a>)</td></tr>
+</tbody></table></div>
+<p><strong>Calculadora:</strong> cinco campos bastan para operar y guardar en memoria.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Pulsas</th><th>Campos después</th><th>Pantalla</th></tr></thead>
+<tbody>
+<tr><td><code>7</code></td><td>nuevaEntrada = false</td><td>7</td></tr>
+<tr><td><code>+</code></td><td>anterior = 7 · operador = "+" · nuevaEntrada = faltaSegundo = true</td><td>7</td></tr>
+<tr><td><code>3</code></td><td>nuevaEntrada = faltaSegundo = false</td><td>3</td></tr>
+<tr><td><code>=</code></td><td>operador = "" · nuevaEntrada = true</td><td>10</td></tr>
+<tr><td><code>M+</code> · <code>C</code> · <code>MR</code></td><td>memoria = 10; <code>C</code> no la borra</td><td>10</td></tr>
+<tr><td><code>5</code> <code>+</code> <code>MR</code> <code>=</code></td><td>MR pone 10 como segundo número</td><td>15</td></tr>
+<tr><td><code>5</code> <code>/</code> <code>0</code> <code>=</code></td><td>no calcula</td><td>Error: ÷0</td></tr>
+<tr><td><code>2</code> <code>+</code> <code>3</code> <code>+</code></td><td>resuelve 2 + 3 y sigue con <code>+</code></td><td>5</td></tr>
+</tbody></table></div>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">MainPage.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;display&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;0&quot;</span> <span class="hljs-attr">FontSize</span>=<span class="hljs-string">&quot;32&quot;</span> <span class="hljs-attr">HorizontalTextAlignment</span>=<span class="hljs-string">&quot;End&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;7&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnNumeroClicked&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;.&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnNumeroClicked&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;+&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnOperadorClicked&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;=&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnIgualClicked&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;C&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnLimpiarClicked&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;M+&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnMemoriaClicked&quot;</span> /&gt;</span>
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">MainPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">using</span> System.Globalization;
+
+<span class="hljs-comment">// Dentro de la clase MainPage: los campos viven entre clic y clic</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">double</span> anterior;            <span class="hljs-comment">// primer operando</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">string</span> operador = <span class="hljs-string">&quot;&quot;</span>;       <span class="hljs-comment">// &quot;+&quot;, &quot;-&quot;, &quot;*&quot;, &quot;/&quot; o &quot;&quot; si no hay</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> nuevaEntrada = <span class="hljs-literal">true</span>;   <span class="hljs-comment">// la próxima cifra sustituye la pantalla</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> faltaSegundo;          <span class="hljs-comment">// hay operador pero aún no segundo número</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">double</span> memoria;             <span class="hljs-comment">// M+, M-, MR, MC</span>
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">double</span> Pantalla =&gt; <span class="hljs-built_in">double</span>.Parse(display.Text, CultureInfo.InvariantCulture);
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> Mostrar(<span class="hljs-built_in">double</span> valor) =&gt; display.Text = valor.ToString(CultureInfo.InvariantCulture);
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnNumeroClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)
+{
+    <span class="hljs-built_in">string</span> tecla = ((Button)sender).Text;                       <span class="hljs-comment">// &quot;0&quot;…&quot;9&quot; o &quot;.&quot;</span>
+    <span class="hljs-keyword">if</span> (nuevaEntrada)
+    {
+        display.Text = tecla == <span class="hljs-string">&quot;.&quot;</span> ? <span class="hljs-string">&quot;0.&quot;</span> : tecla;
+        nuevaEntrada = <span class="hljs-literal">false</span>;
+        faltaSegundo = <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">return</span>;
+    }
+    <span class="hljs-keyword">if</span> (tecla == <span class="hljs-string">&quot;.&quot;</span> &amp;&amp; display.Text.Contains(<span class="hljs-string">&#x27;.&#x27;</span>)) <span class="hljs-keyword">return</span>;     <span class="hljs-comment">// un solo punto</span>
+    display.Text = display.Text == <span class="hljs-string">&quot;0&quot;</span> &amp;&amp; tecla != <span class="hljs-string">&quot;.&quot;</span> ? tecla : display.Text + tecla;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnOperadorClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)
+{
+    <span class="hljs-keyword">if</span> (operador != <span class="hljs-string">&quot;&quot;</span> &amp;&amp; !faltaSegundo) OnIgualClicked(sender, e);   <span class="hljs-comment">// 2 + 3 + → 5 +</span>
+    <span class="hljs-keyword">if</span> (display.Text.StartsWith(<span class="hljs-string">&quot;Error&quot;</span>)) <span class="hljs-keyword">return</span>;
+    anterior = Pantalla;
+    operador = ((Button)sender).Text;
+    nuevaEntrada = <span class="hljs-literal">true</span>;
+    faltaSegundo = <span class="hljs-literal">true</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnIgualClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)
+{
+    <span class="hljs-keyword">if</span> (operador == <span class="hljs-string">&quot;&quot;</span> || faltaSegundo) <span class="hljs-keyword">return</span>;                 <span class="hljs-comment">// falta el segundo número</span>
+    <span class="hljs-built_in">double</span> segundo = Pantalla;
+    <span class="hljs-keyword">if</span> (operador == <span class="hljs-string">&quot;/&quot;</span> &amp;&amp; segundo == <span class="hljs-number">0</span>)
+    {
+        display.Text = <span class="hljs-string">&quot;Error: ÷0&quot;</span>;
+        operador = <span class="hljs-string">&quot;&quot;</span>;
+        nuevaEntrada = <span class="hljs-literal">true</span>;
+        <span class="hljs-keyword">return</span>;
+    }
+    <span class="hljs-built_in">double</span> resultado = operador <span class="hljs-keyword">switch</span>
+    {
+        <span class="hljs-string">&quot;+&quot;</span> =&gt; anterior + segundo,
+        <span class="hljs-string">&quot;-&quot;</span> =&gt; anterior - segundo,
+        <span class="hljs-string">&quot;*&quot;</span> =&gt; anterior * segundo,
+        _ =&gt; anterior / segundo
+    };
+    Mostrar(resultado);
+    operador = <span class="hljs-string">&quot;&quot;</span>;
+    nuevaEntrada = <span class="hljs-literal">true</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnLimpiarClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)       <span class="hljs-comment">// C: la memoria se conserva</span>
+{
+    display.Text = <span class="hljs-string">&quot;0&quot;</span>;
+    anterior = <span class="hljs-number">0</span>;
+    operador = <span class="hljs-string">&quot;&quot;</span>;
+    nuevaEntrada = <span class="hljs-literal">true</span>;
+    faltaSegundo = <span class="hljs-literal">false</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnMemoriaClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)       <span class="hljs-comment">// M+ M- MR MC</span>
+{
+    <span class="hljs-keyword">if</span> (display.Text.StartsWith(<span class="hljs-string">&quot;Error&quot;</span>)) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">switch</span> (((Button)sender).Text)
+    {
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;M+&quot;</span>: memoria += Pantalla; <span class="hljs-keyword">break</span>;
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;M-&quot;</span>: memoria -= Pantalla; <span class="hljs-keyword">break</span>;
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;MR&quot;</span>: Mostrar(memoria); faltaSegundo = <span class="hljs-literal">false</span>; <span class="hljs-keyword">break</span>;   <span class="hljs-comment">// cuenta como número</span>
+        <span class="hljs-keyword">case</span> <span class="hljs-string">&quot;MC&quot;</span>: memoria = <span class="hljs-number">0</span>; <span class="hljs-keyword">break</span>;
+    }
+    nuevaEntrada = <span class="hljs-literal">true</span>;                    <span class="hljs-comment">// la siguiente cifra empieza un número nuevo</span>
+}
+</code></pre></figure>
+<ul>
+<li>Los botones de operador llevan <code>Text</code> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>. Si muestras × o ÷, tradúcelos con un <code>switch</code> antes de guardarlos en el campo <code>operador</code>.</li>
+<li><code>InvariantCulture</code>: el punto decimal se lee y se escribe igual en cualquier idioma del equipo.</li>
+<li>No conviertas la expresión entera «2 + 3» a número: guarda el operando y el operador en campos.</li>
+</ul>
+<p><strong>Cuestionario:</strong> el mismo principio, con estos campos (código completo en <a href="#azar-sin-repeticion">7.8</a>):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Campo</th><th>Cambia cuando</th><th>Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>int aciertos, fallos, respondidas</code></td><td>al responder; a 0 al reiniciar</td><td>puntuación y fin</td></tr>
+<tr><td><code>bool respondida</code></td><td><code>true</code> en el primer clic de una pregunta</td><td>que un segundo clic no cuente</td></tr>
+<tr><td><code>const int TOTAL = 10</code></td><td>nunca</td><td>terminar la partida</td></tr>
+</tbody></table></div>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Deshabilitar no basta</b><p>Dos clics muy seguidos pueden entrar en el evento antes de que se desactive el botón: comprueba <code>if (respondida) return;</code> al principio y pon <code>respondida = true;</code> antes de cualquier <code>await</code>.</p></aside>
+
+<h3 id="azar-sin-repeticion" data-k="azar random indices opciones rondas sin repeticion"><span class="num">7.8</span>Arrays paralelos, preguntas sin repetición y opciones únicas</h3>
+<p>En Trivial, <code>Paises[i]</code> y <code>Capitales[i]</code> son pareja: el mismo índice en los dos arrays. Nunca ordenes uno solo.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Necesito</th><th>Código</th></tr></thead>
+<tbody>
+<tr><td>Un índice al azar</td><td><code>random.Next(lista.Count)</code> → de 0 a Count − 1</td></tr>
+<tr><td>Sacar sin repetir</td><td><code>int i = pendientes[pos]; pendientes.RemoveAt(pos);</code></td></tr>
+<tr><td>Todos los índices pendientes</td><td><code>Enumerable.Range(0, Paises.Length).ToList()</code></td></tr>
+<tr><td>Barajar</td><td><code>lista.OrderBy(_ =&gt; random.Next()).ToList()</code></td></tr>
+<tr><td>3 distractores distintos</td><td><code>Paises.Where(p =&gt; p != correcta).Distinct().OrderBy(_ =&gt; random.Next()).Take(3)</code></td></tr>
+<tr><td>Preguntar al revés (país → capital)</td><td>intercambia los dos arrays al empezar</td></tr>
+</tbody></table></div>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">CapitalesPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-comment">// Dentro de la clase CapitalesPage</span>
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[] Paises = DatosPaisesCapitales.Paises;
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[] Capitales = DatosPaisesCapitales.Capitales;
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> Random random = <span class="hljs-keyword">new</span>();
+<span class="hljs-keyword">private</span> List&lt;<span class="hljs-built_in">int</span>&gt; pendientes = <span class="hljs-keyword">new</span>();   <span class="hljs-comment">// índices que aún no han salido</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> actual;                     <span class="hljs-comment">// índice de la pregunta en pantalla</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">int</span> aciertos, fallos, respondidas;
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> respondida;
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">const</span> <span class="hljs-built_in">int</span> TOTAL = <span class="hljs-number">10</span>;
+
+<span class="hljs-keyword">public</span> CapitalesPage()
+{
+    InitializeComponent();
+    IniciarPartida();
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> IniciarPartida()           <span class="hljs-comment">// también desde el botón Reiniciar</span>
+{
+    <span class="hljs-comment">// Hacen falta parejas completas y 4 países distintos para 4 botones</span>
+    <span class="hljs-keyword">if</span> (Paises.Length != Capitales.Length || Paises.Distinct().Count() &lt; <span class="hljs-number">4</span>)
+    {
+        PreguntaLabel.Text = <span class="hljs-string">&quot;Faltan datos: 4 países distintos, cada uno con su capital.&quot;</span>;
+        <span class="hljs-keyword">foreach</span> (Button b <span class="hljs-keyword">in</span> <span class="hljs-keyword">new</span>[] { Opcion1, Opcion2, Opcion3, Opcion4, BotonSiguiente })
+            b.IsEnabled = <span class="hljs-literal">false</span>;
+        BotonReiniciar.IsVisible = <span class="hljs-literal">false</span>;
+        <span class="hljs-keyword">return</span>;
+    }
+    pendientes = Enumerable.Range(<span class="hljs-number">0</span>, Paises.Length).ToList();
+    aciertos = <span class="hljs-number">0</span>;
+    fallos = <span class="hljs-number">0</span>;
+    respondidas = <span class="hljs-number">0</span>;
+    BotonReiniciar.IsVisible = <span class="hljs-literal">false</span>;
+    MostrarNuevaPregunta();
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> MostrarNuevaPregunta()
+{
+    <span class="hljs-keyword">if</span> (respondidas &gt;= TOTAL || pendientes.Count == <span class="hljs-number">0</span>)
+    {
+        Terminar();
+        <span class="hljs-keyword">return</span>;
+    }
+
+    <span class="hljs-built_in">int</span> pos = random.Next(pendientes.Count);
+    actual = pendientes[pos];
+    pendientes.RemoveAt(pos);                        <span class="hljs-comment">// ya no puede volver a salir</span>
+
+    <span class="hljs-built_in">string</span> correcta = Paises[actual];
+    List&lt;<span class="hljs-built_in">string</span>&gt; opciones = Paises
+        .Where(p =&gt; p != correcta)
+        .Distinct()
+        .OrderBy(_ =&gt; random.Next())
+        .Take(<span class="hljs-number">3</span>)
+        .Append(correcta)
+        .OrderBy(_ =&gt; random.Next())                 <span class="hljs-comment">// la correcta cambia de botón</span>
+        .ToList();
+
+    PreguntaLabel.Text = <span class="hljs-string">$&quot;¿De qué país es la capital <span class="hljs-subst">{Capitales[actual]}</span>?&quot;</span>;
+    Button[] botones = { Opcion1, Opcion2, Opcion3, Opcion4 };
+    <span class="hljs-keyword">for</span> (<span class="hljs-built_in">int</span> i = <span class="hljs-number">0</span>; i &lt; botones.Length; i++)
+    {
+        botones[i].Text = opciones[i];
+        botones[i].IsEnabled = <span class="hljs-literal">true</span>;
+    }
+    respondida = <span class="hljs-literal">false</span>;
+    BotonSiguiente.IsEnabled = <span class="hljs-literal">false</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnOpcionClicked(<span class="hljs-built_in">object</span> sender, EventArgs e)
+{
+    <span class="hljs-keyword">if</span> (respondida) <span class="hljs-keyword">return</span>;                          <span class="hljs-comment">// un segundo clic no cuenta</span>
+    respondida = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">foreach</span> (Button b <span class="hljs-keyword">in</span> <span class="hljs-keyword">new</span>[] { Opcion1, Opcion2, Opcion3, Opcion4 })
+        b.IsEnabled = <span class="hljs-literal">false</span>;
+
+    <span class="hljs-built_in">bool</span> acierto = ((Button)sender).Text == Paises[actual];
+    <span class="hljs-keyword">if</span> (acierto) aciertos++; <span class="hljs-keyword">else</span> fallos++;
+    respondidas++;
+
+    <span class="hljs-keyword">await</span> DisplayAlert(acierto ? <span class="hljs-string">&quot;Correcto&quot;</span> : <span class="hljs-string">&quot;Incorrecto&quot;</span>,
+        acierto ? <span class="hljs-string">&quot;¡Has acertado!&quot;</span> : <span class="hljs-string">$&quot;Era <span class="hljs-subst">{Paises[actual]}</span>&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
+
+    <span class="hljs-keyword">if</span> (respondidas &gt;= TOTAL) Terminar();
+    <span class="hljs-keyword">else</span> BotonSiguiente.IsEnabled = <span class="hljs-literal">true</span>;
+}
+
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnSiguienteClicked(<span class="hljs-built_in">object</span> sender, EventArgs e) =&gt; MostrarNuevaPregunta();
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> OnReiniciarClicked(<span class="hljs-built_in">object</span> sender, EventArgs e) =&gt; IniciarPartida();
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> Terminar()
+{
+    BotonSiguiente.IsEnabled = <span class="hljs-literal">false</span>;
+    BotonReiniciar.IsVisible = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Fin&quot;</span>, <span class="hljs-string">$&quot;Aciertos: <span class="hljs-subst">{aciertos}</span> · Fallos: <span class="hljs-subst">{fallos}</span>&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
+}
+</code></pre></figure>
+<p>En el XAML: cuatro botones <code>Opcion1</code>…<code>Opcion4</code> con <code>Clicked=&quot;OnOpcionClicked&quot;</code>, <code>BotonSiguiente</code> y <code>BotonReiniciar</code> (<code>IsVisible=&quot;False&quot;</code>).</p>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Errores típicos</b><p><code>do { i = random.Next(...); } while (usados.Contains(i));</code> se queda colgado cuando ya han salido todas. <code>opciones.Sort()</code> deja las opciones en orden alfabético: hay que barajar. Sin la comprobación de <code>IniciarPartida</code>, con menos de 4 países distintos <code>opciones[i]</code> lanza <code>ArgumentOutOfRangeException</code>.</p></aside>
+<aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación</b><p>10 preguntas sin repetir capital; la correcta cambia de botón; un segundo clic no suma; tras la décima sale «Fin» y aparece Reiniciar, que vuelve a empezar desde 0.</p></aside>
+
+<h3 id="diccionarios-claves" data-k="dictionary sorteddictionary claves valores cambio clave"><span class="num">7.9</span>Diccionarios: buscar, listar y cambiar claves sin perder datos</h3>
+<p>Clave única → valor. Tienda: <code>Dictionary&lt;string, Cliente&gt;</code> por correo. Biblioteca: <code>SortedDictionary&lt;string, Libro&gt;</code>, que recorre <strong>ordenado por clave</strong>.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Necesito</th><th>Código</th><th>Si la clave…</th></tr></thead>
+<tbody>
+<tr><td>Añadir sin pisar</td><td><code>if (!clientes.ContainsKey(correo)) clientes.Add(correo, c);</code></td><td>ya existe → no hace nada</td></tr>
+<tr><td>Añadir o reemplazar</td><td><code>clientes[correo] = c;</code></td><td>ya existe → <strong>la pisa sin avisar</strong></td></tr>
+<tr><td>Buscar</td><td><code>if (clientes.TryGetValue(correo, out Cliente? c)) …</code></td><td>no existe → <code>false</code></td></tr>
+<tr><td>¿Existe?</td><td><code>clientes.ContainsKey(correo)</code></td><td><code>bool</code></td></tr>
+<tr><td>Leer directo</td><td><code>clientes[correo]</code></td><td>no existe → <strong>KeyNotFoundException</strong></td></tr>
+<tr><td>Borrar</td><td><code>clientes.Remove(correo)</code></td><td>no existía → <code>false</code></td></tr>
+<tr><td>Lista para la pantalla</td><td><code>clientes.Values.ToList()</code></td><td>—</td></tr>
+<tr><td>Ordenar por otro campo</td><td><code>clientes.Values.OrderBy(c =&gt; c.Apellidos).ThenBy(c =&gt; c.Nombre).ToList()</code></td><td>—</td></tr>
+<tr><td>Cuántos hay</td><td><code>clientes.Count</code></td><td>—</td></tr>
+</tbody></table></div>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">ServicioClientes.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-comment">// Dentro de la clase ServicioClientes. Clave normalizada: sin espacios y en minúsculas</span>
+<span class="hljs-keyword">public</span> Dictionary&lt;<span class="hljs-built_in">string</span>, Cliente&gt; Clientes { <span class="hljs-keyword">get</span>; } = <span class="hljs-keyword">new</span>();
+
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">string</span> Clave(<span class="hljs-built_in">string</span> correo) =&gt; correo.Trim().ToLower();
+
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> Agregar(Cliente c)
+{
+    <span class="hljs-built_in">string</span> clave = Clave(c.Correo);
+    <span class="hljs-keyword">if</span> (clave == <span class="hljs-string">&quot;&quot;</span> || Clientes.ContainsKey(clave)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;   <span class="hljs-comment">// no pisa</span>
+    Clientes.Add(clave, c);
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}
+
+<span class="hljs-keyword">public</span> Cliente? Buscar(<span class="hljs-built_in">string</span> correo)
+    =&gt; Clientes.TryGetValue(Clave(correo), <span class="hljs-keyword">out</span> Cliente? c) ? c : <span class="hljs-literal">null</span>;
+
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> Eliminar(<span class="hljs-built_in">string</span> correo) =&gt; Clientes.Remove(Clave(correo));
+
+<span class="hljs-comment">// Cambiar el correo = cambiar la CLAVE: añadir la nueva antes de quitar la vieja</span>
+<span class="hljs-keyword">public</span> <span class="hljs-built_in">bool</span> CambiarCorreo(<span class="hljs-built_in">string</span> viejo, <span class="hljs-built_in">string</span> nuevo)
+{
+    viejo = Clave(viejo);
+    nuevo = Clave(nuevo);
+    <span class="hljs-keyword">if</span> (nuevo == <span class="hljs-string">&quot;&quot;</span> || !Clientes.TryGetValue(viejo, <span class="hljs-keyword">out</span> Cliente? c)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">if</span> (viejo == nuevo) <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">if</span> (Clientes.ContainsKey(nuevo)) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>;    <span class="hljs-comment">// ya es de otro cliente</span>
+    Clientes.Add(nuevo, c);
+    Clientes.Remove(viejo);
+    c.Correo = nuevo;                                 <span class="hljs-comment">// el objeto es el mismo</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
+}
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/PaginaClientes.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">if</span> (!servicio.Agregar(nuevoCliente))
+{
+    <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Ya existe&quot;</span>, <span class="hljs-string">&quot;Ya hay un cliente con ese correo.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
+    <span class="hljs-keyword">return</span>;
+}
+listaClientes.ItemsSource = servicio.Clientes.Values
+    .OrderBy(c =&gt; c.Apellidos).ThenBy(c =&gt; c.Nombre).ToList();
+</code></pre></figure>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Errores típicos</b><p><code>Clientes.Add(correo, c)</code> con un correo repetido lanza <code>ArgumentException</code>. Cambiar solo <code>cliente.Correo</code> no mueve la entrada: sigue guardada con la clave vieja y <code>Buscar(nuevo)</code> no la encuentra. Quitar la vieja antes de comprobar la nueva puede perder el cliente.</p></aside>
+<aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación</b><p>Añadir dos veces ana@x.es → la segunda avisa «Ya existe». Cambiar ana@x.es → luis@x.es (ya existe) → <code>false</code> y no se pierde nadie. Cambiar a un correo libre → mismo cliente, mismo <code>Count</code>.</p></aside>
+
 </section>
 <section class="block" style="--h:#b45309">
 <h2 id="persistencia" data-k="persistencia guardar cargar datos disco"><span class="num">8</span>Persistencia: ficheros y JSON</h2>
 
 <h3 id="async-ficheros" data-k="task async await asincrono asincrona operacion asincrona ficheros asincronos leer y escribir archivos que devuelve task async task devolver o esperar return tarea cuando usar async void async void solo en eventos manejador de evento hilo de la interfaz sin bloquear guardar datos en fichero sin bloquear leer sin bloquear se congela congelada colgada .result .wait() task.run constructor async sufijo async">Antes de leer o escribir: <code>Task</code>, <code>async</code> y <code>await</code></h3>
-<p>Los manejadores (<code>Clicked</code>, <code>OnAppearing</code>) se ejecutan en el <strong>hilo de la interfaz</strong>, el mismo que dibuja la ventana y atiende los clics. <code>File.ReadAllText</code> o <code>File.WriteAllText</code> lo retienen hasta que el disco termina: mientras tanto no se redibuja nada, el <code>ActivityIndicator</code> no gira y los clics se quedan en cola. Con <code>await File.ReadAllTextAsync(…)</code> el método se pausa, el hilo queda libre y, cuando el disco acaba, el método <strong>sigue en la línea siguiente y en el mismo hilo</strong>: por eso después se pueden tocar los controles sin más. Todas las recetas de este capítulo leen y escriben así.</p>
+<p>Los manejadores (<code>Clicked</code>, <code>OnAppearing</code>) se ejecutan en el <strong>hilo de la interfaz</strong>, el mismo que dibuja la ventana y atiende los clics. <code>File.ReadAllText</code> o <code>File.WriteAllText</code> lo retienen hasta que el disco termina: mientras tanto no se redibuja nada, el <code>ActivityIndicator</code> no gira y los clics se quedan en cola. Con <code>await File.ReadAllTextAsync(…)</code> el método se pausa, el hilo queda libre y, cuando el disco acaba, el método <strong>sigue en la línea siguiente y en el mismo hilo</strong>: por eso después se pueden tocar los controles sin más. Las recetas de archivos de este capítulo usan estas APIs asíncronas; Preferences (8.4 y 8.7) usa su API síncrona para datos pequeños.</p>
 <div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt><code>Task</code></dt><dd>Una <strong>operación</strong> en curso que terminará, bien o con una excepción guardada dentro. No entrega dato. Ejemplo: <code>GuardarAsync()</code>.</dd><dt><code>Task&lt;T&gt;</code></dt><dd>Lo mismo, pero al terminar entrega un <code>T</code>: <code>string[] lineas = await File.ReadAllLinesAsync(ruta);</code> El <code>await</code> desenvuelve el <code>Task&lt;string[]&gt;</code> y da el <code>string[]</code>.</dd><dt><code>async</code></dt><dd>Solo permite escribir <code>await</code> dentro del método. No crea hilos ni hace asíncrono nada por sí mismo.</dd><dt><code>await</code></dt><dd>Espera la tarea <strong>sin bloquear</strong>, devuelve su resultado y, si falló, lanza aquí su excepción: se captura con un <code>try/catch</code> normal.</dd></dl></div>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Una <code>Task</code> es una operación, no un hilo</b><p>Leer un archivo con <code>await</code> no crea ningún hilo: mientras el disco trabaja, nada está esperando parado; la tarea solo representa «esta lectura, que acabará». Crear un hilo es otra cosa y para ficheros no hace falta. <code>Task.Run(…)</code> sí lleva trabajo a otro hilo: es para cálculos largos, no para envolver <code>File.WriteAllText</code>, porque las versiones <code>…Async</code> ya no bloquean.</p></aside>
 <div class="table-scroll"><table>
@@ -3563,17 +4140,24 @@ List&lt;RegistroDiario&gt; ultimos = registros
 <li><strong>Límites:</strong> no promete nada ante un corte de luz o un fallo del disco justo en ese momento; reduce mucho el riesgo, pero no lo elimina. Además, <code>File.Replace</code> necesita que el <code>.tmp</code> y el archivo estén en el mismo disco: por eso el temporal va en la misma carpeta.</li>
 <li><strong>Restos:</strong> si queda un <code>.tmp</code> tras un fallo, no molesta: el siguiente guardado lo sobrescribe.</li>
 </ul>
-<div class="table-scroll"><table>
+<div class="table-scroll"><table class="file-api-table">
+<colgroup><col><col><col></colgroup>
 <thead><tr><th>Asíncrono: úsalo</th><th>Síncrono: bloquea la interfaz</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><code>await File.ReadAllLinesAsync(ruta)</code> / <code>await File.WriteAllLinesAsync(ruta, lineas)</code></td><td><code>File.ReadAllLines</code> / <code>File.WriteAllLines</code></td><td>Leer o escribir por líneas</td></tr>
-<tr><td><code>await File.ReadAllTextAsync(ruta)</code> / <code>await File.WriteAllTextAsync(ruta, texto)</code></td><td><code>File.ReadAllText</code> / <code>File.WriteAllText</code></td><td>Leer o escribir todo de una vez (JSON). Para guardar datos, mejor <code>ArchivoSeguro.EscribirTextoAsync</code></td></tr>
+<tr><td><code>await File.ReadAllLinesAsync(ruta)</code><br><code>await File.WriteAllLinesAsync(ruta, lineas)</code></td><td><code>File.ReadAllLines</code><br><code>File.WriteAllLines</code></td><td>Leer o escribir por líneas</td></tr>
+<tr><td><code>await File.ReadAllTextAsync(ruta)</code><br><code>await File.WriteAllTextAsync(ruta, texto)</code></td><td><code>File.ReadAllText</code><br><code>File.WriteAllText</code></td><td>Leer o escribir todo de una vez (JSON). Para guardar datos, mejor <code>ArchivoSeguro.EscribirTextoAsync</code></td></tr>
 <tr><td><code>await File.AppendAllTextAsync(ruta, linea + Environment.NewLine)</code></td><td><code>File.AppendAllText</code></td><td>Añadir al final sin reescribir</td></tr>
 <tr><td><code>await origen.CopyToAsync(destino)</code></td><td><code>origen.CopyTo(destino)</code></td><td>Copiar un flujo en otro (<a href="#fichero-inicial">8.3</a>, <a href="#guardar-imagen">9.3</a>)</td></tr>
 <tr><td><code>await FileSystem.OpenAppPackageFileAsync(nombre)</code></td><td>No existe</td><td>Abrir un archivo de <code>Resources/Raw</code></td></tr>
-<tr><td colspan="2"><code>File.Exists(ruta)</code></td><td>¿Existe el archivo? Instantáneo: no tiene versión asíncrona</td></tr>
-<tr><td colspan="2"><code>File.Move(origen, destino)</code> / <code>File.Replace(nuevo, destino, respaldo)</code></td><td>Poner un archivo en su sitio: <code>Move</code> si el destino no existe, <code>Replace</code> si existe</td></tr>
-<tr><td colspan="2"><code>File.Delete(ruta)</code></td><td>Borrar el archivo</td></tr>
+</tbody></table></div>
+<p><strong>Operaciones sin versión asíncrona.</strong> Las siguientes llamadas son síncronas: no llevan <code>await</code> ni tienen un equivalente terminado en <code>Async</code>.</p>
+<div class="table-scroll"><table class="file-api-table">
+<colgroup><col style="width:60%"><col style="width:40%"></colgroup>
+<thead><tr><th>Llamada síncrona</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>File.Exists(ruta)</code></td><td>Comprobar si existe el archivo</td></tr>
+<tr><td><code>File.Move(origen, destino)</code><br><code>File.Replace(nuevo, destino, respaldo)</code></td><td>Poner un archivo en su sitio: <code>Move</code> si el destino no existe, <code>Replace</code> si existe</td></tr>
+<tr><td><code>File.Delete(ruta)</code></td><td>Borrar el archivo</td></tr>
 </tbody></table></div>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>El bool en el archivo</b><p>Guárdalo como <code>True</code>/<code>False</code>: es lo que escribe <code>{c.EsVIP}</code> y lo que entiende <code>bool.Parse</code>. Para mostrar «Sí/No» usa un converter (<a href="#convertidores">6.4</a>); no cambies el archivo.</p></aside>
 
@@ -3897,6 +4481,234 @@ ServicioRegistros.Guardar(registros);
 }
 </code></pre></figure>
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>No mezcles dos fuentes</b><p>Si una página carga su propia lista en cada visita y otra usa la lista del servicio, verás datos distintos. Elige una lista y úsala siempre.</p></aside>
+<h3 id="bienestar-flujo-datos" data-k="bienestar flujo datos registro historial medias"><span class="num">8.7</span>Bienestar: conectar formulario, historial y medias</h3>
+<p>Bienestar completo: lo que ya tienes en 4.5–4.6, 6.1, 6.3, 7.5 y 8.4, conectado en dos páginas.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Paso</th><th>Dónde</th><th>Código clave</th></tr></thead>
+<tbody>
+<tr><td>1 · Modelo</td><td><code>Models/RegistroDiario.cs</code></td><td><code>Fecha</code>, <code>Nota</code>, <code>NivelActividad</code>, <code>NivelEnergia</code></td></tr>
+<tr><td>2 · Guardar y cargar</td><td><code>Services/ServicioRegistros.cs</code> (<a href="#json-preferences">8.4</a>)</td><td><code>ServicioRegistros.Cargar()</code> · <code>ServicioRegistros.Guardar(lista)</code>: síncronos, sin <code>await</code></td></tr>
+<tr><td>3 · Formulario → objeto</td><td><code>RegistroPage</code></td><td>Cargar → <code>Add(new RegistroDiario { … })</code> → Guardar → limpiar</td></tr>
+<tr><td>4 · Objeto → pantalla</td><td><code>HistorialPage.OnAppearing</code></td><td><code>registros = ServicioRegistros.Cargar();</code> → <code>ItemsSource</code></td></tr>
+<tr><td>5 · Medias</td><td><code>Calcular()</code> de <a href="#estadisticas">7.5</a></td><td>lee el mismo campo <code>registros</code></td></tr>
+<tr><td>6 · Borrar</td><td><code>Eliminar_Clicked</code></td><td>confirmar → <code>RemoveAt</code> → <code>Guardar(registros)</code>, misma lista</td></tr>
+</tbody></table></div>
+<p>Namespace <code>MiApp</code>; carpetas <code>Models</code>, <code>Services</code> y <code>Pages</code>. Copia solo el archivo del servicio de 8.4 (no el servicio de archivos de 8.6).</p>
+<figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Models/RegistroDiario.cs</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> MiApp.Models;
+
+<span class="hljs-keyword">public class</span> RegistroDiario
+{
+    <span class="hljs-keyword">public</span> DateTime Fecha { <span class="hljs-keyword">get; set;</span> }
+    <span class="hljs-keyword">public string</span> Nota { <span class="hljs-keyword">get; set;</span> } = <span class="hljs-string">""</span>;
+    <span class="hljs-keyword">public int</span> NivelActividad { <span class="hljs-keyword">get; set;</span> }
+    <span class="hljs-keyword">public int</span> NivelEnergia { <span class="hljs-keyword">get; set;</span> }
+}
+</code></pre></figure><p>Dos «ContentPage (XAML)» en <code>Pages</code> con <code>x:Class=&quot;MiApp.Pages.RegistroPage&quot;</code> y <code>x:Class=&quot;MiApp.Pages.HistorialPage&quot;</code>. En cada <code>.xaml.cs</code>: <code>using MiApp.Models;</code>, <code>using MiApp.Services;</code> y <code>namespace MiApp.Pages;</code>. En la raíz de <code>AppShell.xaml</code>: <code>xmlns:pages=&quot;clr-namespace:MiApp.Pages&quot;</code>.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">AppShell.xaml · dentro de TabBar</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ShellContent</span> <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Registro&quot;</span> <span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:RegistroPage}&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">ShellContent</span> <span class="hljs-attr">Title</span>=<span class="hljs-string">&quot;Historial&quot;</span> <span class="hljs-attr">ContentTemplate</span>=<span class="hljs-string">&quot;{DataTemplate pages:HistorialPage}&quot;</span> /&gt;</span>
+</code></pre></figure><p><strong>Registro:</strong> <code>pickerFecha</code> → Fecha; <code>editorNota</code> → Nota; <code>sliderActividad</code> (0–10) → NivelActividad; <code>stepperEnergia</code> (1–5) → NivelEnergia.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/RegistroPage.xaml · contenido de ContentPage</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;20&quot;</span> <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;8&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">DatePicker</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;pickerFecha&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Editor</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;editorNota&quot;</span> <span class="hljs-attr">Placeholder</span>=<span class="hljs-string">&quot;Nota del día&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Slider</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;sliderActividad&quot;</span> <span class="hljs-attr">Maximum</span>=<span class="hljs-string">&quot;10&quot;</span> <span class="hljs-attr">Minimum</span>=<span class="hljs-string">&quot;0&quot;</span>
+            <span class="hljs-attr">ValueChanged</span>=<span class="hljs-string">&quot;Actividad_ValueChanged&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;labelValorActividad&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ProgressBar</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;barraVistaActividad&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Stepper</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;stepperEnergia&quot;</span> <span class="hljs-attr">Maximum</span>=<span class="hljs-string">&quot;5&quot;</span> <span class="hljs-attr">Minimum</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">Value</span>=<span class="hljs-string">&quot;1&quot;</span>
+             <span class="hljs-attr">ValueChanged</span>=<span class="hljs-string">&quot;Energia_ValueChanged&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;labelValorEnergia&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;botonGuardar&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Guardar&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;Guardar_Clicked&quot;</span> /&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+</code></pre></figure><figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/RegistroPage.xaml.cs · dentro de RegistroPage</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private bool</span> inicializando = <span class="hljs-literal">true</span>;
+
+<span class="hljs-keyword">public</span> RegistroPage()
+{
+    InitializeComponent();
+    LimpiarFormulario();
+}
+
+<span class="hljs-keyword">private void</span> Actividad_ValueChanged(<span class="hljs-keyword">object</span> sender, ValueChangedEventArgs e)
+{
+    <span class="hljs-keyword">if</span> (inicializando) <span class="hljs-keyword">return</span>;
+    MostrarValores();
+}
+
+<span class="hljs-keyword">private void</span> Energia_ValueChanged(<span class="hljs-keyword">object</span> sender, ValueChangedEventArgs e)
+{
+    <span class="hljs-keyword">if</span> (inicializando) <span class="hljs-keyword">return</span>;
+    MostrarValores();
+}
+
+<span class="hljs-keyword">private void</span> MostrarValores()
+{
+    <span class="hljs-keyword">int</span> actividad = (<span class="hljs-keyword">int</span>)Math.Round(sliderActividad.Value);
+    labelValorActividad.Text = <span class="hljs-string">$"Actividad: {actividad}/10"</span>;
+    barraVistaActividad.Progress = actividad / <span class="hljs-number">10.0</span>;
+    labelValorEnergia.Text = <span class="hljs-string">$"Energía: {stepperEnergia.Value:0}/5"</span>;
+}
+
+<span class="hljs-keyword">private void</span> LimpiarFormulario()
+{
+    inicializando = <span class="hljs-literal">true</span>;
+    pickerFecha.Date = DateTime.Today;
+    editorNota.Text = <span class="hljs-string">""</span>;
+    sliderActividad.Value = <span class="hljs-number">0</span>;
+    stepperEnergia.Value = <span class="hljs-number">1</span>;
+    inicializando = <span class="hljs-literal">false</span>;
+    MostrarValores();
+}
+
+<span class="hljs-keyword">private async void</span> Guardar_Clicked(<span class="hljs-keyword">object</span> sender, EventArgs e)
+{
+    <span class="hljs-keyword">if</span> (!botonGuardar.IsEnabled) <span class="hljs-keyword">return</span>;
+    botonGuardar.IsEnabled = <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">try</span>
+    {
+        List&lt;RegistroDiario&gt; registros = ServicioRegistros.Cargar();
+        registros.Add(<span class="hljs-keyword">new</span> RegistroDiario
+        {
+            Fecha = pickerFecha.Date.Date,
+            Nota = editorNota.Text?.Trim() ?? <span class="hljs-string">""</span>,
+            NivelActividad = (<span class="hljs-keyword">int</span>)Math.Round(sliderActividad.Value),
+            NivelEnergia = (<span class="hljs-keyword">int</span>)stepperEnergia.Value
+        });
+        ServicioRegistros.Guardar(registros);
+        LimpiarFormulario();
+        <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">"Guardado", "Registro guardado.", "OK"</span>);
+    }
+    <span class="hljs-keyword">catch</span> (Exception ex)
+    {
+        <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">"No se ha guardado"</span>, ex.Message, <span class="hljs-string">"OK"</span>);
+    }
+    <span class="hljs-keyword">finally</span> { botonGuardar.IsEnabled = <span class="hljs-literal">true</span>; }
+}
+</code></pre></figure><p><strong>Historial:</strong> pega estas piezas y, después, <code>Calcular()</code> de <a href="#estadisticas">7.5</a> sin cambios en la misma clase.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/HistorialPage.xaml · contenido de ContentPage</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Grid</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;20&quot;</span> <span class="hljs-attr">RowDefinitions</span>=<span class="hljs-string">&quot;Auto,Auto,Auto,Auto,Auto,Auto,Auto,*&quot;</span> <span class="hljs-attr">RowSpacing</span>=<span class="hljs-string">&quot;8&quot;</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;labelEstado&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">HorizontalStackLayout</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">Spacing</span>=<span class="hljs-string">&quot;8&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">DatePicker</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;pickerDesde&quot;</span> /&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">DatePicker</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;pickerHasta&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">HorizontalStackLayout</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;2&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Calcular&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;Calcular_Clicked&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;3&quot;</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;labelActividad&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ProgressBar</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;4&quot;</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;barraActividad&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;5&quot;</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;labelEnergia&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ProgressBar</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;6&quot;</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;barraEnergia&quot;</span> /&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView</span> <span class="hljs-attr">Grid.Row</span>=<span class="hljs-string">&quot;7&quot;</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;listaRegistros&quot;</span> <span class="hljs-attr">SelectionMode</span>=<span class="hljs-string">&quot;None&quot;</span>
+                    <span class="hljs-attr">EmptyView</span>=<span class="hljs-string">&quot;No hay registros&quot;</span>&gt;</span>
+        <span class="hljs-tag">&lt;<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+            <span class="hljs-tag">&lt;<span class="hljs-name">DataTemplate</span>&gt;</span>
+                <span class="hljs-tag">&lt;<span class="hljs-name">Grid</span> <span class="hljs-attr">ColumnDefinitions</span>=<span class="hljs-string">&quot;*,Auto&quot;</span> <span class="hljs-attr">Padding</span>=<span class="hljs-string">&quot;4&quot;</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Fecha, StringFormat=&#x27;{0:dd/MM/yyyy}&#x27;}&quot;</span> /&gt;</span>
+                        <span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;{Binding Nota}&quot;</span> /&gt;</span>
+                    <span class="hljs-tag">&lt;/<span class="hljs-name">VerticalStackLayout</span>&gt;</span>
+                    <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Grid.Column</span>=<span class="hljs-string">&quot;1&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Eliminar&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;Eliminar_Clicked&quot;</span>
+                            <span class="hljs-attr">CommandParameter</span>=<span class="hljs-string">&quot;{Binding .}&quot;</span> /&gt;</span>
+                <span class="hljs-tag">&lt;/<span class="hljs-name">Grid</span>&gt;</span>
+            <span class="hljs-tag">&lt;/<span class="hljs-name">DataTemplate</span>&gt;</span>
+        <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView.ItemTemplate</span>&gt;</span>
+    <span class="hljs-tag">&lt;/<span class="hljs-name">CollectionView</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Grid</span>&gt;</span>
+</code></pre></figure><figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/HistorialPage.xaml.cs · dentro de HistorialPage</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> List&lt;RegistroDiario&gt; registros = <span class="hljs-keyword">new</span>();
+<span class="hljs-keyword">private string</span>? errorCarga;
+<span class="hljs-keyword">private bool</span> borrando;
+
+<span class="hljs-keyword">public</span> HistorialPage()
+{
+    InitializeComponent();
+    pickerHasta.Date = DateTime.Today;
+    pickerDesde.Date = DateTime.Today.AddDays(-<span class="hljs-number">6</span>);
+}
+
+<span class="hljs-keyword">protected override void</span> OnAppearing()
+{
+    <span class="hljs-keyword">base</span>.OnAppearing();
+    <span class="hljs-keyword">try</span>
+    {
+        registros = ServicioRegistros.Cargar();
+        errorCarga = <span class="hljs-literal">null</span>;
+    }
+    <span class="hljs-keyword">catch</span> (Exception ex)
+    {
+        errorCarga = ex.Message;
+        registros = <span class="hljs-keyword">new</span>();
+    }
+    Refrescar();
+}
+
+<span class="hljs-keyword">private void</span> Refrescar()
+{
+    labelEstado.Text = errorCarga ?? <span class="hljs-string">$"Registros: {registros.Count}"</span>;
+    listaRegistros.IsEnabled = errorCarga == <span class="hljs-literal">null</span> &amp;&amp; !borrando;
+    listaRegistros.EmptyView = errorCarga ?? <span class="hljs-string">"No hay registros"</span>;
+    listaRegistros.ItemsSource = <span class="hljs-literal">null</span>;
+    listaRegistros.ItemsSource = registros;
+    ActualizarResumen();
+}
+
+<span class="hljs-keyword">private void</span> Calcular_Clicked(<span class="hljs-keyword">object</span> sender, EventArgs e) =&gt; ActualizarResumen();
+
+<span class="hljs-keyword">private void</span> ActualizarResumen()
+{
+    <span class="hljs-keyword">string</span>? aviso = errorCarga;
+    <span class="hljs-keyword">if</span> (aviso == <span class="hljs-literal">null</span> &amp;&amp; pickerDesde.Date.Date &gt; pickerHasta.Date.Date)
+        aviso = <span class="hljs-string">"Rango inválido: Desde debe ser anterior o igual a Hasta."</span>;
+    <span class="hljs-keyword">if</span> (aviso != <span class="hljs-literal">null</span>)
+    {
+        labelActividad.Text = aviso;
+        labelEnergia.Text = <span class="hljs-string">""</span>;
+        barraActividad.Progress = barraEnergia.Progress = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">return</span>;
+    }
+    Calcular();
+}
+
+<span class="hljs-keyword">private async void</span> Eliminar_Clicked(<span class="hljs-keyword">object</span> sender, EventArgs e)
+{
+    <span class="hljs-keyword">if</span> (borrando || errorCarga != <span class="hljs-literal">null</span>) <span class="hljs-keyword">return</span>;
+    <span class="hljs-keyword">if</span> (sender <span class="hljs-keyword">is not</span> Button boton ||
+        boton.CommandParameter <span class="hljs-keyword">is not</span> RegistroDiario registro) <span class="hljs-keyword">return</span>;
+    borrando = <span class="hljs-literal">true</span>;
+    listaRegistros.IsEnabled = <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">try</span>
+    {
+        <span class="hljs-keyword">bool</span> confirmar = <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">"Eliminar"</span>,
+            <span class="hljs-string">$"¿Borrar la entrada del {registro.Fecha:dd/MM/yyyy}?", "Sí", "No"</span>);
+        <span class="hljs-keyword">if</span> (!confirmar) <span class="hljs-keyword">return</span>;
+        <span class="hljs-keyword">int</span> indice = registros.IndexOf(registro);
+        <span class="hljs-keyword">if</span> (indice &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>;
+        registros.RemoveAt(indice);
+        <span class="hljs-keyword">try</span> { ServicioRegistros.Guardar(registros); }
+        <span class="hljs-keyword">catch</span>
+        {
+            registros.Insert(indice, registro);
+            <span class="hljs-keyword">throw</span>;
+        }
+    }
+    <span class="hljs-keyword">catch</span> (Exception ex)
+    {
+        <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">"No se ha borrado"</span>, ex.Message, <span class="hljs-string">"OK"</span>);
+    }
+    <span class="hljs-keyword">finally</span>
+    {
+        borrando = <span class="hljs-literal">false</span>;
+        Refrescar();
+    }
+}
+</code></pre></figure><div class="table-scroll"><table>
+<thead><tr><th>Situación</th><th>Qué hace el código</th></tr></thead>
+<tbody>
+<tr><td><code>ValueChanged</code> salta durante <code>InitializeComponent()</code></td><td><code>inicializando</code> es <code>true</code>: no toca las etiquetas</td></tr>
+<tr><td>JSON dañado al abrir Historial</td><td>muestra el error, filas y barras vacías solo en pantalla, borrar bloqueado; <strong>nunca guarda</strong></td></tr>
+<tr><td>JSON dañado al guardar en Registro</td><td><code>Cargar()</code> lanza: no se llega a <code>Guardar</code> y el formulario se conserva</td></tr>
+<tr><td>Desde &gt; Hasta</td><td>aviso y barras a 0; la lista completa sigue visible</td></tr>
+<tr><td>Falla el guardado al borrar</td><td>reinserta el mismo registro en su posición y avisa</td></tr>
+<tr><td>Vuelves de Registro</td><td><code>OnAppearing</code> recarga y recalcula, conservando el rango</td></tr>
+<tr><td>Un registro por día (si lo pide el enunciado)</td><td>declara antes <code>DateTime fecha = pickerFecha.Date.Date;</code>, aplica <code>Any</code> + confirmación + <code>RemoveAll</code> de <a href="#json-preferences">8.4</a> entre Cargar y Add, y usa esa misma <code>fecha</code> al crear el registro</td></tr>
+</tbody></table></div>
+<aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación</b><p>Guarda actividad 8 y energía 4 → en Historial sale la fila y las barras a 0,8 / 0,8. Registro vuelve a hoy, nota vacía, 0 y 1. Otra entrada → aparece al volver. Desde &gt; Hasta → aviso. Borra la última → «No hay registros» y «Sin datos». JSON dañado: en una instalación de prueba sin datos útiles, o tras copiar el valor de la clave <code>registrosDiarios</code> y comprobar que puedes restaurarlo, asigna temporalmente <code>Preferences.Default.Set("registrosDiarios", "{");</code>: ninguna página debe sobrescribirlo. Después quita esa línea y restaura tu copia.</p></aside>
+
 </section>
 <section class="block" style="--h:#4338ca">
 <h2 id="imagenes" data-k="imagen imagenes foto fotos portada"><span class="num">9</span>Imágenes</h2>
@@ -4293,95 +5105,116 @@ ServicioRegistros.Guardar(registros);
 <li><strong>RA2 · modelo declarativo:</strong> archivo XAML → lógica asociada en el <code>.xaml.cs</code> → resultado observable en pantalla.</li>
 </ul>
 <p>Plantilla: sustituye cada <code>[…]</code> por lo de tu proyecto y borra lo que no aplique. Escríbela al final, después de la prueba de <a href="#checklist-final">10.10</a>, para anotar resultados reales y no esperados.</p>
-<figure class="snippet is-pseudo"><figcaption><span class="lang txt">Texto</span><span class="fname">README.md</span><span class="kind k-pseudo">Pseudocódigo</span></figcaption><pre><code class="hljs"># [Nombre de la app]
+<figure class="snippet readme-template"><figcaption><span class="lang txt">Documento</span><span class="fname">README.md</span><span class="kind k-ref">Plantilla</span></figcaption><pre><code class="hljs"># [Nombre de la app]
 
-[Qué gestiona y para quién, en dos líneas.] .NET 9 · Windows Machine.
+Esta aplicación permite [acciones principales, por ejemplo: registrar, editar y consultar productos] y está pensada para [persona que la utilizará y necesidad que resuelve]. Está desarrollada con [versión de .NET utilizada] y se ejecuta en [plataforma en la que se ha probado].
 
 ## Cómo probarla
-- Abrir [Solución].sln y ejecutar en Windows Machine.
-- Datos: [archivo .json o .txt] en FileSystem.AppDataDirectory ([ruta que muestra la app]).
-- Primera ejecución: se copia Resources/Raw/[archivo] (solo si el enunciado lo da).
+Para ejecutar el proyecto, hay que abrir [nombre completo del archivo de solución] en Visual Studio, seleccionar [destino de ejecución probado] e iniciar la aplicación.
+
+Los datos se guardan en [nombre del archivo, incluida su extensión], dentro de FileSystem.AppDataDirectory. En el equipo de prueba, la ruta es [ruta real que muestra la aplicación; no inventar una ruta].
+
+Al abrir la aplicación por primera vez, [explica lo que ocurre realmente: empieza sin registros, o copia un archivo inicial desde Resources/Raw]. El archivo inicial, si existe, se llama [nombre del archivo; elimina esta frase si no hay archivo inicial].
 
 ## RA1 · Interfaz
 
 ### Vistas y navegación
-| Pantalla (archivo) | Para qué sirve | Cómo se llega |
-|---|---|---|
-| [Pages/XPage.xaml] | [alta y edición de …] | [pestaña / menú / botón] |
+La pantalla [nombre que ve el usuario] está definida en [ruta de su archivo XAML, por ejemplo Pages/ProductosPage.xaml]. Sirve para [acciones que se pueden realizar en ella]. Se accede a ella mediante [nombre de la pestaña, opción de menú o botón que la abre].
+
+Repite el párrafo anterior para cada pantalla. Si solo hay una, indica que es la pantalla inicial y que no hay navegación a otras vistas.
 
 ### Diseño adaptable
-- Contenedor principal: [Grid con filas Auto y *] porque [la lista ocupa lo que queda].
-- Ventana estrecha ([ancho] px): [qué se recoloca o se desplaza; nada se corta].
+He utilizado [contenedor principal y sus filas o columnas] para organizar [partes de la pantalla]. Lo elegí porque [ventaja concreta en esta vista; por ejemplo, dejar al listado el espacio sobrante sin ocultar el formulario].
 
-### Controles: dato → control y configuración → alternativa descartada → motivo
-| Dato | Control y configuración | Descartado | Motivo |
-|---|---|---|---|
-| [dato] | [control, propiedades clave] | [otro control] | [por qué] |
+He probado la ventana con un ancho de [ancho aproximado probado] píxeles. Al reducirla, [describe lo observado: el texto se ajusta, aparece desplazamiento, los controles se recolocan o se produce algún problema]. El contenido que se puede desplazar es [zona y contenedor que permiten hacerlo].
+
+### Elección de los controles
+Para introducir [dato concreto del formulario], he utilizado [nombre del control] con [propiedades o configuración relevantes]. Esta elección permite [ventaja para ese dato]. Como alternativa podría haber utilizado [otro control], pero lo descarté porque [inconveniente concreto que tendría en esta aplicación].
+
+Repite este párrafo para las decisiones importantes del formulario. No basta con decir que un control es más cómodo: explica qué error evita o qué necesidad resuelve.
 
 ### Nombres y eventos
-- x:Name con el tipo delante ([entryNombre], [botonAnadir]); manejadores On[Acción]Clicked.
+Los controles que necesito utilizar desde C# se llaman [dos o tres x:Name reales]. He seguido el criterio [convención de nombres utilizada]. Por ejemplo, el botón [nombre real] ejecuta el método [nombre real del manejador] cuando se pulsa.
 
 ### Validación y mensajes
-- [Qué se comprueba] en Validar(); mensaje: «[texto exacto]».
-- Lista vacía: «[texto]». Error al cargar: «[texto]». Error al guardar: se deshace el cambio y se conserva el formulario.
+Antes de guardar, el método [nombre real del método de validación] comprueba [condiciones concretas: campos obligatorios, intervalos, selección de categoría, etc.]. Si [ejemplo de dato incorrecto], se muestra el mensaje «[texto real del aviso]» y [qué ocurre con el formulario y el guardado].
+
+Cuando no hay registros, se muestra [mensaje o elemento visible]. Si falla la carga, [aviso y comportamiento real]. Si falla el guardado, [explica si se conserva el formulario, se deshace el cambio o se permite reintentar; escribe solo lo que esté implementado].
 
 ### Listado y resumen
-- Listado: [orden y qué muestra cada fila]. Resumen: [qué calcula]; sin datos: «[texto]».
+Cada fila del listado muestra [campos visibles] y los registros se ordenan por [criterio real]. El resumen calcula [total, media u otro cálculo utilizado]. Cuando no hay datos, el resumen muestra [resultado o mensaje real]. Si no existe un resumen en este proyecto, elimina esa parte.
 
 ### Flujo completo
-1. Abrir: carga asíncrona en OnAppearing, con indicador.
-2. [Alta]: validar → bloquear botones → await GuardarAsync → refrescar listado y resumen.
-3. [Edición, borrado, consulta…]
-4. Cerrar y abrir: los datos siguen.
+Al abrir la pantalla, [método que inicia la carga] obtiene los datos y [cómo se indica la espera, si se ha implementado].
+
+Para dar de alta un registro, el usuario [pasos que realiza]. Al pulsar [texto del botón], la aplicación [validaciones, llamada de guardado y actualización de pantalla que ocurren realmente].
+
+Para modificar o borrar un registro, [cómo se selecciona y qué pasos se siguen; elimina esta frase si no se permite]. Después de cerrar y volver a abrir la aplicación, he comprobado que [resultado observado sobre la conservación de los datos].
 
 ## RA2 · Modelo declarativo
 
 ### Vista y lógica separadas
-- El .xaml describe qué hay y cómo se organiza; el .xaml.cs, qué pasa al usarlo.
-- [Cambio hecho solo en el XAML, sin tocar C#: …]
+En [ruta de una página .xaml] he definido [controles y distribución de esa página]. En [ruta de su .xaml.cs] está la lógica de [acciones concretas que realizan sus manejadores]. Así, la distribución visual queda separada del comportamiento.
 
-### Jerarquía de [XPage].xaml
-ContentPage &gt; [ScrollView] &gt; [Grid] &gt; [formulario] + [CollectionView]
+Un cambio que he realizado solo en el XAML es [cambio concreto de texto, margen, distribución o estilo]. El resultado visible ha sido [qué cambió en pantalla], sin modificar [método o archivo C# que permaneció igual].
+
+### Jerarquía de una página
+En [nombre del archivo XAML], el elemento raíz es [tipo real, normalmente ContentPage]. Dentro hay [contenedor principal], que contiene [elementos hijos y cómo se distribuyen]. El listado está situado en [contenedor o fila real] y el formulario en [su ubicación real].
+
+Describe el árbol que aparece en tu archivo, no una estructura de ejemplo que tu página no utiliza.
 
 ### xmlns, x:Class e InitializeComponent
-- xmlns: controles de MAUI; xmlns:x: x:Name, x:Class; xmlns:[alias]: clr-namespace:[MiApp.Models].
-- x:Class=&quot;[MiApp.Pages.XPage]&quot; = namespace + clase parcial del .xaml.cs; InitializeComponent() crea los controles.
+El espacio de nombres predeterminado del XAML permite utilizar los controles de MAUI y el prefijo x permite declarar atributos como x:Name y x:Class. Además, he declarado [alias y namespace propios realmente utilizados, o indica que no hay alias adicionales] para [tipos a los que dan acceso].
+
+En esta página, x:Class tiene el valor [namespace y nombre completo de la clase]. Coincide con la clase parcial [nombre de clase] del namespace [namespace] en el archivo [nombre del .xaml.cs]. Su constructor llama a InitializeComponent() para cargar la vista declarada en el XAML y conectar sus elementos con la clase.
 
 ### x:Name y eventos declarados
-- x:Name solo en los controles que lee o cambia el C# ([entryNombre], [listaProductos]); el resto, sin nombre.
-- Eventos en el XAML (Clicked="OnAnadirClicked"), no con += en C#: se ve en la vista qué control lanza qué método.
+He asignado x:Name a [controles reales] porque el código C# necesita [leer su valor, cambiar su estado o actualizar su contenido].
 
-### XAML → lógica asociada → resultado observable
-| Archivo XAML | Lógica asociada (.xaml.cs) | Resultado observable |
-|---|---|---|
-| [XPage.xaml: Button x:Name=&quot;…&quot; Clicked=&quot;…&quot;] | [OnAnadirClicked: …] | [aparece la fila …] |
+El control [nombre real] declara el evento [declaración real, por ejemplo Clicked="OnAnadirClicked"] en el archivo XAML. Esa declaración conecta la acción del usuario con el método [nombre real] del archivo asociado. Si en tu proyecto conectas algún evento desde C# con +=, indica cuál y por qué.
+
+### Ejemplo completo: de la vista al resultado
+En [archivo XAML] he declarado [control y evento concretos]. Cuando el usuario [acción que realiza], se ejecuta [método del .xaml.cs]. Este método [explica sus pasos principales y la llamada al servicio, si la hay]. Al terminar, en pantalla se observa [cambio concreto: nueva fila, resumen actualizado, aviso, etc.].
+
+Utiliza una acción que funcione en tu proyecto: este párrafo debe permitir seguir la conexión entre el XAML, su código asociado y el resultado visible.
 
 ### Contenedores
-- [Grid] para [formulario en dos columnas]; [CollectionView] con altura definida para que se desplace.
+He elegido [contenedor real] para [parte de la interfaz] porque [motivo relacionado con su distribución]. Para mostrar los registros utilizo [control real], situado en [espacio que lo limita o distribuye], de modo que [comportamiento observado al aumentar el número de registros].
 
 ### Estilos, colores y recursos
-- App.xaml une Colors.xaml y Styles.xaml; claves propias: [Clave] en [controles].
-- [StaticResource o DynamicResource] porque [el valor cambia o no en ejecución].
+Los recursos compartidos se encuentran en [archivos reales] y se incorporan a la aplicación desde [archivo que los carga]. Por ejemplo, el recurso [clave real] se utiliza en [controles o páginas concretos] para [color, margen, estilo u otra propiedad].
+
+Lo referencio mediante [StaticResource o DynamicResource, según el código real] porque [explica si basta con obtener el recurso al cargar la vista o si debe responder a su sustitución en ejecución]. Si no has creado recursos propios, aclara qué estilos existentes utilizas, sin inventar claves.
 
 ### Integración de vistas
-- AppShell: [TabBar o Flyout] con [n] pantallas; todas usan [Servicio] (una sola lista).
+La navegación se define en [archivo real] mediante [TabBar, Flyout u otro mecanismo utilizado]. Las pantallas [nombres reales] comparten los datos a través de [clase o servicio real]. Cuando se modifica un dato en una pantalla, la otra [cómo obtiene o actualiza su información]. Si solo existe una pantalla, indica que no hay integración entre varias vistas.
 
 ## Ficheros
-- Formato: [texto con # o JSON], como pide el enunciado. Datos iniciales: [Resources/Raw/… copiado a AppDataDirectory, o ninguno].
-- Lectura y escritura asíncronas (CargarAsync en OnAppearing, await GuardarAsync tras cada cambio): la ventana no se congela.
-- Se escribe en un .tmp y se sustituye el archivo: un fallo no deja datos a medias.
-- Sin archivo → lista vacía; error de lectura o archivo dañado → mensaje y no se guarda encima.
+El archivo [nombre real] utiliza el formato [JSON o texto con el separador utilizado]. Cada registro guarda [campos que realmente se conservan]. La lectura la realiza [método y clase] y la escritura [método y clase].
+
+La carga se inicia desde [punto real del ciclo de vida o acción del usuario]. El guardado se solicita cuando [acciones que lo provocan]. Las operaciones que se esperan con await son [llamadas asíncronas reales; no afirmes que todo es asíncrono si no lo es].
+
+Para evitar perder datos durante un fallo de escritura, [mecanismo que hayas implementado, por ejemplo archivo temporal y sustitución; si no existe, indica esa limitación]. Cuando el archivo no existe, [comportamiento real]. Si existe pero no se puede leer o su contenido es incorrecto, [aviso y medidas que toma la aplicación].
 
 ## Pruebas realizadas
-| Prueba | Pasos | Resultado observado |
-|---|---|---|
-| Hot Reload | Con F5, cambiar [Text o color] en [XPage.xaml] y guardar | [ ] |
-| Ventana estrecha | Reducir la ventana a [ancho] px | [ ] |
-| Doble pulsación | Pulsar [Añadir] dos veces seguidas | [ ] |
-| Error al guardar | [archivo] en «Solo lectura» y modificar | [ ] |
-| Reapertura | Cerrar y volver a abrir | [ ] |
+Anota solo pruebas ejecutadas. En cada párrafo indica qué hiciste y qué ocurrió realmente; si no la has realizado, escribe «No realizada» en lugar de darla por superada.
+
+Hot Reload: con la aplicación en ejecución, cambié [propiedad y valor] en [archivo XAML] y guardé. Observé [cambio visible o problema encontrado] sin [indica si fue necesario reiniciar].
+
+Ventana estrecha: reduje la ventana a [ancho aproximado] píxeles. Observé [qué ocurrió con el formulario, el listado y el desplazamiento].
+
+Doble pulsación: pulsé [botón real] dos veces seguidas. El resultado fue [cuántos registros se crearon y qué ocurrió con el botón durante la espera].
+
+Error al guardar: provoqué el fallo mediante [procedimiento utilizado realmente]. Al intentar guardar, apareció [mensaje real] y los datos y el formulario quedaron [estado observado]. Después de la prueba, [cómo restauraste el archivo o los permisos modificados].
+
+Reapertura: guardé [registro de prueba], cerré la aplicación y la abrí de nuevo. Comprobé que [datos que permanecieron o fallo observado].
 </code></pre></figure>
-<p><strong>Cómo se rellena una fila</strong>, con recetas de esta chuleta (en tu README, con lo de tu proyecto):</p>
+<h4 data-k="readme rellenar plantilla huecos corchetes instrucciones ejemplo redactado ra1 ra2">Cómo rellenar la plantilla</h4>
+<p>Sustituye cada texto entre corchetes por información real de tu proyecto. Donde pone «[ruta de su archivo XAML]», por ejemplo, escribe <code>Pages/ProductosPage.xaml</code>. Las frases «Repite…», «Describe…» o «Anota…» son instrucciones para ayudarte: elimínalas del README final, junto con los apartados que no se apliquen. No afirmes que una función está implementada si todavía no lo está.</p>
+<p><strong>Ejemplo de redacción para RA1:</strong> «Para seleccionar la categoría de un producto he utilizado un Picker con opciones fijas. Así evito diferencias de escritura y puedo filtrar los productos por categoría. Descarté un Entry porque permitiría escribir nombres diferentes para la misma categoría». Aquí identificas el dato, el control elegido, la alternativa y el motivo de la decisión.</p>
+<p><strong>Ejemplo de redacción para RA2:</strong> «En ProductosPage.xaml, el botón botonAnadir declara Clicked="OnAnadirClicked". Al pulsarlo, se ejecuta OnAnadirClicked en ProductosPage.xaml.cs, que valida los datos y espera el guardado. Si termina correctamente, se actualiza el listado». Cambia los nombres y los pasos por los reales: debe poder seguirse la relación entre la vista, el código y el resultado visible.</p>
+<details><summary>Ejemplos adicionales y enlaces de consulta</summary>
+<p>Estas tablas son solo material de apoyo: no forman parte del documento que copia el botón.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Cadena</th><th>Ejemplo</th></tr></thead>
 <tbody>
@@ -4403,6 +5236,7 @@ ContentPage &gt; [ScrollView] &gt; [Grid] &gt; [formulario] + [CollectionView]
 <tr><td>Estilos, colores y recursos</td><td>Claves reutilizadas; <code>StaticResource</code> o <code>DynamicResource</code></td><td><a href="#chuleta-recursos">5.1</a></td></tr>
 <tr><td>Integración de vistas</td><td><code>AppShell</code> y una sola lista compartida</td><td><a href="#servicio-compartido">8.6</a></td></tr>
 </tbody></table></div>
+</details>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Hot Reload como prueba de RA2</b><p>Con la app en marcha desde Visual Studio (<kbd>F5</kbd>), cambia en un <code>.xaml</code> un <code>Text</code>, un <code>Padding</code> o un color y guarda: XAML Hot Reload lo aplica sin reiniciar. Es una prueba directa de que la vista se describe aparte de la lógica. Anota en el README qué cambiaste, en qué archivo y qué se vio; si no se aplicó, dilo también. Los cambios en C# no siempre se aplican en caliente: a veces hay que reiniciar.</p></aside>
 </section>
 </article>
@@ -4416,32 +5250,30 @@ ContentPage &gt; [ScrollView] &gt; [Grid] &gt; [formulario] + [CollectionView]
 <div class="backdrop"></div>
 <dialog class="keys" id="atajos" aria-labelledby="atajos-t">
 <div class="k-head"><h2 id="atajos-t">Atajos de teclado</h2><form method="dialog"><button class="icon-btn" aria-label="Cerrar">Esc</button></form></div>
-<p>Las teclas sueltas funcionan cuando el cursor no está escribiendo en el buscador.</p>
+<p>Las letras sueltas funcionan fuera del buscador.</p>
 <h3>Buscar</h3>
-<p>Al escribir, la lista muestra hasta tres grupos: <strong>Apartados</strong> (responden a la consulta por título, palabras clave, síntomas y contenido), <strong>Relacionados</strong> (coinciden solo en parte) y <strong>Texto exacto</strong> (la cadena tal cual, resaltada en la página: una opción por apartado, con cuántas veces aparece). Si una palabra no está en la chuleta se usa la más parecida y se avisa. La página no se mueve hasta que eliges algo.</p>
 <dl><dt><kbd>Ctrl</kbd> <kbd>F</kbd> o <kbd>/</kbd></dt><dd>Ir al buscador</dd>
-<dt><kbd>↓</kbd> · <kbd>↑</kbd></dt><dd>Marcar la opción siguiente · anterior de la lista (si estaba oculta, la vuelve a mostrar)</dd>
-<dt><kbd>Ctrl</kbd> <kbd>↓</kbd> · <kbd>Ctrl</kbd> <kbd>↑</kbd></dt><dd>Coincidencia siguiente · anterior en la página; oculta la lista mientras tanto (la primera vez parte de lo que se ve)</dd>
-<dt><kbd>Intro</kbd></dt><dd>Abrir la opción marcada: salta al apartado o a esa coincidencia. Con la lista cerrada, siguiente coincidencia</dd>
-<dt><kbd>Mayús</kbd> <kbd>Intro</kbd></dt><dd>Coincidencia anterior en el texto</dd>
-<dt><kbd>F3</kbd> · <kbd>Mayús</kbd> <kbd>F3</kbd></dt><dd>Coincidencia siguiente · anterior desde cualquier sitio (igual que los botones ▼ ▲)</dd>
-<dt><kbd>Esc</kbd></dt><dd>Cerrar la lista; con la lista cerrada, borrar la búsqueda y salir del buscador</dd></dl>
-<p>Puedes escribir varias palabras en cualquier orden, sin tildes y con otras formas o sinónimos (guardado, guardando; borrar o eliminar; foto o imagen): «media fechas», «borrar fila», «la lista no se actualiza». Los símbolos se buscan tal cual: «??», «?.», «C#», «x:Name». En el extracto, el subrayado de puntos marca un sinónimo o una corrección, no la palabra escrita.</p>
-<h3>Moverse por la chuleta</h3>
+<dt><kbd>↓</kbd> · <kbd>↑</kbd></dt><dd>Opción siguiente · anterior</dd>
+<dt><kbd>Intro</kbd></dt><dd>Abrir la opción marcada</dd>
+<dt><kbd>Ctrl</kbd> <kbd>↓</kbd> · <kbd>Ctrl</kbd> <kbd>↑</kbd></dt><dd>Coincidencia siguiente · anterior en la página</dd>
+<dt><kbd>F3</kbd> · <kbd>Mayús</kbd> <kbd>F3</kbd></dt><dd>Lo mismo desde cualquier sitio (▼ ▲)</dd>
+<dt><kbd>Esc</kbd></dt><dd>Cerrar la lista · borrar y salir</dd></dl>
+<p>Sin tildes y en cualquier orden: «media fechas», «borrar fila». Símbolos tal cual: «??», «x:Name».</p>
+<h3>Moverse</h3>
 <dl><dt><kbd>J</kbd> · <kbd>K</kbd></dt><dd>Apartado siguiente · anterior</dd>
 <dt><kbd>Mayús</kbd> <kbd>J</kbd> · <kbd>Mayús</kbd> <kbd>K</kbd></dt><dd>Bloque siguiente · anterior</dd>
-<dt><kbd>1</kbd> … <kbd>9</kbd></dt><dd>Ir al bloque con ese número</dd>
-<dt><kbd>Alt</kbd> <kbd>←</kbd> · <kbd>Alt</kbd> <kbd>→</kbd></dt><dd>Atrás · Adelante del navegador: vuelve a donde estabas antes de un salto (enlace, índice, buscador o número)</dd></dl>
+<dt><kbd>1</kbd> … <kbd>9</kbd></dt><dd>Ir a ese bloque</dd>
+<dt><kbd>Alt</kbd> <kbd>←</kbd> · <kbd>Alt</kbd> <kbd>→</kbd></dt><dd>Volver · avanzar tras un salto</dd></dl>
 <h3>Índice</h3>
-<dl><dt><kbd>I</kbd></dt><dd>Abrir el índice y entrar en él · volver al texto</dd>
-<dt><kbd>↑</kbd> <kbd>↓</kbd> · <kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>Recorrer el índice</dd>
-<dt><kbd>→</kbd> · <kbd>←</kbd></dt><dd>Desplegar · plegar un bloque</dd>
+<dl><dt><kbd>I</kbd></dt><dd>Abrir · volver al texto</dd>
+<dt><kbd>↑</kbd> <kbd>↓</kbd> · <kbd>Inicio</kbd> <kbd>Fin</kbd></dt><dd>Recorrer</dd>
+<dt><kbd>→</kbd> · <kbd>←</kbd></dt><dd>Desplegar · plegar</dd>
 <dt><kbd>Intro</kbd></dt><dd>Ir al apartado</dd>
-<dt><kbd>F</kbd></dt><dd>Cambiar entre índice fijo y flotante</dd>
-<dt><kbd>Esc</kbd></dt><dd>Cerrar el índice flotante</dd></dl>
+<dt><kbd>F</kbd></dt><dd>Fijo · flotante</dd>
+<dt><kbd>Esc</kbd></dt><dd>Cerrar el flotante</dd></dl>
 <h3>Otros</h3>
 <dl><dt><kbd>T</kbd></dt><dd>Tema claro u oscuro</dd>
-<dt><kbd>?</kbd></dt><dd>Mostrar esta ayuda</dd></dl>
+<dt><kbd>?</kbd></dt><dd>Esta ayuda</dd></dl>
 </dialog>
 <script>
 {
@@ -4676,7 +5508,7 @@ const hl = typeof Highlight === 'function' && window.CSS && CSS.highlights;
 const MAX_HITS = 5;
 let tmap = null, matches = [], cur = -1, fTimer = 0, lastPre = null;
 let opts = [], act = -1;
-const SKIP = '.copy,.lang,.kind,.ilustracion svg';   // interfaz y dibujos: el pie de figura sí es contenido
+const SKIP = '.copy,.copy-menu,.markdown-source,.lang,.kind,.ilustracion svg';   // interfaz y dibujos: el pie de figura sí es contenido
 function buildMap() {
   const tn = [], starts = []; let full = '';
   const w = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: t => t.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
@@ -5292,8 +6124,112 @@ pbody.addEventListener('keydown', e => {
 });
 
 /* ---------- Copiar código ---------- */
+// La plantilla usa solo títulos, párrafos, listas y tablas Markdown.
+// Se crean nodos de texto, nunca HTML a partir del contenido del documento.
+function renderReadme(markdown) {
+  const root = document.createElement('div');
+  root.className = 'markdown-preview';
+  const lines = markdown.trim().split('\n');
+  const cells = line => line.trim().replace(/^\||\|$/g, '').split('|').map(s => s.trim());
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i].trim();
+    if (!line) { i++; continue; }
+    const heading = /^(#{1,3}) (.+)$/.exec(line);
+    if (heading) {
+      const p = document.createElement('p');
+      p.className = `md-heading md-h${heading[1].length}`;
+      p.setAttribute('role', 'heading');
+      p.setAttribute('aria-level', heading[1].length);
+      p.textContent = heading[2]; root.append(p); i++; continue;
+    }
+    if (line.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1]?.trim() || '')) {
+      const wrap = document.createElement('div'); wrap.className = 'table-scroll';
+      const table = document.createElement('table');
+      const head = table.createTHead().insertRow();
+      cells(line).forEach(text => {
+        const th = document.createElement('th'); th.scope = 'col'; th.textContent = text; head.append(th);
+      });
+      const body = table.createTBody(); i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const row = body.insertRow();
+        cells(lines[i++]).forEach(text => { row.insertCell().textContent = text; });
+      }
+      wrap.append(table); root.append(wrap); continue;
+    }
+    const list = /^(- |\d+\. )/.exec(line);
+    if (list) {
+      const ordered = list[1] !== '- ';
+      const el = document.createElement(ordered ? 'ol' : 'ul');
+      const pattern = ordered ? /^\d+\. / : /^- /;
+      while (i < lines.length && pattern.test(lines[i].trim())) {
+        const li = document.createElement('li');
+        li.textContent = lines[i++].trim().replace(pattern, ''); el.append(li);
+      }
+      root.append(el); continue;
+    }
+    const p = document.createElement('p'); p.textContent = line;
+    root.append(p); i++;
+  }
+  return root;
+}
+
 document.querySelectorAll('.snippet').forEach(f => {
   const pre = f.querySelector('pre');
+  if (f.classList.contains('readme-template')) {
+    const markdown = pre.textContent.replace(/\n$/, '');
+    const preview = renderReadme(markdown);
+    pre.hidden = true; pre.classList.add('markdown-source');
+    f.append(preview);
+    const menu = document.createElement('details'); menu.className = 'copy-menu';
+    const summary = document.createElement('summary'); summary.className = 'copy'; summary.textContent = 'Copiar ▾';
+    const options = document.createElement('div'); options.className = 'copy-options';
+    menu.append(summary, options); f.querySelector('figcaption').append(menu);
+    for (const [label, rich] of [['Copiar', true], ['Copiar en Markdown', false]]) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+      if (rich) button.title = 'Copiar con formato para LibreOffice, Word y otros editores';
+      options.append(button);
+      button.addEventListener('click', async () => {
+        let selection = null;
+        try {
+          if (rich) {
+            const clone = preview.cloneNode(true);
+            // Estilos en línea: los editores no reciben la hoja CSS de la página.
+            const originals = [preview, ...preview.querySelectorAll('*')];
+            [clone, ...clone.querySelectorAll('*')].forEach((el, index) => {
+              const style = getComputedStyle(originals[index]);
+              for (const key of ['font-family','font-size','font-weight','line-height','margin-top','margin-bottom','padding','border-collapse','text-align']) {
+                el.style.setProperty(key, style.getPropertyValue(key));
+              }
+              el.style.color = '#111'; el.style.background = '#fff';
+              if (el.matches('th,td')) el.style.border = '1px solid #bbb';
+              if (el.matches('table')) el.style.width = '100%';
+            });
+            await navigator.clipboard.write([new ClipboardItem({
+              'text/html': new Blob([clone.outerHTML], {type:'text/html'}),
+              'text/plain': new Blob([preview.innerText], {type:'text/plain'})
+            })]);
+          } else await navigator.clipboard.writeText(markdown);
+          summary.textContent = rich ? 'Copiado con formato' : 'Markdown copiado';
+        } catch (e) {
+          // La selección conserva el formato al copiar manualmente con Ctrl+C.
+          const range = document.createRange(); range.selectNodeContents(rich ? preview : pre);
+          if (!rich) pre.hidden = false;
+          selection = getSelection(); selection.removeAllRanges(); selection.addRange(range);
+          summary.textContent = 'Seleccionado: Ctrl C';
+        }
+        menu.open = false;
+        setTimeout(() => {
+          summary.textContent = 'Copiar ▾';
+          if (!selection) pre.hidden = true;
+        }, 2200);
+      });
+    }
+    document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+    menu.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { menu.open = false; summary.focus(); }
+    });
+    return;
+  }
   pre.tabIndex = 0;
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'copy'; b.textContent = 'Copiar';

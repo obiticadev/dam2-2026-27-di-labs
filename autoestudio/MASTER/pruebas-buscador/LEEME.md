@@ -6,10 +6,25 @@ No forman parte del entregable. Sirven para comprobar que el buscador de `../Chu
 pnpm install            # una vez: jsdom y playwright-core (no descarga navegadores)
 node eval.mjs --show    # ranking: top 1, top 3 y MRR sobre consultas.json
 node static.mjs         # sintaxis JS, IDs duplicados, anclas rotas, URLs externas, código XAML/C# sin resaltar
+node ingesta.mjs        # destinos y conceptos de la ampliación; preservación respecto al snapshot local
+node ingesta.mjs --browser # índice, navegación, copia y anchura en 3 tamaños y 2 temas
+node algoritmos/extract.mjs && dotnet run --project algoritmos/Algoritmos.csproj   # C# de 7.7–7.9 extraído del HTML
 CHROME=/usr/bin/chromium node browser.mjs # interfaz en Chrome headless con perfil temporal y red bloqueada
 CHROME=/usr/bin/chromium BASE=e598a8a node ampliacion.mjs # recetas nuevas, índice, mapas y capturas claro/oscuro
 CHROME=/usr/bin/chromium node ilustraciones.mjs   # figuras SVG: estructura, colores del tema, altura, anchura y capturas
 ```
+
+`ingesta.mjs` admite `--task=1|2|3` para revisar una fase. Usa las dependencias ya instaladas.
+Para repetir la comprobación de preservación, define `INGESTA_BASE` con la ruta al HTML
+anterior a la ingesta. En este equipo se conserva en
+`C:/Users/oliwheel/AppData/Local/Temp/opencode/chuleta-ingesta-2026-12-10/baseline.html`.
+`INGESTA_OUT` permite elegir otra carpeta de capturas/resultados y `CHROME` otro ejecutable.
+No se compara contra HEAD porque el archivo ya tenía cambios locales antes de esta ampliación.
+
+`algoritmos/` copia literalmente a `algoritmos/gen/` el código de la calculadora (7.7), el Trivial (7.8) y el servicio
+de diccionario (7.9), lo compila en .NET 9 con avisos como errores junto a dobles mínimos de `Label` y `Button`
+(`Dobles.cs`) y comprueba las salidas de las tablas de la chuleta. Si se reescribe uno de esos ejemplos, actualiza
+`Program.cs`. `static.mjs` marca como sin resaltar los bloques C#/XAML sin spans `hljs-*` o con un único span envolvente.
 
 `eval.mjs` también admite `--split=dev|holdout|sonda|contexto`, `--set=SYN=0,W.anchor=0` (cambia un parámetro de `RANK` solo en memoria, útil para la ablación) y `--nostem`.
 
