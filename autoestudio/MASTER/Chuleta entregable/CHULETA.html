@@ -338,6 +338,8 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Que el <code>.txt</code> de ejemplo se cargue la primera vez</td><td><a href="#fichero-inicial">8.3 Fichero inicial desde Resources/Raw</a></td></tr>
 <tr><td>Guardar una lista en JSON (Preferences o archivo)</td><td><a href="#json-preferences">8.4 JSON en Preferences</a> · <a href="#json-fichero">8.5 JSON en archivo</a></td></tr>
 <tr><td>Que varias páginas usen los mismos datos</td><td><a href="#servicio-compartido">8.6 Servicio compartido</a></td></tr>
+<tr><td>Guardar y cargar ficheros sin bloquear la interfaz: <code>Task</code>, <code>async</code> y <code>await</code></td><td><a href="#async-ficheros">8 Task, async y await</a> · <a href="#guardar-seguro">8.2 Guardar sin dejar el archivo a medias</a></td></tr>
+<tr><td>Que Añadir o Modificar no se ejecute dos veces y la lista y el resumen cambien cuando el guardado termina</td><td><a href="#crud-guardar-async">7.2 Validar, bloquear, esperar y refrescar</a></td></tr>
 <tr><td>Elegir una imagen del disco y verla</td><td><a href="#elegir-imagen">9.2 FilePicker</a></td></tr>
 <tr><td>Que la imagen siga ahí al cerrar y abrir</td><td><a href="#guardar-imagen">9.3 Copiar la imagen y guardar su ruta</a></td></tr>
 <tr><td>Mostrar un icono o «Sí/No» según un <code>bool</code></td><td><a href="#imagen-segun-dato">9.1 Imagen según un dato</a> · <a href="#convertidores">6.4 IValueConverter</a></td></tr>
@@ -363,6 +365,7 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Menú lateral, pestañas, botones en la barra superior</td><td><a href="#flyout">2.6 Flyout</a> · <a href="#toolbar">2.7 ToolbarItems</a></td></tr>
 <tr><td>Recargar datos al entrar en una página o poner un reloj</td><td><a href="#ciclo-vida">2.8 OnAppearing y reloj</a></td></tr>
 <tr><td>Dejar el proyecto vacío listo: sin <code>MainPage</code>, con carpetas y pantallas</td><td><a href="#arranque-proyecto">10 Arranque</a></td></tr>
+<tr><td>Justificar el proyecto: <code>README.md</code> con las decisiones de RA1 y RA2</td><td><a href="#readme-justificar">10.11 README.md</a></td></tr>
 <tr><td>Poner botones de acción (Añadir, Guardar) en la barra de herramientas de arriba (toolbar): <code>ToolbarItems</code></td><td><a href="#toolbar">2.7 ToolbarItems</a></td></tr>
 <tr><td>Fijar el tamaño inicial y mínimo de la ventana en Windows</td><td><a href="#tamano-ventana">2.1 Tamaño de la ventana</a></td></tr>
 <tr><td>Un mismo método para varios botones (teclado, respuestas) y saber cuál se pulsó</td><td><a href="#varios-botones-sender">3.1 Varios botones y sender</a></td></tr>
@@ -383,7 +386,7 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Modifico un elemento y la lista sigue mostrando lo antiguo</td><td>Cambiar una propiedad no avisa a la fila (sin <code>INotifyPropertyChanged</code>)</td><td>Reasigna <code>ItemsSource</code> con un método <code>Refrescar()</code> o reemplaza el elemento por índice. <a href="#refrescar-lista">6.2</a></td></tr>
 <tr><td>Añado o borro y la lista no cambia</td><td><code>ItemsSource</code> es una <code>List&lt;T&gt;</code> o una copia (<code>.ToList()</code>)</td><td>Llama a <code>Refrescar()</code> después de cada operación. <a href="#refrescar-lista">6.2</a></td></tr>
 <tr><td>Al arrancar la lista sale vacía</td><td>El archivo no existe todavía en <code>AppDataDirectory</code></td><td>Copia el archivo de ejemplo desde <code>Resources/Raw</code> la primera vez. <a href="#fichero-inicial">8.3</a></td></tr>
-<tr><td>Lo guardado desaparece al cerrar la app</td><td>Solo se añadió a la lista en memoria; falta <code>Guardar()</code></td><td>Guarda tras cada alta, cambio o borrado. <a href="#servicio-compartido">8.6</a></td></tr>
+<tr><td>Lo guardado desaparece al cerrar la app</td><td>Solo se añadió a la lista en memoria; falta <code>await GuardarAsync()</code></td><td>Guarda tras cada alta, cambio o borrado. <a href="#servicio-compartido">8.6</a></td></tr>
 <tr><td>Otra página no ve los cambios</td><td>Cada página tiene su propia lista, o carga solo en el constructor</td><td>Una lista maestra estática y recarga en <code>OnAppearing</code>. <a href="#servicio-compartido">8.6</a> · <a href="#ciclo-vida">2.8</a></td></tr>
 <tr><td><code>InvalidOperationException</code>: <em>Sequence contains no elements</em></td><td><code>Average</code>, <code>Max</code>, <code>Min</code> o <code>First</code> sobre una lista vacía</td><td>Comprueba <code>Count == 0</code> antes; usa <code>FirstOrDefault</code>. <a href="#estadisticas">7.5</a></td></tr>
 <tr><td>La barra de progreso siempre está a 0</td><td>División entera: <code>7 / 10</code> da <code>0</code></td><td>Divide entre <code>10.0</code>. <code>Progress</code> va de 0 a 1. <a href="#slider-progress">4.6</a></td></tr>
@@ -393,7 +396,11 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>El JSON se guarda como <code>{}</code> o vacío</td><td>El modelo usa campos (<code>public string nombre;</code>) o propiedades sin <code>set</code></td><td>Propiedades públicas <code>{ get; set; }</code>. <a href="#json-fichero">8.5</a></td></tr>
 <tr><td><code>JsonException</code> al cargar</td><td>Archivo dañado o de otro tipo</td><td>Captúrala, avisa con un mensaje claro y <strong>no guardes encima</strong>: empezar con la lista vacía borraría los datos al guardar. <a href="#json-fichero">8.5</a> · <a href="#json-preferences">8.4</a></td></tr>
 <tr><td>Tras un error al cargar, la lista queda vacía o a medias y no se vuelve a intentar</td><td>Se marcó «cargado» antes de terminar la lectura</td><td>Marca la carga como hecha solo al final y lee en una lista local. <a href="#fichero-inicial">8.3</a> · <a href="#json-fichero">8.5</a></td></tr>
-<tr><td>Tras «No se ha guardado», la lista enseña un cambio que no está en el archivo</td><td>Se cambió la lista en memoria y no se deshizo al fallar el guardado</td><td>Pasa a <code>GuardarConAviso</code> cómo deshacer el cambio: lo deshace antes de avisar. Conserva el formulario. <a href="#crud-fallo">7.2</a></td></tr>
+<tr><td>La ventana se congela o el indicador no gira mientras se lee o se guarda</td><td><code>File.ReadAllText</code>/<code>WriteAllText</code> síncronos, o <code>.Result</code>/<code>.Wait()</code> sobre una tarea</td><td>Versión <code>…Async</code> con <code>await</code> dentro de un método <code>async Task</code>. <a href="#async-ficheros">8</a></td></tr>
+<tr><td>Sale «Guardado» antes de que termine, o un error al guardar cierra la app</td><td>Método propio <code>async void</code>, o se llama sin <code>await</code></td><td><code>async Task GuardarAsync()</code> y <code>await</code> en el manejador, dentro de <code>try</code>. <a href="#async-ficheros">8</a></td></tr>
+<tr><td>Dos pulsaciones rápidas en Añadir crean el producto dos veces</td><td>Los botones siguen activos mientras se espera el guardado</td><td>Bloquea antes del primer <code>await</code> y restaura en <code>finally</code>. <a href="#crud-guardar-async">7.2</a></td></tr>
+<tr><td>Sale el mensaje de lista vacía aunque el archivo tiene datos</td><td>Un error de lectura o un JSON dañado se trata como lista vacía</td><td>Guarda el motivo en <code>errorCarga</code> y muéstralo en lugar del mensaje de vacío; no guardes encima. <a href="#crud-guardar-async">7.2</a> · <a href="#json-fichero">8.5</a></td></tr>
+<tr><td>Tras «No se ha guardado», la lista enseña un cambio que no está en el archivo</td><td>Se cambió la lista en memoria y no se deshizo al fallar el guardado</td><td>Pasa a <code>GuardarConAvisoAsync</code> cómo deshacer el cambio: lo deshace antes de avisar. Conserva el formulario. <a href="#crud-fallo">7.2</a></td></tr>
 <tr><td>Al borrar un producto desaparece la foto de otro</td><td>Se borró el archivo sin comprobar si otro producto usa la misma ruta</td><td>Borra la foto después de guardar y solo si nadie más la usa. <a href="#guardar-imagen">9.3</a></td></tr>
 <tr><td><code>FormatException</code> en <code>bool.Parse</code> o <code>int.Parse</code></td><td>El texto no es <code>True</code>/<code>False</code> o no es número</td><td><code>TryParse</code> y saltar la línea. <a href="#fichero-texto">8.2</a></td></tr>
 <tr><td>Faltan campos al leer el <code>.txt</code></td><td>Alguien escribió <code>#</code> dentro de un comentario</td><td>Comprueba <code>campos.Length</code> y prohíbe <code>#</code> al validar. <a href="#fichero-texto">8.2</a></td></tr>
@@ -437,8 +444,9 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
     <span class="hljs-comment">// 1 · leer y validar el formulario            string? error = Validar(); if (error != null) { alerta; return; }</span>
     <span class="hljs-comment">// 2 · comprobar duplicados                    if (lista.Any(x =&gt; ...)) { alerta; return; }</span>
     <span class="hljs-comment">// 3 · confirmar si se pierde algo             bool ok = await DisplayAlert(..., &quot;Sí&quot;, &quot;No&quot;); if (!ok) return;</span>
+    <span class="hljs-comment">// 3b · bloquear acciones repetidas            MarcarOcupado(true); try { … } finally { MarcarOcupado(false); }</span>
     <span class="hljs-comment">// 4 · cambiar la lista maestra                Add / modificar propiedades / Remove</span>
-    <span class="hljs-comment">// 5 · guardar en disco                        Servicio.Guardar();</span>
+    <span class="hljs-comment">// 5 · guardar en disco y esperar              await Servicio.GuardarAsync();</span>
     <span class="hljs-comment">// 6 · refrescar pantalla y limpiar            Refrescar(); LimpiarFormulario();</span>
     <span class="hljs-comment">// 7 · avisar del éxito                        await DisplayAlert(&quot;Éxito&quot;, ..., &quot;OK&quot;);</span>
 }
@@ -922,7 +930,7 @@ La barra de pestañas no es la barra de navegación del título y el botón de v
 </code></pre></figure>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/AltaPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-function"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnCancelarClicked</span>(<span class="hljs-params"><span class="hljs-built_in">object</span>? sender, EventArgs e</span>)</span>
     =&gt; <span class="hljs-keyword">await</span> Navigation.PopModalAsync();
-<span class="hljs-comment">// Tras validar y guardar correctamente, cierra también con PopModalAsync().</span>
+<span class="hljs-comment">// Tras validar y ESPERAR el guardado (await GuardarConAvisoAsync, 7.2), cierra con PopModalAsync().</span>
 <span class="hljs-comment">// Si falla el guardado, avisa y conserva abierto el formulario (7.2).</span>
 </code></pre></figure>
 <p>El modal tiene una pila independiente: no lo cierres con <code>PopAsync</code>. Sin contenedor no aporta barra ni botón atrás automático: añade Cancelar/Cerrar en el contenido (también en Windows). <code>await PushModalAsync</code> espera la presentación, <strong>no</strong> la decisión del usuario ni el cierre. Para un simple Sí/No usa <a href="#dialogos-opciones">4.8 DisplayAlert</a>.</p>
@@ -1972,6 +1980,7 @@ DateTime fechaYHora = pickerFecha.Date.Date.Add(hora);
 }
 </code></pre></figure>
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>El indicador no hace asíncrona la operación</b><p>No uses <code>.Wait()</code>, <code>.Result</code> ni <code>Thread.Sleep</code>: bloquean la interfaz y el spinner no gira. Espera una API asíncrona real; <code>Task.Run</code> solo para cálculo costoso sin tocar controles desde el hilo de trabajo. Si la carga ya terminó o tarda muy poco, puede que el indicador no llegue a verse; no añadas retrasos artificiales. <code>finally</code> lo apaga incluso si hay excepción.</p></aside>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>El mismo patrón al guardar</b><p>Guardar sigue el mismo esquema que cargar: desactivar los botones y encender el indicador, esperar con <code>await</code> dentro de <code>try</code> y restaurar en <code>finally</code>. En un formulario se añade <strong>validar antes</strong> y <strong>refrescar después</strong>, solo si se ha guardado: el ejemplo de alta y edición está en <a href="#crud-guardar-async">7.2</a>. En los ejemplos de clase un <code>await Task.Delay(1800)</code> simula la espera y un <code>Label</code> de estado acompaña al indicador; en el examen se espera la operación real (<code>CargarAsync</code>, <code>GuardarAsync</code>) y el resultado se ve en la lista, en el resumen o en ese <code>Label</code>.</p></aside>
 </section>
 <section class="block" style="--h:#1d4ed8">
 <h2 id="estilos-temas" data-k="estilos recursos temas style resourcedictionary claro oscuro"><span class="num">5</span>Recursos, estilos y temas</h2>
@@ -2238,7 +2247,7 @@ Si el diccionario ya existe, añade los recursos dentro del existente.</p>
 <section class="block" style="--h:#a21caf">
 <h2 id="colecciones-datos" data-k="colecciones listas collectionview binding datos enlace"><span class="num">6</span>Colecciones y enlaces de datos</h2>
 <h3 id="chuleta-colecciones" data-k="collectionview lista itemssource datatemplate seleccion selectionchanged currentselection emptyview itemslayout observablecollection"><span class="num">6.1</span>CollectionView: datos, plantillas y selección</h3>
-<h4 id="las-piezas-y-su-función" data-k="collectionview observablecollection itemssource itemtemplate datatemplate itemslayout emptyview binding">Las piezas y su función</h4>
+<h4 id="las-piezas-y-su-función" data-k="collectionview collection view observablecollection itemssource itemtemplate datatemplate itemslayout emptyview binding">Las piezas y su función</h4>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -2559,6 +2568,7 @@ Las cinco columnas se mantienen aunque estreches la ventana; no se adaptan autom
 </code></pre></figure>
 <p>Versión corta: <code>EmptyView="No hay registros"</code> como atributo. Para un mensaje distinto tras filtrar, cámbialo desde C# antes de asignar la lista: <code>listaClientes.EmptyView = "Ningún cliente cumple el filtro.";</code></p>
 <p><strong>Sin <code>EmptyView</code>.</strong> Un <code>Label</code> con <code>x:Name="labelVacio"</code> encima de la lista y, en <code>Refrescar()</code> (<a href="#refrescar-lista">6.2</a>): <code>labelVacio.IsVisible = registros.Count == 0;</code>. Es lo mismo que el «Sin datos» de las estadísticas (<a href="#estadisticas">7.5</a>).</p>
+<p><strong>Vacío no es lo mismo que «no se ha podido cargar».</strong> Si la lectura falló o el archivo está dañado, la lista también queda sin filas, pero el mensaje debe decir que hubo un error y no invitar a añadir: cambia el <code>EmptyView</code> según <code>errorCarga</code>, como en <a href="#crud-guardar-async">7.2</a>.</p>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Si el mensaje no aparece o no desaparece</b><p>Comprueba que la lista está realmente vacía (un filtro que devuelve una copia hay que volver a asignarlo a <code>ItemsSource</code>) y que la lista tiene altura: dentro de un <code>VerticalStackLayout</code> sin límite el mensaje puede quedar fuera de la vista (<a href="#desplazamiento-coleccion">contenedor y desplazamiento</a>).</p></aside>
 <h3 id="refrescar-lista" data-k="refrescar actualizar lista no se actualiza repintar itemssource observablecollection list inotifypropertychanged modificar fila reemplazar"><span class="num">6.2</span>Refrescar la lista después de un cambio</h3>
 <div class="table-scroll"><table>
@@ -2571,7 +2581,7 @@ Las cinco columnas se mantienen aunque estreches la ventana; no se adaptan autom
 <tr><td>Otra página cambió los datos</td><td>No</td><td>Recargar en <code>OnAppearing</code></td></tr>
 </tbody></table></div>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Quién avisa de qué</b><p><code>List&lt;T&gt;</code> no avisa de nada: ni altas, ni bajas, ni cambios. <code>ObservableCollection&lt;T&gt;</code> avisa de los cambios <strong>de la colección</strong> (<code>Add</code>, <code>Remove</code>, reemplazar por índice), pero no de lo que cambie dentro de un elemento. Para que una fila se repinte al cambiar una propiedad, el modelo tiene que implementar <code>INotifyPropertyChanged</code> y avisar en cada <code>set</code>. En el examen no hace falta: con modelos sencillos, <code>Refrescar()</code> después de cada cambio cubre los tres casos.</p></aside>
-<p><strong>Patrón recomendado para el examen:</strong> una lista maestra y un único método que pinta.</p>
+<p><strong>Patrón recomendado para el examen:</strong> una lista maestra y un único método que pinta. Si la página tiene además resumen y mensaje de vacío o de error de carga, ese mismo método los actualiza: versión completa en <a href="#crud-guardar-async">7.2</a>.</p>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> Refrescar()
 {
     listaProductos.ItemsSource = ServicioProductos.Productos
@@ -2910,7 +2920,7 @@ clientes[i] = nuevoCliente;   <span class="hljs-comment">// reemplazo: la fila s
 
 <h3 id="crud-lista" data-k="crud añadir alta nuevo modificar editar actualizar borrar eliminar baja seleccionado seleccion selectionchanged currentselection duplicado existe ya clave limpiar formulario repetido repetidos comprobar"><span class="num">7.2</span>CRUD sobre una lista: añadir, modificar y borrar</h3>
 <p>Siempre hay tres piezas: la <strong>lista maestra</strong> (en un servicio), el <strong>elemento seleccionado</strong> (un campo de la página) y <strong><code>Refrescar()</code></strong> (<a href="#refrescar-lista">6.2</a>).</p>
-<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt>Cuándo usarlo</dt><dd>Una pantalla con formulario y lista en la que se añade, se modifica y se borra el elemento elegido.</dd><dt>Qué necesitas</dt><dd>El modelo y el servicio de <a href="#json-fichero">8.5</a>, <code>Refrescar()</code> (<a href="#refrescar-lista">6.2</a>), <code>Validar()</code> (<a href="#validar-formulario">7.1</a>), la imagen de <a href="#guardar-imagen">9.3</a> y los controles de <a href="#crud-controles">abajo</a>.</dd><dt>Código mínimo</dt><dd>Seleccionar → <code>CargarEnFormulario</code>. Cada botón: validar → duplicado → cambiar la lista → guardar → <code>Refrescar()</code> → <code>LimpiarFormulario()</code>. Si guardar falla: deshacer el cambio y conservar el formulario (<a href="#crud-fallo">abajo</a>).</dd><dt>Errores habituales</dt><dd>Usar <code>lista[0]</code> en vez del seleccionado; que Modificar se encuentre a sí mismo como duplicado; olvidar guardar; dejar en memoria un cambio que no se guardó; limpiar la imagen visible pero no <code>rutaImagen</code>; borrar la foto antes de guardar o aunque otro producto la use.</dd></dl></div>
+<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt>Cuándo usarlo</dt><dd>Una pantalla con formulario y lista en la que se añade, se modifica y se borra el elemento elegido.</dd><dt>Qué necesitas</dt><dd>El modelo y el servicio de <a href="#json-fichero">8.5</a>, <code>Refrescar()</code> (<a href="#refrescar-lista">6.2</a>), <code>Validar()</code> (<a href="#validar-formulario">7.1</a>), la imagen de <a href="#guardar-imagen">9.3</a> y los controles de <a href="#crud-controles">abajo</a>.</dd><dt>Código mínimo</dt><dd>Seleccionar → <code>CargarEnFormulario</code>. Cada botón: validar → duplicado → bloquear los botones → cambiar la lista → <code>await</code> guardar → <code>Refrescar()</code> → <code>LimpiarFormulario()</code>; en <code>finally</code>, desbloquear (<a href="#crud-guardar-async">abajo</a>). Si guardar falla: deshacer el cambio y conservar el formulario (<a href="#crud-fallo">abajo</a>).</dd><dt>Errores habituales</dt><dd>Usar <code>lista[0]</code> en vez del seleccionado; que Modificar se encuentre a sí mismo como duplicado; olvidar guardar; dejar en memoria un cambio que no se guardó; limpiar la imagen visible pero no <code>rutaImagen</code>; borrar la foto antes de guardar o aunque otro producto la use.</dd></dl></div>
 <h4 id="crud-controles" data-k="requisitos controles x:name xaml formulario entry picker switch image botones crud piezas necesarias cs0103 no existe en el contexto">Qué necesita la página</h4>
 <figure class="ilustracion">
 <svg viewBox="0 0 320 120" width="320" height="120" role="img" aria-label="Pantalla CRUD: arriba los campos Nombre, Categoría con flecha y Precio; debajo los botones Añadir, Modificar, Borrar y Limpiar, con Modificar y Borrar desactivados; abajo la lista" style="display:block;max-width:100%;height:auto;color:var(--ink)"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="120" height="22" rx="6" fill="var(--leaf)"/><rect x="10" y="12.5" width="50" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.25"/><rect x="127" y="4" width="100" height="22" rx="6" fill="var(--leaf)"/><rect x="136" y="12.5" width="50" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.25"/><path d="M210 12h10l-5 6z" fill="currentColor" stroke="none"/><rect x="233" y="4" width="86" height="22" rx="6" fill="var(--leaf)"/><rect x="242" y="12.5" width="36" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.25"/><rect x="1" y="32" width="74" height="24" rx="6" fill="var(--hk)" stroke="none"/><rect x="81" y="32" width="74" height="24" rx="6" fill="var(--rule)" stroke="none"/><rect x="161" y="32" width="74" height="24" rx="6" fill="var(--rule)" stroke="none"/><rect x="241" y="32" width="74" height="24" rx="6" fill="var(--leaf)"/><rect x="1" y="64" width="318" height="24" rx="6" fill="var(--hl)" stroke="var(--hk)"/><rect x="12" y="73.5" width="90" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.6"/><rect x="1" y="92" width="318" height="24" rx="6" fill="var(--leaf)" stroke="var(--rule2)"/><rect x="12" y="101.5" width="120" height="5" rx="2.5" fill="currentColor" stroke="none" opacity="0.3"/></g><g font-family="inherit" font-size="12" fill="currentColor"><text x="38" y="48" text-anchor="middle" fill="var(--leaf)" font-weight="600">Añadir</text><text x="118" y="48" text-anchor="middle" fill="var(--muted)">Modificar</text><text x="198" y="48" text-anchor="middle" fill="var(--muted)">Borrar</text><text x="278" y="48" text-anchor="middle">Limpiar</text></g></svg>
@@ -2921,8 +2931,9 @@ clientes[i] = nuevoCliente;   <span class="hljs-comment">// reemplazo: la fila s
 <thead><tr><th>Pieza</th><th>Dónde está</th></tr></thead>
 <tbody>
 <tr><td>Modelo <code>Producto</code> (<code>Nombre</code>, <code>Categoria</code>, <code>Precio</code>, <code>EsOferta</code>, <code>RutaImagen</code>)</td><td><a href="#json-fichero">8.5</a></td></tr>
-<tr><td><code>ServicioProductos</code> con <code>Productos</code>, <code>Cargar()</code> y <code>Guardar()</code></td><td><a href="#json-fichero">8.5</a></td></tr>
-<tr><td><code>OnAppearing</code> que carga y refresca, y <code>GuardarConAviso(deshacer)</code></td><td><a href="#servicio-compartido">8.6</a></td></tr>
+<tr><td><code>ServicioProductos</code> con <code>Productos</code>, <code>CargarAsync()</code> y <code>GuardarAsync()</code></td><td><a href="#json-fichero">8.5</a></td></tr>
+<tr><td><code>OnAppearing</code> que carga, anota <code>errorCarga</code> y refresca, y <code>GuardarConAvisoAsync(deshacer)</code></td><td><a href="#servicio-compartido">8.6</a></td></tr>
+<tr><td>Campo <code>ocupado</code>, <code>MarcarOcupado</code> y el <code>Refrescar()</code> con mensaje de vacío y resumen</td><td><a href="#crud-guardar-async">Abajo</a></td></tr>
 <tr><td><code>Refrescar()</code></td><td><a href="#refrescar-lista">6.2</a></td></tr>
 <tr><td><code>Validar(out decimal precio)</code></td><td><a href="#validar-formulario">7.1</a></td></tr>
 <tr><td>Campo <code>rutaImagen</code> y <code>OnElegirImagenClicked</code></td><td><a href="#guardar-imagen">9.3</a></td></tr>
@@ -2940,6 +2951,9 @@ clientes[i] = nuevoCliente;   <span class="hljs-comment">// reemplazo: la fila s
 <span class="hljs-tag">&lt;<span class="hljs-name">Switch</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;switchOferta&quot;</span> /&gt;</span>
 <span class="hljs-tag">&lt;<span class="hljs-name">Image</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;imagenVista&quot;</span> <span class="hljs-attr">HeightRequest</span>=<span class="hljs-string">&quot;120&quot;</span> <span class="hljs-attr">Aspect</span>=<span class="hljs-string">&quot;AspectFit&quot;</span> /&gt;</span>
 <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Elegir imagen&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnElegirImagenClicked&quot;</span> /&gt;</span>
+
+<span class="hljs-tag">&lt;<span class="hljs-name">ActivityIndicator</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;indicadorCarga&quot;</span> <span class="hljs-attr">IsRunning</span>=<span class="hljs-string">&quot;False&quot;</span> <span class="hljs-attr">IsVisible</span>=<span class="hljs-string">&quot;False&quot;</span> /&gt;</span>   <span class="hljs-comment">&lt;!-- 4.9 --&gt;</span>
+<span class="hljs-tag">&lt;<span class="hljs-name">Label</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;labelResumen&quot;</span> /&gt;</span>
 
 <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;botonAnadir&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Añadir&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnAnadirClicked&quot;</span> /&gt;</span>
 <span class="hljs-tag">&lt;<span class="hljs-name">Button</span> <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;botonModificar&quot;</span> <span class="hljs-attr">Text</span>=<span class="hljs-string">&quot;Modificar&quot;</span> <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnModificarClicked&quot;</span> <span class="hljs-attr">IsEnabled</span>=<span class="hljs-string">&quot;False&quot;</span> /&gt;</span>
@@ -3034,7 +3048,7 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 }
 </code></pre></figure>
 <h4 id="crud-fallo" data-k="fallo al guardar no se ha guardado deshacer revertir restaurar reintentar error guardar crud memoria coherente duplicado al reintentar guardarconaviso false">Si no se puede guardar: deshacer</h4>
-<p>Los tres botones siguen el mismo orden: cambiar la lista, llamar a <code>GuardarConAviso(deshacer)</code> (<a href="#servicio-compartido">8.6</a>) y, solo si devuelve <code>true</code>, refrescar, limpiar y decir «Éxito». Cada botón le pasa, como lambda, <strong>cómo deshacer su cambio</strong>. Si no se puede guardar, <code>GuardarConAviso</code> lo deshace <strong>antes</strong> de mostrar el aviso: mientras el diálogo está abierto, lo que hay en memoria ya coincide con el archivo.</p>
+<p>Los tres botones siguen el mismo orden: cambiar la lista, esperar <code>await GuardarConAvisoAsync(deshacer)</code> (<a href="#servicio-compartido">8.6</a>) y, solo si devuelve <code>true</code>, refrescar, limpiar y decir «Éxito». Cada botón le pasa, como lambda, <strong>cómo deshacer su cambio</strong>. Si no se puede guardar, <code>GuardarConAvisoAsync</code> lo deshace <strong>antes</strong> de mostrar el aviso: mientras el diálogo está abierto, lo que hay en memoria ya coincide con el archivo.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Botón</th><th>Cómo deshace</th></tr></thead>
 <tbody>
@@ -3043,9 +3057,64 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 <tr><td>Borrar</td><td><code>() =&gt; Productos.Insert(posicion, aBorrar)</code>: el mismo objeto, en su sitio</td></tr>
 </tbody></table></div>
 <p>No se llama a <code>Refrescar()</code> ni a <code>LimpiarFormulario()</code>: la lista visible no había cambiado, la selección sigue y el formulario conserva lo escrito. Para reintentar, se pulsa otra vez el mismo botón. Como la lista ya está como antes, no se duplica el alta ni se borra dos veces. Modificar y Borrar comprueban además que el seleccionado sigue en la lista: si una recarga lo ha sustituido, se pide elegirlo otra vez.</p>
+<h4 id="crud-guardar-async" data-k="evitar doble clic al guardar doble clic doble pulsacion pulsaciones repetidas alta duplicada bloquear botones mientras guarda desactivar botones durante el guardado ocupado marcarocupado esperar guardado resumen despues de guardar errorcarga error de carga vacio frente a error no se ha podido cargar alta y edicion asincronas">Alta y edición asíncronas: validar, bloquear, esperar y refrescar</h4>
+<p>Los tres botones de abajo siguen el mismo orden. Las piezas ya están en otros apartados; aquí se juntan:</p>
+<ol>
+<li><strong>Validar</strong> el formulario y los duplicados (<a href="#validar-formulario">7.1</a>, <a href="#crud-copiar">arriba</a>). Si algo falla, aviso y <code>return</code>: todavía no se ha tocado nada.</li>
+<li><strong>Bloquear las acciones repetidas</strong> antes de esperar al disco: <code>MarcarOcupado(true)</code> desactiva los botones y enciende el indicador (<a href="#indicador-carga">4.9</a>). Además, cada botón empieza con <code>if (ocupado) return;</code>: el <code>Completed</code> de un <code>Entry</code> (<a href="#entry-teclado">3.1</a>) llama al manejador aunque el botón esté gris, y un clic en otro producto durante el guardado vuelve a activar Modificar y Borrar (<a href="#crud-seleccion">arriba</a>).</li>
+<li><strong>Cambiar la lista y esperar el guardado real</strong>: <code>await GuardarConAvisoAsync(deshacer)</code> (<a href="#servicio-compartido">8.6</a>). Hasta que el archivo está escrito no cambia la pantalla ni se dice «Éxito».</li>
+<li><strong>Refrescar listado y resumen</strong>, solo si se ha guardado, y limpiar el formulario (<a href="#refrescar-lista">6.2</a>, <a href="#estadisticas">7.5</a>).</li>
+<li><strong>Si falla el guardado</strong>, <code>GuardarConAvisoAsync</code> ya ha deshecho el cambio y ha avisado: la lista conserva los datos anteriores y el formulario lo escrito, para reintentar. <strong>En todos los casos</strong>, <code>finally</code> llama a <code>MarcarOcupado(false)</code>.</li>
+</ol>
+<p>Dos piezas más en la clase de la página. <code>errorCarga</code> lo declara y lo rellena el <code>OnAppearing</code> de <a href="#servicio-compartido">8.6</a>; en esta página, añade <code>MarcarOcupado(false);</code> después de su <code>Refrescar()</code> para que los botones reflejen si la carga fue bien.</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> ocupado;   <span class="hljs-comment">// true mientras se espera al disco: segunda pulsación, Intro + clic…</span>
+
+<span class="hljs-comment">// Bloquea las acciones durante el guardado y, al terminar, las recalcula</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> MarcarOcupado(<span class="hljs-built_in">bool</span> valor)
+{
+    ocupado = valor;
+    indicadorCarga.IsVisible = indicadorCarga.IsRunning = valor;   <span class="hljs-comment">// 4.9</span>
+    <span class="hljs-built_in">bool</span> editable = !valor &amp;&amp; errorCarga == <span class="hljs-literal">null</span>;                  <span class="hljs-comment">// con error de carga no se guarda encima</span>
+    botonAnadir.IsEnabled = editable;
+    botonModificar.IsEnabled = editable &amp;&amp; seleccionado != <span class="hljs-literal">null</span>;
+    botonBorrar.IsEnabled = editable &amp;&amp; seleccionado != <span class="hljs-literal">null</span>;
+}
+
+<span class="hljs-comment">// Sustituye en esta página al Refrescar() de 6.2: lista, mensaje de vacío y resumen</span>
+<span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> Refrescar()
+{
+    List&lt;Producto&gt; productos = ServicioProductos.Productos;
+
+    <span class="hljs-keyword">if</span> (errorCarga != <span class="hljs-literal">null</span>)   <span class="hljs-comment">// NO es «no hay productos»: hay datos que no se han podido leer</span>
+    {
+        listaProductos.EmptyView = <span class="hljs-string">$&quot;No se han podido cargar los productos. {errorCarga}&quot;</span>;
+        listaProductos.ItemsSource = <span class="hljs-literal">null</span>;
+        labelResumen.Text = <span class="hljs-string">&quot;Resumen no disponible.&quot;</span>;
+        <span class="hljs-keyword">return</span>;
+    }
+
+    listaProductos.EmptyView = <span class="hljs-string">&quot;Todavía no hay productos. Añade el primero.&quot;</span>;   <span class="hljs-comment">// vacío de verdad (6.1)</span>
+    listaProductos.ItemsSource = productos.OrderBy(p =&gt; p.Nombre).ToList();      <span class="hljs-comment">// lista nueva: se repinta (6.2)</span>
+
+    <span class="hljs-comment">// Resumen: comprobar vacío ANTES de Average (7.5)</span>
+    labelResumen.Text = productos.Count == <span class="hljs-number">0</span>
+        ? <span class="hljs-string">&quot;0 productos · Precio medio: Sin datos&quot;</span>
+        : <span class="hljs-string">$&quot;{productos.Count} productos · Precio medio: {productos.Average(p =&gt; p.Precio):C2}&quot;</span>;
+}
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead><tr><th>Situación al abrir</th><th>Qué se ve</th><th>Botones</th></tr></thead>
+<tbody>
+<tr><td>Sin archivo (primera vez) o archivo con <code>[]</code></td><td>«Todavía no hay productos» y «Sin datos» en el resumen (<a href="#lista-vacia">6.1</a>)</td><td>Añadir activo</td></tr>
+<tr><td>No se puede leer o el JSON está dañado</td><td>«No se han podido cargar los productos» con el motivo</td><td>Todos desactivados: no se guarda encima</td></tr>
+<tr><td>Hay productos</td><td>La lista ordenada y el resumen</td><td>Añadir activo; Modificar y Borrar al elegir un producto</td></tr>
+</tbody></table></div>
+<aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobar doble pulsación, fallo y vacío</b><p><strong>Doble pulsación:</strong> pulsa Añadir dos veces muy seguidas, o Intro en el último campo y clic: debe haber un solo alta. Para ver el botón gris, pon solo durante la prueba un <code>await Task.Delay(2000);</code> al principio de <code>GuardarAsync</code> y quítalo después. <strong>Fallo al guardar:</strong> la prueba de «Solo lectura» de <a href="#crud-limpiar">Limpiar</a>; tras el aviso, los botones vuelven a activarse. <strong>Vacío frente a error:</strong> sin <code>productos.json</code> sale «Todavía no hay productos»; con el archivo dañado (borra una llave) sale el error, los botones quedan desactivados y el archivo no se toca.</p></aside>
 <h4 id="crud-anadir" data-k="añadir alta nuevo add guardar duplicado ya existe validar">Añadir</h4>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnAnadirClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e)
 {
+    <span class="hljs-keyword">if</span> (ocupado) <span class="hljs-keyword">return</span>;                    <span class="hljs-comment">// ya se está guardando: evita un alta duplicada por doble clic o Intro + clic</span>
+
     <span class="hljs-comment">// 1 validar</span>
     <span class="hljs-built_in">string</span>? error = Validar(<span class="hljs-keyword">out</span> <span class="hljs-built_in">decimal</span> precio);
     <span class="hljs-keyword">if</span> (error != <span class="hljs-literal">null</span>) { <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Error&quot;</span>, error, <span class="hljs-string">&quot;OK&quot;</span>); <span class="hljs-keyword">return</span>; }
@@ -3058,23 +3127,32 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
         <span class="hljs-keyword">return</span>;
     }
 
-    <span class="hljs-comment">// 3 crear y añadir</span>
-    Producto nuevo = <span class="hljs-keyword">new</span>();                <span class="hljs-comment">// FechaAlta = hoy, Valoracion = 0 (sin valorar)</span>
-    CopiarFormularioA(nuevo, precio);
-    ServicioProductos.Productos.Add(nuevo);
+    MarcarOcupado(<span class="hljs-literal">true</span>);                    <span class="hljs-comment">// 3 bloquear ANTES de esperar al disco</span>
+    <span class="hljs-keyword">try</span>
+    {
+        <span class="hljs-comment">// 4 crear, añadir y ESPERAR el guardado real</span>
+        Producto nuevo = <span class="hljs-keyword">new</span>();             <span class="hljs-comment">// FechaAlta = hoy, Valoracion = 0 (sin valorar)</span>
+        CopiarFormularioA(nuevo, precio);
+        ServicioProductos.Productos.Add(nuevo);
+        <span class="hljs-comment">// si falla, se quita el nuevo, se avisa y el formulario sigue igual para reintentar</span>
+        <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">await</span> GuardarConAvisoAsync(() =&gt; ServicioProductos.Productos.Remove(nuevo))) <span class="hljs-keyword">return</span>;
 
-    <span class="hljs-comment">// 4 guardar; si falla, se quita el nuevo, se avisa y el formulario sigue igual para reintentar</span>
-    <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">await</span> GuardarConAviso(() =&gt; ServicioProductos.Productos.Remove(nuevo))) <span class="hljs-keyword">return</span>;
-
-    <span class="hljs-comment">// 5 refrescar y limpiar</span>
-    Refrescar();
-    LimpiarFormulario();
+        <span class="hljs-comment">// 5 con el archivo ya escrito: listado, resumen y formulario</span>
+        Refrescar();
+        LimpiarFormulario();
+    }
+    <span class="hljs-keyword">finally</span>
+    {
+        MarcarOcupado(<span class="hljs-literal">false</span>);               <span class="hljs-comment">// 6 siempre: con éxito, con error o con return</span>
+    }
     <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Éxito&quot;</span>, <span class="hljs-string">&quot;Producto añadido.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
 }
 </code></pre></figure>
 <h4 id="crud-modificar" data-k="modificar editar actualizar seleccionado duplicado otro ya existe a si mismo">Modificar</h4>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnModificarClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e)
 {
+    <span class="hljs-keyword">if</span> (ocupado) <span class="hljs-keyword">return</span>;
+
     <span class="hljs-comment">// Contains: el seleccionado tiene que seguir en la lista (una recarga crea objetos nuevos)</span>
     <span class="hljs-keyword">if</span> (seleccionado == <span class="hljs-literal">null</span> || !ServicioProductos.Productos.Contains(seleccionado))
     {
@@ -3096,19 +3174,28 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 
     Producto antes = <span class="hljs-keyword">new</span>();
     CopiarValores(editado, antes);         <span class="hljs-comment">// copia de seguridad de los valores actuales</span>
-    CopiarFormularioA(editado, precio);    <span class="hljs-comment">// cambia el objeto que ya está en la lista</span>
 
-    <span class="hljs-comment">// Si falla: mismo objeto con los valores de antes; el formulario conserva lo escrito</span>
-    <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">await</span> GuardarConAviso(() =&gt; CopiarValores(antes, editado))) <span class="hljs-keyword">return</span>;
+    MarcarOcupado(<span class="hljs-literal">true</span>);
+    <span class="hljs-keyword">try</span>
+    {
+        CopiarFormularioA(editado, precio);    <span class="hljs-comment">// cambia el objeto que ya está en la lista</span>
+        <span class="hljs-comment">// Si falla: mismo objeto con los valores de antes; el formulario conserva lo escrito</span>
+        <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">await</span> GuardarConAvisoAsync(() =&gt; CopiarValores(antes, editado))) <span class="hljs-keyword">return</span>;
 
-    Refrescar();                           <span class="hljs-comment">// la fila no se repinta sola (6.2)</span>
-    LimpiarFormulario();
+        Refrescar();                           <span class="hljs-comment">// la fila y el resumen no se repintan solos (6.2)</span>
+        LimpiarFormulario();
+    }
+    <span class="hljs-keyword">finally</span>
+    {
+        MarcarOcupado(<span class="hljs-literal">false</span>);
+    }
     <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Éxito&quot;</span>, <span class="hljs-string">&quot;Producto modificado.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
 }
 </code></pre></figure>
 <h4 id="crud-borrar" data-k="borrar eliminar confirmar displayalert si no remove seleccionado preguntar antes confirmacion foto imagen compartida despues de guardar borrar producto borrar cliente">Borrar con confirmación</h4>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnBorrarClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e)
 {
+    <span class="hljs-keyword">if</span> (ocupado) <span class="hljs-keyword">return</span>;
     <span class="hljs-keyword">if</span> (seleccionado == <span class="hljs-literal">null</span>)
     {
         <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Error&quot;</span>, <span class="hljs-string">&quot;Debe seleccionar un producto para borrar.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
@@ -3119,7 +3206,8 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
     <span class="hljs-built_in">bool</span> confirmar = <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Confirmar&quot;</span>, <span class="hljs-string">$&quot;¿Borrar «{aBorrar.Nombre}»?&quot;</span>, <span class="hljs-string">&quot;Sí&quot;</span>, <span class="hljs-string">&quot;No&quot;</span>);
     <span class="hljs-keyword">if</span> (!confirmar) <span class="hljs-keyword">return</span>;
 
-    <span class="hljs-built_in">int</span> posicion = ServicioProductos.Productos.IndexOf(aBorrar);
+    List&lt;Producto&gt; productos = ServicioProductos.Productos;   <span class="hljs-comment">// la lista maestra (8.6)</span>
+    <span class="hljs-built_in">int</span> posicion = productos.IndexOf(aBorrar);
     <span class="hljs-keyword">if</span> (posicion &lt; <span class="hljs-number">0</span>)                  <span class="hljs-comment">// ya no está en la lista (una recarga lo ha sustituido)</span>
     {
         Refrescar();
@@ -3128,16 +3216,25 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
         <span class="hljs-keyword">return</span>;
     }
 
-    ServicioProductos.Productos.RemoveAt(posicion);
-    <span class="hljs-comment">// Si falla: vuelve el mismo objeto a su sitio y la foto no se toca</span>
-    <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">await</span> GuardarConAviso(() =&gt; ServicioProductos.Productos.Insert(posicion, aBorrar))) <span class="hljs-keyword">return</span>;
+    <span class="hljs-built_in">bool</span> fotoBorrada;
+    MarcarOcupado(<span class="hljs-literal">true</span>);
+    <span class="hljs-keyword">try</span>
+    {
+        productos.RemoveAt(posicion);
+        <span class="hljs-comment">// si falla, vuelve el mismo objeto a su sitio y la foto no se toca</span>
+        <span class="hljs-keyword">if</span> (!<span class="hljs-keyword">await</span> GuardarConAvisoAsync(() =&gt; productos.Insert(posicion, aBorrar))) <span class="hljs-keyword">return</span>;
 
-    <span class="hljs-comment">// El borrado ya está guardado. Solo ahora la foto, y solo si ningún otro producto la usa (9.3)</span>
-    <span class="hljs-built_in">bool</span> fotoBorrada = ServicioImagenes.BorrarSiNoSeUsa(aBorrar.RutaImagen,
-        ServicioProductos.Productos.Select(p =&gt; p.RutaImagen));
+        <span class="hljs-comment">// El borrado ya está guardado: ahora la foto, si ningún otro producto la usa (9.3)</span>
+        fotoBorrada = ServicioImagenes.BorrarSiNoSeUsa(aBorrar.RutaImagen,
+            productos.Select(p =&gt; p.RutaImagen));
 
-    Refrescar();
-    LimpiarFormulario();
+        Refrescar();
+        LimpiarFormulario();
+    }
+    <span class="hljs-keyword">finally</span>
+    {
+        MarcarOcupado(<span class="hljs-literal">false</span>);
+    }
     <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Éxito&quot;</span>, fotoBorrada
         ? <span class="hljs-string">&quot;Producto borrado.&quot;</span>
         : <span class="hljs-string">&quot;Producto borrado. Su foto no se ha podido borrar y queda en la carpeta de imágenes.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
@@ -3304,7 +3401,7 @@ List&lt;RegistroDiario&gt; ultimos = registros
     barraEnergia.Progress = mediaEnergia / <span class="hljs-number">5.0</span>;
 }
 </code></pre></figure>
-<p>Al entrar en la página: <code>pickerHasta.Date = DateTime.Today; pickerDesde.Date = DateTime.Today.AddDays(-7);</code>, carga los datos y llama a <code>Calcular()</code> (en <code>OnAppearing</code>). El botón «Calcular» solo llama a <code>Calcular()</code>.</p>
+<p>Al entrar en la página: <code>pickerHasta.Date = DateTime.Today; pickerDesde.Date = DateTime.Today.AddDays(-7);</code>, carga los datos con <code>await</code> y llama a <code>Calcular()</code> (en <code>OnAppearing</code>). Si el resumen está en la misma página que el formulario, recalcúlalo solo cuando el guardado ha terminado bien, dentro de <code>Refrescar()</code> (<a href="#crud-guardar-async">7.2</a>). El botón «Calcular» solo llama a <code>Calcular()</code>.</p>
 <p>Formatos útiles: <code>{media:F1}</code> → un decimal; <code>{precio:C}</code> → moneda; <code>{fecha:dd/MM/yyyy}</code> → fecha. Más formatos en <a href="#formato-numeros">3.4</a>.</p>
 
 <h3 id="fechas" data-k="fecha fechas datetime today now date adddays rango dia completo hoy semana formato un registro por dia comparar fechas ultimos 7 dias siete dias ultima semana semana pasada ultimo mes ultimos 30 dias"><span class="num">7.6</span>Fechas</h3>
@@ -3326,6 +3423,55 @@ List&lt;RegistroDiario&gt; ultimos = registros
 <section class="block" style="--h:#b45309">
 <h2 id="persistencia" data-k="persistencia guardar cargar datos disco"><span class="num">8</span>Persistencia: ficheros y JSON</h2>
 
+<h3 id="async-ficheros" data-k="task async await asincrono asincrona operacion asincrona ficheros asincronos leer y escribir archivos que devuelve task async task devolver o esperar return tarea cuando usar async void async void solo en eventos manejador de evento hilo de la interfaz sin bloquear guardar datos en fichero sin bloquear leer sin bloquear se congela congelada colgada .result .wait() task.run constructor async sufijo async">Antes de leer o escribir: <code>Task</code>, <code>async</code> y <code>await</code></h3>
+<p>Los manejadores (<code>Clicked</code>, <code>OnAppearing</code>) se ejecutan en el <strong>hilo de la interfaz</strong>, el mismo que dibuja la ventana y atiende los clics. <code>File.ReadAllText</code> o <code>File.WriteAllText</code> lo retienen hasta que el disco termina: mientras tanto no se redibuja nada, el <code>ActivityIndicator</code> no gira y los clics se quedan en cola. Con <code>await File.ReadAllTextAsync(…)</code> el método se pausa, el hilo queda libre y, cuando el disco acaba, el método <strong>sigue en la línea siguiente y en el mismo hilo</strong>: por eso después se pueden tocar los controles sin más. Todas las recetas de este capítulo leen y escriben así.</p>
+<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt><code>Task</code></dt><dd>Una <strong>operación</strong> en curso que terminará, bien o con una excepción guardada dentro. No entrega dato. Ejemplo: <code>GuardarAsync()</code>.</dd><dt><code>Task&lt;T&gt;</code></dt><dd>Lo mismo, pero al terminar entrega un <code>T</code>: <code>string[] lineas = await File.ReadAllLinesAsync(ruta);</code> El <code>await</code> desenvuelve el <code>Task&lt;string[]&gt;</code> y da el <code>string[]</code>.</dd><dt><code>async</code></dt><dd>Solo permite escribir <code>await</code> dentro del método. No crea hilos ni hace asíncrono nada por sí mismo.</dd><dt><code>await</code></dt><dd>Espera la tarea <strong>sin bloquear</strong>, devuelve su resultado y, si falló, lanza aquí su excepción: se captura con un <code>try/catch</code> normal.</dd></dl></div>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Una <code>Task</code> es una operación, no un hilo</b><p>Leer un archivo con <code>await</code> no crea ningún hilo: mientras el disco trabaja, nada está esperando parado; la tarea solo representa «esta lectura, que acabará». Crear un hilo es otra cosa y para ficheros no hace falta. <code>Task.Run(…)</code> sí lleva trabajo a otro hilo: es para cálculos largos, no para envolver <code>File.WriteAllText</code>, porque las versiones <code>…Async</code> ya no bloquean.</p></aside>
+<div class="table-scroll"><table>
+<thead><tr><th>Firma</th><th>Cuándo</th><th>Ejemplo en esta chuleta</th></tr></thead>
+<tbody>
+<tr><td><code>Task</code> sin <code>async</code>, con <code>return tarea;</code></td><td>El método solo entrega una tarea que ya existe: no hace nada antes ni después y no necesita <code>try</code> ni <code>using</code></td><td><code>CargarAsync()</code> devuelve la carga compartida (<a href="#fichero-inicial">8.3</a>, <a href="#json-fichero">8.5</a>)</td></tr>
+<tr><td><code>async Task</code></td><td>Hay <code>await</code> dentro: algo antes o después de esperar, <code>try/catch</code> o <code>using</code></td><td><code>GuardarAsync()</code> prepara el texto y espera a <code>ArchivoSeguro.EscribirTextoAsync</code> (<a href="#guardar-seguro">8.2</a>)</td></tr>
+<tr><td><code>async Task&lt;T&gt;</code></td><td>Como la anterior, y además devuelve un dato</td><td><code>GuardarConAvisoAsync(…)</code> devuelve un <code>bool</code>: si se ha guardado (<a href="#servicio-compartido">8.6</a>)</td></tr>
+<tr><td><code>async void</code></td><td><strong>Solo manejadores de eventos</strong>: la firma del evento exige <code>void</code></td><td><code>OnAnadirClicked</code>, <code>OnAppearing</code>, siempre con <code>try/catch</code> (<a href="#crud-guardar-async">7.2</a>)</td></tr>
+</tbody></table></div>
+<figure class="snippet is-ref"><figcaption><span class="lang cs">C#</span><span class="fname">Resumen de 8.5 y 8.6</span><span class="kind k-ref">Consulta</span></figcaption><pre><code class="hljs"><span class="hljs-comment">// Devolverla directamente: el método solo entrega la carga compartida (sin async)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> Task CargarAsync()
+{
+    <span class="hljs-keyword">if</span> (carga == <span class="hljs-literal">null</span> || carga.IsFaulted) carga = LeerDelDiscoAsync();
+    <span class="hljs-keyword">return</span> carga;
+}
+
+<span class="hljs-comment">// Esperarla: hay trabajo antes de escribir y la excepción debe salir de aquí (async Task)</span>
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task GuardarAsync()
+{
+    <span class="hljs-built_in">string</span> json = JsonSerializer.Serialize(Productos, Opciones);
+    <span class="hljs-keyword">await</span> ArchivoSeguro.EscribirTextoAsync(Ruta, json);
+}
+
+<span class="hljs-comment">// Manejador de evento: el único sitio con async void, y siempre con try/catch</span>
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnGuardarClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e)
+{
+    <span class="hljs-keyword">try</span>
+    {
+        <span class="hljs-keyword">await</span> ServicioProductos.GuardarAsync();   <span class="hljs-comment">// la línea siguiente espera a que el archivo esté escrito</span>
+        labelEstado.Text = <span class="hljs-string">&quot;Guardado.&quot;</span>;
+    }
+    <span class="hljs-keyword">catch</span> (Exception ex)
+    {
+        <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;No se ha guardado&quot;</span>, ex.Message, <span class="hljs-string">&quot;OK&quot;</span>);
+    }
+}
+</code></pre></figure>
+<ul>
+<li><strong>Devolver o esperar.</strong> Sin <code>async</code> solo si el método es un intermediario puro, como <code>CargarAsync</code>. Si tiene <code>try/catch</code> o <code>using</code>, deja <code>async</code> y <code>await</code>: sin ellos, el <code>catch</code> no vería el error de la tarea y el <code>using</code> cerraría el archivo antes de terminar.</li>
+<li><strong><code>async void</code> solo en eventos.</strong> Un método propio <code>async void Guardar()</code> no se puede esperar: quien lo llama refrescaría y diría «Éxito» antes de que se escriba el archivo, y una excepción dentro cerraría la app. Por eso <code>GuardarAsync</code> y <code>GuardarConAvisoAsync</code> devuelven <code>Task</code>. En el manejador, que sí es <code>async void</code>, el <code>try/catch</code> es obligatorio.</li>
+<li><strong>Nunca <code>.Result</code> ni <code>.Wait()</code>:</strong> vuelven a bloquear el hilo de la interfaz y pueden dejar la ventana colgada para siempre.</li>
+<li><strong>El constructor no puede ser <code>async</code>:</strong> la carga va en <code>OnAppearing</code> (<a href="#ciclo-vida">2.8</a>, <a href="#servicio-compartido">8.6</a>).</li>
+<li><strong>Nombres:</strong> los métodos propios que devuelven <code>Task</code> acaban en <code>Async</code>; los manejadores (<code>OnGuardarClicked</code>) no.</li>
+<li><code>Preferences</code> (<a href="#json-preferences">8.4</a>) no tiene versión asíncrona: está pensada para textos cortos.</li>
+</ul>
+
 <h3 id="rutas-guardar" data-k="donde guardar ruta carpeta appdatadirectory cachedirectory basedirectory path combine archivo fichero ubicacion"><span class="num">8.1</span>Dónde guardar</h3>
 <div class="table-scroll"><table>
 <thead><tr><th>Ubicación</th><th>¿Se puede escribir?</th><th>Úsala para</th></tr></thead>
@@ -3342,8 +3488,9 @@ List&lt;RegistroDiario&gt; ultimos = registros
 
 <h3 id="fichero-texto" data-k="txt fichero texto archivo leer escribir readalllines writealllines split separador almohadilla # lineas campos bool parse tryparse datosclientes guardar cargar"><span class="num">8.2</span>Fichero de texto con separador</h3>
 <p>Un elemento por línea y los campos separados por <code>#</code>: <code>Luis#Fernandez Alcaraz#Madrid#lfa@pmail.com#Elegante#True</code></p>
-<h4 id="texto-leer" data-k="leer txt readalllines split # campos linea mal formada tryparse">Leer</h4>
-<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Services/ServicioClientes.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">foreach</span> (<span class="hljs-built_in">string</span> linea <span class="hljs-keyword">in</span> File.ReadAllLines(ruta))
+<h4 id="texto-leer" data-k="leer txt readalllines split # campos linea mal formada tryparse readalllinesasync">Leer</h4>
+<p>Va dentro de un método <code>async Task</code>, como <code>LeerDelDiscoAsync</code> de <a href="#fichero-inicial">8.3</a>.</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Services/ServicioClientes.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">foreach</span> (<span class="hljs-built_in">string</span> linea <span class="hljs-keyword">in</span> <span class="hljs-keyword">await</span> File.ReadAllLinesAsync(ruta))
 {
     <span class="hljs-built_in">string</span>[] campos = linea.Split(<span class="hljs-string">&#x27;#&#x27;</span>);
     <span class="hljs-keyword">if</span> (campos.Length != <span class="hljs-number">6</span>) <span class="hljs-keyword">continue</span>;                          <span class="hljs-comment">// línea mal formada: se salta (8.3: avisar y no perderla)</span>
@@ -3364,25 +3511,25 @@ List&lt;RegistroDiario&gt; ultimos = registros
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Services/ServicioClientes.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">IEnumerable&lt;<span class="hljs-built_in">string</span>&gt; lineas = Clientes.Select(c =&gt;
     <span class="hljs-string">$&quot;{c.Nombre}#{c.Apellidos}#{c.Ciudad}#{c.Correo}#{c.Comentarios}#{c.EsVIP}&quot;</span>);
 <span class="hljs-built_in">string</span> texto = <span class="hljs-built_in">string</span>.Join(Environment.NewLine, lineas);   <span class="hljs-comment">// primero, todo el contenido en memoria</span>
-ArchivoSeguro.EscribirTexto(ruta, texto);                  <span class="hljs-comment">// después, el disco (abajo)</span>
+<span class="hljs-keyword">await</span> ArchivoSeguro.EscribirTextoAsync(ruta, texto);     <span class="hljs-comment">// después, el disco, sin bloquear (abajo)</span>
 </code></pre></figure>
-<h4 id="guardar-seguro" data-k="guardar seguro temporal tmp file replace move respaldo copia de seguridad anterior archivo a medias cortado corrupto corte de luz escribir sin perder datos archivoseguro escribirtexto atomico">Guardar sin dejar el archivo a medias: <code>ArchivoSeguro</code></h4>
-<p><code>File.WriteAllText</code> y <code>File.WriteAllLines</code> vacían el archivo y lo escriben de nuevo: si algo falla a mitad, queda cortado y se pierden los datos anteriores. Este ayudante escribe primero en un <code>.tmp</code> de la misma carpeta y solo cuando está completo y cerrado lo pone en el lugar del archivo. Lo usan <a href="#fichero-inicial">8.3</a> y <a href="#json-fichero">8.5</a>.</p>
+<h4 id="guardar-seguro" data-k="guardar seguro temporal tmp file replace move respaldo copia de seguridad anterior archivo a medias cortado corrupto corte de luz escribir sin perder datos archivoseguro escribirtexto atomico escribirtextoasync copiardelpaqueteasync writealltextasync readalltextasync appendalltextasync writealllinesasync copytoasync metodos sincronos y asincronos de file">Guardar sin dejar el archivo a medias: <code>ArchivoSeguro</code></h4>
+<p><code>File.WriteAllText</code> y <code>File.WriteAllLines</code> vacían el archivo y lo escriben de nuevo: si algo falla a mitad, queda cortado y se pierden los datos anteriores. Este ayudante escribe primero, de forma asíncrona, en un <code>.tmp</code> de la misma carpeta y solo cuando está completo y cerrado lo pone en el lugar del archivo. También copia el archivo inicial de <code>Resources/Raw</code>. Lo usan <a href="#fichero-inicial">8.3</a> y <a href="#json-fichero">8.5</a>.</p>
 <figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Services/ArchivoSeguro.cs</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> MiApp.Services;
 
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> ArchivoSeguro
 {
     <span class="hljs-comment">// Escribe el texto completo en ruta + &quot;.tmp&quot; y después sustituye el archivo.</span>
-    <span class="hljs-comment">// Si algo falla, el archivo anterior queda como estaba y la excepción sube a quien llama.</span>
-    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">void</span> EscribirTexto(<span class="hljs-built_in">string</span> ruta, <span class="hljs-built_in">string</span> contenido)
+    <span class="hljs-comment">// Si algo falla, el archivo anterior queda como estaba y la excepción llega a quien espera la tarea.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task EscribirTextoAsync(<span class="hljs-built_in">string</span> ruta, <span class="hljs-built_in">string</span> contenido)
     {
         <span class="hljs-built_in">string</span> temporal = ruta + <span class="hljs-string">&quot;.tmp&quot;</span>;
 
-        <span class="hljs-keyword">using</span> (FileStream archivo = <span class="hljs-keyword">new</span>(temporal, FileMode.Create, FileAccess.Write, FileShare.None))
-        <span class="hljs-keyword">using</span> (StreamWriter escritor = <span class="hljs-keyword">new</span>(archivo))   <span class="hljs-comment">// UTF-8, igual que File.WriteAllText</span>
+        <span class="hljs-keyword">await</span> <span class="hljs-keyword">using</span> (FileStream archivo = <span class="hljs-keyword">new</span>(temporal, FileMode.Create, FileAccess.Write, FileShare.None, <span class="hljs-number">4096</span>, useAsync: <span class="hljs-literal">true</span>))
+        <span class="hljs-keyword">await</span> <span class="hljs-keyword">using</span> (StreamWriter escritor = <span class="hljs-keyword">new</span>(archivo))   <span class="hljs-comment">// UTF-8, igual que File.WriteAllText</span>
         {
-            escritor.Write(contenido);
-            escritor.Flush();
+            <span class="hljs-keyword">await</span> escritor.WriteAsync(contenido);
+            <span class="hljs-keyword">await</span> escritor.FlushAsync();
             archivo.Flush(<span class="hljs-literal">true</span>);                        <span class="hljs-comment">// pide al sistema que lo pase al disco</span>
         }                                               <span class="hljs-comment">// aquí el .tmp ya está cerrado</span>
 
@@ -3391,29 +3538,48 @@ ArchivoSeguro.EscribirTexto(ruta, texto);                  <span class="hljs-com
         <span class="hljs-keyword">else</span>
             File.Move(temporal, ruta);                          <span class="hljs-comment">// primera vez: File.Replace exige que el destino exista</span>
     }
+
+    <span class="hljs-comment">// Primera ejecución: copia un archivo de Resources/Raw (solo lectura) a su ruta de trabajo.</span>
+    <span class="hljs-comment">// Si el destino ya existe no hace nada: los datos guardados no se pisan.</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task CopiarDelPaqueteAsync(<span class="hljs-built_in">string</span> nombreEnRaw, <span class="hljs-built_in">string</span> destino)
+    {
+        <span class="hljs-keyword">if</span> (File.Exists(destino)) <span class="hljs-keyword">return</span>;
+
+        <span class="hljs-built_in">string</span> temporal = destino + <span class="hljs-string">&quot;.tmp&quot;</span>;
+        <span class="hljs-keyword">await</span> <span class="hljs-keyword">using</span> (Stream origen = <span class="hljs-keyword">await</span> FileSystem.OpenAppPackageFileAsync(nombreEnRaw))
+        <span class="hljs-keyword">await</span> <span class="hljs-keyword">using</span> (FileStream copia = File.Create(temporal))
+        {
+            <span class="hljs-keyword">await</span> origen.CopyToAsync(copia);
+        }
+        File.Move(temporal, destino, <span class="hljs-literal">true</span>);   <span class="hljs-comment">// al final: una copia cortada no pasa por buena</span>
+    }
 }
 </code></pre></figure>
 <ul>
-<li><strong>Qué protege:</strong> un error al escribir (disco lleno, sin permiso, archivo abierto por otro programa) no deja <code>productos.json</code> cortado; sigue la versión anterior y la página deshace el cambio y avisa con <code>GuardarConAviso</code> (<a href="#servicio-compartido">8.6</a>).</li>
+<li><strong>Qué protege:</strong> un error al escribir (disco lleno, sin permiso, archivo abierto por otro programa) no deja <code>productos.json</code> cortado; sigue la versión anterior y la página deshace el cambio y avisa con <code>GuardarConAvisoAsync</code> (<a href="#servicio-compartido">8.6</a>).</li>
+<li><strong>Asíncrono de principio a fin:</strong> escribir y vaciar el búfer se esperan con <code>await</code>. <code>File.Exists</code>, <code>Replace</code> y <code>Move</code> no tienen versión asíncrona: solo cambian nombres dentro de la carpeta. <code>Flush(true)</code> tampoco; es el último paso antes de cerrar.</li>
+<li><strong>Archivo inicial:</strong> <code>CopiarDelPaqueteAsync</code> solo copia si todavía no hay archivo de trabajo. El original de <code>Resources/Raw</code> no se modifica nunca (<a href="#fichero-inicial">8.3</a>).</li>
 <li><strong>Respaldo:</strong> cada guardado deja la versión anterior en <code>.anterior</code>. Es otro nombre que el <code>.bak</code> de <a href="#fichero-inicial">8.3</a>, así que guardar no pisa la copia de las líneas que no se pudieron leer.</li>
 <li><strong>Límites:</strong> no promete nada ante un corte de luz o un fallo del disco justo en ese momento; reduce mucho el riesgo, pero no lo elimina. Además, <code>File.Replace</code> necesita que el <code>.tmp</code> y el archivo estén en el mismo disco: por eso el temporal va en la misma carpeta.</li>
 <li><strong>Restos:</strong> si queda un <code>.tmp</code> tras un fallo, no molesta: el siguiente guardado lo sobrescribe.</li>
 </ul>
 <div class="table-scroll"><table>
-<thead><tr><th>Método</th><th>Qué hace</th></tr></thead>
+<thead><tr><th>Asíncrono: úsalo</th><th>Síncrono: bloquea la interfaz</th><th>Qué hace</th></tr></thead>
 <tbody>
-<tr><td><code>File.Exists(ruta)</code></td><td>¿Existe el archivo?</td></tr>
-<tr><td><code>File.ReadAllLines(ruta)</code> / <code>File.WriteAllLines(ruta, lineas)</code></td><td>Leer o escribir por líneas</td></tr>
-<tr><td><code>File.ReadAllText(ruta)</code> / <code>File.WriteAllText(ruta, texto)</code></td><td>Leer o escribir todo de una vez (JSON)</td></tr>
-<tr><td><code>File.AppendAllText(ruta, linea + Environment.NewLine)</code></td><td>Añadir al final sin reescribir</td></tr>
-<tr><td><code>File.Move(origen, destino)</code> / <code>File.Replace(nuevo, destino, respaldo)</code></td><td>Poner un archivo en su sitio: <code>Move</code> si el destino no existe, <code>Replace</code> si existe</td></tr>
-<tr><td><code>File.Delete(ruta)</code></td><td>Borrar el archivo</td></tr>
+<tr><td><code>await File.ReadAllLinesAsync(ruta)</code> / <code>await File.WriteAllLinesAsync(ruta, lineas)</code></td><td><code>File.ReadAllLines</code> / <code>File.WriteAllLines</code></td><td>Leer o escribir por líneas</td></tr>
+<tr><td><code>await File.ReadAllTextAsync(ruta)</code> / <code>await File.WriteAllTextAsync(ruta, texto)</code></td><td><code>File.ReadAllText</code> / <code>File.WriteAllText</code></td><td>Leer o escribir todo de una vez (JSON). Para guardar datos, mejor <code>ArchivoSeguro.EscribirTextoAsync</code></td></tr>
+<tr><td><code>await File.AppendAllTextAsync(ruta, linea + Environment.NewLine)</code></td><td><code>File.AppendAllText</code></td><td>Añadir al final sin reescribir</td></tr>
+<tr><td><code>await origen.CopyToAsync(destino)</code></td><td><code>origen.CopyTo(destino)</code></td><td>Copiar un flujo en otro (<a href="#fichero-inicial">8.3</a>, <a href="#guardar-imagen">9.3</a>)</td></tr>
+<tr><td><code>await FileSystem.OpenAppPackageFileAsync(nombre)</code></td><td>No existe</td><td>Abrir un archivo de <code>Resources/Raw</code></td></tr>
+<tr><td colspan="2"><code>File.Exists(ruta)</code></td><td>¿Existe el archivo? Instantáneo: no tiene versión asíncrona</td></tr>
+<tr><td colspan="2"><code>File.Move(origen, destino)</code> / <code>File.Replace(nuevo, destino, respaldo)</code></td><td>Poner un archivo en su sitio: <code>Move</code> si el destino no existe, <code>Replace</code> si existe</td></tr>
+<tr><td colspan="2"><code>File.Delete(ruta)</code></td><td>Borrar el archivo</td></tr>
 </tbody></table></div>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>El bool en el archivo</b><p>Guárdalo como <code>True</code>/<code>False</code>: es lo que escribe <code>{c.EsVIP}</code> y lo que entiende <code>bool.Parse</code>. Para mostrar «Sí/No» usa un converter (<a href="#convertidores">6.4</a>); no cambies el archivo.</p></aside>
 
 <h3 id="fichero-inicial" data-k="primera vez primera ejecucion resources raw mauiasset openapppackagefileasync copiar archivo ejemplo lista vacia al arrancar datos iniciales"><span class="num">8.3</span>Fichero inicial desde Resources/Raw</h3>
 <p>El archivo de ejemplo que da el enunciado va en <code>Resources/Raw</code> (es <code>MauiAsset</code> sin tocar nada). Ese archivo es de solo lectura, así que la primera vez se <strong>copia</strong> a <code>AppDataDirectory</code> y a partir de ahí se trabaja con la copia.</p>
-<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt>Cuándo usarlo</dt><dd>El enunciado da un <code>.txt</code> de ejemplo que debe aparecer la primera vez y guardarse después con los cambios.</dd><dt>Qué necesitas</dt><dd>El archivo en <code>Resources/Raw</code>, el modelo <code>Cliente</code> con propiedades <code>{ get; set; }</code> y una página que llame a la carga en <code>OnAppearing</code>.</dd><dt>Código mínimo</dt><dd><code>await ServicioClientes.CargarAsync();</code> al entrar y <code>ServicioClientes.Guardar();</code> tras cada cambio.</dd><dt>Errores habituales</dt><dd>Escribir en <code>Resources/Raw</code> (solo lectura); dar la carga por hecha antes de terminar; no avisar si falla; aceptar <code>#</code> dentro de un campo.</dd></dl></div>
+<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt>Cuándo usarlo</dt><dd>El enunciado da un <code>.txt</code> de ejemplo que debe aparecer la primera vez y guardarse después con los cambios.</dd><dt>Qué necesitas</dt><dd>El archivo en <code>Resources/Raw</code>, el modelo <code>Cliente</code> con propiedades <code>{ get; set; }</code> y una página que llame a la carga en <code>OnAppearing</code>.</dd><dt>Código mínimo</dt><dd><code>await ServicioClientes.CargarAsync();</code> al entrar y <code>await ServicioClientes.GuardarAsync();</code> tras cada cambio.</dd><dt>Errores habituales</dt><dd>Escribir en <code>Resources/Raw</code> (solo lectura); dar la carga por hecha antes de terminar; llamar a <code>GuardarAsync()</code> sin <code>await</code>; no avisar si falla; aceptar <code>#</code> dentro de un campo.</dd></dl></div>
 <figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Services/ServicioClientes.cs</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">using</span> MiApp.Models;
 
 <span class="hljs-keyword">namespace</span> MiApp.Services;
@@ -3438,23 +3604,16 @@ ArchivoSeguro.EscribirTexto(ruta, texto);                  <span class="hljs-com
 
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task LeerDelDiscoAsync()
     {
-        <span class="hljs-comment">// Primera ejecución: copia el archivo de ejemplo de Resources/Raw.</span>
-        <span class="hljs-comment">// Se escribe en un .tmp y se renombra al final: una copia cortada no pasa por buena.</span>
-        <span class="hljs-keyword">if</span> (!File.Exists(Ruta))
-        {
-            <span class="hljs-built_in">string</span> temporal = Ruta + <span class="hljs-string">&quot;.tmp&quot;</span>;
-            <span class="hljs-keyword">using</span> (Stream origen = <span class="hljs-keyword">await</span> FileSystem.OpenAppPackageFileAsync(<span class="hljs-string">&quot;datosClientes.txt&quot;</span>))
-            <span class="hljs-keyword">using</span> (FileStream destino = File.Create(temporal))
-            {
-                <span class="hljs-keyword">await</span> origen.CopyToAsync(destino);
-            }
-            File.Move(temporal, Ruta, <span class="hljs-literal">true</span>);
-        }
+        <span class="hljs-comment">// 1 · Archivo ausente = primera ejecución: se copia el de ejemplo de Resources/Raw (8.2)</span>
+        <span class="hljs-keyword">await</span> ArchivoSeguro.CopiarDelPaqueteAsync(<span class="hljs-string">&quot;datosClientes.txt&quot;</span>, Ruta);
 
-        <span class="hljs-comment">// Se lee en una lista local: si algo falla a mitad, Clientes no queda a medias</span>
+        <span class="hljs-comment">// 2 · Error de lectura (sin permiso, abierto por otro programa): la excepción sube y la carga queda con error</span>
+        <span class="hljs-built_in">string</span>[] lineas = <span class="hljs-keyword">await</span> File.ReadAllLinesAsync(Ruta);
+
+        <span class="hljs-comment">// 3 · Se interpreta en una lista local: si algo falla a mitad, Clientes no queda a medias</span>
         List&lt;Cliente&gt; leidos = <span class="hljs-keyword">new</span>();
         <span class="hljs-built_in">int</span> ignoradas = <span class="hljs-number">0</span>;
-        <span class="hljs-keyword">foreach</span> (<span class="hljs-built_in">string</span> linea <span class="hljs-keyword">in</span> <span class="hljs-keyword">await</span> File.ReadAllLinesAsync(Ruta))
+        <span class="hljs-keyword">foreach</span> (<span class="hljs-built_in">string</span> linea <span class="hljs-keyword">in</span> lineas)
         {
             <span class="hljs-built_in">string</span>[] campos = linea.Split(<span class="hljs-string">&#x27;#&#x27;</span>);
             <span class="hljs-keyword">if</span> (campos.Length != <span class="hljs-number">6</span> || !<span class="hljs-built_in">bool</span>.TryParse(campos[<span class="hljs-number">5</span>], <span class="hljs-keyword">out</span> <span class="hljs-built_in">bool</span> esVip))
@@ -3474,8 +3633,8 @@ ArchivoSeguro.EscribirTexto(ruta, texto);                  <span class="hljs-com
             });
         }
 
-        <span class="hljs-comment">// El próximo Guardar no escribirá las líneas saltadas: se deja una copia del original</span>
-        <span class="hljs-keyword">if</span> (ignoradas &gt; <span class="hljs-number">0</span>) File.Copy(Ruta, Ruta + <span class="hljs-string">&quot;.bak&quot;</span>, <span class="hljs-literal">true</span>);
+        <span class="hljs-comment">// El próximo guardado no escribirá las líneas saltadas: se deja una copia del original</span>
+        <span class="hljs-keyword">if</span> (ignoradas &gt; <span class="hljs-number">0</span>) <span class="hljs-keyword">await</span> File.WriteAllLinesAsync(Ruta + <span class="hljs-string">&quot;.bak&quot;</span>, lineas);
 
         Clientes.Clear();
         Clientes.AddRange(leidos);
@@ -3483,7 +3642,7 @@ ArchivoSeguro.EscribirTexto(ruta, texto);                  <span class="hljs-com
     }
 
     <span class="hljs-comment">// Lanza una excepción si no puede guardar: la página avisa y deshace (7.2, 8.6)</span>
-    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">void</span> Guardar()
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task GuardarAsync()
     {
         <span class="hljs-comment">// Sin una carga correcta, guardar sustituiría el archivo por una lista vacía o incompleta</span>
         <span class="hljs-keyword">if</span> (carga == <span class="hljs-literal">null</span> || !carga.IsCompletedSuccessfully)
@@ -3491,16 +3650,18 @@ ArchivoSeguro.EscribirTexto(ruta, texto);                  <span class="hljs-com
 
         <span class="hljs-built_in">string</span> texto = <span class="hljs-built_in">string</span>.Join(Environment.NewLine, Clientes.Select(c =&gt;
             <span class="hljs-string">$&quot;{c.Nombre}#{c.Apellidos}#{c.Ciudad}#{c.Correo}#{c.Comentarios}#{c.EsVIP}&quot;</span>));
-        ArchivoSeguro.EscribirTexto(Ruta, texto);   <span class="hljs-comment">// temporal + sustituir (8.2)</span>
+        <span class="hljs-keyword">await</span> ArchivoSeguro.EscribirTextoAsync(Ruta, texto);   <span class="hljs-comment">// temporal + sustituir (8.2)</span>
     }
 }
 </code></pre></figure>
 <p><strong>Por qué está hecho así</strong> (lo mínimo para no perder datos):</p>
 <ul>
+<li><strong>Tres casos distintos al cargar:</strong> archivo ausente → primera ejecución, se copia el de ejemplo (si falta en <code>Resources/Raw</code>, <code>OpenAppPackageFileAsync</code> lanza <code>FileNotFoundException</code>: revisa que esté en esa carpeta); no se puede leer → la tarea falla y se puede reintentar; líneas mal formadas → se saltan, se cuentan y queda copia. Solo con el archivo leído y sin líneas válidas la lista está vacía de verdad.</li>
+<li><strong><code>CargarAsync</code> no lleva <code>async</code></strong>: solo entrega la tarea compartida; el trabajo con <code>await</code> está en <code>LeerDelDiscoAsync</code> (<a href="#async-ficheros">Task, async y await</a>).</li>
 <li><strong>Se guarda la <code>Task</code>, no un <code>bool</code>.</strong> Un <code>bool</code> puesto al principio da por cargado algo que aún se está leyendo, o que ha fallado; puesto al final, dos llamadas seguidas (dos páginas que aparecen a la vez) leerían dos veces y duplicarían clientes. Con la tarea compartida, la segunda llamada espera a la primera.</li>
 <li><strong>Si falla, se puede reintentar:</strong> la tarea queda con error (<code>IsFaulted</code>) y la siguiente llamada empieza de nuevo.</li>
 <li><strong>O todo o nada:</strong> se lee en <code>leidos</code> y solo al final se pasa a <code>Clientes</code>.</li>
-<li><strong>Nada se sobrescribe a ciegas:</strong> las líneas que no se entienden se cuentan en <code>LineasIgnoradas</code> y el original queda en <code>datosClientes.txt.bak</code>; <code>Guardar()</code> se niega a escribir si la carga no terminó bien y, cuando escribe, usa <code>ArchivoSeguro</code> (<a href="#guardar-seguro">8.2</a>), que deja la versión previa en <code>.anterior</code> sin tocar el <code>.bak</code>.</li>
+<li><strong>Nada se sobrescribe a ciegas:</strong> las líneas que no se entienden se cuentan en <code>LineasIgnoradas</code> y el original queda en <code>datosClientes.txt.bak</code>; <code>GuardarAsync()</code> se niega a escribir si la carga no terminó bien y, cuando escribe, usa <code>ArchivoSeguro</code> (<a href="#guardar-seguro">8.2</a>), que deja la versión previa en <code>.anterior</code> sin tocar el <code>.bak</code>.</li>
 <li><strong>Sin <code>lock</code>:</strong> en estos ejercicios todas las llamadas llegan desde el hilo de la interfaz (<code>OnAppearing</code>, botones), así que basta con compartir la tarea.</li>
 </ul>
 <p>En la primera página, que es <code>async</code> por el <code>await</code>:</p>
@@ -3590,9 +3751,9 @@ ServicioRegistros.Guardar(registros);
 </code></pre></figure>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Si de verdad quieres empezar de cero</b><p>Que sea una decisión explícita, no un efecto secundario de un error: <code>Preferences.Default.Remove("registrosDiarios");</code> borra la clave. Mientras no lo hagas, el texto dañado sigue guardado y se puede revisar.</p></aside>
 
-<h3 id="json-fichero" data-k="json archivo fichero .json writealltext readalltext jsonserializeroptions writeindented jsonignore modelo propiedades get set campos valoracion sin valorar stepper persistir disco productos"><span class="num">8.5</span>JSON en un archivo</h3>
-<p>Igual que en Preferences, pero en un archivo: se lee con <code>File.ReadAllText</code> y se guarda con <code>ArchivoSeguro.EscribirTexto</code> (<a href="#guardar-seguro">8.2</a>). Sirve también para pasar la tienda de <code>.txt</code> a <code>.json</code>.</p>
-<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt>Cuándo usarlo</dt><dd>Guardar una lista de objetos completa (con fechas, decimales o rutas de imagen) en un archivo propio.</dd><dt>Qué necesitas</dt><dd>Un modelo con propiedades públicas <code>{ get; set; }</code> (tabla de abajo) y <code>using System.Text.Json;</code>.</dd><dt>Código mínimo</dt><dd><code>ArchivoSeguro.EscribirTexto(ruta, JsonSerializer.Serialize(lista))</code> y <code>JsonSerializer.Deserialize&lt;List&lt;T&gt;&gt;(File.ReadAllText(ruta))</code>.</dd><dt>Errores habituales</dt><dd>Campos en vez de propiedades (sale <code>{}</code>); guardar un <code>Image</code>; tratar un JSON dañado como lista vacía y sobrescribirlo al guardar.</dd></dl></div>
+<h3 id="json-fichero" data-k="json archivo fichero .json writealltext readalltext jsonserializeroptions writeindented jsonignore modelo propiedades get set campos valoracion sin valorar stepper persistir disco productos json danado no hay registros aunque el archivo tiene datos"><span class="num">8.5</span>JSON en un archivo</h3>
+<p>Igual que en Preferences, pero en un archivo y sin bloquear la interfaz: se lee con <code>File.ReadAllTextAsync</code> y se guarda con <code>ArchivoSeguro.EscribirTextoAsync</code> (<a href="#guardar-seguro">8.2</a>). Sirve también para pasar la tienda de <code>.txt</code> a <code>.json</code>.</p>
+<div class="ficha"><p class="ficha-t">Ficha rápida</p><dl><dt>Cuándo usarlo</dt><dd>Guardar una lista de objetos completa (con fechas, decimales o rutas de imagen) en un archivo propio.</dd><dt>Qué necesitas</dt><dd>Un modelo con propiedades públicas <code>{ get; set; }</code> (tabla de abajo) y <code>using System.Text.Json;</code>.</dd><dt>Código mínimo</dt><dd><code>await ArchivoSeguro.EscribirTextoAsync(ruta, JsonSerializer.Serialize(lista))</code> y <code>JsonSerializer.Deserialize&lt;List&lt;T&gt;&gt;(await File.ReadAllTextAsync(ruta))</code>.</dd><dt>Errores habituales</dt><dd>Campos en vez de propiedades (sale <code>{}</code>); guardar un <code>Image</code>; tratar un error de lectura o un JSON dañado como lista vacía y sobrescribirlo al guardar.</dd></dl></div>
 <figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Services/ServicioProductos.cs</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">using</span> System.Text.Json;
 <span class="hljs-keyword">using</span> MiApp.Models;
 
@@ -3603,51 +3764,64 @@ ServicioRegistros.Guardar(registros);
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span> Ruta =
         Path.Combine(FileSystem.AppDataDirectory, <span class="hljs-string">&quot;productos.json&quot;</span>);
     <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">readonly</span> JsonSerializerOptions Opciones = <span class="hljs-keyword">new</span>() { WriteIndented = <span class="hljs-literal">true</span> };
-    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">bool</span> cargado;   <span class="hljs-comment">// true solo cuando la carga ha terminado bien</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> Task? carga;   <span class="hljs-comment">// la carga en curso o ya terminada, como en 8.3</span>
 
     <span class="hljs-comment">// Lista maestra: todas las páginas leen y modifican esta misma lista</span>
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> List&lt;Producto&gt; Productos { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">private</span> <span class="hljs-keyword">set</span>; } = <span class="hljs-keyword">new</span>();
     <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">string</span> RutaArchivo =&gt; Ruta;
 
-    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">void</span> Cargar()
+    <span class="hljs-comment">// Sin async: entrega la tarea compartida. Si falló, la siguiente llamada lo vuelve a intentar</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> Task CargarAsync()
     {
-        <span class="hljs-keyword">if</span> (cargado) <span class="hljs-keyword">return</span>;                       <span class="hljs-comment">// ya se leyó bien: no se repite</span>
+        <span class="hljs-keyword">if</span> (carga == <span class="hljs-literal">null</span> || carga.IsFaulted) carga = LeerDelDiscoAsync();
+        <span class="hljs-keyword">return</span> carga;
+    }
 
-        <span class="hljs-keyword">if</span> (File.Exists(Ruta))                     <span class="hljs-comment">// si no existe: primera ejecución, lista vacía</span>
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task LeerDelDiscoAsync()
+    {
+        <span class="hljs-comment">// 1 · Ausente: primera ejecución. No es un error: se empieza con la lista vacía</span>
+        <span class="hljs-keyword">if</span> (!File.Exists(Ruta))
         {
-            <span class="hljs-built_in">string</span> json = File.ReadAllText(Ruta);  <span class="hljs-comment">// un error de disco sube y cargado sigue en false</span>
-            <span class="hljs-keyword">try</span>
-            {
-                Productos = JsonSerializer.Deserialize&lt;List&lt;Producto&gt;&gt;(json) ?? <span class="hljs-keyword">new</span>();
-            }
-            <span class="hljs-keyword">catch</span> (JsonException ex)
-            {
-                <span class="hljs-comment">// No se empieza vacío: el siguiente Guardar sobrescribiría el archivo</span>
-                <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> InvalidOperationException(
-                    <span class="hljs-string">$&quot;{Path.GetFileName(Ruta)} está dañado y no se ha cargado. &quot;</span> +
-                    <span class="hljs-string">$&quot;Corrígelo o renómbralo para empezar de cero: {Ruta}&quot;</span>, ex);
-            }
+            Productos = <span class="hljs-keyword">new</span>();
+            <span class="hljs-keyword">return</span>;
         }
-        cargado = <span class="hljs-literal">true</span>;                            <span class="hljs-comment">// al final: solo si todo ha ido bien</span>
+
+        <span class="hljs-comment">// 2 · Error de lectura (sin permiso, abierto por otro programa): la excepción sube tal cual</span>
+        <span class="hljs-built_in">string</span> json = <span class="hljs-keyword">await</span> File.ReadAllTextAsync(Ruta);
+
+        <span class="hljs-comment">// 3 · Contenido dañado: tampoco se convierte en una lista vacía</span>
+        <span class="hljs-keyword">try</span>
+        {
+            Productos = JsonSerializer.Deserialize&lt;List&lt;Producto&gt;&gt;(json) ?? <span class="hljs-keyword">new</span>();
+        }
+        <span class="hljs-keyword">catch</span> (JsonException ex)
+        {
+            <span class="hljs-comment">// No se empieza vacío: el siguiente guardado sobrescribiría el archivo</span>
+            <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> InvalidOperationException(
+                <span class="hljs-string">$&quot;{Path.GetFileName(Ruta)} está dañado y no se ha cargado. &quot;</span> +
+                <span class="hljs-string">$&quot;Corrígelo o renómbralo para empezar de cero: {Ruta}&quot;</span>, ex);
+        }
     }
 
     <span class="hljs-comment">// Lanza una excepción si no puede guardar: la página avisa y deshace (7.2, 8.6)</span>
-    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">void</span> Guardar()
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">async</span> Task GuardarAsync()
     {
-        <span class="hljs-keyword">if</span> (!cargado)
+        <span class="hljs-keyword">if</span> (carga == <span class="hljs-literal">null</span> || !carga.IsCompletedSuccessfully)
             <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> InvalidOperationException(<span class="hljs-string">&quot;Los productos no se han cargado; no se guarda para no borrar el archivo.&quot;</span>);
 
         <span class="hljs-built_in">string</span> json = JsonSerializer.Serialize(Productos, Opciones);   <span class="hljs-comment">// primero, todo el texto</span>
-        ArchivoSeguro.EscribirTexto(Ruta, json);                       <span class="hljs-comment">// después, el disco (8.2)</span>
+        <span class="hljs-keyword">await</span> ArchivoSeguro.EscribirTextoAsync(Ruta, json);           <span class="hljs-comment">// después, el disco (8.2)</span>
     }
 }
 </code></pre></figure>
 <ul>
-<li><strong><code>cargado</code> se marca al final</strong>: si la lectura falla, la siguiente llamada lo vuelve a intentar.</li>
-<li><strong>Aquí basta un <code>bool</code></strong> porque <code>Cargar()</code> es síncrono: se ejecuta de principio a fin sin ceder el hilo, así que dos llamadas no se pueden solapar. En la versión <code>async</code> de <a href="#fichero-inicial">8.3</a> sí pueden, y por eso se comparte la <code>Task</code>.</li>
+<li><strong>Tres situaciones distintas al cargar:</strong> sin archivo → lista vacía, es la primera ejecución; no se puede leer → sube la excepción del disco; JSON dañado → <code>InvalidOperationException</code> con un mensaje comprensible. Solo la primera significa «no hay datos»; las otras dos llegan a la página como error (<code>errorCarga</code>, <a href="#crud-guardar-async">7.2</a>).</li>
+<li><strong>Primero se lee el texto y después se interpreta:</strong> con <code>ReadAllTextAsync</code> y <code>Deserialize</code> por separado, el error de disco y el JSON dañado salen de líneas distintas y se pueden tratar distinto.</li>
+<li><strong>La <code>Task</code>, no un <code>bool</code>:</strong> con <code>await</code> dos páginas pueden pedir la carga a la vez; comparten la misma tarea y el archivo no se lee dos veces (<a href="#fichero-inicial">8.3</a>). Si la carga falló, la siguiente llamada la repite.</li>
 <li><strong>Primero se prepara el texto y después se toca el disco:</strong> si <code>Serialize</code> falla, el archivo ni se abre; si falla la escritura, <code>ArchivoSeguro</code> deja el anterior intacto (<a href="#guardar-seguro">8.2</a>). En los dos casos la excepción llega a la página.</li>
-<li><strong>Un JSON dañado no se convierte en una lista vacía:</strong> se lanza un error con un mensaje comprensible, el archivo no se toca y <code>Guardar()</code> se niega a escribir hasta que la carga funcione. La página lo muestra con <code>DisplayAlert</code> (<a href="#servicio-compartido">8.6</a>).</li>
+<li><strong>Un JSON dañado no se convierte en una lista vacía:</strong> se lanza un error con un mensaje comprensible, el archivo no se toca y <code>GuardarAsync()</code> se niega a escribir hasta que la carga funcione. La página lo muestra con <code>DisplayAlert</code> (<a href="#servicio-compartido">8.6</a>).</li>
 </ul>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Si el enunciado da un <code>productos.json</code> inicial</b><p>Ponlo en <code>Resources/Raw</code> y cambia el paso 1 por <code>await ArchivoSeguro.CopiarDelPaqueteAsync("productos.json", Ruta);</code> (<a href="#guardar-seguro">8.2</a>): la primera vez se copia a <code>AppDataDirectory</code> y desde entonces se lee y se guarda la copia, como el <code>.txt</code> de <a href="#fichero-inicial">8.3</a>. El original del paquete es de solo lectura.</p></aside>
 <div class="table-scroll"><table>
 <thead><tr><th>Para que el JSON funcione, el modelo…</th><th>Por qué</th></tr></thead>
 <tbody>
@@ -3676,38 +3850,42 @@ ServicioRegistros.Guardar(registros);
 </code></pre></figure>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Valoración: 0 es «sin valorar»</b><p>Un producto nuevo empieza con <code>Valoracion = 0</code> y así se queda hasta que alguien lo valora de 1 a 5. Al mostrarla: <code>p.Valoracion == 0 ? "Sin valorar" : $"{p.Valoracion} / 5"</code>. Al hacer la media, deja fuera los ceros y comprueba que queda alguno antes de <code>Average</code> (<a href="#estadisticas">7.5</a>): <code>var valorados = lista.Where(p =&gt; p.Valoracion &gt; 0).ToList();</code>. Para editarla con un <code>Stepper</code> de 1 a 5 sin convertir los ceros en unos, usa la casilla «Valorado» de <a href="#crud-valoracion">7.2</a>. Si el enunciado exige que todo producto tenga valoración, pon <code>= 1</code> en la propiedad y basta el <code>Stepper</code>, sin casilla.</p></aside>
 
-<h3 id="servicio-compartido" data-k="servicio compartido static estatico lista maestra varias paginas mismos datos guardar despues cada cambio app global desaparecen se pierden datos cerrar no guarda error al guardar guardarconaviso separar codigo clase servicio reabrir aplicacion"><span class="num">8.6</span>Un servicio compartido entre páginas</h3>
-<p>Una clase <code>static</code> con la lista y los métodos <code>Cargar</code>/<code>Guardar</code>. Todas las páginas usan <code>ServicioProductos.Productos</code>: no hay copias que se desincronicen.</p>
+<h3 id="servicio-compartido" data-k="servicio compartido static estatico lista maestra varias paginas mismos datos guardar despues cada cambio app global desaparecen se pierden datos cerrar no guarda error al guardar guardarconaviso separar codigo clase servicio reabrir aplicacion guardarconavisoasync no se guardan los cambios al reabrir"><span class="num">8.6</span>Un servicio compartido entre páginas</h3>
+<p>Una clase <code>static</code> con la lista y los métodos <code>CargarAsync</code>/<code>GuardarAsync</code>. Todas las páginas usan <code>ServicioProductos.Productos</code>: no hay copias que se desincronicen.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Momento</th><th>Qué llamar</th></tr></thead>
 <tbody>
-<tr><td>Al entrar en cualquier página que use datos</td><td><code>OnAppearing</code> → <code>Servicio.Cargar()</code> (lee el disco hasta que una carga termina bien) y <code>Refrescar()</code></td></tr>
-<tr><td>Después de añadir, modificar o borrar</td><td><code>GuardarConAviso(deshacer)</code>, pasándole cómo deshacer el cambio (<a href="#crud-fallo">7.2</a>). Si devuelve <code>true</code>, <code>Refrescar()</code>; si devuelve <code>false</code>, ya se ha deshecho y avisado</td></tr>
-<tr><td>Si el enunciado pide un botón «Guardar»</td><td>Solo ese botón llama a <code>Guardar()</code>; avisa con <code>DisplayAlert</code></td></tr>
+<tr><td>Al entrar en cualquier página que use datos</td><td><code>OnAppearing</code> → <code>await Servicio.CargarAsync()</code> (lee el disco hasta que una carga termina bien) y <code>Refrescar()</code></td></tr>
+<tr><td>Después de añadir, modificar o borrar</td><td><code>await GuardarConAvisoAsync(deshacer)</code>, pasándole cómo deshacer el cambio (<a href="#crud-fallo">7.2</a>), con los botones bloqueados mientras espera (<a href="#crud-guardar-async">7.2</a>). Si devuelve <code>true</code>, <code>Refrescar()</code>; si devuelve <code>false</code>, ya se ha deshecho y avisado</td></tr>
+<tr><td>Si el enunciado pide un botón «Guardar»</td><td>Solo ese botón llama a <code>await Servicio.GuardarAsync()</code>, dentro de <code>try</code>; avisa con <code>DisplayAlert</code></td></tr>
 </tbody></table></div>
 <p>En cada página que use el servicio, dentro de su clase. Los manejadores <code>async void</code> deben capturar los errores: si no, una excepción al cargar o guardar cierra la app.</p>
-<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnAppearing()
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-built_in">string</span>? errorCarga;   <span class="hljs-comment">// null: cargado bien. Si no, el motivo: no es lo mismo que «vacío» (7.2)</span>
+
+<span class="hljs-keyword">protected</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnAppearing()
 {
     <span class="hljs-keyword">base</span>.OnAppearing();
     <span class="hljs-keyword">try</span>
     {
-        ServicioProductos.Cargar();
+        <span class="hljs-keyword">await</span> ServicioProductos.CargarAsync();   <span class="hljs-comment">// la 1.ª vez lee el disco; después, la tarea ya terminada</span>
+        errorCarga = <span class="hljs-literal">null</span>;
     }
-    <span class="hljs-keyword">catch</span> (Exception ex)   <span class="hljs-comment">// archivo dañado o sin permiso: se avisa y no se guarda encima</span>
+    <span class="hljs-keyword">catch</span> (Exception ex)   <span class="hljs-comment">// sin permiso o archivo dañado: se avisa y no se guarda encima</span>
     {
+        errorCarga = ex.Message;
         <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;No se han podido cargar los datos&quot;</span>, ex.Message, <span class="hljs-string">&quot;OK&quot;</span>);
     }
     Refrescar();
 }
 
-<span class="hljs-comment">// Guarda. Si falla, PRIMERO deshace el cambio y DESPUÉS avisa: mientras el aviso</span>
-<span class="hljs-comment">// está abierto, la lista en memoria ya vuelve a coincidir con el archivo.</span>
+<span class="hljs-comment">// Guarda y ESPERA a que el archivo esté escrito. Si falla, PRIMERO deshace el cambio y</span>
+<span class="hljs-comment">// DESPUÉS avisa: mientras el aviso está abierto, la lista en memoria ya coincide con el archivo.</span>
 <span class="hljs-comment">// Devuelve false si no se ha guardado: quien la llama no refresca ni dice «Éxito».</span>
-<span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> Task&lt;<span class="hljs-built_in">bool</span>&gt; GuardarConAviso(Action deshacer)
+<span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> Task&lt;<span class="hljs-built_in">bool</span>&gt; GuardarConAvisoAsync(Action deshacer)
 {
     <span class="hljs-keyword">try</span>
     {
-        ServicioProductos.Guardar();
+        <span class="hljs-keyword">await</span> ServicioProductos.GuardarAsync();
         <span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>;
     }
     <span class="hljs-keyword">catch</span> (Exception ex)
@@ -3718,7 +3896,7 @@ ServicioRegistros.Guardar(registros);
     }
 }
 </code></pre></figure>
-<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>No mezcles dos fuentes</b><p>Si una página carga su propia lista con <code>Cargar()</code> en cada visita y otra usa la lista del servicio, verás datos distintos. Elige una lista y úsala siempre.</p></aside>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>No mezcles dos fuentes</b><p>Si una página carga su propia lista en cada visita y otra usa la lista del servicio, verás datos distintos. Elige una lista y úsala siempre.</p></aside>
 </section>
 <section class="block" style="--h:#4338ca">
 <h2 id="imagenes" data-k="imagen imagenes foto fotos portada"><span class="num">9</span>Imágenes</h2>
@@ -4076,13 +4254,14 @@ ServicioRegistros.Guardar(registros);
 <h3 id="orden-trabajo" data-k="orden trabajo por donde empezar pasos planificar tiempo examen estrategia despues del arranque"><span class="num">10.9</span>Después del arranque: orden de trabajo</h3>
 <ol>
 <li><strong>Modelo</strong> con las propiedades del enunciado y, si hay imagen, su ruta como <code>string</code> (<a href="#json-fichero">8.5</a>).</li>
-<li><strong>Servicio</strong> con <code>Cargar</code> y <code>Guardar</code>. Pruébalo enseguida: añade un elemento a mano, guarda, cierra y abre.</li>
+<li><strong>Servicio</strong> con <code>CargarAsync</code> y <code>GuardarAsync</code> (<a href="#async-ficheros">8</a>). Pruébalo enseguida: añade un elemento a mano, guarda, cierra y abre.</li>
 <li><strong>Pantalla de altas</strong>: XAML, después <code>Refrescar</code>, <code>Validar</code>, Añadir, Limpiar, Borrar y Modificar, en ese orden (<a href="#crud-lista">7.2</a>).</li>
 <li><strong>Imagen</strong>: elegir, copiar y guardar la ruta (<a href="#guardar-imagen">9.3</a>).</li>
 <li><strong>Consulta</strong>: lista ordenada → filtros → búsqueda → Anterior/Siguiente (<a href="#filtros-combinados">7.4</a>, <a href="#recorrer-buscar">6.5</a>).</li>
 <li><strong>Estadísticas</strong>: filtrar → vacío → calcular → mostrar (<a href="#estadisticas">7.5</a>).</li>
 <li><strong>Estilos</strong> y detalles visuales al final.</li>
 <li><strong>Prueba final</strong> con la lista de <a href="#checklist-final">10.10</a>.</li>
+<li><strong><code>README.md</code></strong> con las decisiones y lo que has comprobado (<a href="#readme-justificar">10.11</a>).</li>
 </ol>
 
 <h3 id="checklist-final" data-k="checklist comprobar probar prueba final antes de entregar revisar verificar capturas"><span class="num">10.10</span>Prueba final antes de entregar</h3>
@@ -4095,12 +4274,136 @@ ServicioRegistros.Guardar(registros);
 <tr><td>Seleccionar, cambiar un dato y Modificar</td><td>La fila cambia; no sale «ya existe» por sí mismo</td></tr>
 <tr><td>Borrar sin selección / cancelar / aceptar</td><td>Error / no borra / borra y limpia</td></tr>
 <tr><td><strong>Cerrar la app y volver a abrirla</strong></td><td>Siguen los datos <strong>y las fotos</strong></td></tr>
+<tr><td>Pulsar Añadir dos veces muy seguidas (o Intro en el último campo y clic)</td><td>Un solo alta; los botones vuelven a activarse al terminar (<a href="#crud-guardar-async">7.2</a>)</td></tr>
+<tr><td>Modificar con el archivo de datos en «Solo lectura»</td><td>«No se ha guardado»; lista, selección y formulario como estaban; al quitar la marca, se guarda una vez (<a href="#crud-limpiar">7.2</a>)</td></tr>
+<tr><td>Abrir sin archivo de datos / con el archivo dañado</td><td>Mensaje de lista vacía / mensaje de error de carga, sin guardar encima (<a href="#crud-guardar-async">7.2</a>)</td></tr>
+<tr><td>Estrechar la ventana hasta el mínimo</td><td>Nada se corta ni se solapa; la lista se desplaza (<a href="#tamano-ventana">2.1</a>, <a href="#desplazamiento-coleccion">6.1</a>)</td></tr>
+<tr><td>Con la app en marcha (<kbd>F5</kbd>), cambiar un <code>Text</code> o un color en un <code>.xaml</code> y guardar</td><td>XAML Hot Reload lo aplica sin reiniciar la app</td></tr>
 <tr><td>Ir a Consulta después de un alta</td><td>El nuevo aparece (recarga en <code>OnAppearing</code>)</td></tr>
 <tr><td>Combinar los dos filtros y escribir en la búsqueda</td><td>Solo quedan los que cumplen todo; se selecciona el primero</td></tr>
 <tr><td>Anterior en el primero / Siguiente en el último</td><td>Botón deshabilitado</td></tr>
 <tr><td>Estadísticas en un rango sin datos</td><td>«Sin datos» y barras a 0, sin excepción</td></tr>
 <tr><td>Volver varias veces a Inicio</td><td>El reloj avanza de segundo en segundo, no más rápido</td></tr>
 </tbody></table></div>
+
+<h3 id="readme-justificar" data-k="readme readme.md justificar justificacion decisiones justificar que control use por que elegi este control alternativa descartada motivo ra1 ra2 rubrica criterio de evaluacion modelo declarativo separar vista y logica xaml frente a c# memoria documentar plantilla pruebas realizadas hot reload"><span class="num">10.11</span><code>README.md</code>: justificar las decisiones (RA1 y RA2)</h3>
+<p>El <code>README.md</code> va en la carpeta de la solución y explica <strong>por qué</strong> el proyecto es como es. No describas controles en abstracto: cada decisión, con un ejemplo de tu proyecto. Dos cadenas sirven para casi todo:</p>
+<ul>
+<li><strong>RA1 · decisión de interfaz:</strong> dato → control y configuración → alternativa descartada → motivo.</li>
+<li><strong>RA2 · modelo declarativo:</strong> archivo XAML → lógica asociada en el <code>.xaml.cs</code> → resultado observable en pantalla.</li>
+</ul>
+<p>Plantilla: sustituye cada <code>[…]</code> por lo de tu proyecto y borra lo que no aplique. Escríbela al final, después de la prueba de <a href="#checklist-final">10.10</a>, para anotar resultados reales y no esperados.</p>
+<figure class="snippet is-pseudo"><figcaption><span class="lang txt">Texto</span><span class="fname">README.md</span><span class="kind k-pseudo">Pseudocódigo</span></figcaption><pre><code class="hljs"># [Nombre de la app]
+
+[Qué gestiona y para quién, en dos líneas.] .NET 9 · Windows Machine.
+
+## Cómo probarla
+- Abrir [Solución].sln y ejecutar en Windows Machine.
+- Datos: [archivo .json o .txt] en FileSystem.AppDataDirectory ([ruta que muestra la app]).
+- Primera ejecución: se copia Resources/Raw/[archivo] (solo si el enunciado lo da).
+
+## RA1 · Interfaz
+
+### Vistas y navegación
+| Pantalla (archivo) | Para qué sirve | Cómo se llega |
+|---|---|---|
+| [Pages/XPage.xaml] | [alta y edición de …] | [pestaña / menú / botón] |
+
+### Diseño adaptable
+- Contenedor principal: [Grid con filas Auto y *] porque [la lista ocupa lo que queda].
+- Ventana estrecha ([ancho] px): [qué se recoloca o se desplaza; nada se corta].
+
+### Controles: dato → control y configuración → alternativa descartada → motivo
+| Dato | Control y configuración | Descartado | Motivo |
+|---|---|---|---|
+| [dato] | [control, propiedades clave] | [otro control] | [por qué] |
+
+### Nombres y eventos
+- x:Name con el tipo delante ([entryNombre], [botonAnadir]); manejadores On[Acción]Clicked.
+
+### Validación y mensajes
+- [Qué se comprueba] en Validar(); mensaje: «[texto exacto]».
+- Lista vacía: «[texto]». Error al cargar: «[texto]». Error al guardar: se deshace el cambio y se conserva el formulario.
+
+### Listado y resumen
+- Listado: [orden y qué muestra cada fila]. Resumen: [qué calcula]; sin datos: «[texto]».
+
+### Flujo completo
+1. Abrir: carga asíncrona en OnAppearing, con indicador.
+2. [Alta]: validar → bloquear botones → await GuardarAsync → refrescar listado y resumen.
+3. [Edición, borrado, consulta…]
+4. Cerrar y abrir: los datos siguen.
+
+## RA2 · Modelo declarativo
+
+### Vista y lógica separadas
+- El .xaml describe qué hay y cómo se organiza; el .xaml.cs, qué pasa al usarlo.
+- [Cambio hecho solo en el XAML, sin tocar C#: …]
+
+### Jerarquía de [XPage].xaml
+ContentPage &gt; [ScrollView] &gt; [Grid] &gt; [formulario] + [CollectionView]
+
+### xmlns, x:Class e InitializeComponent
+- xmlns: controles de MAUI; xmlns:x: x:Name, x:Class; xmlns:[alias]: clr-namespace:[MiApp.Models].
+- x:Class=&quot;[MiApp.Pages.XPage]&quot; = namespace + clase parcial del .xaml.cs; InitializeComponent() crea los controles.
+
+### x:Name y eventos declarados
+- x:Name solo en los controles que lee o cambia el C# ([entryNombre], [listaProductos]); el resto, sin nombre.
+- Eventos en el XAML (Clicked="OnAnadirClicked"), no con += en C#: se ve en la vista qué control lanza qué método.
+
+### XAML → lógica asociada → resultado observable
+| Archivo XAML | Lógica asociada (.xaml.cs) | Resultado observable |
+|---|---|---|
+| [XPage.xaml: Button x:Name=&quot;…&quot; Clicked=&quot;…&quot;] | [OnAnadirClicked: …] | [aparece la fila …] |
+
+### Contenedores
+- [Grid] para [formulario en dos columnas]; [CollectionView] con altura definida para que se desplace.
+
+### Estilos, colores y recursos
+- App.xaml une Colors.xaml y Styles.xaml; claves propias: [Clave] en [controles].
+- [StaticResource o DynamicResource] porque [el valor cambia o no en ejecución].
+
+### Integración de vistas
+- AppShell: [TabBar o Flyout] con [n] pantallas; todas usan [Servicio] (una sola lista).
+
+## Ficheros
+- Formato: [texto con # o JSON], como pide el enunciado. Datos iniciales: [Resources/Raw/… copiado a AppDataDirectory, o ninguno].
+- Lectura y escritura asíncronas (CargarAsync en OnAppearing, await GuardarAsync tras cada cambio): la ventana no se congela.
+- Se escribe en un .tmp y se sustituye el archivo: un fallo no deja datos a medias.
+- Sin archivo → lista vacía; error de lectura o archivo dañado → mensaje y no se guarda encima.
+
+## Pruebas realizadas
+| Prueba | Pasos | Resultado observado |
+|---|---|---|
+| Hot Reload | Con F5, cambiar [Text o color] en [XPage.xaml] y guardar | [ ] |
+| Ventana estrecha | Reducir la ventana a [ancho] px | [ ] |
+| Doble pulsación | Pulsar [Añadir] dos veces seguidas | [ ] |
+| Error al guardar | [archivo] en «Solo lectura» y modificar | [ ] |
+| Reapertura | Cerrar y volver a abrir | [ ] |
+</code></pre></figure>
+<p><strong>Cómo se rellena una fila</strong>, con recetas de esta chuleta (en tu README, con lo de tu proyecto):</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Cadena</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td>RA1</td><td>Valoración (0 = sin valorar, 1–5) → <code>CheckBox</code> «Valorado» y <code>Stepper</code> 1–5 que se activa con la casilla → solo un <code>Stepper</code> de 1 a 5 → al cargar un producto sin valorar, el <code>Stepper</code> se quedaría en 1 y se guardaría como valorado (<a href="#crud-valoracion">7.2</a>).</td></tr>
+<tr><td>RA1</td><td>Categoría → <code>Picker</code> con opciones fijas → <code>Entry</code> de texto libre → sin errores de escritura y se puede filtrar con «Todas» (<a href="#picker">4.4</a>, <a href="#filtros-combinados">7.4</a>).</td></tr>
+<tr><td>RA2</td><td><code>Button x:Name="botonAnadir" Clicked="OnAnadirClicked"</code> en el XAML de la página → <code>OnAnadirClicked</code> valida, espera <code>GuardarConAvisoAsync</code> y llama a <code>Refrescar()</code> → aparece la fila en su orden, cambia el resumen y el formulario se vacía (<a href="#crud-guardar-async">7.2</a>).</td></tr>
+<tr><td>RA2</td><td>Un <code>Style</code> implícito para <code>Button</code> en los recursos de <code>App.xaml</code> → ninguna línea de C# → todos los botones cambian al tocar una sola clave (<a href="#dónde-declarar-recursos">5.1</a>).</td></tr>
+</tbody></table></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Punto del README</th><th>Qué contar</th><th>Dónde repasarlo</th></tr></thead>
+<tbody>
+<tr><td>Vistas y navegación</td><td>Qué hace cada pantalla y cómo se llega</td><td><a href="#nav-tabbar">10.5</a>, <a href="#nav-flyout">10.6</a></td></tr>
+<tr><td>Diseño adaptable</td><td>Contenedor principal y qué pasa con la ventana estrecha</td><td><a href="#tamano-ventana">2.1</a>, <a href="#chuleta-fill">4.2</a>, <a href="#desplazamiento-coleccion">6.1</a></td></tr>
+<tr><td>Controles</td><td>Dato → control → alternativa → motivo</td><td><a href="#entry-teclado">3.1</a>, <a href="#picker">4.4</a>–<a href="#otros-controles">4.7</a></td></tr>
+<tr><td>Validación, mensajes, listado y resumen</td><td>Qué se comprueba; vacío frente a error; cálculos</td><td><a href="#validar-formulario">7.1</a>, <a href="#lista-vacia">6.1</a>, <a href="#estadisticas">7.5</a></td></tr>
+<tr><td>Separación, <code>x:Class</code>, <code>InitializeComponent</code>, <code>x:Name</code></td><td>Qué une el <code>.xaml</code> con su <code>.xaml.cs</code></td><td><a href="#conectar-xaml-con-c">3.1</a>, <a href="#pantalla-generica">10.3</a></td></tr>
+<tr><td><code>xmlns</code> y jerarquía</td><td>Alias de namespaces y árbol de la página</td><td><a href="#glosario-xaml">2.2</a>, <a href="#diagnostico-xaml">2.3</a></td></tr>
+<tr><td>Eventos declarados</td><td><code>Clicked="…"</code> en XAML frente a <code>+=</code> en C#</td><td><a href="#suscribir-eventos">3.1</a></td></tr>
+<tr><td>Estilos, colores y recursos</td><td>Claves reutilizadas; <code>StaticResource</code> o <code>DynamicResource</code></td><td><a href="#chuleta-recursos">5.1</a></td></tr>
+<tr><td>Integración de vistas</td><td><code>AppShell</code> y una sola lista compartida</td><td><a href="#servicio-compartido">8.6</a></td></tr>
+</tbody></table></div>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Hot Reload como prueba de RA2</b><p>Con la app en marcha desde Visual Studio (<kbd>F5</kbd>), cambia en un <code>.xaml</code> un <code>Text</code>, un <code>Padding</code> o un color y guarda: XAML Hot Reload lo aplica sin reiniciar. Es una prueba directa de que la vista se describe aparte de la lógica. Anota en el README qué cambiaste, en qué archivo y qué se vio; si no se aplicó, dilo también. Los cambios en C# no siempre se aplican en caliente: a veces hay que reiniciar.</p></aside>
 </section>
 </article>
 </main>
