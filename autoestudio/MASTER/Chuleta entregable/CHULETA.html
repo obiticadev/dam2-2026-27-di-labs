@@ -362,6 +362,17 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Menú lateral, pestañas, botones en la barra superior</td><td><a href="#flyout">2.6 Flyout</a> · <a href="#toolbar">2.7 ToolbarItems</a></td></tr>
 <tr><td>Recargar datos al entrar en una página o poner un reloj</td><td><a href="#ciclo-vida">2.8 OnAppearing y reloj</a></td></tr>
 <tr><td>Dejar el proyecto vacío listo: sin <code>MainPage</code>, con carpetas y pantallas</td><td><a href="#arranque-proyecto">10 Arranque</a></td></tr>
+<tr><td>Poner botones de acción (Añadir, Guardar) en la barra de herramientas de arriba (toolbar): <code>ToolbarItems</code></td><td><a href="#toolbar">2.7 ToolbarItems</a></td></tr>
+<tr><td>Fijar el tamaño inicial y mínimo de la ventana en Windows</td><td><a href="#tamano-ventana">2.1 Tamaño de la ventana</a></td></tr>
+<tr><td>Un mismo método para varios botones (teclado, respuestas) y saber cuál se pulsó</td><td><a href="#varios-botones-sender">3.1 Varios botones y sender</a></td></tr>
+<tr><td>Conectar o quitar un evento desde C# (<code>+=</code>, <code>-=</code>), botones creados en un bucle</td><td><a href="#suscribir-eventos">3.1 Suscribir y quitar eventos</a></td></tr>
+<tr><td>Teclado numérico, contraseña, longitud máxima y pasar al siguiente campo con Intro</td><td><a href="#entry-teclado">3.1 Configurar el Entry</a></td></tr>
+<tr><td>Mostrar precios con dos decimales y €, porcentajes</td><td><a href="#formato-numeros">3.4 Formato de números</a></td></tr>
+<tr><td>Hacer clic en una imagen, un texto o una tarjeta</td><td><a href="#toque-gesto">4.1 TapGestureRecognizer</a></td></tr>
+<tr><td>Cambiar el aspecto de un botón al pasar el ratón, al pulsarlo o deshabilitado</td><td><a href="#estados-boton">4.3 Estados visuales de un botón</a></td></tr>
+<tr><td>Un estilo para todos los controles de la app; cambiar un color mientras se ejecuta</td><td><a href="#dónde-declarar-recursos">5.1 Estilo implícito</a> · <a href="#staticresource-dynamicresource">5.1 StaticResource o DynamicResource</a></td></tr>
+<tr><td>Mostrar «No hay registros» o «Sin datos» cuando la lista está vacía</td><td><a href="#lista-vacia">6.1 EmptyView</a></td></tr>
+<tr><td>Contar cuántos VIP hay, sumar, el más caro o agrupar por ciudad</td><td><a href="#linq-necesidad">7.3 LINQ: contar, sumar y agrupar</a></td></tr>
 </tbody></table></div>
 
 <h3 id="sintomas" data-k="sintoma error excepcion falla no funciona problema bug depurar nullreferenceexception invalidoperationexception jsonexception filenotfoundexception xamlparseexception no se actualiza vacia dos veces"><span class="num">1.2</span>Síntoma → causa → solución</h3>
@@ -385,7 +396,7 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Al borrar un producto desaparece la foto de otro</td><td>Se borró el archivo sin comprobar si otro producto usa la misma ruta</td><td>Borra la foto después de guardar y solo si nadie más la usa. <a href="#guardar-imagen">9.3</a></td></tr>
 <tr><td><code>FormatException</code> en <code>bool.Parse</code> o <code>int.Parse</code></td><td>El texto no es <code>True</code>/<code>False</code> o no es número</td><td><code>TryParse</code> y saltar la línea. <a href="#fichero-texto">8.2</a></td></tr>
 <tr><td>Faltan campos al leer el <code>.txt</code></td><td>Alguien escribió <code>#</code> dentro de un comentario</td><td>Comprueba <code>campos.Length</code> y prohíbe <code>#</code> al validar. <a href="#fichero-texto">8.2</a></td></tr>
-<tr><td>El manejador se ejecuta dos veces</td><td>Evento en XAML <strong>y</strong> <code>+=</code> en C#, o <code>+=</code> dentro de <code>OnAppearing</code></td><td>Una sola suscripción, en XAML o en el constructor.</td></tr>
+<tr><td>El manejador se ejecuta dos veces</td><td>Evento en XAML <strong>y</strong> <code>+=</code> en C#, o <code>+=</code> dentro de <code>OnAppearing</code></td><td>Una sola suscripción, en XAML o en el constructor. <a href="#suscribir-eventos">3.1</a></td></tr>
 <tr><td>El reloj va cada vez más rápido</td><td>Se crea un temporizador en cada <code>OnAppearing</code> sin pararlo</td><td>Para en <code>OnDisappearing</code>. <a href="#ciclo-vida">2.8</a></td></tr>
 <tr><td>Los botones Editar/Borrar están activos sin selección</td><td>Calculas <code>haySeleccion</code> pero asignas <code>true</code></td><td><code>boton.IsEnabled = haySeleccion;</code> <a href="#crud-lista">7.2</a></td></tr>
 <tr><td>Un alta nueva sale con la foto del elemento anterior</td><td><code>LimpiarFormulario()</code> borra la imagen visible pero no <code>rutaImagen</code></td><td>Pon también <code>rutaImagen = null;</code> al limpiar. <a href="#crud-limpiar">7.2</a></td></tr>
@@ -402,6 +413,14 @@ article p kbd{display:inline-block;padding:.05em .35em;border:1px solid var(--ru
 <tr><td>Navigation es null, PushAsync falla o no hay botón atrás</td><td>Página fuera de un host de navegación, raíz de la pila o barra oculta</td><td>Sin Shell, usa <code>NavigationPage</code>; con Shell no la anides. Comprueba pila y barra visible. <a href="#detalle-navegacion">2.9</a></td></tr>
 <tr><td>El seleccionado no se resalta</td><td>Selección desactivada o estados visuales fuera de la raíz de la plantilla</td><td><code>SelectionMode="Single"</code> y estados <code>Normal</code>/<code>Selected</code> en la raíz. <a href="#resaltar-seleccionado">6.5</a></td></tr>
 <tr><td>El carrusel vuelve al primero o los botones no cambian al deslizar</td><td>Bucle activado o falta actualizar en <code>PositionChanged</code></td><td><code>Loop="False"</code> y recalcula los extremos con cada posición. <a href="#carrusel-clientes">6.6</a></td></tr>
+<tr><td><code>InvalidCastException</code> en un manejador compartido</td><td><code>(Button)sender</code> con el método conectado también a otro tipo de control</td><td><code>if (sender is not Button boton) return;</code> <a href="#varios-botones-sender">3.1</a></td></tr>
+<tr><td>El teclado no es numérico o se pueden escribir letras en el precio</td><td>Falta <code>Keyboard="Numeric"</code>; con teclado físico se escribe de todo</td><td><code>Keyboard="Numeric"</code> y valida con <code>TryParse</code>. <a href="#entry-teclado">3.1</a></td></tr>
+<tr><td>Sale 3,5 en vez de 3,50 €, o <code>$3.50</code></td><td><code>ToString()</code> o <code>F1</code> sin formato de moneda; cultura inglesa</td><td><code>{precio:C2}</code>, <code>StringFormat='{0:C2}'</code> o <code>CultureInfo("es-ES")</code>. <a href="#formato-numeros">3.4</a></td></tr>
+<tr><td>Al tocar la imagen o la tarjeta no pasa nada</td><td><code>Image</code>, <code>Label</code> y <code>Border</code> no tienen <code>Clicked</code></td><td><code>TapGestureRecognizer</code> o <code>ImageButton</code>. <a href="#toque-gesto">4.1</a></td></tr>
+<tr><td>El botón no cambia al pasar el ratón o al deshabilitarlo</td><td>Estilo sin aplicar, estado mal escrito o fuera de <code>CommonStates</code></td><td><code>Style</code> con <code>VisualStateManager.VisualStateGroups</code> y <code>IsEnabled</code> desde C#. <a href="#estados-boton">4.3</a></td></tr>
+<tr><td>Cambio un recurso desde C# y la pantalla no cambia</td><td>El control usa <code>StaticResource</code></td><td><code>DynamicResource</code> y <code>Application.Current.Resources["Clave"] = …</code> <a href="#staticresource-dynamicresource">5.1</a></td></tr>
+<tr><td>La lista vacía sale en blanco, sin ningún mensaje</td><td>Falta <code>EmptyView</code></td><td><code>EmptyView="No hay registros"</code> o un Label con <code>IsVisible</code>. <a href="#lista-vacia">6.1</a></td></tr>
+<tr><td>La ventana de Windows sale demasiado grande o pequeña</td><td>Se usa el tamaño por defecto</td><td><code>Width</code>, <code>Height</code> y mínimos en <code>CreateWindow</code>. <a href="#tamano-ventana">2.1</a></td></tr>
 <tr><td>Los iconos de las pestañas no salen; la imagen del proyecto no aparece</td><td>Nombre, recurso o nivel de Shell incorrectos; el aspecto nativo varía</td><td>Usa <code>Tab.Icon</code>/<code>FlyoutItem.Icon</code>, <code>MauiImage</code> en <code>Resources/Images</code>, minúsculas y sin guiones. <a href="#iconos-shell">2.4</a></td></tr>
 <tr><td>No aparece el menú superior en Android</td><td><code>MenuBarItems</code> es de escritorio</td><td>En móvil ofrece la acción con <code>ToolbarItems</code> o botones. <a href="#menu-superior">2.7</a></td></tr>
 <tr><td>Cancelar un diálogo acaba ejecutando una acción</td><td>No se comprobó el resultado cancelado</td><td>Comprueba <code>null</code> o «Cancelar» antes de actuar. <a href="#dialogos-opciones">4.8</a></td></tr>
@@ -488,6 +507,26 @@ La carpeta ayuda a organizar, pero el namespace que cuenta es el declarado en C#
 </code></pre></figure>
 <p>No necesitas cambiarlo para añadir páginas a <code>Pages</code>.
 Tampoco necesitas registrar una ruta en C# para mostrar la página inicial declarada en el <code>ShellContent</code>.</p>
+<h4 id="tamano-ventana" data-k="tamano ventana tamano de la ventana ancho alto width height minimumwidth minimumheight maximumwidth maximumheight window createwindow redimensionar tamano fijo ventana pequena ventana grande titulo de la ventana posicion x y windows escritorio window size resize">Tamaño de la ventana en Windows</h4>
+<p>En el mismo <code>CreateWindow</code>, rellena las propiedades de <code>Window</code> en lugar de devolverla sin más. Las medidas son unidades independientes del dispositivo, no píxeles físicos:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">App.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">protected override Window CreateWindow(IActivationState? activationState)
+{
+    return new Window(new AppShell())
+    {
+        Title = "Mi tienda",
+        Width = 1100,
+        Height = 750,
+        MinimumWidth = 800,
+        MinimumHeight = 600
+    };
+}
+</code></pre></figure>
+<ul>
+<li><code>Width</code>/<code>Height</code>: tamaño al abrir. <code>MinimumWidth</code>/<code>MinimumHeight</code>: el usuario no puede encogerla más.</li>
+<li>Tamaño fijo: da a <code>MaximumWidth</code>/<code>MaximumHeight</code> el mismo valor que al mínimo. Para quitar también el botón de maximizar hace falta la API nativa de Windows (<code>OverlappedPresenter</code>, dentro de <code>#if WINDOWS</code>).</li>
+<li><code>X</code> e <code>Y</code> colocan la ventana en la pantalla; <code>Title</code> es el texto de su barra de título.</li>
+</ul>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Solo escritorio</b><p>Estas propiedades afectan a Windows (y a Mac). En Android e iOS la app ocupa siempre la pantalla y se ignoran: diseña con <code>Grid</code> y <code>ScrollView</code>, no con medidas fijas. <code>WidthRequest</code> en un control cambia el control, no la ventana.</p></aside>
 <h4 id="añadir-más-pantallas" data-k="mas pantallas varias paginas navegacion añadir pestaña menu detalle no aparece pagina">Añadir más pantallas</h4>
 <p>Repite el paso 1 para cada pantalla: un par de archivos y una clase propia.
 Después decide cómo se abrirá desde Shell: como pestaña, entrada de menú o página de detalle.
@@ -571,7 +610,7 @@ ContentTemplate=&quot;{DataTemplate pages:AltaDeSocios}&quot;
 <li>¿Has guardado ambos archivos antes de compilar?</li>
 </ol>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Regla para memorizar</b><p>carpeta para organizar, namespace para localizar la clase, alias para usarla en XAML y ruta para navegar.</p></aside>
-<h3 id="chuleta-tabs" data-k="pestañas tabbar tabs shellcontent"><span class="num">2.4</span>Pestañas de Shell</h3>
+<h3 id="chuleta-tabs" data-k="pestañas tabbar tabs shellcontent pestanas abajo tabbar abajo pestanas arriba parte inferior parte de abajo posicion de las pestanas bottom tabs android ios windows"><span class="num">2.4</span>Pestañas de Shell</h3>
 <p>Añade una <strong>ContentPage con XAML</strong> llamada <code>Repaso</code> dentro de <code>Pages</code>.
 Su <code>x:Class</code> debe coincidir con <code>D01_AltaSocios.Pages.Repaso</code> en C#.</p>
 <p>En <code>AppShell.xaml</code>, conserva <code>xmlns:pages=&quot;clr-namespace:D01_AltaSocios.Pages&quot;</code> y sustituye el <code>ShellContent</code> único por:</p>
@@ -587,7 +626,7 @@ Su <code>x:Class</code> debe coincidir con <code>D01_AltaSocios.Pages.Repaso</co
 <span class="hljs-tag">&lt;/<span class="hljs-name">TabBar</span>&gt;</span>
 </code></pre></figure>
 <p>Shell cambia de página al seleccionar una pestaña, sin <code>Clicked</code> ni registro adicional de estas rutas en C#.
-La posición depende de la plataforma: en Windows se presenta arriba; no presupongas la misma ubicación en móvil.
+La posición depende de la plataforma: en Windows las pestañas del <code>TabBar</code> salen <strong>arriba</strong>; en Android e iOS, <strong>abajo</strong>. Shell no tiene una propiedad para moverlas: si el enunciado pide «pestañas abajo», en Windows no se puede cumplir solo con XAML; dilo y pruébalo en Android.
 La barra de pestañas no es la barra de navegación del título y el botón de volver.</p>
 <h4 id="iconos-shell" data-k="iconos icon pestanas tabs lateral color barra colores shell backgroundcolor foregroundcolor titlecolor tabbarbackgroundcolor tabbartitlecolor tabbarforegroundcolor tabbarunselectedcolor flyoutfooter pie menuitem clicked imagen no aparece resources images mauiimage">Iconos, colores y acciones de Shell</h4>
 <p>Complementa <a href="#chuleta-tabs">2.4</a> y <a href="#flyout">2.6</a>. Con <code>xmlns:pages="clr-namespace:MiApp.Pages"</code>, usa un <code>Tab</code> explícito para el título y el icono. Dentro del <code>TabBar</code> (solo pestañas), o dentro de un <code>FlyoutItem</code> (menú con pestañas), coloca:</p>
@@ -718,7 +757,7 @@ Shell.TabBarUnselectedColor="#B8C6D4"
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>TabBar y Flyout no se mezclan</b><p><code>&lt;TabBar&gt;</code> desactiva el menú lateral. Si el enunciado pide menú lateral, usa <code>FlyoutItem</code>; si pide solo pestañas, <code>TabBar</code> (<a href="#chuleta-tabs">2.4</a>).</p></aside>
 <p>Para ir a otra página desde código usa su ruta: <code>await Shell.Current.GoToAsync("//consulta");</code></p>
 
-<h3 id="toolbar" data-k="toolbaritem toolbar barra superior botones arriba derecha menu añadir modificar borrar limpiar"><span class="num">2.7</span>Botones en la barra superior: ToolbarItems</h3>
+<h3 id="toolbar" data-k="toolbaritem toolbaritems toolbar barra de herramientas barra superior botones arriba derecha botones de accion menu añadir modificar borrar limpiar"><span class="num">2.7</span>Botones en la barra superior: ToolbarItems</h3>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ContentPage.ToolbarItems</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">ToolbarItem</span>
         <span class="hljs-attr">Clicked</span>=<span class="hljs-string">&quot;OnAnadirClicked&quot;</span>
@@ -737,7 +776,7 @@ Shell.TabBarUnselectedColor="#B8C6D4"
 <p>Se escriben dentro de la <code>ContentPage</code>, al mismo nivel que el contenido. Admiten <code>IconImageSource="anadir.png"</code> y <code>Order="Secondary"</code> para mandarlos al menú «⋯». El manejador tiene la misma firma que un <code>Clicked</code> de botón.</p>
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Si no se ven</b><p>Los <code>ToolbarItems</code> viven en la barra de navegación: si pusiste <code>Shell.NavBarIsVisible="False"</code>, desaparecen con ella.</p></aside>
 
-<h4 id="menu-superior" data-k="menu superior archivo escritorio windows menubaritem menuflyoutitem menuflyoutsubitem menuflyoutseparator contentpage.menubaritems submenus separador toolbar diferencia android">Menú superior de escritorio: MenuBarItems</h4>
+<h4 id="menu-superior" data-k="menu superior archivo escritorio windows menubaritem menuflyoutitem menuflyoutsubitem menuflyoutseparator contentpage.menubaritems submenus separador diferencia android">Menú superior de escritorio: MenuBarItems</h4>
 <p>En Windows (también Mac Catalyst), una página alojada en Shell o <code>NavigationPage</code> puede tener menú Archivo, submenús y separadores. Va al mismo nivel que el contenido de la página. No es el Flyout lateral ni los botones de <code>ToolbarItems</code>: estos últimos son acciones de la barra de navegación y sirven también en móvil. <code>MenuBarItems</code> no se muestra en Android/iOS; ofrece allí las acciones mediante botones o ToolbarItems.</p>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;ContentPage.MenuBarItems&gt;
     &lt;MenuBarItem
@@ -759,7 +798,7 @@ Shell.TabBarUnselectedColor="#B8C6D4"
     =&gt; await DisplayAlert("Información", "Mi aplicación MAUI", "OK");
 </code></pre></figure>
 
-<h3 id="ciclo-vida" data-k="onappearing ondisappearing al entrar recargar pagina ciclo vida reloj temporizador timer dispatcher hora fecha tiempo real environment username usuario saludo"><span class="num">2.8</span>Al entrar en una página: OnAppearing, reloj y usuario</h3>
+<h3 id="ciclo-vida" data-k="onappearing ondisappearing al entrar recargar pagina ciclo vida reloj temporizador timer dispatcher hora fecha tiempo real environment username environment.username nombre de usuario usuario del sistema usuario de windows saludo bienvenido"><span class="num">2.8</span>Al entrar en una página: OnAppearing, reloj y usuario</h3>
 <p>El constructor se ejecuta <strong>una vez</strong>. <code>OnAppearing</code> se ejecuta <strong>cada vez</strong> que la página se muestra: es el sitio para recargar datos que otra página pudo cambiar.</p>
 <figure class="snippet is-file"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/InicioPage.xaml.cs</span><span class="kind k-file">Archivo completo</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">namespace</span> MiApp.Pages;
 
@@ -941,6 +980,181 @@ Label        → &quot;3 / 40 caracteres&quot;
 <code>OldTextValue</code> sirve si necesitamos comparar el antes y el después, por ejemplo para saber si aumentó o disminuyó la longitud del texto. No indica por sí solo si se escribió, pegó o reemplazó una selección.</p>
 <aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación</b><p>escribe <code>Ana</code>, borra todo e intenta superar 40 caracteres.
 El contador debe mostrar 3, después 0, y el campo no debe admitir más de 40.</p></aside>
+<h4 id="entry-teclado" data-k="entry keyboard numeric email telephone url teclado teclado numerico teclado no es numerico solo numeros ispassword contrasena clave password ocultar texto maxlength longitud maxima returntype next done completed intro enter pasar al siguiente campo siguiente campo foco focus clearbuttonvisibility whileediting boton borrar texto">Configurar el <code>Entry</code> según el dato: teclado, contraseña e Intro</h4>
+<p>Un mismo <code>Entry</code> sirve para correo, teléfono, precio o contraseña: cambia sus propiedades. <code>Completed</code> salta al pulsar <kbd>Intro</kbd>; úsalo para pasar al campo siguiente con <code>Focus()</code> o para guardar desde el último.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/AltaPage.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Entry
+    x:Name="entryCorreo"
+    Placeholder="correo@ejemplo.com"
+    Keyboard="Email"
+    ReturnType="Next"
+    ClearButtonVisibility="WhileEditing"
+    Completed="OnCorreoCompleted" /&gt;
+&lt;Entry
+    x:Name="entryTelefono"
+    Placeholder="Teléfono"
+    Keyboard="Telephone"
+    MaxLength="9"
+    ReturnType="Next"
+    Completed="OnTelefonoCompleted" /&gt;
+&lt;Entry
+    x:Name="entryPrecio"
+    Placeholder="Precio (12,50)"
+    Keyboard="Numeric"
+    ReturnType="Next"
+    Completed="OnPrecioCompleted" /&gt;
+&lt;Entry
+    x:Name="entryClave"
+    Placeholder="Contraseña"
+    IsPassword="True"
+    ReturnType="Done"
+    Completed="OnGuardarClicked" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/AltaPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private void OnCorreoCompleted(object? sender, EventArgs e) =&gt; entryTelefono.Focus();
+private void OnTelefonoCompleted(object? sender, EventArgs e) =&gt; entryPrecio.Focus();
+private void OnPrecioCompleted(object? sender, EventArgs e) =&gt; entryClave.Focus();
+
+// El último campo reutiliza el manejador del botón Guardar: misma firma (object?, EventArgs)
+private async void OnGuardarClicked(object? sender, EventArgs e)
+{
+    if (!decimal.TryParse(entryPrecio.Text, out decimal precio))
+    {
+        await DisplayAlert("Error", "El precio no es un número", "OK");
+        entryPrecio.Focus();
+        return;
+    }
+    // ...validar el resto y guardar
+}
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead><tr><th>Propiedad</th><th>Qué hace</th><th>Windows / Android</th></tr></thead>
+<tbody>
+<tr><td><code>Keyboard="Numeric"</code> · <code>Email</code> · <code>Telephone</code> · <code>Url</code></td><td>Elige el teclado en pantalla</td><td>Solo cambia el teclado táctil: con teclado físico se puede escribir cualquier cosa</td></tr>
+<tr><td><code>IsPassword="True"</code></td><td>Oculta los caracteres</td><td>Igual en ambas</td></tr>
+<tr><td><code>MaxLength="9"</code></td><td>Impide escribir más caracteres</td><td>Igual en ambas</td></tr>
+<tr><td><code>ReturnType="Next"</code> · <code>Done</code> · <code>Search</code></td><td>Icono de la tecla Intro</td><td>Se ve en el teclado de Android; en Windows no cambia nada visible</td></tr>
+<tr><td><code>Completed</code></td><td>Evento al pulsar <kbd>Intro</kbd></td><td>En ambas</td></tr>
+<tr><td><code>ClearButtonVisibility="WhileEditing"</code></td><td>Botón × para vaciar el campo</td><td>El aspecto depende del control nativo</td></tr>
+</tbody></table></div>
+<p>Desde C#: <code>entryPrecio.Keyboard = Keyboard.Numeric;</code></p>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>El teclado numérico no valida</b><p><code>Keyboard="Numeric"</code> no impide escribir letras con un teclado físico, y en algunos móviles no muestra la coma decimal. Valida siempre con <code>TryParse</code> al guardar (<a href="#conversion-texto">3.3</a>).</p></aside>
+<h4 id="varios-botones-sender" data-k="varios botones mismo metodo mismo manejador un solo metodo que boton se ha pulsado cual boton pulsado sender cast is not button as button casting commandparameter calculadora teclado numerico digitos respuestas trivial invalidcastexception un controlador para varios controles shared handler which button clicked">Un manejador para varios botones: <code>sender</code></h4>
+<p>Si muchos botones hacen casi lo mismo (teclado de una calculadora, respuestas de un trivial, caras de ánimo), conecta todos al <strong>mismo</strong> método. <code>sender</code> es el control que se ha pulsado; llega como <code>object</code>, así que primero comprueba que es un <code>Button</code>.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/CalculadoraPage.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;HorizontalStackLayout
+    Spacing="8"&gt;
+    &lt;Button
+        Text="7"
+        Clicked="OnNumeroClicked" /&gt;
+    &lt;Button
+        Text="8"
+        Clicked="OnNumeroClicked" /&gt;
+    &lt;Button
+        Text="9"
+        Clicked="OnNumeroClicked" /&gt;
+    &lt;Button
+        x:Name="botonBorrar"
+        Text="C"
+        Clicked="OnNumeroClicked" /&gt;
+&lt;/HorizontalStackLayout&gt;
+&lt;Label
+    x:Name="labelPantalla"
+    FontSize="32" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/CalculadoraPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private void OnNumeroClicked(object? sender, EventArgs e)
+{
+    if (sender is not Button boton) return;   // no es un botón: no hacer nada
+
+    if (boton == botonBorrar)                 // distinguir uno concreto por su x:Name
+    {
+        labelPantalla.Text = "";
+        return;
+    }
+
+    labelPantalla.Text += boton.Text;         // "7", "8" o "9"
+}
+</code></pre></figure>
+<p>Si el texto visible no sirve como dato (un icono, «Feliz», un texto que puede cambiar), guarda el valor en <code>CommandParameter</code>. Desde XAML llega como <code>string</code>:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/DiarioPage.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Button
+    Text="Feliz"
+    CommandParameter="5"
+    Clicked="OnAnimoClicked" /&gt;
+&lt;Button
+    Text="Normal"
+    CommandParameter="3"
+    Clicked="OnAnimoClicked" /&gt;
+&lt;Button
+    Text="Triste"
+    CommandParameter="1"
+    Clicked="OnAnimoClicked" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/DiarioPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private int animo;
+
+private void OnAnimoClicked(object? sender, EventArgs e)
+{
+    if (sender is not Button boton) return;
+    if (!int.TryParse(boton.CommandParameter as string, out animo)) return;
+    labelAnimo.Text = $"Ánimo: {boton.Text} ({animo}/5)";
+}
+</code></pre></figure>
+<div class="table-scroll"><table>
+<thead><tr><th>Para saber qué botón fue…</th><th>Usa</th></tr></thead>
+<tbody>
+<tr><td>Su texto visible</td><td><code>boton.Text</code></td></tr>
+<tr><td>Un dato oculto y estable</td><td><code>boton.CommandParameter</code> (en XAML es <code>string</code>)</td></tr>
+<tr><td>Uno concreto con nombre</td><td><code>boton == botonBorrar</code> (su <code>x:Name</code>)</td></tr>
+<tr><td>El elemento de su fila en una lista</td><td><code>boton.BindingContext as Producto</code> (<a href="#boton-en-fila">6.3</a>)</td></tr>
+</tbody></table></div>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b><code>(Button)sender</code> puede romper la app</b><p>El cast directo lanza <code>InvalidCastException</code> si conectas el mismo método a un <code>ImageButton</code> u otro control. <code>if (sender is not Button boton) return;</code> no falla: sale del método. Para atender varios tipos, encadena <code>else if (sender is ImageButton ib)</code>.</p></aside>
+<h4 id="suscribir-eventos" data-k="suscribir evento desde c# += -= desuscribir quitar evento conectar evento en codigo clicked += sin parentesis initializecomponent evento se ejecuta dos veces manejador dos veces doble ondisappearing temporizador evento externo lambda controles creados en un bucle botones por codigo new button children.add subscribe unsubscribe event handler">Suscribir y quitar eventos en código: <code>+=</code> y <code>-=</code></h4>
+<p>Conectar en XAML (<code>Clicked="OnGuardarClicked"</code>) y en C# hacen lo mismo: elige <strong>una</strong> de las dos. En C#, hazlo en el constructor <strong>después</strong> de <code>InitializeComponent()</code> (antes, los controles con <code>x:Name</code> aún no existen) y escribe el método <strong>sin paréntesis</strong>: no lo llamas, lo apuntas.</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">public TuPagina()
+{
+    InitializeComponent();
+    botonGuardar.Clicked += OnGuardarClicked;   // sin () y sin Clicked en el XAML
+    entryNombre.TextChanged += (s, e) =&gt;
+        labelContador.Text = $"{e.NewTextValue?.Length ?? 0} / 40";
+}
+
+private async void OnGuardarClicked(object? sender, EventArgs e)
+    =&gt; await DisplayAlert("Guardar", "Datos guardados", "OK");
+</code></pre></figure>
+<p><strong>Quitar con <code>-=</code>.</strong> Hace falta cuando te suscribes a algo que vive más que la página (la aplicación, un temporizador, un servicio) o cuando te suscribes en <code>OnAppearing</code>, que se ejecuta en cada visita. Empareja el <code>+=</code> con un <code>-=</code> en <code>OnDisappearing</code>:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">protected override void OnAppearing()
+{
+    base.OnAppearing();
+    if (Application.Current != null)
+        Application.Current.RequestedThemeChanged += OnTemaCambiado;
+}
+
+protected override void OnDisappearing()
+{
+    base.OnDisappearing();
+    if (Application.Current != null)
+        Application.Current.RequestedThemeChanged -= OnTemaCambiado;   // si no, se acumula en cada visita
+}
+
+private void OnTemaCambiado(object? sender, AppThemeChangedEventArgs e)
+    =&gt; labelTema.Text = $"Tema: {e.RequestedTheme}";
+</code></pre></figure>
+<p><strong>Controles creados en un bucle.</strong> Cada uno necesita su propio <code>+=</code>; todos pueden compartir método (<a href="#varios-botones-sender">un manejador para varios botones</a>). Aquí <code>filaEstrellas</code> es un <code>HorizontalStackLayout</code> con <code>x:Name</code> y el parámetro es un <code>int</code>, porque se asigna desde C#:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private int valoracion;
+
+private void CrearEstrellas()   // llámalo en el constructor, tras InitializeComponent()
+{
+    for (int i = 1; i &lt;= 5; i++)
+    {
+        var estrella = new Button { Text = "★", CommandParameter = i };
+        estrella.Clicked += OnEstrellaClicked;
+        filaEstrellas.Children.Add(estrella);
+    }
+}
+
+private void OnEstrellaClicked(object? sender, EventArgs e)
+{
+    if (sender is Button boton &amp;&amp; boton.CommandParameter is int n)
+        valoracion = n;
+}
+</code></pre></figure>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>El evento se ejecuta dos veces</b><p>Está conectado en XAML <strong>y</strong> con <code>+=</code>, o el <code>+=</code> está en <code>OnAppearing</code> sin su <code>-=</code>. Deja una sola suscripción. Una lambda no se puede quitar con <code>-=</code> salvo que la guardes en una variable: para eventos que vas a quitar, usa un método con nombre.</p></aside>
 <h3 id="valores-nulos" data-k="null nulo ?. ?? nullreferenceexception vacio"><span class="num">3.2</span>Valores nulos y operadores de C#</h3>
 <h4 id="primero-null-no-es-lo-mismo-que-texto-vacío" data-k="null vacio cadena vacia string empty length diferencia nullreferenceexception">Primero: <code>null</code> no es lo mismo que texto vacío</h4>
 <ul>
@@ -1130,6 +1344,31 @@ Las comillas de <code>&quot;VIP&quot;</code> y <code>&quot;normal&quot;</code> n
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">tipoDeSocio.Text = socios[<span class="hljs-number">0</span>].esVIP ? <span class="hljs-string">&quot;Socio VIP&quot;</span> : <span class="hljs-string">&quot;Socio normal&quot;</span>;
 </code></pre></figure>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Importante</b><p>este código calcula el texto cuando se ejecuta; no crea un binding ni observa cambios futuros. Si después cambia <code>esVIP</code>, vuelve a ejecutar la asignación o llama al método que actualiza el carné.</p></aside>
+<h4 id="formato-numeros" data-k="formato numero numeros moneda euros € precio dos decimales decimales c2 n2 f1 p0 d3 porcentaje tostring stringformat cultureinfo es-es cultura decimal double dinero 3,50 sale 3,5 separador de miles redondear format currency number format">Formato de números y moneda</h4>
+<p>Después de los dos puntos de la interpolación va el formato. La letra elige el tipo y el número, los decimales:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">using System.Globalization;   // arriba del archivo, solo para CultureInfo
+
+labelPrecio.Text = $"{producto.Precio:C2}";      // 3,50 €        moneda, 2 decimales
+labelTotal.Text = $"Total: {total:N2} €";       // 12.345,50 €   miles y 2 decimales
+labelMedia.Text = $"Media: {media:F1}";         // 3,5           1 decimal, sin miles
+labelAvance.Text = $"Completado: {ratio:P0}";   // 25 %          0,25 como porcentaje
+labelCodigo.Text = $"Pedido {numero:D3}";       // Pedido 007    entero con ceros
+
+// Siempre en español, aunque Windows esté en inglés
+labelPrecio.Text = producto.Precio.ToString("C2", new CultureInfo("es-ES"));
+</code></pre></figure>
+<p>En XAML, el mismo formato va en <code>StringFormat</code> del binding; <code>{0}</code> es el valor enlazado:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Label
+    Text="{Binding Precio, StringFormat='{0:C2}'}" /&gt;
+&lt;Label
+    Text="{Binding Media, StringFormat='Media: {0:F1}'}" /&gt;
+</code></pre></figure>
+<ul>
+<li>El símbolo (€ o $), la coma decimal y el separador de miles salen de la <strong>cultura</strong> del sistema: la configuración regional de Windows o el idioma del móvil. Para fijarla en toda la app, en el constructor de <code>App</code>: <code>CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("es-ES");</code> y <code>CultureInfo.CurrentCulture = new CultureInfo("es-ES");</code></li>
+<li>Para dinero usa <code>decimal</code>, no <code>double</code>: <code>0.1 + 0.2</code> en <code>double</code> no da exactamente <code>0.3</code>. Los literales llevan <code>m</code> (<code>12.5m</code>) y se leen con <code>decimal.TryParse</code>.</li>
+<li><code>F</code> y <code>N</code> redondean al mostrar; no cambian el valor guardado. Para redondear el dato: <code>Math.Round(media, 1)</code>.</li>
+</ul>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Sale 3,5 en vez de 3,50 €</b><p><code>ToString()</code> sin formato y <code>F1</code> no ponen ceros a la derecha ni símbolo: usa <code>C2</code>, o <code>N2</code> seguido de <code>" €"</code>. Si sale <code>$3.50</code>, la cultura es inglesa: pasa <code>new CultureInfo("es-ES")</code>.</p></aside>
 </section>
 <section class="block" style="--h:#c2410c">
 <h2 id="controles-diseno" data-k="controles diseño layout alineacion picker slider"><span class="num">4</span>Controles y diseño</h2>
@@ -1154,6 +1393,49 @@ Las comillas de <code>&quot;VIP&quot;</code> y <code>&quot;normal&quot;</code> n
 <li>Si el <code>Entry</code> estaba dentro de un <code>Grid</code>, mueve <code>Grid.Row</code> y <code>Grid.Column</code> al <code>Border</code>, ahora hijo directo del <code>Grid</code>.</li>
 <li>Conserva <code>x:Name</code> y eventos en el <code>Entry</code>. El borde exterior no sustituye el indicador de foco nativo.</li>
 </ul>
+<h4 id="toque-gesto" data-k="tocar imagen clic en imagen pulsar imagen click en label tocar border tocar tarjeta tocar texto imagen como boton al tocar la imagen no pasa nada tapgesturerecognizer tapped gesturerecognizers gesto toque numberoftapsrequired doble toque doble clic clic derecho buttons secondary commandparameter tappedeventargs parameter imagebutton tap gesture">Tocar algo que no es un botón: <code>TapGestureRecognizer</code></h4>
+<p><code>Image</code>, <code>Label</code> y <code>Border</code> no tienen <code>Clicked</code>. Añádeles un reconocedor de toque en su colección <code>GestureRecognizers</code>; en Windows, un toque es un clic del ratón.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Border
+    Padding="12"
+    StrokeShape="RoundRectangle 8"&gt;
+    &lt;Border.GestureRecognizers&gt;
+        &lt;TapGestureRecognizer
+            CommandParameter="altas"
+            Tapped="OnTarjetaTapped" /&gt;
+    &lt;/Border.GestureRecognizers&gt;
+    &lt;Label
+        Text="Ir a altas" /&gt;
+&lt;/Border&gt;
+
+&lt;Image
+    Source="estrella.png"
+    WidthRequest="48"
+    HeightRequest="48"&gt;
+    &lt;Image.GestureRecognizers&gt;
+        &lt;TapGestureRecognizer
+            NumberOfTapsRequired="2"
+            Tapped="OnFotoDobleTapped" /&gt;
+    &lt;/Image.GestureRecognizers&gt;
+&lt;/Image&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnTarjetaTapped(object? sender, TappedEventArgs e)
+{
+    if (e.Parameter is string ruta)                 // el CommandParameter llega en e.Parameter
+        await Shell.Current.GoToAsync("//" + ruta);
+}
+
+private async void OnFotoDobleTapped(object? sender, TappedEventArgs e)
+{
+    // sender es el control tocado; en una plantilla de lista, su BindingContext es el elemento
+    if (sender is Image imagen &amp;&amp; imagen.BindingContext is Producto producto)
+        await DisplayAlert("Producto", producto.Nombre, "OK");
+}
+</code></pre></figure>
+<ul>
+<li><code>NumberOfTapsRequired="2"</code>: doble toque (doble clic en Windows). <code>Buttons="Secondary"</code>: clic derecho, solo con ratón.</li>
+<li>En una lista, pon el reconocedor en la raíz de la fila de la <code>DataTemplate</code>, no en un hijo pequeño (<a href="#boton-en-fila">6.3</a>).</li>
+</ul>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Si solo quieres una imagen pulsable, usa <code>ImageButton</code></b><p>Tiene <code>Clicked</code>, <code>Command</code>, estados <code>Pressed</code>/<code>PointerOver</code> y recibe el foco con el teclado: <code>&lt;ImageButton Source="borrar.png" WidthRequest="40" HeightRequest="40" Clicked="OnBorrarClicked" /&gt;</code>. El <code>TapGestureRecognizer</code> es para lo demás: tarjetas, textos o la fila entera.</p></aside>
 <h3 id="chuleta-fill" data-k="alineacion fill center horizontaloptions centrar alinear verticalmente vertical horizontal alineado"><span class="num">4.2</span>Alineación: Fill y Center</h3>
 <h4 id="caso-dos-label-junto-a-un-botón-en-un-horizontalstacklayout" data-k="label estirado alto fondo verticaloptions center horizontalstacklayout boton altura">Caso: dos <code>Label</code> junto a un botón en un <code>HorizontalStackLayout</code></h4>
 <p>El botón suele necesitar más altura que los textos. Por defecto, los controles usan <code>VerticalOptions=&quot;Fill&quot;</code>: los <code>Label</code> se estiran verticalmente para ocupar la altura disponible en la fila. Si tienen un fondo de color, se aprecia que el rectángulo es más alto que el texto.</p>
@@ -1313,6 +1595,69 @@ En un <code>Grid</code>, una fila <code>Auto</code> se ajusta al contenido más 
 </ul>
 <aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación</b><p>pulsa bloquear: el campo no admite edición, se vuelve gris y el botón de aplicar se deshabilita. Pulsa de nuevo: ambos se habilitan y el campo recupera su fondo base.</p></aside>
 <aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Regla para memorizar</b><p>C# cambia el estado; el <code>Trigger</code> adapta la apariencia.</p></aside>
+<h4 id="estados-boton" data-k="visualstatemanager visualstategroups visualstategrouplist visualstate estados visuales estado del boton pointerover raton encima hover pasar el raton al pasar el raton pressed pulsado al pulsar disabled deshabilitado normal commonstates style setter boton no cambia al pasar el raton color al pulsar gris deshabilitado">Estados visuales de un botón: Normal, PointerOver, Pressed y Disabled</h4>
+<p>Un <code>Trigger</code> observa una propiedad. Para «ratón encima» o «pulsado», que no son propiedades, MAUI tiene <strong>estados visuales</strong> con nombre fijo dentro del grupo <code>CommonStates</code>. Ponlos en un <code>Style</code> (en <code>ContentPage.Resources</code> o en <code>App.xaml</code>, <a href="#dónde-declarar-recursos">5.1</a>) y aplícalo a cada botón:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">App.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Style
+    x:Key="BotonAccion"
+    TargetType="Button"&gt;
+    &lt;Setter
+        Property="BackgroundColor"
+        Value="#17324D" /&gt;
+    &lt;Setter
+        Property="TextColor"
+        Value="White" /&gt;
+    &lt;Setter
+        Property="VisualStateManager.VisualStateGroups"&gt;
+        &lt;VisualStateGroupList&gt;
+            &lt;VisualStateGroup
+                x:Name="CommonStates"&gt;
+                &lt;VisualState
+                    x:Name="Normal" /&gt;
+                &lt;VisualState
+                    x:Name="PointerOver"&gt;
+                    &lt;VisualState.Setters&gt;
+                        &lt;Setter
+                            Property="BackgroundColor"
+                            Value="#24507A" /&gt;
+                    &lt;/VisualState.Setters&gt;
+                &lt;/VisualState&gt;
+                &lt;VisualState
+                    x:Name="Pressed"&gt;
+                    &lt;VisualState.Setters&gt;
+                        &lt;Setter
+                            Property="Scale"
+                            Value="0.96" /&gt;
+                    &lt;/VisualState.Setters&gt;
+                &lt;/VisualState&gt;
+                &lt;VisualState
+                    x:Name="Disabled"&gt;
+                    &lt;VisualState.Setters&gt;
+                        &lt;Setter
+                            Property="BackgroundColor"
+                            Value="LightGray" /&gt;
+                        &lt;Setter
+                            Property="TextColor"
+                            Value="Gray" /&gt;
+                    &lt;/VisualState.Setters&gt;
+                &lt;/VisualState&gt;
+            &lt;/VisualStateGroup&gt;
+        &lt;/VisualStateGroupList&gt;
+    &lt;/Setter&gt;
+&lt;/Style&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Button
+    x:Name="botonGuardar"
+    Text="Guardar"
+    Style="{StaticResource BotonAccion}"
+    Clicked="OnGuardarClicked" /&gt;
+</code></pre></figure>
+<ul>
+<li><code>Normal</code> vacío: al salir de otro estado se recupera el valor de los <code>Setter</code> del estilo.</li>
+<li><code>Disabled</code> se activa solo con <code>botonGuardar.IsEnabled = false;</code> desde C# (por ejemplo, sin selección: <a href="#crud-lista">7.2</a>). No pintes el gris a mano.</li>
+<li><code>PointerOver</code> necesita ratón: se ve en Windows, no al tocar en Android. <code>Pressed</code> dura mientras se mantiene pulsado.</li>
+<li>Las filas de una lista usan el estado <code>Selected</code>: <a href="#resaltar-seleccionado">resaltar el seleccionado</a> (6.5).</li>
+</ul>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>El botón no cambia al pasar el ratón</b><p>Revisa que el estilo se aplica (<code>Style="{StaticResource BotonAccion}"</code>), que el grupo se llama <code>CommonStates</code> y que el estado es <code>PointerOver</code> (no <code>Hover</code>). Un estilo con <code>x:Key</code> sustituye al implícito de <code>Resources/Styles/Styles.xaml</code>: si no defines <code>Disabled</code>, el botón deshabilitado deja de verse gris.</p></aside>
 <h3 id="picker" data-k="picker desplegable combobox seleccionar opcion itemssource selecteditem selectedindex selectedindexchanged x:array ciudades categorias"><span class="num">4.4</span>Picker: lista desplegable</h3>
 <p><strong>Opciones fijas</strong>: decláralas en XAML con <code>x:Array</code>.</p>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Picker</span>
@@ -1425,7 +1770,7 @@ string textoHora = hora.ToString(@"hh\:mm");
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Orden de Maximum y Minimum</b><p>Escribe <code>Maximum</code> antes que <code>Minimum</code>. Con <code>Minimum="1"</code> primero, el máximo por defecto todavía es 1 y lanza <code>ArgumentException</code>.</p></aside>
 <p>Barra animada (opcional): <code>await barraActividad.ProgressTo(actividad / 10.0, 250, Easing.Linear);</code></p>
 
-<h3 id="otros-controles" data-k="radiobutton checkbox switch editor multilinea opcion grupo groupname checkedchanged ischecked istoggled toggled nota texto largo"><span class="num">4.7</span>RadioButton, CheckBox, Switch y Editor</h3>
+<h3 id="otros-controles" data-k="radiobutton checkbox switch editor multilinea opcion grupo groupname checkedchanged ischecked istoggled toggled nota texto largo checkbox vip casilla marcada marcar casilla casilla de verificacion switch activado activar interruptor encendido apagado leer valor"><span class="num">4.7</span>RadioButton, CheckBox, Switch y Editor</h3>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">RadioButton</span>
     <span class="hljs-attr">x:Name</span>=<span class="hljs-string">&quot;radioAutor&quot;</span>
     <span class="hljs-attr">Content</span>=<span class="hljs-string">&quot;Autor&quot;</span>
@@ -1462,6 +1807,7 @@ string textoHora = hora.ToString(@"hh\:mm");
 <tr><td><code>Switch</code></td><td><code>IsToggled</code></td><td><code>Toggled</code></td></tr>
 <tr><td><code>Editor</code></td><td><code>Text</code>, <code>MaxLength</code>, <code>AutoSize</code></td><td><code>TextChanged</code></td></tr>
 </tbody></table></div>
+<p>Leer y marcar desde C#: <code>bool esVip = checkVip.IsChecked;</code> · <code>switchOferta.IsToggled = true;</code> · al cargar un cliente en el formulario, <code>checkVip.IsChecked = cliente.EsVIP;</code>.</p>
 <h3 id="dialogos-opciones" data-k="dialogos displayalert displayactionsheet displaypromptasync elegir opcion elegir entre varias opciones pedir pidiendo texto usuario preguntar entrada cancelar null opciones alerta confirmacion"><span class="num">4.8</span>Diálogos: avisar, elegir una opción y pedir texto</h3>
 <p>Usa <code>DisplayAlert</code> para informar o confirmar, <code>DisplayActionSheet</code> para elegir entre acciones y <code>DisplayPromptAsync</code> para un texto corto. Van en un manejador <code>async void</code> de la página; todos se esperan con <code>await</code>. Para formularios completos usa una página modal (<a href="#detalle-navegacion">2.9</a>).</p>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private async void OnDialogosClicked(object? sender, EventArgs e)
@@ -1531,7 +1877,7 @@ string textoHora = hora.ToString(@"hh\:mm");
 <section class="block" style="--h:#1d4ed8">
 <h2 id="estilos-temas" data-k="estilos recursos temas style resourcedictionary claro oscuro"><span class="num">5</span>Recursos, estilos y temas</h2>
 <h3 id="chuleta-recursos" data-k="estilo style resourcedictionary staticresource setter recurso"><span class="num">5.1</span>Diccionarios, estilos y Setter.Value</h3>
-<h4 id="dónde-declarar-recursos" data-k="contentpage.resources resourcedictionary application.resources app.xaml recursos donde declarar">Dónde declarar recursos</h4>
+<h4 id="dónde-declarar-recursos" data-k="contentpage.resources resourcedictionary application.resources app.xaml recursos donde declarar estilo global estilos globales estilo implicito estilo explicito sin x:key todos los botones toda la app estilos en app.xaml styles.xaml implicit style">Dónde declarar recursos</h4>
 <p>En una página, antes del contenido visual:</p>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">ContentPage.Resources</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">ResourceDictionary</span>&gt;</span>
@@ -1542,6 +1888,46 @@ string textoHora = hora.ToString(@"hh\:mm");
 <p>Este bloque va dentro de <code>ContentPage</code>, al mismo nivel que el layout o <code>ScrollView</code>, no dentro de ellos.
 En <code>App.xaml</code>, usa <code>Application.Resources</code> para recursos de toda la aplicación.
 Si el diccionario ya existe, añade los recursos dentro del existente.</p>
+<p><strong>Estilo implícito o global.</strong> Un <code>Style</code> <strong>sin</strong> <code>x:Key</code> se aplica solo a todos los controles de su <code>TargetType</code> en ese ámbito: la página si está en <code>ContentPage.Resources</code>, toda la app si está en <code>App.xaml</code>. La plantilla ya trae los implícitos en <code>Resources/Styles/Styles.xaml</code>.</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">App.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Style
+    TargetType="Entry"&gt;
+    &lt;Setter
+        Property="FontSize"
+        Value="16" /&gt;
+    &lt;Setter
+        Property="Margin"
+        Value="0,4" /&gt;
+&lt;/Style&gt;
+</code></pre></figure>
+<p>Con <code>x:Key</code> el estilo es explícito: solo lo reciben los controles que lo piden con <code>Style="{StaticResource …}"</code>, y en ellos sustituye al implícito. El implícito alcanza al tipo exacto; para sus subclases añade <code>ApplyToDerivedTypes="True"</code>.</p>
+<h4 id="staticresource-dynamicresource" data-k="staticresource dynamicresource diferencia static dynamic recurso dinamico cambiar recurso en ejecucion cambiar color de toda la app desde c# resources[] application.current.resources orden de busqueda control pagina app.xaml cambio el recurso y no cambia la pantalla clave"><code>StaticResource</code> o <code>DynamicResource</code></h4>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th><code>{StaticResource Clave}</code></th><th><code>{DynamicResource Clave}</code></th></tr></thead>
+<tbody>
+<tr><td>Cuándo lee el recurso</td><td>Una vez, al crear el control</td><td>Queda enlazado a la clave</td></tr>
+<tr><td>Si cambias el recurso en ejecución</td><td>El control no se entera</td><td>El control se actualiza</td></tr>
+<tr><td>Si la clave no existe</td><td><code>XamlParseException</code> al abrir la página</td><td>No falla; el control queda con su valor por defecto</td></tr>
+<tr><td>Úsalo para</td><td>Casi todo: estilos, converters, colores fijos</td><td>Valores que cambian mientras la app está abierta</td></tr>
+</tbody></table></div>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">App.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Color
+    x:Key="ColorPrincipal"&gt;#17324D&lt;/Color&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;Label
+    Text="Mi tienda"
+    TextColor="{DynamicResource ColorPrincipal}" /&gt;
+&lt;Button
+    Text="Guardar"
+    BackgroundColor="{StaticResource ColorPrincipal}" /&gt;
+</code></pre></figure>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">private void OnCambiarColorClicked(object? sender, EventArgs e)
+{
+    if (Application.Current != null)
+        Application.Current.Resources["ColorPrincipal"] = Colors.DarkRed;
+    // El Label cambia (DynamicResource); el Button se queda azul (StaticResource)
+}
+</code></pre></figure>
+<p><strong>Orden de búsqueda.</strong> MAUI busca la clave en el propio control, luego en sus contenedores, en la página (<code>ContentPage.Resources</code>) y por último en <code>App.xaml</code>, incluidos sus <code>MergedDictionaries</code> (<code>Colors.xaml</code>, <code>Styles.xaml</code>). Gana el primero que la tiene: una clave repetida en la página tapa la de <code>App.xaml</code>.</p>
+<aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Cambio el recurso y la pantalla no cambia</b><p>El control usa <code>StaticResource</code>: cámbialo a <code>DynamicResource</code>. Cambia el recurso en el diccionario donde lo buscan (<code>Application.Current.Resources</code> o <code>this.Resources</code> de la página), no en una copia.</p></aside>
 <h4 id="estilo-de-borde-reutilizable" data-k="style setter setter.value borde reutilizable staticresource x:key targettype roundrectangle">Estilo de borde reutilizable</h4>
 <p>Dentro del <code>ResourceDictionary</code>:</p>
 <figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/TuPagina.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-tag">&lt;<span class="hljs-name">Style</span>
@@ -1662,7 +2048,7 @@ Si el diccionario ya existe, añade los recursos dentro del existente.</p>
 <ul>
 <li>Cambia el tema <strong>de la aplicación</strong>, no la configuración de Windows.</li>
 <li>Los colores que usan <code>AppThemeBinding</code> pasan a su variante clara u oscura.</li>
-<li>Los colores fijos, como <code>BackgroundColor=&quot;#512BD4&quot;</code>, no cambian automáticamente.</li>
+<li>Los colores fijos, como <code>BackgroundColor=&quot;#512BD4&quot;</code>, no cambian automáticamente. Para cambiar un color en toda la app sin cambiar de tema, usa un recurso con <code>DynamicResource</code> (<a href="#staticresource-dynamicresource">5.1</a>).</li>
 <li>Un texto fijo del XAML como «Tema del sistema simulado: claro» tampoco cambia solo. Necesita un <code>x:Name</code> y actualizar su <code>Text</code> desde el evento si quieres que informe del tema seleccionado.</li>
 </ul>
 <p>Ejemplo de un color que sí responde al tema:</p>
@@ -1767,7 +2153,7 @@ Si el diccionario ya existe, añade los recursos dentro del existente.</p>
 </tr>
 <tr>
 <td><code>EmptyView</code></td>
-<td>Contenido que se muestra cuando no hay elementos.</td>
+<td>Contenido que se muestra cuando no hay elementos (<a href="#lista-vacia">mensaje de lista vacía</a>).</td>
 </tr>
 </tbody></table></div>
 <p><code>ObservableCollection</code> no notifica por sí sola cambios en las propiedades de sus objetos: para eso se suele usar <code>INotifyPropertyChanged</code>.
@@ -2029,6 +2415,29 @@ Las cinco columnas se mantienen aunque estreches la ventana; no se adaptan autom
 <li><code>BindableLayout</code> permite repetir plantillas dentro de un layout existente; no tiene scroll ni virtualización propios. Es útil para colecciones pequeñas.</li>
 <li><code>CollectionView</code> está diseñada para listas/cuadrículas desplazables y puede virtualizar elementos.</li>
 </ul>
+<h4 id="lista-vacia" data-k="lista vacia mensaje lista vacia no hay registros no hay datos sin datos sin resultados ningun elemento todavia no hay nada lista en blanco emptyview emptyviewtemplate filtro sin resultados empty list message">Lista vacía: mensaje «No hay registros» o «Sin datos» con <code>EmptyView</code></h4>
+<p><code>EmptyView</code> se muestra en lugar de las filas cuando <code>ItemsSource</code> es <code>null</code> o no tiene elementos. Puede ser un texto o un diseño. Va dentro de la lista, junto a su <code>ItemTemplate</code>:</p>
+<figure class="snippet"><figcaption><span class="lang xaml">XAML</span><span class="fname">Pages/HistorialPage.xaml</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">&lt;CollectionView
+    x:Name="listaRegistros"&gt;
+    &lt;CollectionView.EmptyView&gt;
+        &lt;VerticalStackLayout
+            Padding="24"
+            Spacing="8"&gt;
+            &lt;Label
+                Text="No hay registros"
+                FontAttributes="Bold"
+                HorizontalOptions="Center" /&gt;
+            &lt;Label
+                Text="Añade el primero desde la pestaña Diario."
+                HorizontalOptions="Center" /&gt;
+        &lt;/VerticalStackLayout&gt;
+    &lt;/CollectionView.EmptyView&gt;
+    &lt;!-- Conserva aquí tu ItemTemplate --&gt;
+&lt;/CollectionView&gt;
+</code></pre></figure>
+<p>Versión corta: <code>EmptyView="No hay registros"</code> como atributo. Para un mensaje distinto tras filtrar, cámbialo desde C# antes de asignar la lista: <code>listaClientes.EmptyView = "Ningún cliente cumple el filtro.";</code></p>
+<p><strong>Sin <code>EmptyView</code>.</strong> Un <code>Label</code> con <code>x:Name="labelVacio"</code> encima de la lista y, en <code>Refrescar()</code> (<a href="#refrescar-lista">6.2</a>): <code>labelVacio.IsVisible = registros.Count == 0;</code>. Es lo mismo que el «Sin datos» de las estadísticas (<a href="#estadisticas">7.5</a>).</p>
+<aside class="note key"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Si el mensaje no aparece o no desaparece</b><p>Comprueba que la lista está realmente vacía (un filtro que devuelve una copia hay que volver a asignarlo a <code>ItemsSource</code>) y que la lista tiene altura: dentro de un <code>VerticalStackLayout</code> sin límite el mensaje puede quedar fuera de la vista (<a href="#desplazamiento-coleccion">contenedor y desplazamiento</a>).</p></aside>
 <h3 id="refrescar-lista" data-k="refrescar actualizar lista no se actualiza repintar itemssource observablecollection list inotifypropertychanged modificar fila reemplazar"><span class="num">6.2</span>Refrescar la lista después de un cambio</h3>
 <div class="table-scroll"><table>
 <thead><tr><th>Qué hiciste</th><th>¿Se ve solo?</th><th>Qué hacer</th></tr></thead>
@@ -2551,7 +2960,7 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
     <span class="hljs-keyword">await</span> DisplayAlert(<span class="hljs-string">&quot;Éxito&quot;</span>, <span class="hljs-string">&quot;Producto modificado.&quot;</span>, <span class="hljs-string">&quot;OK&quot;</span>);
 }
 </code></pre></figure>
-<h4 id="crud-borrar" data-k="borrar eliminar confirmar displayalert si no remove seleccionado preguntar antes confirmacion foto imagen compartida despues de guardar">Borrar con confirmación</h4>
+<h4 id="crud-borrar" data-k="borrar eliminar confirmar displayalert si no remove seleccionado preguntar antes confirmacion foto imagen compartida despues de guardar borrar producto borrar cliente">Borrar con confirmación</h4>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-built_in">void</span> OnBorrarClicked(<span class="hljs-built_in">object</span>? sender, EventArgs e)
 {
     <span class="hljs-keyword">if</span> (seleccionado == <span class="hljs-literal">null</span>)
@@ -2608,7 +3017,7 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 </code></pre></figure>
 <aside class="note ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Comprobación del ciclo completo</b><p>Selecciona un producto: se rellenan nombre, categoría, precio, oferta y foto, y se activan Modificar y Borrar. Cambia el precio y pulsa Modificar: la fila cambia, el formulario queda vacío y los dos botones vuelven a estar desactivados. Pulsa Añadir sin elegir otra foto: debe pedir una imagen, no reutilizar la anterior.</p><p><strong>Fallo al guardar:</strong> cierra la app, marca <code>productos.json</code> como «Solo lectura» (Propiedades del archivo, en <code>ServicioProductos.RutaArchivo</code>) y vuelve a abrirla. Modificar un precio debe avisar «No se ha guardado» y dejar la fila, la selección y el formulario como estaban; Añadir y Borrar, igual. Quita la marca y pulsa otra vez el mismo botón: se guarda una sola vez. Con el archivo aún sin crear no se puede provocar así; haz antes un alta.</p></aside>
 
-<h3 id="linq-necesidad" data-k="linq where any firstordefault count orderby thenby orderbydescending select distinct average sum max min tolist indexof remove removeall groupby contains buscar ordenar contar existe unicos foreach repetido duplicados comprobar suma total sumar sum"><span class="num">7.3</span>LINQ por necesidad</h3>
+<h3 id="linq-necesidad" data-k="linq where any firstordefault count orderby thenby orderbydescending select distinct average sum max min tolist indexof remove removeall groupby contains buscar ordenar contar existe unicos foreach repetido duplicados comprobar suma total sumar sum orden descendente ordenar de mayor a menor mas reciente primero del mas nuevo al mas antiguo cuantos hay cuantos vip contar vip importe total maximo minimo el mas caro el mas barato maxby agrupar por ciudad clientes por ciudad take primeros group by"><span class="num">7.3</span>LINQ por necesidad</h3>
 <p>Necesita <code>using System.Linq;</code> (ya incluido en los proyectos MAUI). LINQ <strong>no cambia la lista original</strong>: devuelve otra que tienes que guardar o asignar.</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Necesito…</th><th>Código</th><th>Devuelve</th></tr></thead>
@@ -2618,7 +3027,7 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 <tr><td>Quedarme con los que cumplen algo</td><td><code>lista.Where(c =&gt; c.EsVIP).ToList()</code></td><td>lista nueva</td></tr>
 <tr><td>Contar los que cumplen algo</td><td><code>lista.Count(c =&gt; c.EsVIP)</code></td><td><code>int</code></td></tr>
 <tr><td>Ordenar por dos campos</td><td><code>lista.OrderBy(c =&gt; c.Apellidos).ThenBy(c =&gt; c.Nombre).ToList()</code></td><td>lista nueva</td></tr>
-<tr><td>Del más reciente al más antiguo</td><td><code>lista.OrderByDescending(r =&gt; r.Fecha).ToList()</code></td><td>lista nueva</td></tr>
+<tr><td>Orden descendente: del más reciente al más antiguo</td><td><code>lista.OrderByDescending(r =&gt; r.Fecha).ToList()</code></td><td>lista nueva</td></tr>
 <tr><td>Valores sin repetir (ciudades, autores)</td><td><code>lista.Select(c =&gt; c.Ciudad).Distinct().ToList()</code></td><td><code>List&lt;string&gt;</code></td></tr>
 <tr><td>Media, suma, máximo, mínimo</td><td><code>lista.Average(r =&gt; r.Energia)</code> · <code>Sum</code> · <code>Max</code> · <code>Min</code></td><td>número (<strong>falla si está vacía</strong>)</td></tr>
 <tr><td>Agrupar y contar</td><td><code>lista.GroupBy(p =&gt; p.Categoria).Select(g =&gt; $"{g.Key}: {g.Count()}")</code></td><td>textos</td></tr>
@@ -2643,6 +3052,47 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 </code></pre></figure>
 <aside class="note err"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>Errores típicos con LINQ</b><p><code>lista.OrderBy(...)</code> suelto no ordena nada: asigna el resultado. <code>Average</code>, <code>Max</code>, <code>Min</code> y <code>First</code> lanzan excepción con la lista vacía. Si cambias <code>ItemsSource</code> por una copia con <code>.ToList()</code>, los <code>Add</code> posteriores no se ven hasta que la vuelvas a asignar.</p></aside>
 
+<p><strong>Contar, sumar, máximo y agrupar.</strong> Los casos de la tabla, completos:</p>
+<figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/ResumenPage.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs">List&lt;Cliente&gt; clientes = ServicioClientes.Clientes;
+
+// Contar: Count es propiedad (todos); Count(...) es LINQ (los que cumplen algo)
+int total = clientes.Count;
+int vip = clientes.Count(c =&gt; c.EsVIP);
+labelResumen.Text = $"{vip} VIP de {total} clientes";
+
+// Sumar: con la lista vacía devuelve 0, no falla
+decimal importe = productos.Sum(p =&gt; p.Precio);
+
+// Max y Min lanzan excepción con la lista vacía: comprueba antes
+if (productos.Count &gt; 0)
+{
+    decimal precioMax = productos.Max(p =&gt; p.Precio);
+    labelMax.Text = $"Precio más alto: {precioMax:C2}";
+}
+
+// El objeto, no solo el número (null si la lista está vacía)
+Producto? masCaro = productos.MaxBy(p =&gt; p.Precio);
+
+// Agrupar y contar por ciudad
+var porCiudad = clientes
+    .GroupBy(c =&gt; c.Ciudad)
+    .Select(g =&gt; new { Ciudad = g.Key, Total = g.Count() })
+    .OrderByDescending(x =&gt; x.Total)
+    .ToList();
+labelCiudades.Text = string.Join("\n", porCiudad.Select(x =&gt; $"{x.Ciudad}: {x.Total}"));
+
+// Los 3 últimos registros por fecha
+List&lt;RegistroDiario&gt; ultimos = registros
+    .OrderByDescending(r =&gt; r.Fecha)
+    .Take(3)
+    .ToList();
+</code></pre></figure>
+<ul>
+<li><code>Any()</code> es mejor que <code>Count() &gt; 0</code> para saber si hay alguno: para en el primero.</li>
+<li><code>Average</code>, <code>Max</code> y <code>Min</code> necesitan la guarda de lista vacía (patrón completo en <a href="#estadisticas">7.5</a>); <code>Sum</code> y <code>Count</code> no.</li>
+<li><code>g.Key</code> es el valor por el que se agrupó; <code>g</code> contiene los elementos de ese grupo (<code>g.Count()</code>, <code>g.Sum(...)</code>).</li>
+<li>Para mostrar dinero o medias con formato: <a href="#formato-numeros">3.4 Formato de números</a>.</li>
+</ul>
 <h3 id="filtros-combinados" data-k="filtros combinados dos picker filtrar ciudad tipo vip todas todos where encadenar consulta ienumerable"><span class="num">7.4</span>Filtros combinados con «Todas» y «Todos»</h3>
 <p>Parte de <strong>todos</strong> los elementos y deja que cada filtro activo recorte un poco más. La opción «Todas» significa «no filtrar por esto».</p>
 <figure class="snippet"><figcaption><span class="lang cs">C#</span><span class="fname">Pages/TuPagina.xaml.cs</span><span class="kind k-frag">Fragmento</span></figcaption><pre><code class="hljs"><span class="hljs-keyword">private</span> <span class="hljs-built_in">void</span> Filtrar()
@@ -2705,14 +3155,15 @@ stepperValoracion.Value = <span class="hljs-number">1</span>;
 }
 </code></pre></figure>
 <p>Al entrar en la página: <code>pickerHasta.Date = DateTime.Today; pickerDesde.Date = DateTime.Today.AddDays(-7);</code>, carga los datos y llama a <code>Calcular()</code> (en <code>OnAppearing</code>). El botón «Calcular» solo llama a <code>Calcular()</code>.</p>
-<p>Formatos útiles: <code>{media:F1}</code> → un decimal; <code>{precio:C}</code> → moneda; <code>{fecha:dd/MM/yyyy}</code> → fecha.</p>
+<p>Formatos útiles: <code>{media:F1}</code> → un decimal; <code>{precio:C}</code> → moneda; <code>{fecha:dd/MM/yyyy}</code> → fecha. Más formatos en <a href="#formato-numeros">3.4</a>.</p>
 
-<h3 id="fechas" data-k="fecha fechas datetime today now date adddays rango dia completo hoy semana formato un registro por dia comparar fechas"><span class="num">7.6</span>Fechas</h3>
+<h3 id="fechas" data-k="fecha fechas datetime today now date adddays rango dia completo hoy semana formato un registro por dia comparar fechas ultimos 7 dias siete dias ultima semana semana pasada ultimo mes ultimos 30 dias"><span class="num">7.6</span>Fechas</h3>
 <div class="table-scroll"><table>
 <thead><tr><th>Necesito</th><th>Código</th></tr></thead>
 <tbody>
 <tr><td>Hoy sin hora / ahora con hora</td><td><code>DateTime.Today</code> · <code>DateTime.Now</code></td></tr>
 <tr><td>Hace una semana</td><td><code>DateTime.Today.AddDays(-7)</code></td></tr>
+<tr><td>Últimos 7 días (hoy incluido)</td><td><code>registros.Where(r =&gt; r.Fecha.Date &gt; DateTime.Today.AddDays(-7)).ToList()</code></td></tr>
 <tr><td>Comparar solo el día</td><td><code>r.Fecha.Date == fecha.Date</code></td></tr>
 <tr><td>Dentro de un rango (incluidos los extremos)</td><td><code>r.Fecha.Date &gt;= desde.Date &amp;&amp; r.Fecha.Date &lt;= hasta.Date</code></td></tr>
 <tr><td>Rango al revés</td><td><code>if (desde &gt; hasta) { aviso; return; }</code></td></tr>

@@ -12,7 +12,7 @@ CHROME=/usr/bin/chromium node ampliacion.mjs # recetas nuevas, índice, mapas y 
 
 `eval.mjs` también admite `--split=dev|holdout|sonda|contexto`, `--set=SYN=0,W.anchor=0` (cambia un parámetro de `RANK` solo en memoria, útil para la ablación) y `--nostem`.
 
-`ampliacion.mjs` guarda ocho capturas y `comprobacion.json` en `/tmp/opencode/chuleta-validacion` (puedes pasar otro directorio como argumento). Comprueba las nueve recetas añadidas, el índice generado, los mapas y el desbordamiento de la página a 390, 768 y 1366 píxeles. Contrasta también con `HEAD` que CSS, JavaScript, `holdout` y `contexto` siguen intactos; esa comparación está pensada para revisar la ampliación antes de su commit.
+`ampliacion.mjs` guarda dieciséis capturas y `comprobacion.json` en `/tmp/opencode/chuleta-validacion` (puedes pasar otro directorio como argumento). Comprueba las dieciocho recetas añadidas (listas `previas` y `nuevas`; cada una con al menos dos consultas directas en `dev` o `sonda`), el XML de sus fragmentos, el índice generado, los mapas, que «toolbar» abre primero 2.7 a 390 y 1366 píxeles en claro y oscuro, los mapas y el desbordamiento de la página a 390, 768 y 1366 píxeles. Contrasta también con `HEAD` que CSS, JavaScript, `holdout` y `contexto` siguen intactos; esa comparación está pensada para revisar la ampliación antes de su commit.
 
 ## Conjuntos de consultas (`consultas.json`)
 
