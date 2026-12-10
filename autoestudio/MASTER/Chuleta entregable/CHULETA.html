@@ -104,6 +104,7 @@ article li::marker{color:var(--hk)}
 .note>:not(svg){grid-column:2}.note>p+p{margin-top:.55rem}
 .note.key{--c:var(--key)}.note.err{--c:var(--err)}.note.ok{--c:var(--ok)}.note.go{--c:var(--go)}
 
+.ilustracion{margin:.6rem 0 1rem}.ilustracion figcaption{font-size:.85rem;color:var(--muted);margin-top:.25rem}
 /* Código */
 .snippet{margin:1.1rem 0 1.5rem;border-radius:6px;overflow:hidden;background:#191a1e;color:#ebe9e3;min-width:0}
 :root[data-theme=dark] .snippet{background:#1f2227;box-shadow:inset 0 0 0 1px #464b55}
@@ -4372,7 +4373,7 @@ const hl = typeof Highlight === 'function' && window.CSS && CSS.highlights;
 const MAX_HITS = 5;
 let tmap = null, matches = [], cur = -1, fTimer = 0, lastPre = null;
 let opts = [], act = -1;
-const SKIP = '.copy,.lang,.kind';   // etiquetas que añade la interfaz: no son contenido
+const SKIP = '.copy,.lang,.kind,.ilustracion svg';   // interfaz y dibujos: el pie de figura sí es contenido
 function buildMap() {
   const tn = [], starts = []; let full = '';
   const w = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: t => t.parentElement.closest(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
@@ -4384,8 +4385,9 @@ function buildMap() {
     const hw = document.createTreeWalker(n.el, NodeFilter.SHOW_TEXT);
     for (let t = hw.nextNode(); t; t = hw.nextNode()) if (pos.has(t)) { heads.push({ at: pos.get(t), n }); break; }
   }
-  // fold() conserva la longitud carácter a carácter: los índices de folded valen para full y para los nodos.
-  tmap = { tn, starts, full, folded: fold(full), heads };
+  // fold() conserva longitudes; al compactar espacios guardamos la posición original de cada carácter.
+  const offsets = [], folded = fold(full).replace(/\s+|\S/g, (s, i) => { offsets.push(i); return /\s/.test(s) ? ' ' : s; });
+  tmap = { tn, starts, full, folded, offsets, heads };
 }
 function at(i) {
   let lo = 0, hi = tmap.starts.length - 1;
@@ -4402,15 +4404,16 @@ const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 function say(t) { fStatus.textContent = t; }
 function runFind() {
   clearTimeout(fTimer); fTimer = 0;
-  const q = fold(fInput.value.trim());
+  const q = fold(fInput.value.trim()).replace(/\s+/g, ' ');
   matches = []; cur = -1;
   if (q.length >= 2) {
     if (!tmap) buildMap();
     let i = tmap.folded.indexOf(q);
     while (i !== -1 && matches.length < 3000) {
-      const r = document.createRange(), [sn, so] = at(i), [en, eo] = at(i + q.length - 1);
+      const start = tmap.offsets[i], end = tmap.offsets[i + q.length - 1] + 1;
+      const r = document.createRange(), [sn, so] = at(start), [en, eo] = at(end - 1);
       r.setStart(sn, so); r.setEnd(en, eo + 1);
-      matches.push({ r, at: i, len: q.length });
+      matches.push({ r, at: start, len: end - start });
       i = tmap.folded.indexOf(q, i + q.length);
     }
   }
@@ -4475,6 +4478,7 @@ const RANK = {
   FUZZY: 0.6,            // corrección de una errata
   STEM_ONLY: 0.85,       // solo coincide la raíz («orden» para «ordenar»): la forma exacta va antes
   NEAR: 0.15,            // por cada par de palabras consecutivas de la consulta que aparecen a ≤ 3 palabras, en cualquier orden
+  PHRASE: 2,            // multiplica si la frase completa aparece en el título o en data-k, sin palabras vacías
   COV_MIN: 0.4,          // peso de la cobertura: puntuación × (COV_MIN + (1 − COV_MIN) × cobertura)
   DIRECT: 0.7,           // parte de la consulta (ponderada por rareza) que debe aparecer para presentarlo como directo
   KEEP: 0.25,            // se descartan los resultados por debajo de esta fracción del mejor
@@ -4516,6 +4520,7 @@ function words(s) {      // texto → palabras normalizadas con su posición (la
   while ((m = TOKEN.exec(f))) out.push({ w: m[0], at: m.index });
   return out;
 }
+const phraseOf = s => ' ' + words(s).filter(x => !STOP.has(x.w)).map(x => x.w).join(' ') + ' ';
 // Reducción ligera de plurales y formas verbales del español (guarda, guardado, guardar → guard).
 // No toca identificadores ni palabras cortas, y deja al menos 4 letras.
 function stem(w) {
@@ -4580,6 +4585,7 @@ function buildIndex() {
   }
   for (const u of units) {
     const n = u.n;
+    u.phrases = [phraseOf(n.text), phraseOf(n.el.dataset.k || '')];
     add(u, 'title', n.text);
     add(u, 'keys', n.el.dataset.k || '');
     add(u, 'crumbs', ancestors(n).slice(1).map(a => a.text).join(' · '));
@@ -4704,6 +4710,7 @@ function searchSections(q, typing = true) {
   if (!SI) buildIndex();
   const { concepts, seq, fixes } = parseQuery(q, typing);
   if (!concepts.length) return { hits: [], fixes };
+  const phrase = phraseOf(q), hasPhrase = phrase.trim().split(' ').length >= 2;
   const total = concepts.reduce((s, c) => s + c.idf, 0);
   const terms = x => x.mod ? [x.mod] : x.vs.map(v => v.t);
   const out = [];
@@ -4724,7 +4731,7 @@ function searchSections(q, typing = true) {
     const cov = got / total;
     let pairs = 0;
     for (let i = 0; i + 1 < seq.length; i++) if (near(u, terms(seq[i]), terms(seq[i + 1]))) pairs++;
-    out.push({ n: u.n, u, cov, found: all / total, via, score: score * (RANK.COV_MIN + (1 - RANK.COV_MIN) * cov) * (1 + RANK.NEAR * pairs) });
+    out.push({ n: u.n, u, cov, found: all / total, via, score: score * (RANK.COV_MIN + (1 - RANK.COV_MIN) * cov) * (1 + RANK.NEAR * pairs) * (hasPhrase && u.phrases.some(p => p.includes(phrase)) ? RANK.PHRASE : 1) });
   }
   out.sort((a, b) => b.score - a.score || a.u.idx - b.u.idx);
   // Padre e hijo no salen a la vez: gana el más específico si se acerca lo suficiente.

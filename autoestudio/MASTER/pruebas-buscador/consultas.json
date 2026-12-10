@@ -166,5 +166,9 @@
 {"q":"validacion del formulario","kind":"direct","split":"sonda","accept":["validar-formulario"]},
 {"q":"eliminacion de un cliente","kind":"direct","split":"sonda","accept":["crud-borrar"]},
 {"q":"actualizacion de la lista","kind":"direct","split":"sonda","accept":["refrescar-lista"]},
-{"q":"modificar un registro","kind":"direct","split":"sonda","accept":["crud-modificar","crud-lista"]}
+{"q":"modificar un registro","kind":"direct","split":"sonda","accept":["crud-modificar","crud-lista"]},
+{"q":"sin resultados","kind":"direct","split":"sonda","accept":["lista-vacia"]},
+{"q":"no hay datos","kind":"direct","split":"sonda","accept":["lista-vacia"]},
+{"q":"cada fila misma ItemTemplate","kind":"direct","split":"sonda","accept":["lista-socios"]},
+{"q":"fila elegida cambia de fondo","kind":"direct","split":"sonda","accept":["resaltar-seleccionado"]}
 ]

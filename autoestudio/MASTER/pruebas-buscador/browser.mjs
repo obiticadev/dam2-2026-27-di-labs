@@ -86,6 +86,25 @@ try {
   await page.keyboard.press('Control+ArrowDown'); await page.waitForTimeout(100);
   ok('Ctrl+↓ va a una coincidencia', await page.evaluate(() => /de \d+/.test(document.querySelector('.f-count').textContent) && CSS.highlights.has('find-cur')));
 
+  // La consulta compactada debe resaltar también el salto y la sangría del código original.
+  const spaces = [];
+  for (const gap of [' ', '  ', '\t']) {
+    await page.fill('#find', `InitializeComponent();${gap}UserAppTheme = AppTheme.Light;`);
+    await page.waitForTimeout(250);
+    await page.keyboard.press('Control+ArrowDown');
+    spaces.push(await page.evaluate(() => {
+      const rs = [...CSS.highlights.get('find') || []], current = [...CSS.highlights.get('find-cur') || []];
+      const expected = 'InitializeComponent();\n    UserAppTheme = AppTheme.Light;';
+      return rs.length === 1 && rs[0].toString() === expected &&
+        !!rs[0].startContainer.parentElement.closest('pre') &&
+        rs[0].startContainer.parentElement.closest('pre') === rs[0].endContainer.parentElement.closest('pre') &&
+        rs[0].getClientRects().length >= 2 && current.length === 1 && current[0].toString() === expected &&
+        document.querySelector('#f-g3')?.textContent.includes('1 en 1 apartado') &&
+        document.querySelector('#f-res .hit mark')?.textContent === expected;
+    }));
+  }
+  ok('espacios equivalentes: salto de línea y sangría resaltados enteros', spaces.every(Boolean), JSON.stringify(spaces));
+
   // Errata y sinónimo
   await type('colecion');
   ok('aviso de corrección', await page.evaluate(() => /Resultados para «colecci[oó]n»/i.test(document.querySelector('.f-res-fix')?.textContent || '')), await page.evaluate(() => document.querySelector('.f-res-fix')?.textContent));

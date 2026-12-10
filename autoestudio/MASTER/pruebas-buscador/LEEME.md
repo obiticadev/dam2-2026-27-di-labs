@@ -6,12 +6,16 @@ No forman parte del entregable. Sirven para comprobar que el buscador de `../Chu
 pnpm install            # una vez: jsdom y playwright-core (no descarga navegadores)
 node eval.mjs --show    # ranking: top 1, top 3 y MRR sobre consultas.json
 node static.mjs         # sintaxis JS, IDs duplicados, anclas rotas, URLs externas, código XAML/C# sin resaltar
-node browser.mjs        # interfaz en Chrome headless con perfil temporal y red bloqueada
+CHROME=/usr/bin/chromium node browser.mjs # interfaz en Chrome headless con perfil temporal y red bloqueada
 CHROME=/usr/bin/chromium BASE=e598a8a node ampliacion.mjs # recetas nuevas, índice, mapas y capturas claro/oscuro
 CHROME=/usr/bin/chromium node ilustraciones.mjs   # figuras SVG: estructura, colores del tema, altura, anchura y capturas
 ```
 
 `eval.mjs` también admite `--split=dev|holdout|sonda|contexto`, `--set=SYN=0,W.anchor=0` (cambia un parámetro de `RANK` solo en memoria, útil para la ablación) y `--nostem`.
+
+En este equipo `browser.mjs` necesita `CHROME=/usr/bin/chromium`; sin la variable intenta abrir la ruta de Chrome de Windows. Incluye un caso de espacios equivalentes: `InitializeComponent(); UserAppTheme = AppTheme.Light;`, con espacio simple, doble y tabulador, debe encontrar el código partido por salto de línea y sangría, resaltarlo entero y conservar el rango al navegar con Ctrl+↓ y en el extracto.
+
+`RANK.PHRASE = 2` multiplica la puntuación cuando la consulta sin palabras vacías (conservando «no» y «sin») contiene al menos dos palabras y aparece como secuencia contigua de palabras completas en el título o `data-k`. Las formas normalizadas se preparan en el índice; no se aplica reducción con `stem` a las frases. Se probaron `1.2`, `1.5`, `2` y `3` solo con `dev` y `sonda`: `2` es el menor que mejora top1 de `dev` (91 → 92) sin bajar ningún primer puesto ni las métricas de `sonda`.
 
 `ampliacion.mjs` guarda dieciséis capturas y `comprobacion.json` en `/tmp/opencode/chuleta-validacion` (puedes pasar otro directorio como argumento). Comprueba las dieciocho recetas añadidas (listas `previas` y `nuevas`; cada una con al menos dos consultas directas en `dev` o `sonda`), el XML de sus fragmentos, el índice generado, los mapas, que «toolbar» abre primero 2.7 a 390 y 1366 píxeles en claro y oscuro, los mapas y el desbordamiento de la página a 390, 768 y 1366 píxeles. Contrasta también con `BASE` (por defecto `HEAD`) que CSS, JavaScript, `holdout` y `contexto` siguen intactos; esa comparación está pensada para revisar la ampliación antes de su commit.
 
@@ -19,10 +23,20 @@ CHROME=/usr/bin/chromium node ilustraciones.mjs   # figuras SVG: estructura, col
 
 - **dev**: consultas usadas para diseñar el motor.
 - **holdout**: reservadas; no deben usarse para ajustar pesos. Si se tocan, dejan de ser una medida independiente.
-- **sonda**: formas flexionadas y sinónimos que no aparecen tal cual en la chuleta; comprueban la reducción de palabras y los sinónimos.
+- **sonda**: formas flexionadas, sinónimos y casos de regresión; comprueban también frases y conservación del pie de las ilustraciones.
 - **contexto**: subapartados que solo se entienden con el título de su padre.
 
 `kind: "none"` significa que la chuleta no trata ese tema: se acierta si ningún resultado se presenta como «Apartado» (directo).
+
+Sondas añadidas para la bonificación por frase: «sin resultados» y «no hay datos». Para comprobar que excluir los SVG no excluye sus pies: «cada fila misma ItemTemplate» y «fila elegida cambia de fondo». La primera de estas últimas queda 2.ª: se conserva como sonda sin ajustar el motor para ella. `holdout` y `contexto` no se modifican.
+
+## Cambios medidos del buscador
+
+Sobre las 162 consultas originales con respuesta, la bonificación por frase deja `all` en top1 152, top3 161, MRR 0,966 (antes: 151, 161, 0,963); `holdout` sigue en 16, 18, 0,944 y `sonda` en 41, 45, 0,956. Las seis consultas sin respuesta siguen sin resultados directos y ningún primer puesto baja. Contrapartida en `contexto`: «crud añadir» pasa de 3.º a fuera de resultados; su top3 pasa de 5 a 4 y su MRR de 0,767 a 0,700. Este conjunto se comprobó después de elegir el peso, sin reajustarlo.
+
+Se descartaron y deshicieron el idf preferente de la variante exacta («se borraron los productos»: 1.º → 2.º) y la longitud del cuerpo por palabra («colecction view» y «modificar un registro»: 2.º → 3.º, con peor MRR global y de `sonda`). Excluir SVG y compactar espacios se mantienen sin cambios de puestos en el eval. En navegador, «Ana» pasa de 151 coincidencias (8 dentro de SVG) a 143 (ninguna dentro de SVG).
+
+Con las cuatro sondas nuevas hay 166 consultas con respuesta: `all` 155/165/0,964 y `sonda` 44/49/0,949 (top1/top3/MRR). No son comparables directamente con los conjuntos de 162/45: sobre estas mismas consultas ampliadas, el HTML inicial da `all` 153/164/0,957 y `sonda` 43/48/0,933. Las sondas no se han usado para reajustar parámetros.
 
 ## Añadir apartados
 
@@ -36,4 +50,4 @@ En el HTML, constante `SINONIMOS`: un grupo por línea, en minúsculas y sin til
 
 ## Ilustraciones (`ilustraciones.mjs`, `ilustraciones.md`)
 
-Cada `figure.ilustracion` va justo después de su `h3`/`h4`: un `<svg>` en línea con `viewBox`, `role="img"` y `aria-label`, colores solo con `currentColor` o `var(--…)` del tema, como mucho cuatro palabras dentro del dibujo (el buscador las indexa) y un `figcaption` opcional de una línea. `ilustraciones.mjs` comprueba todo eso, la altura (≤ 140 px) y el desbordamiento a 390 y 1366 px en claro y oscuro, y guarda una captura de cada figura en esas cuatro combinaciones (por defecto en la carpeta temporal del sistema, `chuleta-ilustraciones`). `ilustraciones.md` es el inventario: qué apartado lleva figura, de qué imagen de la bóveda sale y cuáles se dejaron sin figura.
+Cada `figure.ilustracion` va justo después de su `h3`/`h4`: un `<svg>` en línea con `viewBox`, `role="img"` y `aria-label`, colores solo con `currentColor` o `var(--…)` del tema, como mucho cuatro palabras dentro del dibujo (excluidas de ambas búsquedas mediante `.ilustracion svg` en `SKIP`) y un `figcaption` opcional de una línea que sí se busca. `ilustraciones.mjs` comprueba todo eso, la altura (≤ 140 px) y el desbordamiento a 390 y 1366 px en claro y oscuro, y guarda una captura de cada figura en esas cuatro combinaciones (por defecto en la carpeta temporal del sistema, `chuleta-ilustraciones`). `ilustraciones.md` es el inventario: qué apartado lleva figura, de qué imagen de la bóveda sale y cuáles se dejaron sin figura.
